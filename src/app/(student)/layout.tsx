@@ -5,12 +5,12 @@
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import SikshaLogo from "@/components/brand/SikshaLogo";
+import NotificationBell from "@/components/navigation/NotificationBell";
+import LogoutButton from "@/components/navigation/LogoutButton";
 import {
-  LogOut,
   BookOpen,
   LayoutDashboard,
   Shield,
-  Bell,
   Search,
   ChevronDown,
   Award,
@@ -90,13 +90,7 @@ export default async function StudentLayout({
             </div>
 
             {/* Notifications */}
-            <button
-              aria-label="Notifications"
-              className="p-2 text-slate-500 hover:text-slate-900 rounded-full hover:bg-slate-100 transition relative"
-            >
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#0056D2]" />
-            </button>
+            <NotificationBell />
 
             {session ? (
               <div className="flex items-center space-x-3 pl-2 border-l border-[#E1E6EB]">
@@ -129,15 +123,7 @@ export default async function StudentLayout({
                   </Link>
                 )}
 
-                <form action="/api/auth/logout" method="POST">
-                  <button
-                    type="submit"
-                    className="p-1.5 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 transition"
-                    title="Sign Out"
-                  >
-                    <LogOut className="w-4 h-4" />
-                  </button>
-                </form>
+                <LogoutButton />
               </div>
             ) : (
               <div className="flex items-center space-x-2">

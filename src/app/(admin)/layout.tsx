@@ -6,12 +6,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth";
 import SikshaLogo from "@/components/brand/SikshaLogo";
+import LogoutButton from "@/components/navigation/LogoutButton";
+import NotificationBell from "@/components/navigation/NotificationBell";
 import {
   Shield,
   LayoutDashboard,
   BookOpen,
   Users,
-  LogOut,
   ExternalLink,
   Plus,
   Sparkles,
@@ -84,15 +85,7 @@ export default async function AdminLayout({
               <span className="hidden sm:inline text-xs font-bold text-slate-200">
                 {session.fullName}
               </span>
-              <form action="/api/auth/logout" method="POST">
-                <button
-                  type="submit"
-                  className="p-2 text-slate-400 hover:text-red-400 rounded-xl hover:bg-white/10 transition"
-                  title="Sign Out"
-                >
-                  <LogOut className="w-4 h-4" />
-                </button>
-              </form>
+              <LogoutButton className="text-slate-400 hover:text-red-400 hover:bg-white/10" />
             </div>
           </div>
         </div>

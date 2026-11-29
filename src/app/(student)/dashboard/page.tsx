@@ -296,7 +296,7 @@ export default async function StudentDashboardPage() {
                     <div className="flex items-center justify-between">
                       <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-red-700 bg-red-100 px-2.5 py-0.5 rounded">
                         <Radio className="w-3 h-3 text-red-600" />
-                        <span>LIVE NOW • 3,842 in Class</span>
+                        <span>LIVE NOW • Active Classroom</span>
                       </span>
                       <span className="text-[11px] font-bold text-[#0056D2] bg-[#EBF3FF] px-2 py-0.5 rounded">
                         Microsoft Teams
@@ -319,7 +319,7 @@ export default async function StudentDashboardPage() {
 
                     <div className="flex items-center gap-2 p-2.5 bg-[#F5F7FA] rounded-md text-xs text-[#5E5E5E]">
                       <GraduationCap className="w-4 h-4 text-[#0056D2] shrink-0" />
-                      <span>Led by Er. Alok Sir • Ex-IIT Delhi • Live Q&amp;A Active</span>
+                      <span>Led by Faculty Instructor • Live Q&amp;A Active</span>
                     </div>
                   </div>
 
@@ -360,7 +360,7 @@ export default async function StudentDashboardPage() {
               </p>
             </div>
             <span className="text-xs font-bold text-[#0056D2] bg-[#EBF3FF] px-2.5 py-1 rounded">
-              LAKSHYA 2026 Cohort
+              {enrollments[0]?.course.batchTag || "Live Cohorts"}
             </span>
           </div>
 

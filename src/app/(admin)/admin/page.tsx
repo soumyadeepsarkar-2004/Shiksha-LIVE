@@ -134,60 +134,72 @@ export default async function AdminOverviewPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
-              {stats.recentCourses.map((c) => (
-                <tr key={c.id} className="hover:bg-[#F8F9FF] transition">
-                  <td className="px-6 py-4 font-bold text-slate-900">
-                    <div className="font-headline font-semibold text-sm text-[#070235]">
-                      {c.title}
-                    </div>
-                    <div className="text-[11px] text-slate-400 font-normal">
-                      ID: {c.id.substring(0, 8)}...
-                    </div>
-                  </td>
-                  <td className="px-6 py-4">
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-[#0056D2] font-bold text-[10px]">
-                      {c.batchTag}
-                    </span>
-                  </td>
-                  <td className="px-6 py-4">
-                    {c.deliveryMode === "TEAMS_ONLY" ? (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4B41E1]">
-                        <Video className="w-3.5 h-3.5" />
-                        <span>Teams Live</span>
-                      </span>
-                    ) : (
-                      <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700">
-                        <TrendingUp className="w-3.5 h-3.5" />
-                        <span>Recorded + Live</span>
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 text-slate-600 font-medium">
-                    {c._count.modules} Modules • {c._count.enrollments} Students
-                  </td>
-                  <td className="px-6 py-4">
-                    {c.isPublished ? (
-                      <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                        <CheckCircle className="w-3 h-3 text-emerald-600" />
-                        <span>Published</span>
-                      </span>
-                    ) : (
-                      <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
-                        Draft
-                      </span>
-                    )}
-                  </td>
-                  <td className="px-6 py-4 text-right">
-                    <Link
-                      href={`/admin/courses/${c.id}`}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#070235] hover:bg-[#1E1B4B] text-white font-bold text-xs shadow-sm transition"
-                    >
-                      <Edit className="w-3.5 h-3.5" />
-                      <span>Studio</span>
-                    </Link>
+              {stats.recentCourses.length === 0 ? (
+                <tr>
+                  <td colSpan={6} className="px-6 py-12 text-center text-slate-500">
+                    <BookOpen className="w-8 h-8 text-slate-300 mx-auto mb-2" />
+                    <p className="font-bold text-slate-700">No courses created yet</p>
+                    <p className="text-slate-400 text-[11px] mt-0.5">
+                      Click &quot;Create New Course&quot; above to launch your first batch and modular syllabus.
+                    </p>
                   </td>
                 </tr>
-              ))}
+              ) : (
+                stats.recentCourses.map((c) => (
+                  <tr key={c.id} className="hover:bg-[#F8F9FF] transition">
+                    <td className="px-6 py-4 font-bold text-slate-900">
+                      <div className="font-headline font-semibold text-sm text-[#070235]">
+                        {c.title}
+                      </div>
+                      <div className="text-[11px] text-slate-400 font-normal">
+                        ID: {c.id.substring(0, 8)}...
+                      </div>
+                    </td>
+                    <td className="px-6 py-4">
+                      <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-[#0056D2] font-bold text-[10px]">
+                        {c.batchTag}
+                      </span>
+                    </td>
+                    <td className="px-6 py-4">
+                      {c.deliveryMode === "TEAMS_ONLY" ? (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4B41E1]">
+                          <Video className="w-3.5 h-3.5" />
+                          <span>Teams Live</span>
+                        </span>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-teal-700">
+                          <TrendingUp className="w-3.5 h-3.5" />
+                          <span>Recorded + Live</span>
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-slate-600 font-medium">
+                      {c._count.modules} Modules • {c._count.enrollments} Students
+                    </td>
+                    <td className="px-6 py-4">
+                      {c.isPublished ? (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
+                          <CheckCircle className="w-3 h-3 text-emerald-600" />
+                          <span>Published</span>
+                        </span>
+                      ) : (
+                        <span className="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-bold">
+                          Draft
+                        </span>
+                      )}
+                    </td>
+                    <td className="px-6 py-4 text-right">
+                      <Link
+                        href={`/admin/courses/${c.id}`}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#070235] hover:bg-[#1E1B4B] text-white font-bold text-xs shadow-sm transition"
+                      >
+                        <Edit className="w-3.5 h-3.5" />
+                        <span>Studio</span>
+                      </Link>
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>

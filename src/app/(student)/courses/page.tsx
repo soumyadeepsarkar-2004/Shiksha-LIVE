@@ -1,6 +1,7 @@
 /**
  * @module src/app/(student)/courses/page.tsx
  * @description Coursera + Physics Wallah (PW) Hybrid Course Catalog & Programs Portal.
+ * Clean, production-ready catalog displaying published cohorts dynamically.
  */
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
@@ -11,11 +12,11 @@ import {
   Users,
   ArrowRight,
   Sparkles,
-  Star,
-  GraduationCap,
   ChevronRight,
   Radio,
   Zap,
+  PlusCircle,
+  LayoutDashboard,
 } from "lucide-react";
 
 export default async function CoursesCatalogPage({
@@ -48,7 +49,7 @@ export default async function CoursesCatalogPage({
                 All Courses &amp; Live Programs
               </h1>
               <p className="text-xs sm:text-sm text-[#5E5E5E] mt-1">
-                Explore specialized university-grade cohorts with live Microsoft Teams lectures, Daily Practice Problems (DPP), and verified credentials.
+                Explore structured cohorts with live interactive masterclasses, Daily Practice Problems (DPP), and verified credentials.
               </p>
             </div>
 
@@ -92,16 +93,34 @@ export default async function CoursesCatalogPage({
       {/* Grid of Courses */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {courses.length === 0 ? (
-          <div className="bg-white rounded-lg border border-[#E1E6EB] p-12 text-center space-y-3">
-            <BookOpen className="w-10 h-10 text-slate-300 mx-auto" />
-            <h3 className="text-base font-bold text-[#1F1F1F]">No courses match your filter</h3>
-            <p className="text-xs text-[#5E5E5E]">Try selecting &quot;All Programs&quot; to view all cohorts.</p>
-            <Link
-              href="/courses"
-              className="inline-block mt-2 px-4 py-2 bg-[#0056D2] text-white rounded-md text-xs font-bold"
-            >
-              Reset Filters
-            </Link>
+          <div className="bg-white rounded-xl border border-[#E1E6EB] p-12 sm:p-16 text-center space-y-4 max-w-xl mx-auto shadow-sm">
+            <div className="w-14 h-14 rounded-full bg-blue-50 text-[#0056D2] flex items-center justify-center mx-auto">
+              <BookOpen className="w-7 h-7" />
+            </div>
+            <div className="space-y-1">
+              <h3 className="text-lg font-bold text-[#1F1F1F]">No Published Courses Found</h3>
+              <p className="text-xs text-[#5E5E5E] leading-relaxed">
+                The platform catalog is ready. As soon as faculty or administrators publish cohorts from the Admin Studio, they will appear here.
+              </p>
+            </div>
+            <div className="pt-2 flex flex-wrap justify-center gap-3">
+              {session?.role === "ADMIN" ? (
+                <Link
+                  href="/admin/courses/new"
+                  className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#0056D2] hover:bg-[#00419E] text-white rounded-md text-xs font-bold transition shadow-sm"
+                >
+                  <PlusCircle className="w-4 h-4" />
+                  <span>Create Course in Admin Studio</span>
+                </Link>
+              ) : (
+                <Link
+                  href="/courses"
+                  className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-md text-xs font-semibold transition"
+                >
+                  <span>Reset Filters</span>
+                </Link>
+              )}
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -119,7 +138,7 @@ export default async function CoursesCatalogPage({
                       </span>
                       {course.deliveryMode === "TEAMS_ONLY" ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-[#0056D2] text-white">
-                          <Radio className="w-3 h-3 text-red-400 animate-pulse" />
+                          <Radio className="w-3 h-3 text-white" />
                           <span>Teams Live</span>
                         </span>
                       ) : (
@@ -141,7 +160,7 @@ export default async function CoursesCatalogPage({
                   <div className="p-5 space-y-3">
                     <div className="flex items-center justify-between">
                       <span className="text-[11px] font-bold text-[#0056D2]">
-                        IIT Delhi Alumni Board
+                        {course.deliveryMode === "TEAMS_ONLY" ? "Live Cohort" : "Comprehensive Track"}
                       </span>
                       <span className="text-[10px] font-bold text-[#0056D2] bg-[#EBF3FF] px-2 py-0.5 rounded border border-[#0056D2]/30 flex items-center gap-1">
                         <Zap className="w-3 h-3 text-[#0056D2]" />
@@ -153,19 +172,9 @@ export default async function CoursesCatalogPage({
                       {course.description}
                     </p>
 
-                    {/* Star Rating & Student Count */}
-                    <div className="flex items-center space-x-1.5 text-xs">
-                      <span className="font-bold text-[#1F1F1F]">4.95</span>
-                      <div className="flex items-center text-amber-500">
-                        <Star className="w-3.5 h-3.5 fill-amber-500" />
-                      </div>
-                      <span className="text-[#5E5E5E] text-[11px]">(48,200+ reviews)</span>
-                      <span className="text-[#5E5E5E] text-[11px]">• Advanced Track</span>
-                    </div>
-
                     <div className="pt-2 border-t border-[#E1E6EB] text-xs text-[#5E5E5E] flex items-center justify-between">
                       <span>{course.moduleCount} Weeks Structured Track</span>
-                      <span>{course.lessonCount} Items + AITS CBT</span>
+                      <span>{course.lessonCount} Items</span>
                     </div>
                   </div>
                 </div>

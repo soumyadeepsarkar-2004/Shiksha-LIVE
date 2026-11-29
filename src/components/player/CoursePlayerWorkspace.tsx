@@ -100,6 +100,7 @@ interface CoursePlayerProps {
   initialProgressPct: number;
   initialCompletedLessonIds: string[];
   initialLessonId?: string | null;
+  currentUserFullName?: string;
 }
 
 // Dynamic DPP question structure
@@ -208,6 +209,7 @@ export default function CoursePlayerWorkspace({
   initialProgressPct,
   initialCompletedLessonIds,
   initialLessonId,
+  currentUserFullName = "Student Learner",
 }: CoursePlayerProps) {
   const allLessons = course.modules.flatMap((m) => m.lessons);
   const defaultLesson =
@@ -363,7 +365,7 @@ export default function CoursePlayerWorkspace({
     if (!newDoubtQuestion.trim()) return;
     const item = {
       id: `doubt-${Date.now()}`,
-      user: "You (Student Learner)",
+      user: currentUserFullName,
       category: newDoubtCategory,
       timestamp: doubtTimestamp,
       question: newDoubtQuestion.trim(),
@@ -385,7 +387,7 @@ export default function CoursePlayerWorkspace({
     if (!newCommentInput.trim()) return;
     const item = {
       id: `com-${Date.now()}`,
-      user: "You (Student Learner)",
+      user: currentUserFullName,
       text: newCommentInput.trim(),
       time: "Just now",
       upvotes: 0,

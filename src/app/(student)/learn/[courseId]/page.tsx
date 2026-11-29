@@ -26,6 +26,7 @@ export default async function LearnCoursePage({
         initialProgressPct={playerData.enrollment.progressPct}
         initialCompletedLessonIds={playerData.completedLessonIds}
         initialLessonId={playerData.enrollment.lastLessonId}
+        currentUserFullName={session.fullName}
       />
     );
   } catch (error: any) {
