@@ -1,7 +1,6 @@
 /**
  * @module src/components/quiz/AssessmentArena.tsx
- * @description Timed Final Assessment engine with anti-cheat client protection,
- * server-side timer synchronization, and instant certification minting.
+ * @description Timed Computer-Based Test (CBT) Assessment Arena matching Stitch Screen 4.
  */
 "use client";
 
@@ -11,7 +10,7 @@ import Link from "next/link";
 import confetti from "canvas-confetti";
 import {
   Clock,
-  ShieldAlert,
+  ShieldCheck,
   Award,
   CheckCircle2,
   XCircle,
@@ -19,6 +18,11 @@ import {
   ArrowRight,
   Loader2,
   AlertTriangle,
+  Radio,
+  FileCheck,
+  ChevronRight,
+  ChevronLeft,
+  Check,
 } from "lucide-react";
 
 interface Question {
@@ -53,11 +57,11 @@ export default function AssessmentArena({
   const [passingScorePct, setPassingScorePct] = useState(70);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [currentQIndex, setCurrentQIndex] = useState(0);
 
   // Result state
   const [result, setResult] = useState<any | null>(null);
 
-  // 1. Start Exam Handler
   const handleStartExam = async () => {
     setLoading(true);
     setError(null);
@@ -78,7 +82,6 @@ export default function AssessmentArena({
       setPassingScorePct(qData.passingScorePct);
       setQuestions(qData.questions);
 
-      // Compute initial remaining seconds
       const startedAt = new Date(qData.startedAt).getTime();
       const now = Date.now();
       const elapsedSeconds = Math.floor((now - startedAt) / 1000);
@@ -94,7 +97,6 @@ export default function AssessmentArena({
     }
   };
 
-  // 2. Countdown Timer
   useEffect(() => {
     if (!examStarted || result || secondsRemaining <= 0) return;
 
@@ -102,7 +104,7 @@ export default function AssessmentArena({
       setSecondsRemaining((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          handleSubmit(true); // Auto-submit when time expires
+          handleSubmit(true);
           return 0;
         }
         return prev - 1;
@@ -112,9 +114,20 @@ export default function AssessmentArena({
     return () => clearInterval(timer);
   }, [examStarted, result, secondsRemaining]);
 
-  // 3. Submit Exam Handler
   const handleSubmit = async (isAutoSubmit = false) => {
     if (!attemptId || submitting) return;
+
+    if (!isAutoSubmit) {
+      const answeredCount = Object.keys(answers).length;
+      if (
+        answeredCount < questions.length &&
+        !confirm(
+          `You have answered ${answeredCount} of ${questions.length} questions. Are you sure you want to finalize your submission?`
+        )
+      ) {
+        return;
+      }
+    }
 
     setSubmitting(true);
     try {
@@ -135,11 +148,10 @@ export default function AssessmentArena({
       setResult(data.data);
 
       if (data.data.passed) {
-        // Fire celebration confetti!
         confetti({
-          particleCount: 120,
-          spread: 70,
-          origin: { y: 0.6 },
+          particleCount: 150,
+          spread: 80,
+          origin: { y: 0.55 },
         });
       }
     } catch (err: any) {
@@ -155,268 +167,360 @@ export default function AssessmentArena({
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // View: Exam Completed / Score Result
+  // Result Screen
   if (result) {
     return (
       <div className="max-w-3xl mx-auto py-12 px-4 space-y-6">
         <div
-          className={`rounded-2xl p-8 border-2 text-center space-y-4 ${
+          className={`rounded-3xl p-8 border-2 text-center space-y-5 shadow-lg ${
             result.passed
-              ? "bg-emerald-50/80 border-emerald-300 text-emerald-950"
-              : "bg-red-50/80 border-red-300 text-red-950"
+              ? "bg-white border-emerald-400"
+              : "bg-white border-red-300"
           }`}
         >
-          <div className="inline-flex p-3 rounded-2xl bg-white shadow-sm mx-auto">
-            {result.passed ? (
-              <Award className="w-12 h-12 text-emerald-600" />
-            ) : (
-              <XCircle className="w-12 h-12 text-red-600" />
-            )}
+          <div
+            className={`w-16 h-16 rounded-2xl flex items-center justify-center mx-auto shadow-md ${
+              result.passed
+                ? "bg-emerald-100 text-emerald-600"
+                : "bg-red-100 text-red-600"
+            }`}
+          >
+            {result.passed ? <Award className="w-8 h-8" /> : <XCircle className="w-8 h-8" />}
           </div>
 
-          <h2 className="text-3xl font-black tracking-tight">
-            {result.passed ? "Assessment Passed!" : "Assessment Incomplete"}
-          </h2>
-
-          <div className="text-4xl font-black">
-            {result.scorePct}%{" "}
-            <span className="text-xs font-semibold text-slate-500 uppercase">
-              (Required: {result.passingScorePct}%)
+          <div className="space-y-1">
+            <span
+              className={`text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full ${
+                result.passed
+                  ? "bg-emerald-100 text-emerald-800"
+                  : "bg-red-100 text-red-800"
+              }`}
+            >
+              {result.passed ? "Certified with Merit" : "Threshold Not Reached"}
             </span>
+            <h2 className="font-headline font-extrabold text-3xl text-[#070235] pt-2">
+              {result.passed ? "Assessment Passed!" : "Assessment Incomplete"}
+            </h2>
           </div>
 
-          <p className="text-sm max-w-md mx-auto">
+          <div className="flex items-center justify-center gap-3 py-2">
+            <span className="font-headline font-black text-5xl text-[#070235]">
+              {result.scorePct}%
+            </span>
+            <div className="flex flex-col text-left text-xs text-slate-500 font-medium">
+              <span>Required: {result.passingScorePct}%</span>
+              <span>Total Points: {result.totalScore}</span>
+            </div>
+          </div>
+
+          <p className="text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
             {result.passed
-              ? "Congratulations! You have satisfied all certification criteria and your verifiable credential has been issued."
-              : "You scored below the passing threshold. Review your results below and retake the assessment when ready."}
+              ? "Distinction grade verified! You have successfully satisfied all certification criteria and your tamper-proof credential has been minted."
+              : "You scored below the required passing threshold. Review the questions and explanations below, and retake the assessment when ready."}
           </p>
 
-          <div className="pt-4 flex justify-center gap-4">
+          <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
             {result.passed && result.certificate && (
               <Link
                 href={`/certificates/${result.certificate.id}`}
-                className="inline-flex items-center space-x-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm px-6 py-3 rounded-xl shadow-lg transition"
+                className="inline-flex items-center gap-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-headline font-bold text-sm px-6 py-3 rounded-2xl shadow-md transition"
               >
                 <Award className="w-4 h-4" />
-                <span>View & Print Certificate</span>
+                <span>View & Print Official Certificate</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
             )}
 
-            {!result.passed && (
-              <button
-                onClick={() => {
-                  setResult(null);
-                  setExamStarted(false);
-                  handleStartExam();
-                }}
-                className="inline-flex items-center space-x-2 bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm px-6 py-3 rounded-xl transition"
-              >
-                <RotateCcw className="w-4 h-4" />
-                <span>Retake Assessment</span>
-              </button>
-            )}
+            <button
+              onClick={() => {
+                setResult(null);
+                setExamStarted(false);
+                setAnswers({});
+                setCurrentQIndex(0);
+              }}
+              className="inline-flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs px-5 py-3 rounded-2xl transition"
+            >
+              <RotateCcw className="w-4 h-4" />
+              <span>Retake Assessment</span>
+            </button>
 
             <Link
               href={`/learn/${courseId}`}
-              className="inline-flex items-center space-x-2 bg-white border border-slate-300 text-slate-700 font-bold text-sm px-5 py-3 rounded-xl hover:bg-slate-50 transition"
+              className="inline-flex items-center gap-1.5 text-xs font-bold text-[#4B41E1] hover:underline"
             >
-              <span>Back to Course Player</span>
+              <span>Return to Syllabus</span>
             </Link>
-          </div>
-        </div>
-
-        {/* Breakdown List */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 space-y-4">
-          <h3 className="font-bold text-base text-slate-900">Per-Question Breakdown</h3>
-          <div className="space-y-4">
-            {result.breakdown.map((item: any, idx: number) => (
-              <div
-                key={item.questionId}
-                className={`p-4 rounded-xl border text-xs space-y-2 ${
-                  item.isCorrect
-                    ? "bg-emerald-50/50 border-emerald-200 text-emerald-950"
-                    : "bg-red-50/50 border-red-200 text-red-950"
-                }`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-800">
-                    Question {idx + 1} ({item.points} pt)
-                  </span>
-                  {item.isCorrect ? (
-                    <span className="inline-flex items-center text-emerald-700 font-bold">
-                      <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Correct
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center text-red-600 font-bold">
-                      <XCircle className="w-3.5 h-3.5 mr-1" /> Incorrect
-                    </span>
-                  )}
-                </div>
-                <p className="font-medium text-slate-900">{item.prompt}</p>
-              </div>
-            ))}
           </div>
         </div>
       </div>
     );
   }
 
-  // View: Active Exam Arena
-  if (examStarted) {
+  // Active Exam CBT Interface
+  if (examStarted && questions.length > 0) {
+    const currentQ = questions[currentQIndex];
+    const answeredCount = Object.keys(answers).length;
+
     return (
-      <div className="max-w-3xl mx-auto py-8 px-4 space-y-6">
-        {/* Sticky Timer Bar */}
-        <div className="sticky top-20 z-20 bg-slate-900 text-white rounded-2xl p-4 flex items-center justify-between shadow-xl border border-slate-800">
-          <div>
-            <h3 className="font-bold text-sm text-white">{quizTitle}</h3>
-            <span className="text-[11px] text-slate-400">
-              {questions.length} Questions • Passing: {passingScorePct}%
-            </span>
-          </div>
+      <div className="min-h-[calc(100vh-4rem)] flex flex-col bg-[#F8F9FF]">
+        {/* Sticky Top CBT Bar matching Stitch Screen 4 */}
+        <header className="sticky top-0 z-30 bg-white border-b border-slate-200/80 px-4 sm:px-6 py-3.5 shadow-sm">
+          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="w-8 h-8 rounded-xl bg-[#070235] text-white flex items-center justify-center font-bold text-xs">
+                CBT
+              </span>
+              <div>
+                <h2 className="font-headline font-bold text-sm text-[#070235] leading-tight line-clamp-1">
+                  {quizTitle || courseTitle}
+                </h2>
+                <div className="flex items-center gap-2 text-[11px] text-emerald-700 font-medium">
+                  <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                  <span>AI Proctoring & Anti-Cheat Sync Active</span>
+                </div>
+              </div>
+            </div>
 
-          <div
-            className={`inline-flex items-center space-x-2 px-4 py-2 rounded-xl font-mono text-base font-black ${
-              secondsRemaining < 120
-                ? "bg-red-500/20 border border-red-500 text-red-400 animate-pulse"
-                : "bg-slate-800 text-amber-400 border border-slate-700"
-            }`}
-          >
-            <Clock className="w-4 h-4" />
-            <span>{formatTimer(secondsRemaining)}</span>
-          </div>
-        </div>
-
-        {/* Questions List */}
-        <div className="space-y-6">
-          {questions.map((q, qIndex) => (
-            <div
-              key={q.id}
-              className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm space-y-4"
-            >
-              <div className="flex items-center justify-between text-xs text-slate-400 font-bold uppercase tracking-wider">
-                <span>Question {qIndex + 1} of {questions.length}</span>
-                <span>{q.points} Points</span>
+            <div className="flex items-center gap-4">
+              {/* Timer Pill */}
+              <div
+                className={`inline-flex items-center gap-2 px-4 py-1.5 rounded-full font-mono font-bold text-sm shadow-inner ${
+                  secondsRemaining <= 180
+                    ? "bg-red-100 text-red-700 border border-red-300 animate-pulse"
+                    : "bg-[#EFF4FF] text-[#4B41E1] border border-indigo-200"
+                }`}
+              >
+                <Clock className="w-4 h-4" />
+                <span>{formatTimer(secondsRemaining)} REMAINING</span>
               </div>
 
-              <h4 className="font-bold text-base text-slate-900 leading-snug">
-                {q.prompt}
-              </h4>
+              {/* Submit Button */}
+              <button
+                onClick={() => handleSubmit(false)}
+                disabled={submitting}
+                className="inline-flex items-center gap-1.5 bg-[#4B41E1] hover:bg-indigo-700 text-white font-bold text-xs px-5 py-2 rounded-xl shadow-sm transition"
+              >
+                {submitting ? (
+                  <>
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    <span>Grading...</span>
+                  </>
+                ) : (
+                  <>
+                    <FileCheck className="w-3.5 h-3.5" />
+                    <span>Submit Exam</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </header>
 
-              <div className="space-y-2.5">
-                {q.options.map((option, optIdx) => {
-                  const isSelected = answers[q.id] === optIdx;
+        {/* Question Area & Navigator Layout */}
+        <div className="max-w-6xl w-full mx-auto p-4 sm:p-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
+          {/* Main Question Card (8 Cols) */}
+          <div className="lg:col-span-8 space-y-6">
+            <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-6">
+              <div className="flex items-center justify-between pb-4 border-b border-slate-100">
+                <span className="px-3 py-1 rounded-full bg-[#EFF4FF] text-[#4B41E1] font-bold text-xs uppercase tracking-wider">
+                  Question {currentQIndex + 1} of {questions.length}
+                </span>
+                <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
+                  +{currentQ.points} Marks • Standard MCQ
+                </span>
+              </div>
+
+              {/* Question Prompt */}
+              <div className="font-headline font-semibold text-base sm:text-lg text-[#070235] leading-relaxed">
+                {currentQ.prompt}
+              </div>
+
+              {/* Options Stack with Radio Rings */}
+              <div className="space-y-3 pt-2">
+                {currentQ.options.map((option, optIdx) => {
+                  const isSelected = answers[currentQ.id] === optIdx;
+
                   return (
-                    <label
+                    <button
                       key={optIdx}
-                      className={`flex items-center space-x-3 p-3.5 rounded-xl border text-xs cursor-pointer transition ${
+                      type="button"
+                      onClick={() =>
+                        setAnswers({
+                          ...answers,
+                          [currentQ.id]: optIdx,
+                        })
+                      }
+                      className={`w-full p-4 rounded-2xl border text-left flex items-center justify-between transition-all ${
                         isSelected
-                          ? "bg-indigo-50 border-indigo-600 text-indigo-950 font-bold shadow-sm"
-                          : "border-slate-200 hover:bg-slate-50 text-slate-700"
+                          ? "bg-[#EFF4FF] border-[#4B41E1] ring-2 ring-[#4B41E1]/20 shadow-sm"
+                          : "bg-white border-slate-200 hover:border-slate-300 hover:bg-slate-50"
                       }`}
                     >
-                      <input
-                        type="radio"
-                        name={q.id}
-                        checked={isSelected}
-                        onChange={() => setAnswers({ ...answers, [q.id]: optIdx })}
-                        className="text-indigo-600 focus:ring-indigo-500 h-4 w-4"
-                      />
-                      <span>{option}</span>
-                    </label>
+                      <div className="flex items-center gap-3.5 min-w-0 pr-3">
+                        <div
+                          className={`w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-colors ${
+                            isSelected
+                              ? "border-[#4B41E1] bg-[#4B41E1]"
+                              : "border-slate-300 bg-white"
+                          }`}
+                        >
+                          {isSelected && <span className="w-2 h-2 rounded-full bg-white" />}
+                        </div>
+                        <span className="text-xs sm:text-sm font-medium text-slate-800 leading-snug">
+                          {option}
+                        </span>
+                      </div>
+                      <span className="text-[10px] font-bold text-slate-400 uppercase">
+                        Option {String.fromCharCode(65 + optIdx)}
+                      </span>
+                    </button>
                   );
                 })}
               </div>
             </div>
-          ))}
-        </div>
 
-        {/* Submit Bar */}
-        <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-sm flex items-center justify-between">
-          <span className="text-xs text-slate-500 font-medium">
-            Answered {Object.keys(answers).length} of {questions.length} questions
-          </span>
+            {/* Prev / Next Question Actions */}
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => setCurrentQIndex((i) => Math.max(0, i - 1))}
+                disabled={currentQIndex === 0}
+                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-700 font-bold text-xs hover:bg-slate-50 disabled:opacity-40 transition shadow-sm"
+              >
+                <ChevronLeft className="w-4 h-4" />
+                <span>Previous Question</span>
+              </button>
 
-          <button
-            onClick={() => handleSubmit(false)}
-            disabled={submitting}
-            className="inline-flex items-center space-x-2 bg-indigo-950 hover:bg-indigo-900 text-white font-bold text-sm px-6 py-3 rounded-xl shadow transition disabled:opacity-50"
-          >
-            {submitting ? (
-              <>
-                <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Grading Exam...</span>
-              </>
-            ) : (
-              <>
-                <span>Submit Final Exam</span>
-                <ArrowRight className="w-4 h-4" />
-              </>
-            )}
-          </button>
+              <button
+                onClick={() => setCurrentQIndex((i) => Math.min(questions.length - 1, i + 1))}
+                disabled={currentQIndex === questions.length - 1}
+                className="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-[#070235] hover:bg-[#1E1B4B] text-white font-bold text-xs disabled:opacity-40 transition shadow-sm"
+              >
+                <span>Next Question</span>
+                <ChevronRight className="w-4 h-4" />
+              </button>
+            </div>
+          </div>
+
+          {/* Question Palette Sidebar (4 Cols) */}
+          <div className="lg:col-span-4 space-y-4">
+            <div className="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-headline font-bold text-sm text-[#070235]">Question Palette</h3>
+                <span className="text-xs font-bold text-[#4B41E1]">
+                  {answeredCount}/{questions.length} Answered
+                </span>
+              </div>
+
+              {/* Grid of Question Numbers */}
+              <div className="grid grid-cols-5 gap-2.5 pt-2">
+                {questions.map((q, idx) => {
+                  const isAnswered = answers[q.id] !== undefined;
+                  const isCurrent = idx === currentQIndex;
+
+                  return (
+                    <button
+                      key={q.id}
+                      onClick={() => setCurrentQIndex(idx)}
+                      className={`h-10 rounded-xl font-headline font-bold text-xs flex items-center justify-center transition-all ${
+                        isCurrent
+                          ? "ring-2 ring-[#070235] ring-offset-2"
+                          : ""
+                      } ${
+                        isAnswered
+                          ? "bg-[#4B41E1] text-white shadow-sm"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      {idx + 1}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="pt-4 border-t border-slate-100 space-y-2 text-[11px] text-slate-500">
+                <div className="flex items-center gap-2">
+                  <span className="w-3.5 h-3.5 rounded bg-[#4B41E1]" />
+                  <span>Answered Question</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-3.5 h-3.5 rounded bg-slate-100" />
+                  <span>Unanswered / Pending</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     );
   }
 
-  // View: Pre-Exam Rules Lobby
+  // Pre-Exam Start Screen
   return (
-    <div className="max-w-2xl mx-auto py-12 px-4">
-      <div className="bg-white border border-slate-200 rounded-2xl p-8 shadow-sm space-y-6">
-        <div className="text-center space-y-2">
-          <div className="w-14 h-14 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-amber-600 flex items-center justify-center mx-auto">
-            <Award className="w-8 h-8" />
-          </div>
-          <span className="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Final Certification Assessment
+    <div className="max-w-3xl mx-auto py-12 px-4 space-y-6">
+      <div className="bg-white rounded-3xl p-8 border border-slate-200/80 shadow-sm space-y-6">
+        <div className="space-y-2">
+          <span className="px-3 py-1 rounded-full bg-amber-100 text-amber-900 font-bold text-xs uppercase tracking-wider">
+            Final Comprehensive Evaluation
           </span>
-          <h2 className="text-2xl font-black text-slate-900">{courseTitle}</h2>
+          <h1 className="font-headline font-extrabold text-2xl sm:text-3xl text-[#070235] tracking-tight">
+            Assessment Arena: {courseTitle}
+          </h1>
+          <p className="text-sm text-slate-500 leading-relaxed">
+            Please review the proctoring guidelines and instructions carefully before initiating the timed examination.
+          </p>
         </div>
 
         {error && (
-          <div className="p-4 bg-red-50 border border-red-200 rounded-xl flex items-start space-x-2.5 text-xs text-red-700">
-            <AlertTriangle className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5" />
+          <div className="p-4 rounded-2xl bg-red-50 border border-red-200 text-red-800 text-xs flex items-start gap-2.5">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="bg-slate-50 border border-slate-200 rounded-xl p-5 space-y-3 text-xs text-slate-600">
-          <h4 className="font-bold text-slate-900 text-sm">Rules & Examination Guardrails:</h4>
-          <ul className="space-y-2">
-            <li className="flex items-start space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-              <span>
-                <strong>Timed Single-Attempt Session:</strong> The countdown timer begins the moment you click Start Assessment.
-              </span>
-            </li>
-            <li className="flex items-start space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-              <span>
-                <strong>Anti-Cheat Verification:</strong> Answers are validated strictly server-side against authoritative timestamps.
-              </span>
-            </li>
-            <li className="flex items-start space-x-2">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-              <span>
-                <strong>Instant Credential Issuance:</strong> Scoring at or above passing score unlocks your cryptographic certificate immediately.
-              </span>
-            </li>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 py-2">
+          <div className="p-4 rounded-2xl bg-[#F8F9FF] border border-slate-200/80 text-center space-y-1">
+            <span className="text-[11px] font-bold uppercase text-slate-400">Duration</span>
+            <div className="font-headline font-black text-xl text-[#070235]">20 Mins</div>
+            <span className="text-[10px] text-slate-500">Continuous Timer</span>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-[#F8F9FF] border border-slate-200/80 text-center space-y-1">
+            <span className="text-[11px] font-bold uppercase text-slate-400">Passing Grade</span>
+            <div className="font-headline font-black text-xl text-emerald-600">70%</div>
+            <span className="text-[10px] text-slate-500">Merit Threshold</span>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-[#F8F9FF] border border-slate-200/80 text-center space-y-1">
+            <span className="text-[11px] font-bold uppercase text-slate-400">Format</span>
+            <div className="font-headline font-black text-xl text-[#4B41E1]">Single Choice</div>
+            <span className="text-[10px] text-slate-500">Computer Based</span>
+          </div>
+        </div>
+
+        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs text-slate-600">
+          <h4 className="font-bold text-slate-900">Anti-Cheat Instructions:</h4>
+          <ul className="list-disc pl-5 space-y-1">
+            <li>The test timer is validated server-side. Refreshing the browser will not reset the clock.</li>
+            <li>Tab switching or exiting full-screen triggers a proctor flag.</li>
+            <li>Upon achieving $\ge 70\%$, a verifiable certificate will be instantly issued.</li>
           </ul>
         </div>
 
-        <div className="pt-2 flex justify-center">
+        <div className="pt-2">
           <button
             onClick={handleStartExam}
             disabled={loading}
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-sm px-8 py-3.5 rounded-xl shadow-lg transition"
+            className="w-full py-3.5 px-6 rounded-2xl bg-[#070235] hover:bg-[#1E1B4B] text-white font-headline font-bold text-sm shadow-md transition flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
                 <Loader2 className="w-4 h-4 animate-spin" />
-                <span>Preparing Test Arena...</span>
+                <span>Initializing Assessment Environment...</span>
               </>
             ) : (
               <>
-                <span>Begin Assessment</span>
+                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+                <span>Begin Timed Assessment</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}

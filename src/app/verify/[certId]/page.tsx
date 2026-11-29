@@ -14,94 +14,113 @@ export default async function VerifyCertificatePage({
   const verifiedData = await verifyCertificate(params.certId);
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-xl mx-auto w-full">
+    <div className="min-h-screen bg-[#070235] text-white flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-xl mx-auto w-full space-y-6">
         {/* Top Brand Link */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center space-x-2 text-2xl font-black text-white">
-            <span className="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black">SL</span>
-            <span>Siksha<span className="text-amber-400">Live</span></span>
+        <div className="text-center space-y-2">
+          <Link href="/" className="inline-flex items-center gap-2.5 text-2xl font-headline font-black text-white">
+            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E1B4B] to-[#4F46E5] text-white flex items-center justify-center font-bold text-base shadow-sm">
+              SL
+            </span>
+            <span>
+              Siksha<span className="text-[#4B41E1]">Live</span>
+            </span>
           </Link>
-          <p className="text-xs text-slate-400 mt-1 uppercase tracking-widest">
-            Cryptographic Credential Verification Service
+          <p className="text-xs text-slate-400 uppercase tracking-widest font-semibold">
+            Cryptographic Credential Verification Registry
           </p>
         </div>
 
         {verifiedData ? (
-          <div className="bg-slate-800/90 border-2 border-emerald-500/50 rounded-2xl p-8 shadow-2xl space-y-6">
-            <div className="flex items-center space-x-3 pb-6 border-b border-slate-700">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center">
+          <div className="bg-[#0B1528] border-2 border-emerald-500/50 rounded-3xl p-8 shadow-2xl space-y-6">
+            <div className="flex items-center gap-3.5 pb-6 border-b border-slate-700/80">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-7 h-7" />
               </div>
               <div>
-                <span className="inline-flex items-center space-x-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>AUTHENTIC & VERIFIED</span>
+                  <span>AUTHENTIC &amp; DIGITALLY SIGNED</span>
                 </span>
-                <h3 className="font-bold text-base text-white mt-1">
+                <h3 className="font-headline font-bold text-lg text-white mt-1">
                   Official SikshaLive Credential
                 </h3>
               </div>
             </div>
 
             <div className="space-y-4 text-xs">
-              <div className="bg-slate-900/80 p-4 rounded-xl border border-slate-700/80 space-y-1">
-                <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Student / Recipient</span>
-                <span className="text-lg font-bold text-white block">{verifiedData.recipientName}</span>
+              <div className="bg-[#070D1A] p-4 rounded-2xl border border-slate-800 space-y-1">
+                <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold">
+                  Recipient
+                </span>
+                <span className="text-lg font-headline font-bold text-white block">
+                  {verifiedData.recipientName}
+                </span>
               </div>
 
-              <div className="bg-slate-900/80 p-4 rounded-xl border border-slate-700/80 space-y-1">
-                <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Completed Course</span>
-                <span className="text-base font-bold text-white block">{verifiedData.courseTitle}</span>
-                <span className="inline-block text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 mt-1">
-                  Batch: {verifiedData.batchTag}
+              <div className="bg-[#070D1A] p-4 rounded-2xl border border-slate-800 space-y-1">
+                <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold">
+                  Completed Program
+                </span>
+                <span className="text-base font-headline font-bold text-white block">
+                  {verifiedData.courseTitle}
+                </span>
+                <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 mt-1">
+                  Cohort: {verifiedData.batchTag}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="bg-slate-900/80 p-3.5 rounded-xl border border-slate-700/80 space-y-1">
-                  <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Final Score</span>
-                  <span className="text-base font-black text-amber-400">{verifiedData.scorePct}%</span>
+                <div className="bg-[#070D1A] p-4 rounded-2xl border border-slate-800 space-y-1">
+                  <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold">
+                    Exam Score
+                  </span>
+                  <span className="text-xl font-headline font-extrabold text-amber-400">
+                    {verifiedData.scorePct}%
+                  </span>
                 </div>
 
-                <div className="bg-slate-900/80 p-3.5 rounded-xl border border-slate-700/80 space-y-1">
-                  <span className="text-[10px] text-slate-400 uppercase tracking-wider block">Issued On</span>
+                <div className="bg-[#070D1A] p-4 rounded-2xl border border-slate-800 space-y-1">
+                  <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold">
+                    Issued Date
+                  </span>
                   <span className="text-xs font-bold text-slate-200">
                     {new Date(verifiedData.issuedAt).toLocaleDateString()}
                   </span>
                 </div>
               </div>
 
-              <div className="pt-2 text-center text-slate-400 font-mono text-[11px]">
-                ID: {verifiedData.certificateCode}
+              <div className="pt-2 text-center text-slate-400 font-mono text-xs">
+                Validation Hash: <strong>{verifiedData.certificateCode}</strong>
               </div>
             </div>
 
             <div className="pt-2 text-center">
               <Link
                 href="/courses"
-                className="inline-flex items-center space-x-1.5 text-xs font-bold text-amber-400 hover:text-amber-300"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300"
               >
-                <span>Explore SikshaLive Curriculum</span>
+                <span>Explore SikshaLive Course Catalog</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>
         ) : (
-          <div className="bg-slate-800/90 border-2 border-red-500/50 rounded-2xl p-8 shadow-2xl text-center space-y-4">
+          <div className="bg-[#0B1528] border-2 border-red-500/50 rounded-3xl p-8 shadow-2xl text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-red-500/20 text-red-400 flex items-center justify-center mx-auto">
               <ShieldAlert className="w-7 h-7" />
             </div>
-            <h3 className="font-bold text-xl text-white">Unverified or Invalid Credential</h3>
+            <h3 className="font-headline font-bold text-xl text-white">Unverified or Invalid Credential</h3>
             <p className="text-xs text-slate-300 max-w-sm mx-auto">
               No authentic credential found with certificate code &quot;{params.certId}&quot;. Please verify the URL or ID code.
             </p>
             <div className="pt-2">
               <Link
-                href="/"
-                className="inline-flex items-center space-x-2 bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition"
+                href="/courses"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:underline"
               >
-                <span>Return to Home</span>
+                <span>Browse Valid Batches</span>
+                <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
           </div>

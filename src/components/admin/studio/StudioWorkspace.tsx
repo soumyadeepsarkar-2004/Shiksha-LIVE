@@ -1,6 +1,6 @@
 /**
  * @module src/components/admin/studio/StudioWorkspace.tsx
- * @description Tabbed authoring workspace for Course Studio.
+ * @description 4-Tab authoring workspace for Course Studio matching Stitch Screen 2.
  */
 "use client";
 
@@ -26,7 +26,7 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
   };
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div className="flex-1 flex flex-col bg-[#F8F9FF]">
       {/* Top Persistent Header Bar */}
       <StudioHeaderBar
         courseId={course.id}
@@ -37,13 +37,13 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
       />
 
       {/* 4-Tab Navigation Bar */}
-      <div className="bg-white border-b border-slate-200 px-6">
-        <div className="max-w-7xl mx-auto flex space-x-1">
+      <div className="bg-white border-b border-slate-200/80 px-6">
+        <div className="max-w-7xl mx-auto flex space-x-2 pt-2">
           <button
             onClick={() => setActiveTab("curriculum")}
-            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-bold border-b-2 transition ${
+            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-headline font-bold border-b-2 transition ${
               activeTab === "curriculum"
-                ? "border-indigo-600 text-indigo-950"
+                ? "border-[#4B41E1] text-[#4B41E1]"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -53,9 +53,9 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
 
           <button
             onClick={() => setActiveTab("teams")}
-            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-bold border-b-2 transition ${
+            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-headline font-bold border-b-2 transition ${
               activeTab === "teams"
-                ? "border-indigo-600 text-indigo-950"
+                ? "border-[#4B41E1] text-[#4B41E1]"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -65,9 +65,9 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
 
           <button
             onClick={() => setActiveTab("quiz")}
-            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-bold border-b-2 transition ${
+            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-headline font-bold border-b-2 transition ${
               activeTab === "quiz"
-                ? "border-indigo-600 text-indigo-950"
+                ? "border-[#4B41E1] text-[#4B41E1]"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
@@ -77,14 +77,14 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
 
           <button
             onClick={() => setActiveTab("settings")}
-            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-bold border-b-2 transition ${
+            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-headline font-bold border-b-2 transition ${
               activeTab === "settings"
-                ? "border-indigo-600 text-indigo-950"
+                ? "border-[#4B41E1] text-[#4B41E1]"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
             <Settings className="w-4 h-4" />
-            <span>Settings & Metadata</span>
+            <span>Settings &amp; Metadata</span>
           </button>
         </div>
       </div>
@@ -114,7 +114,11 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
           />
         )}
 
-        {activeTab === "settings" && <CourseSettingsTab course={course} />}
+        {activeTab === "settings" && (
+          <CourseSettingsTab
+            course={course}
+          />
+        )}
       </div>
     </div>
   );

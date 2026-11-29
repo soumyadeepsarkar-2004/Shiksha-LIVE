@@ -1,37 +1,53 @@
 /**
  * @module src/app/page.tsx
- * @description Public landing page & featured live batches showcase.
+ * @description Public landing page & featured live batches showcase matching Stitch Design Tokens.
  */
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import { getCatalogCourses } from "@/services/course.service";
-import { Video, Users, Award, BookOpen, ShieldCheck, ArrowRight, Sparkles, CheckCircle2 } from "lucide-react";
+import {
+  Video,
+  Users,
+  Award,
+  BookOpen,
+  ShieldCheck,
+  ArrowRight,
+  Sparkles,
+  CheckCircle2,
+  Flame,
+  Radio,
+  FileText,
+} from "lucide-react";
 
 export default async function HomePage() {
   const session = await getCurrentSession();
   const courses = await getCatalogCourses(session?.sub);
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div className="flex-1 flex flex-col bg-[#F8F9FF]">
       {/* Top Header */}
-      <header className="sticky top-0 z-40 bg-[#1E1B4B] border-b border-indigo-900 text-white shadow-md">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-indigo-600 flex items-center justify-center font-black text-xl text-white shadow-inner">
+          <Link href="/" className="flex items-center space-x-3 group">
+            <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E1B4B] to-[#4F46E5] text-white flex items-center justify-center font-headline font-bold text-base shadow-sm group-hover:scale-105 transition-transform">
               SL
             </div>
-            <div>
-              <span className="font-extrabold text-xl tracking-tight text-white">Siksha<span className="text-amber-400">Live</span></span>
-              <span className="hidden sm:inline-block ml-2 text-xs font-semibold px-2 py-0.5 rounded bg-indigo-900/80 text-amber-300 border border-indigo-700">Batch Engine</span>
+            <div className="flex flex-col text-left">
+              <span className="font-headline font-extrabold text-lg text-[#070235] tracking-tight leading-tight">
+                Siksha<span className="text-[#4B41E1]">Live</span>
+              </span>
+              <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider leading-none">
+                Dual-Mode Learning
+              </span>
             </div>
-          </div>
+          </Link>
 
-          <nav className="flex items-center space-x-4">
+          <nav className="flex items-center space-x-3 sm:space-x-4">
             <Link
               href="/courses"
-              className="text-sm font-medium text-slate-200 hover:text-white transition px-3 py-1.5 rounded-lg hover:bg-white/10"
+              className="text-xs font-semibold text-slate-600 hover:text-slate-900 px-3 py-2 rounded-xl hover:bg-slate-100 transition"
             >
-              Courses & Batches
+              Batches &amp; Catalog
             </Link>
 
             {session ? (
@@ -39,14 +55,14 @@ export default async function HomePage() {
                 {session.role === "ADMIN" ? (
                   <Link
                     href="/admin"
-                    className="inline-flex items-center text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2 rounded-lg shadow-sm transition"
+                    className="inline-flex items-center text-xs font-bold bg-[#070235] hover:bg-[#1E1B4B] text-white px-4 py-2 rounded-xl shadow-sm transition"
                   >
                     Admin Studio
                   </Link>
                 ) : (
                   <Link
                     href="/dashboard"
-                    className="inline-flex items-center text-sm font-bold bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded-lg shadow-sm transition"
+                    className="inline-flex items-center text-xs font-bold bg-[#4B41E1] hover:bg-indigo-700 text-white px-4 py-2 rounded-xl shadow-sm transition"
                   >
                     My Learning
                   </Link>
@@ -56,13 +72,13 @@ export default async function HomePage() {
               <div className="flex items-center space-x-2">
                 <Link
                   href="/login"
-                  className="text-sm font-semibold text-slate-100 hover:text-white px-3 py-2 rounded-lg hover:bg-white/10 transition"
+                  className="text-xs font-semibold text-slate-700 hover:text-slate-900 px-3 py-2 rounded-xl hover:bg-slate-100 transition"
                 >
                   Sign In
                 </Link>
                 <Link
                   href="/register"
-                  className="inline-flex items-center text-sm font-bold bg-amber-500 hover:bg-amber-400 text-slate-950 px-4 py-2 rounded-lg shadow transition"
+                  className="inline-flex items-center text-xs font-bold bg-[#4B41E1] hover:bg-indigo-700 text-white px-4 py-2 rounded-xl shadow-sm transition"
                 >
                   Get Started
                 </Link>
@@ -73,171 +89,140 @@ export default async function HomePage() {
       </header>
 
       {/* Hero Section */}
-      <section className="relative bg-gradient-to-b from-[#1E1B4B] via-[#241F5E] to-slate-900 text-white pt-16 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
+      <section className="relative bg-gradient-to-b from-[#070235] via-[#1E1B4B] to-indigo-950 text-white pt-16 pb-20 px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div className="absolute inset-0 opacity-10 bg-[radial-gradient(#F59E0B_1px,transparent_1px)] [background-size:16px_16px] pointer-events-none" />
-        <div className="max-w-5xl mx-auto text-center relative z-10">
-          <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-semibold mb-6">
+        <div className="max-w-5xl mx-auto text-center relative z-10 space-y-6">
+          <div className="inline-flex items-center space-x-2 px-3 py-1.5 rounded-full bg-amber-400/10 border border-amber-400/30 text-amber-300 text-xs font-bold">
             <Sparkles className="w-4 h-4 text-amber-400" />
-            <span>Dual-Mode Hybrid EdTech Delivery Architecture</span>
+            <span>Dual-Mode Hybrid EdTech Architecture</span>
           </div>
 
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-tight">
+          <h1 className="font-headline font-black text-4xl sm:text-5xl lg:text-6xl tracking-tight leading-tight">
             Coursera Structured Progression <br className="hidden sm:inline" />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-400 via-orange-300 to-amber-200">
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-orange-300 to-amber-200">
               Meets Physics Wallah Live Energy
             </span>
           </h1>
 
-          <p className="mt-6 text-lg sm:text-xl text-slate-300 max-w-3xl mx-auto font-normal leading-relaxed">
-            Engineered for high-density batch coaching with seamless <strong>Microsoft Teams</strong> live sessions, structured module unlocking, anti-cheat assessments, and cryptographically verified completion certificates.
+          <p className="text-base sm:text-lg text-slate-300 max-w-3xl mx-auto font-normal leading-relaxed">
+            Engineered for high-density batch coaching with seamless <strong>Microsoft Teams</strong> live sessions, structured module unlocking, anti-cheat timed assessments, and cryptographically verified completion certificates.
           </p>
 
-          <div className="mt-10 flex flex-wrap justify-center gap-4">
+          <div className="pt-4 flex flex-wrap justify-center gap-4">
             <Link
               href="/courses"
-              className="inline-flex items-center space-x-2 bg-amber-500 hover:bg-amber-400 text-slate-950 px-6 py-3.5 rounded-xl font-bold text-base shadow-lg hover:shadow-amber-500/25 transition transform hover:-translate-y-0.5"
+              className="inline-flex items-center space-x-2 bg-amber-400 hover:bg-amber-300 text-slate-950 px-6 py-3.5 rounded-2xl font-headline font-bold text-sm shadow-lg transition transform hover:-translate-y-0.5"
             >
               <span>Explore Batches</span>
-              <ArrowRight className="w-5 h-5" />
+              <ArrowRight className="w-4 h-4" />
             </Link>
+
             <Link
-              href="/login"
-              className="inline-flex items-center space-x-2 bg-white/10 hover:bg-white/15 text-white border border-white/20 px-6 py-3.5 rounded-xl font-semibold text-base transition"
+              href="/dashboard"
+              className="inline-flex items-center space-x-2 bg-white/10 hover:bg-white/15 text-white px-6 py-3.5 rounded-2xl font-headline font-bold text-sm border border-white/20 transition"
             >
-              <span>Demo Login Portal</span>
+              <span>Student Dashboard</span>
             </Link>
-          </div>
-
-          {/* Quick Pillar Badges */}
-          <div className="mt-14 grid grid-cols-1 sm:grid-cols-3 gap-4 text-left">
-            <div className="bg-white/5 border border-white/10 rounded-xl p-4 backdrop-blur-sm">
-              <div className="w-9 h-9 rounded-lg bg-indigo-600/30 border border-indigo-400/30 flex items-center justify-center mb-3 text-indigo-300">
-                <Users className="w-5 h-5 text-indigo-400" />
-              </div>
-              <h3 className="font-bold text-white text-sm">Teams Live Batches</h3>
-              <p className="text-xs text-slate-300 mt-1">Zero video bloat: direct scheduled Microsoft Teams links with automated attendance & formula notes.</p>
-            </div>
-
-            <div className="bg-white/5 border border-white/10 rounded-xl p-4 backdrop-blur-sm">
-              <div className="w-9 h-9 rounded-lg bg-teal-600/30 border border-teal-400/30 flex items-center justify-center mb-3 text-teal-300">
-                <Video className="w-5 h-5 text-teal-400" />
-              </div>
-              <h3 className="font-bold text-white text-sm">Recorded + Live Hybrid</h3>
-              <p className="text-xs text-slate-300 mt-1">Structured video modules paired with weekly live doubt clearance check-ins.</p>
-            </div>
-
-            <div className="bg-white/5 border border-white/10 rounded-xl p-4 backdrop-blur-sm">
-              <div className="w-9 h-9 rounded-lg bg-amber-600/30 border border-amber-400/30 flex items-center justify-center mb-3 text-amber-300">
-                <Award className="w-5 h-5 text-amber-400" />
-              </div>
-              <h3 className="font-bold text-white text-sm">Verifiable Certificates</h3>
-              <p className="text-xs text-slate-300 mt-1">Anti-cheat timed examinations and cryptographically unforgeable credentials with public lookup.</p>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Featured Courses Grid */}
-      <section className="py-16 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto flex-1 w-full">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-4 border-b border-slate-200">
-          <div>
-            <h2 className="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Active Batches & Courses</h2>
-            <p className="text-sm text-slate-500 mt-1">Browse scheduled live coaching batches and hybrid curriculum offerings</p>
+      {/* Featured Architecture Pillars */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-10 relative z-20">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-indigo-50 text-[#4B41E1] flex items-center justify-center">
+              <Radio className="w-6 h-6" />
+            </div>
+            <h3 className="font-headline font-bold text-base text-[#070235]">Microsoft Teams Live</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Zero-latency interactive live classroom broadcasting directly inside verified cohort channels with automated session recording.
+            </p>
           </div>
+
+          <div className="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center">
+              <BookOpen className="w-6 h-6" />
+            </div>
+            <h3 className="font-headline font-bold text-base text-[#070235]">Coursera-Style Syllabus</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Strict prerequisite sequence enforcement, downloadable handwritten lecture notes, and seamless progress tracking.
+            </p>
+          </div>
+
+          <div className="bg-white rounded-3xl p-6 shadow-md border border-slate-200/80 space-y-3">
+            <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <Award className="w-6 h-6" />
+            </div>
+            <h3 className="font-headline font-bold text-base text-[#070235]">Proctored Certification</h3>
+            <p className="text-xs text-slate-600 leading-relaxed">
+              Anti-cheat timed final evaluation engine with tamper-proof public QR verification codes for academic and university validation.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Featured Courses Showcase */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-8">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="font-headline font-extrabold text-2xl text-[#070235]">
+              Featured Live Cohorts &amp; Masterclasses
+            </h2>
+            <p className="text-xs text-slate-500 mt-1">
+              Top rated batches currently broadcasting live on Microsoft Teams.
+            </p>
+          </div>
+
           <Link
             href="/courses"
-            className="mt-3 sm:mt-0 inline-flex items-center text-sm font-bold text-indigo-600 hover:text-indigo-800"
+            className="text-xs font-bold text-[#4B41E1] hover:underline flex items-center gap-1"
           >
             <span>View All Batches</span>
-            <ArrowRight className="w-4 h-4 ml-1" />
+            <ArrowRight className="w-3.5 h-3.5" />
           </Link>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {courses.map((course) => (
+          {courses.slice(0, 3).map((course) => (
             <div
               key={course.id}
-              className="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col"
+              className="bg-white rounded-3xl border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between"
             >
-              {/* Card Header & Thumbnail */}
-              <div className="h-40 bg-gradient-to-br from-indigo-950 to-slate-900 p-5 flex flex-col justify-between relative overflow-hidden">
+              <div className="h-44 bg-gradient-to-br from-[#070235] to-indigo-900 p-5 flex flex-col justify-between relative overflow-hidden">
                 <div className="flex items-center justify-between z-10">
-                  <span className="text-[11px] font-black tracking-wider uppercase px-2.5 py-1 rounded-md bg-amber-500 text-slate-950 shadow-sm">
+                  <span className="text-[11px] font-extrabold tracking-wider uppercase px-3 py-1 rounded-full bg-amber-400 text-slate-950">
                     {course.batchTag}
                   </span>
-                  {course.deliveryMode === "TEAMS_ONLY" ? (
-                    <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-md bg-indigo-600 text-white">
-                      Teams Live
-                    </span>
-                  ) : (
-                    <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-md bg-teal-700 text-white">
-                      Recorded + Live
-                    </span>
-                  )}
+                  <span className="text-[11px] font-bold px-3 py-1 rounded-full bg-white/20 text-white backdrop-blur-md">
+                    {course.deliveryMode === "TEAMS_ONLY" ? "Teams Live" : "Recorded + Live"}
+                  </span>
                 </div>
-
-                <div className="z-10">
-                  <h3 className="font-bold text-white text-lg line-clamp-2 leading-snug">
-                    {course.title}
-                  </h3>
-                </div>
-
-                <div className="absolute -right-6 -bottom-6 w-28 h-28 bg-white/5 rounded-full pointer-events-none" />
+                <h3 className="font-headline font-bold text-white text-base z-10 line-clamp-2">
+                  {course.title}
+                </h3>
               </div>
 
-              {/* Card Body */}
-              <div className="p-5 flex-1 flex flex-col justify-between">
-                <p className="text-xs text-slate-600 line-clamp-3 leading-relaxed mb-4">
+              <div className="p-6 space-y-4">
+                <p className="text-xs text-slate-600 line-clamp-2 leading-relaxed">
                   {course.description}
                 </p>
 
-                <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500 mb-4">
-                  <div className="flex items-center space-x-1.5">
-                    <BookOpen className="w-4 h-4 text-slate-400" />
-                    <span>{course.moduleCount} Modules</span>
-                  </div>
-                  <div className="flex items-center space-x-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                    <span>Pass: {course.passingScorePct}%</span>
-                  </div>
-                </div>
-
-                <div className="mt-auto">
-                  {course.isEnrolled ? (
-                    <Link
-                      href={`/learn/${course.id}`}
-                      className="w-full text-center block bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition"
-                    >
-                      Continue Learning ({course.progressPct}%)
-                    </Link>
-                  ) : (
-                    <Link
-                      href={`/courses/${course.slug}`}
-                      className="w-full text-center block bg-indigo-950 hover:bg-indigo-900 text-white font-bold py-2.5 px-4 rounded-xl text-sm transition"
-                    >
-                      View Syllabus & Enroll
-                    </Link>
-                  )}
+                <div className="pt-2 flex items-center justify-between border-t border-slate-100">
+                  <span className="text-xs text-slate-500">{course.moduleCount} Modules</span>
+                  <Link
+                    href={`/courses/${course.slug}`}
+                    className="inline-flex items-center gap-1 px-4 py-2 rounded-xl bg-[#070235] hover:bg-[#1E1B4B] text-white text-xs font-bold transition"
+                  >
+                    <span>View Batch</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
                 </div>
               </div>
             </div>
           ))}
         </div>
       </section>
-
-      {/* Footer */}
-      <footer className="bg-slate-900 border-t border-slate-800 text-slate-400 py-10 px-4 sm:px-6 lg:px-8 text-xs">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center space-x-2">
-            <span className="font-extrabold text-white">SikshaLive</span>
-            <span>— Dual-Mode Enterprise EdTech Infrastructure</span>
-          </div>
-          <div className="flex items-center space-x-4">
-            <Link href="/verify/sample" className="hover:text-white transition">Verify Certificate</Link>
-            <Link href="/login" className="hover:text-white transition">Admin Studio</Link>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }

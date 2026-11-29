@@ -57,10 +57,10 @@ function LoginForm() {
   };
 
   return (
-    <div className="bg-slate-800/90 border border-slate-700 py-8 px-6 shadow-2xl rounded-2xl sm:px-10">
+    <div className="bg-[#0B1528] border border-slate-700/80 py-8 px-6 shadow-2xl rounded-3xl sm:px-10 space-y-6">
       {error && (
-        <div className="mb-6 p-3.5 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center space-x-2.5 text-xs text-red-300">
-          <ShieldAlert className="w-4 h-4 text-red-400 flex-shrink-0" />
+        <div className="p-3.5 bg-red-500/10 border border-red-500/30 rounded-2xl flex items-center space-x-2.5 text-xs text-red-300">
+          <ShieldAlert className="w-4 h-4 text-red-400 shrink-0" />
           <span>{error}</span>
         </div>
       )}
@@ -74,7 +74,7 @@ function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="you@domain.com"
-            className="mt-1.5 block w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition"
+            className="mt-1.5 block w-full px-4 py-2.5 bg-[#070D1A] border border-slate-700 rounded-2xl text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-[#4B41E1] focus:border-transparent transition"
           />
         </div>
 
@@ -86,51 +86,55 @@ function LoginForm() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="mt-1.5 block w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition"
+            className="mt-1.5 block w-full px-4 py-2.5 bg-[#070D1A] border border-slate-700 rounded-2xl text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-[#4B41E1] focus:border-transparent transition"
           />
         </div>
 
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-2 flex justify-center items-center py-2.5 px-4 border border-transparent rounded-xl shadow text-sm font-bold text-slate-950 bg-amber-500 hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 disabled:opacity-50 transition"
+          className="w-full mt-2 flex justify-center items-center py-3 px-4 rounded-2xl shadow-md text-xs font-headline font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 disabled:opacity-50 transition"
         >
-          <LogIn className="w-4 h-4 mr-2" />
-          <span>{loading ? "Authenticating..." : "Sign In"}</span>
+          {loading ? (
+            <>
+              <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              <span>Authenticating...</span>
+            </>
+          ) : (
+            <>
+              <LogIn className="w-4 h-4 mr-2" />
+              <span>Sign In</span>
+            </>
+          )}
         </button>
       </form>
 
-      {/* Quick Demo Credentials */}
-      <div className="mt-6 pt-6 border-t border-slate-700/80">
-        <div className="flex items-center space-x-1.5 text-xs font-semibold text-slate-400 mb-3">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-          <span>One-Click Demo Profiles</span>
+      {/* 1-Click Demo Profile Switcher */}
+      <div className="pt-4 border-t border-slate-700/80">
+        <div className="flex items-center space-x-1 text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-3">
+          <Sparkles className="w-3.5 h-3.5" />
+          <span>1-Click Quick Demo Profiles</span>
         </div>
-        <div className="grid grid-cols-2 gap-2">
+
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
             onClick={() => fillDemo("student")}
-            className="flex items-center justify-center space-x-1.5 py-2 px-3 bg-slate-900 hover:bg-slate-950 border border-slate-700 rounded-xl text-xs font-medium text-slate-200 transition"
+            className="flex items-center justify-center space-x-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
           >
             <User className="w-3.5 h-3.5 text-indigo-400" />
             <span>Student Demo</span>
           </button>
+
           <button
             type="button"
             onClick={() => fillDemo("admin")}
-            className="flex items-center justify-center space-x-1.5 py-2 px-3 bg-slate-900 hover:bg-slate-950 border border-slate-700 rounded-xl text-xs font-medium text-slate-200 transition"
+            className="flex items-center justify-center space-x-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
           >
             <Shield className="w-3.5 h-3.5 text-amber-400" />
             <span>Admin Demo</span>
           </button>
         </div>
-      </div>
-
-      <div className="mt-6 text-center text-xs text-slate-400">
-        Don&apos;t have an account?{" "}
-        <Link href="/register" className="font-semibold text-amber-400 hover:underline">
-          Register as Student
-        </Link>
       </div>
     </div>
   );
@@ -138,27 +142,29 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col justify-center py-12 sm:px-6 lg:px-8 px-4">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link href="/" className="inline-flex items-center space-x-2 text-2xl font-black text-white">
-          <span className="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black">SL</span>
-          <span>Siksha<span className="text-amber-400">Live</span></span>
+    <div className="min-h-screen bg-[#070235] text-white flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
+        <Link href="/" className="inline-flex items-center space-x-2.5">
+          <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1E1B4B] to-[#4F46E5] text-white flex items-center justify-center font-headline font-bold text-base shadow-sm">
+            SL
+          </span>
+          <span className="font-headline font-black text-2xl text-white">
+            Siksha<span className="text-[#4B41E1]">Live</span>
+          </span>
         </Link>
-        <h2 className="mt-4 text-2xl font-extrabold text-white tracking-tight">
-          Sign In to Your Workspace
+        <h2 className="font-headline font-extrabold text-xl text-white tracking-tight">
+          Sign In to Your Account
         </h2>
-        <p className="mt-1 text-xs text-slate-400">
-          Enter your student account or administrative credentials
+        <p className="text-xs text-slate-400">
+          Or{" "}
+          <Link href="/register" className="font-semibold text-amber-400 hover:text-amber-300">
+            register for a new student cohort account
+          </Link>
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <Suspense fallback={
-          <div className="p-8 text-center text-slate-400 bg-slate-800 rounded-2xl flex items-center justify-center space-x-2">
-            <Loader2 className="w-5 h-5 animate-spin text-amber-400" />
-            <span>Loading login...</span>
-          </div>
-        }>
+        <Suspense fallback={<div className="text-center text-xs text-slate-400 py-10">Loading sign in...</div>}>
           <LoginForm />
         </Suspense>
       </div>

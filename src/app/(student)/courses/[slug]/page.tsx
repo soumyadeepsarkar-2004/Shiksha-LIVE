@@ -1,12 +1,12 @@
 /**
  * @module src/app/(student)/courses/[slug]/page.tsx
- * @description Course syllabus & overview landing page.
+ * @description Course syllabus & overview landing page aligned with Stitch Design System.
  */
 import { notFound } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth";
 import { getCourseBySlug } from "@/services/course.service";
 import EnrollButton from "@/components/student/EnrollButton";
-import { BookOpen, Video, Users, FileText, CheckCircle2, Clock, ShieldCheck, Calendar } from "lucide-react";
+import { BookOpen, Video, Users, FileText, CheckCircle2, Clock, ShieldCheck, Calendar, Sparkles } from "lucide-react";
 
 export default async function CourseDetailPage({
   params,
@@ -23,27 +23,29 @@ export default async function CourseDetailPage({
   const totalLessons = course.modules.reduce((sum, m) => sum + m.lessons.length, 0);
 
   return (
-    <div className="flex-1 bg-slate-50">
+    <div className="flex-1 bg-[#F8F9FF]">
       {/* Course Header Banner */}
-      <div className="bg-[#1E1B4B] text-white py-12 px-4 sm:px-6 lg:px-8 border-b border-indigo-900">
+      <div className="bg-gradient-to-r from-[#070235] via-[#1E1B4B] to-indigo-950 text-white py-12 px-4 sm:px-6 lg:px-8 border-b border-indigo-900 shadow-md">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 items-center">
           <div className="lg:col-span-2 space-y-4">
-            <div className="flex items-center space-x-2">
-              <span className="text-xs font-black tracking-wider uppercase px-2.5 py-1 rounded bg-amber-500 text-slate-950">
+            <div className="flex items-center space-x-2.5">
+              <span className="text-xs font-extrabold tracking-wider uppercase px-3 py-1 rounded-full bg-amber-400 text-slate-950 shadow-sm">
                 {course.batchTag}
               </span>
               {course.deliveryMode === "TEAMS_ONLY" ? (
-                <span className="text-xs font-semibold px-2.5 py-1 rounded bg-indigo-600 text-white">
-                  Teams Live Batch
+                <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-[#4B41E1] text-white shadow-sm">
+                  <Video className="w-3.5 h-3.5" />
+                  <span>Teams Live Batch</span>
                 </span>
               ) : (
-                <span className="text-xs font-semibold px-2.5 py-1 rounded bg-teal-700 text-white">
-                  Recorded + Live
+                <span className="inline-flex items-center gap-1 text-xs font-bold px-3 py-1 rounded-full bg-teal-600 text-white shadow-sm">
+                  <Sparkles className="w-3.5 h-3.5" />
+                  <span>Recorded + Live</span>
                 </span>
               )}
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-black tracking-tight leading-tight">
+            <h1 className="font-headline font-extrabold text-3xl sm:text-4xl tracking-tight leading-tight">
               {course.title}
             </h1>
 
@@ -54,24 +56,24 @@ export default async function CourseDetailPage({
             <div className="flex flex-wrap items-center gap-6 pt-2 text-xs text-slate-300">
               <div className="flex items-center space-x-1.5">
                 <BookOpen className="w-4 h-4 text-amber-400" />
-                <span>{course.modules.length} Modules ({totalLessons} items)</span>
+                <span>{course.modules.length} Modules ({totalLessons} Curriculum Items)</span>
               </div>
               <div className="flex items-center space-x-1.5">
                 <CheckCircle2 className="w-4 h-4 text-emerald-400" />
                 <span>Pass Score: {course.passingScorePct}%</span>
               </div>
               <div className="flex items-center space-x-1.5">
-                <ShieldCheck className="w-4 h-4 text-indigo-400" />
+                <ShieldCheck className="w-4 h-4 text-[#4B41E1]" />
                 <span>Verified Certificate of Completion</span>
               </div>
             </div>
           </div>
 
           {/* Action Card */}
-          <div className="bg-slate-900/90 border border-indigo-900/80 rounded-2xl p-6 shadow-xl space-y-4">
-            <h3 className="font-bold text-base text-white">Batch Enrollment</h3>
-            <p className="text-xs text-slate-300">
-              Free enrollment granted to all registered students. Immediate access to live schedules, notes, and certification.
+          <div className="bg-white/10 backdrop-blur-md border border-white/20 rounded-3xl p-6 shadow-2xl space-y-4 text-white">
+            <h3 className="font-headline font-bold text-base">Batch Enrollment</h3>
+            <p className="text-xs text-slate-200 leading-relaxed">
+              Open cohort access. Direct one-click enrollment into live Microsoft Teams classrooms, downloadable PDF lecture notes, and final exam certification.
             </p>
 
             <div className="pt-2">
@@ -91,44 +93,51 @@ export default async function CourseDetailPage({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-6">
             <div className="border-b border-slate-200 pb-4">
-              <h2 className="text-2xl font-black text-slate-900 tracking-tight">Curriculum & Syllabus</h2>
+              <h2 className="font-headline font-extrabold text-2xl text-[#070235] tracking-tight">
+                Curriculum & Syllabus
+              </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Explore the structured sequence of interactive live sessions, study materials, and assessments
+                Explore the structured sequence of interactive live sessions, study materials, and assessments.
               </p>
             </div>
 
             <div className="space-y-4">
-              {course.modules.map((mod, modIdx) => (
+              {course.modules.map((mod, index) => (
                 <div
                   key={mod.id}
-                  className="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm"
+                  className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4"
                 >
-                  <div className="bg-slate-50/80 px-5 py-3.5 border-b border-slate-200 flex items-center justify-between">
-                    <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
-                        Module {modIdx + 1}
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <span className="w-7 h-7 rounded-xl bg-[#EFF4FF] text-[#4B41E1] font-bold text-xs flex items-center justify-center">
+                        {index + 1}
                       </span>
-                      <h4 className="font-bold text-sm text-slate-900 mt-0.5">{mod.title}</h4>
+                      <h3 className="font-headline font-bold text-base text-[#070235]">
+                        {mod.title}
+                      </h3>
                     </div>
-                    <span className="text-xs text-slate-400 font-medium">
-                      {mod.lessons.length} {mod.lessons.length === 1 ? "item" : "items"}
+                    <span className="text-xs font-semibold text-slate-400">
+                      {mod.lessons.length} {mod.lessons.length === 1 ? "Lesson" : "Lessons"}
                     </span>
                   </div>
 
-                  <div className="divide-y divide-slate-100">
+                  <div className="space-y-2 pt-2 border-t border-slate-100">
                     {mod.lessons.map((lesson) => (
-                      <div key={lesson.id} className="px-5 py-3 flex items-center justify-between hover:bg-slate-50/50 transition">
-                        <div className="flex items-center space-x-3">
-                          {lesson.type === "VIDEO" ? (
-                            <Video className="w-4 h-4 text-teal-600" />
-                          ) : lesson.type === "TEAMS_SESSION" ? (
-                            <Users className="w-4 h-4 text-indigo-600" />
-                          ) : (
+                      <div
+                        key={lesson.id}
+                        className="flex items-center justify-between p-3 rounded-2xl bg-[#F8F9FF] text-xs font-medium text-slate-700 hover:bg-[#EFF4FF] transition"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          {lesson.type === "TEAMS_SCHEDULE" ? (
+                            <Video className="w-4 h-4 text-[#4B41E1]" />
+                          ) : lesson.type === "PDF_NOTES" ? (
                             <FileText className="w-4 h-4 text-amber-600" />
+                          ) : (
+                            <BookOpen className="w-4 h-4 text-emerald-600" />
                           )}
-                          <span className="text-xs font-medium text-slate-700">{lesson.title}</span>
+                          <span>{lesson.title}</span>
                         </div>
-                        <span className="text-[11px] font-semibold text-slate-400 uppercase">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                           {lesson.type.replace("_", " ")}
                         </span>
                       </div>
@@ -139,34 +148,30 @@ export default async function CourseDetailPage({
             </div>
           </div>
 
-          {/* Sidebar Info */}
+          {/* Right Cohort Sidebar Info */}
           <div className="space-y-6">
-            {course.teamsSchedule && (
-              <div className="bg-indigo-50 border border-indigo-200 rounded-2xl p-5">
-                <div className="flex items-center space-x-2 text-indigo-900 font-bold text-sm mb-2">
-                  <Calendar className="w-4 h-4 text-indigo-600" />
-                  <span>Microsoft Teams Schedule</span>
-                </div>
-                <h4 className="font-bold text-xs text-indigo-950">{course.teamsSchedule.sessionTitle}</h4>
-                {course.teamsSchedule.notes && (
-                  <p className="text-[11px] text-indigo-700 mt-1">{course.teamsSchedule.notes}</p>
-                )}
-                <p className="text-[10px] text-indigo-500 mt-3 italic">
-                  Live meeting links are unlocked upon enrollment.
-                </p>
-              </div>
-            )}
-
-            <div className="bg-white border border-slate-200 rounded-2xl p-5 space-y-3">
-              <h4 className="font-bold text-sm text-slate-900">Certification Requirements</h4>
-              <ul className="text-xs text-slate-600 space-y-2">
-                <li className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                  <span>Complete at least <strong>{course.requiredCompletionPct}%</strong> of all curriculum modules</span>
+            <div className="bg-white rounded-3xl border border-slate-200/80 p-6 shadow-sm space-y-4">
+              <h3 className="font-headline font-bold text-base text-[#070235]">Course Features</h3>
+              <ul className="space-y-3 text-xs text-slate-600">
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>Interactive Microsoft Teams video classroom integration</span>
                 </li>
-                <li className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
-                  <span>Score <strong>{course.passingScorePct}%</strong> or higher on the proctored Final Assessment</span>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>Downloadable high-resolution handwritten PDF lecture notes</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>Real-time doubt resolution forum with faculty and peers</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>Automated anti-cheat timed final assessment arena</span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                  <span>Cryptographically verifiable certificate with public QR code</span>
                 </li>
               </ul>
             </div>

@@ -1,13 +1,13 @@
 /**
  * @module src/app/(auth)/register/page.tsx
- * @description Student onboarding registration portal.
+ * @description Student onboarding registration portal matching Stitch Tokens.
  */
 "use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { UserPlus, ShieldAlert, CheckCircle2 } from "lucide-react";
+import { UserPlus, ShieldAlert, CheckCircle2, Loader2 } from "lucide-react";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -44,25 +44,29 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-900 flex flex-col justify-center py-12 sm:px-6 lg:px-8 px-4">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link href="/" className="inline-flex items-center space-x-2 text-2xl font-black text-white">
-          <span className="w-9 h-9 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center font-black">SL</span>
-          <span>Siksha<span className="text-amber-400">Live</span></span>
+    <div className="min-h-screen bg-[#070235] text-white flex flex-col justify-center py-12 sm:px-6 lg:px-8 px-4">
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
+        <Link href="/" className="inline-flex items-center space-x-2.5">
+          <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1E1B4B] to-[#4F46E5] text-white flex items-center justify-center font-headline font-bold text-base shadow-sm">
+            SL
+          </span>
+          <span className="font-headline font-black text-2xl text-white">
+            Siksha<span className="text-[#4B41E1]">Live</span>
+          </span>
         </Link>
-        <h2 className="mt-4 text-2xl font-extrabold text-white tracking-tight">
+        <h2 className="font-headline font-extrabold text-xl text-white tracking-tight">
           Create Student Account
         </h2>
-        <p className="mt-1 text-xs text-slate-400">
-          Enroll in live batches, access study materials, and earn credentials
+        <p className="text-xs text-slate-400">
+          Enroll in live batches, access study materials, and earn credentials.
         </p>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-slate-800/90 border border-slate-700 py-8 px-6 shadow-2xl rounded-2xl sm:px-10">
+        <div className="bg-[#0B1528] border border-slate-700/80 py-8 px-6 shadow-2xl rounded-3xl sm:px-10 space-y-6">
           {error && (
-            <div className="mb-6 p-3.5 bg-red-500/10 border border-red-500/30 rounded-xl flex items-center space-x-2.5 text-xs text-red-300">
-              <ShieldAlert className="w-4 h-4 text-red-400 flex-shrink-0" />
+            <div className="p-3.5 bg-red-500/10 border border-red-500/30 rounded-2xl flex items-center space-x-2.5 text-xs text-red-300">
+              <ShieldAlert className="w-4 h-4 text-red-400 shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -77,8 +81,8 @@ export default function RegisterPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Arjun Sharma"
-                className="mt-1.5 block w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition"
+                placeholder="e.g. Aarav Sharma"
+                className="mt-1.5 block w-full px-4 py-2.5 bg-[#070D1A] border border-slate-700 rounded-2xl text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-[#4B41E1] focus:border-transparent transition"
               />
             </div>
 
@@ -90,7 +94,7 @@ export default function RegisterPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@domain.com"
-                className="mt-1.5 block w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition"
+                className="mt-1.5 block w-full px-4 py-2.5 bg-[#070D1A] border border-slate-700 rounded-2xl text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-[#4B41E1] focus:border-transparent transition"
               />
             </div>
 
@@ -101,26 +105,33 @@ export default function RegisterPage() {
                 required
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="At least 6 characters"
-                className="mt-1.5 block w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition"
+                placeholder="••••••••"
+                className="mt-1.5 block w-full px-4 py-2.5 bg-[#070D1A] border border-slate-700 rounded-2xl text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-[#4B41E1] focus:border-transparent transition"
               />
             </div>
 
-            <div className="pt-2">
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full flex justify-center items-center py-2.5 px-4 border border-transparent rounded-xl shadow text-sm font-bold text-slate-950 bg-amber-500 hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 disabled:opacity-50 transition"
-              >
-                <UserPlus className="w-4 h-4 mr-2" />
-                <span>{loading ? "Creating Account..." : "Create Account"}</span>
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full mt-2 flex justify-center items-center py-3 px-4 rounded-2xl shadow-md text-xs font-headline font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 disabled:opacity-50 transition"
+            >
+              {loading ? (
+                <>
+                  <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  <span>Registering...</span>
+                </>
+              ) : (
+                <>
+                  <UserPlus className="w-4 h-4 mr-2" />
+                  <span>Register Account</span>
+                </>
+              )}
+            </button>
           </form>
 
-          <div className="mt-6 text-center text-xs text-slate-400">
-            Already registered?{" "}
-            <Link href="/login" className="font-semibold text-amber-400 hover:underline">
+          <div className="pt-2 text-center text-xs text-slate-400">
+            Already have an account?{" "}
+            <Link href="/login" className="font-semibold text-amber-400 hover:text-amber-300">
               Sign In
             </Link>
           </div>
