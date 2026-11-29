@@ -1,0 +1,41 @@
+name: SikshaLive Production CI Pipeline
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  audit-and-build:
+    name: Lint, Test & Production Build
+    runs-on: ubuntu-latest
+
+    env:
+      DATABASE_URL: "file:./dev.db"
+      JWT_SECRET: "ci-test-secure-jwt-secret-token-key-2026-production"
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install Dependencies
+        run: npm ci
+
+      - name: Initialize Prisma Client & Schema
+        run: npx prisma generate
+
+      - name: Push SQLite Schema for CI Runner
+        run: npx prisma db push --skip-generate
+
+      - name: Run End-to-End UAT Audit Test Suite
+        run: npx tsx tests/uat-audit.ts
+
+      - name: Build Next.js Production Bundle
+        run: npm run build

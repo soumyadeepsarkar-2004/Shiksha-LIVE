@@ -113,16 +113,6 @@ export default async function StudentLayout({
                   </div>
                 </div>
 
-                {session.role === "ADMIN" && (
-                  <Link
-                    href="/admin"
-                    className="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 bg-[#002766] hover:bg-slate-900 text-white rounded-md transition"
-                  >
-                    <Shield className="w-3 h-3 text-blue-300" />
-                    <span>Admin Studio</span>
-                  </Link>
-                )}
-
                 <LogoutButton />
               </div>
             ) : (

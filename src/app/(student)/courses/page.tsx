@@ -104,22 +104,12 @@ export default async function CoursesCatalogPage({
               </p>
             </div>
             <div className="pt-2 flex flex-wrap justify-center gap-3">
-              {session?.role === "ADMIN" ? (
-                <Link
-                  href="/admin/courses/new"
-                  className="inline-flex items-center space-x-2 px-5 py-2.5 bg-[#0056D2] hover:bg-[#00419E] text-white rounded-md text-xs font-bold transition shadow-sm"
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  <span>Create Course in Admin Studio</span>
-                </Link>
-              ) : (
-                <Link
-                  href="/courses"
-                  className="inline-flex items-center space-x-1.5 px-4 py-2 border border-slate-200 text-slate-700 hover:bg-slate-50 rounded-md text-xs font-semibold transition"
-                >
-                  <span>Reset Filters</span>
-                </Link>
-              )}
+              <Link
+                href="/courses"
+                className="inline-flex items-center space-x-1.5 px-5 py-2.5 bg-[#0056D2] hover:bg-[#00419E] text-white rounded-md text-xs font-bold transition shadow-sm"
+              >
+                <span>Reset Filters &amp; Browse All</span>
+              </Link>
             </div>
           </div>
         ) : (

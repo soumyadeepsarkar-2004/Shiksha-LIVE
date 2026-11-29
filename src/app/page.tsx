@@ -54,23 +54,12 @@ export default async function HomePage() {
             </Link>
 
             {session ? (
-              <div className="flex items-center space-x-3">
-                {session.role === "ADMIN" ? (
-                  <Link
-                    href="/admin"
-                    className="inline-flex items-center text-xs font-bold bg-[#002766] hover:bg-slate-900 text-white px-4 py-2 rounded-md transition shadow-sm"
-                  >
-                    Admin Studio
-                  </Link>
-                ) : (
-                  <Link
-                    href="/dashboard"
-                    className="inline-flex items-center text-xs font-bold bg-[#0056D2] hover:bg-[#00419E] text-white px-4 py-2 rounded-md transition shadow-sm"
-                  >
-                    Go to Dashboard
-                  </Link>
-                )}
-              </div>
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center text-xs font-bold bg-[#0056D2] hover:bg-[#00419E] text-white px-4 py-2 rounded-md transition shadow-sm"
+              >
+                Go to Dashboard
+              </Link>
             ) : (
               <div className="flex items-center space-x-2">
                 <Link
@@ -124,16 +113,6 @@ export default async function HomePage() {
               >
                 <span>Browse Platform Catalog</span>
               </Link>
-
-              {session?.role === "ADMIN" && (
-                <Link
-                  href="/admin/courses/new"
-                  className="inline-flex items-center space-x-2 bg-[#002766] hover:bg-slate-900 text-white px-5 py-3.5 rounded-md font-bold text-sm transition shadow-sm"
-                >
-                  <PlusCircle className="w-4 h-4 text-blue-300" />
-                  <span>Author New Course</span>
-                </Link>
-              )}
             </div>
           </div>
 
@@ -202,12 +181,12 @@ export default async function HomePage() {
               </div>
 
               <div className="pt-2 border-t border-[#E1E6EB] flex items-center justify-between text-xs">
-                <span className="text-slate-600 font-medium">Modular Curriculum Architect</span>
+                <span className="text-slate-600 font-medium">Verified Academic Track</span>
                 <Link
-                  href="/admin"
+                  href="/courses"
                   className="font-bold text-[#0056D2] hover:underline flex items-center gap-1"
                 >
-                  <span>Open Admin Studio</span>
+                  <span>Explore Programs</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
@@ -328,26 +307,25 @@ export default async function HomePage() {
             </div>
             <div className="space-y-2 max-w-md mx-auto">
               <h3 className="text-lg font-bold text-[#1F1F1F]">
-                Course Catalog Ready for Publishing
+                Course Catalog Ready for Cohort Launches
               </h3>
               <p className="text-xs text-[#5E5E5E] leading-relaxed">
-                The learning engine is fully operational. Educators and administrators can author new courses, schedule live cohort sessions, and publish syllabi via the Admin Studio.
+                The learning engine is fully operational. Upcoming batches, modular syllabi, and live interactive lectures will appear here as soon as cohorts are published.
               </p>
             </div>
             <div className="pt-2 flex flex-wrap justify-center gap-3">
               <Link
-                href="/admin/courses/new"
+                href="/register"
                 className="inline-flex items-center space-x-2 bg-[#0056D2] hover:bg-[#00419E] text-white px-5 py-2.5 rounded-md text-xs font-bold shadow-sm transition"
               >
-                <PlusCircle className="w-4 h-4" />
-                <span>Create First Course</span>
+                <span>Join Student Community</span>
+                <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
-                href="/admin"
-                className="inline-flex items-center space-x-2 bg-[#002766] hover:bg-slate-900 text-white px-5 py-2.5 rounded-md text-xs font-bold transition"
+                href="/courses"
+                className="inline-flex items-center space-x-2 border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 px-5 py-2.5 rounded-md text-xs font-bold transition"
               >
-                <LayoutDashboard className="w-4 h-4 text-blue-300" />
-                <span>Open Admin Studio</span>
+                <span>Browse All Categories</span>
               </Link>
             </div>
           </div>
@@ -411,7 +389,7 @@ export default async function HomePage() {
           <div className="flex flex-wrap items-center gap-6 text-xs text-slate-400">
             <Link href="/courses" className="hover:text-white transition">Course Catalog</Link>
             <Link href="/login" className="hover:text-white transition">Student Portal</Link>
-            <Link href="/admin" className="hover:text-white transition">Admin Studio</Link>
+            <Link href="/dashboard" className="hover:text-white transition">Learner Workspace</Link>
             <span>•</span>
             <span>&copy; {new Date().getFullYear()} SikshaLive Academy. All rights reserved.</span>
           </div>
