@@ -1,0 +1,50 @@
+/**
+ * @module src/validations/lesson.schema.ts
+ * @description Zod input schemas for curriculum modules, lesson items, and reordering.
+ */
+import { z } from "zod";
+
+export const createModuleSchema = z.object({
+  title: z.string().min(2, "Module title must be at least 2 characters"),
+  description: z.string().optional().nullable(),
+});
+
+export const updateModuleSchema = z.object({
+  title: z.string().min(2).optional(),
+  description: z.string().optional().nullable(),
+});
+
+export const reorderModulesSchema = z.object({
+  orderedModuleIds: z.array(z.string()).min(1),
+});
+
+export const createLessonSchema = z.object({
+  title: z.string().min(2, "Lesson title is required"),
+  type: z.enum(["VIDEO", "TEAMS_SESSION", "STUDY_MATERIAL"]),
+  contentMarkdown: z.string().optional().nullable(),
+  streamVideoUid: z.string().optional().nullable(),
+  videoDurationSec: z.number().int().optional().nullable(),
+  teamsJoinUrl: z.string().optional().nullable(),
+  teamsSessionAt: z.string().datetime().optional().nullable(),
+  materials: z.array(z.object({
+    fileName: z.string(),
+    fileUrl: z.string(),
+    fileSizeBytes: z.number().int(),
+    mimeType: z.string(),
+  })).optional(),
+});
+
+export const updateLessonSchema = z.object({
+  title: z.string().min(2).optional(),
+  type: z.enum(["VIDEO", "TEAMS_SESSION", "STUDY_MATERIAL"]).optional(),
+  contentMarkdown: z.string().optional().nullable(),
+  streamVideoUid: z.string().optional().nullable(),
+  videoDurationSec: z.number().int().optional().nullable(),
+  teamsJoinUrl: z.string().optional().nullable(),
+  teamsSessionAt: z.string().datetime().optional().nullable(),
+});
+
+export const reorderLessonsSchema = z.object({
+  targetModuleId: z.string(),
+  orderedLessonIds: z.array(z.string()).min(1),
+});

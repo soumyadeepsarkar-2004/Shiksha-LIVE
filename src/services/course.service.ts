@@ -1,0 +1,290 @@
+/**
+ * @module src/services/course.service.ts
+ * @description Course catalog, enrollment, syllabus traversal, and student progress tracking.
+ * Security invariant: Private Teams URLs and Cloudflare Stream UIDs are never exposed to unenrolled users.
+ */
+import prisma from "@/lib/prisma";
+
+export async function getCatalogCourses(userId?: string, mode?: string, batchTag?: string) {
+  const where: any = { isPublished: true };
+  if (mode && (mode === "TEAMS_ONLY" || mode === "RECORDED_AND_LIVE")) {
+    where.deliveryMode = mode;
+  }
+  if (batchTag) {
+    where.batchTag = { contains: batchTag };
+  }
+
+  const courses = await prisma.course.findMany({
+    where,
+    orderBy: { createdAt: "desc" },
+    include: {
+      modules: {
+        include: {
+          lessons: {
+            select: { id: true, type: true },
+          },
+        },
+      },
+      enrollments: userId
+        ? {
+            where: { userId },
+            select: { progressPct: true, enrolledAt: true, completedAt: true },
+          }
+        : false,
+    },
+  });
+
+  return courses.map((c) => {
+    const totalLessons = c.modules.reduce((sum, m) => sum + m.lessons.length, 0);
+    const enrollment = (c as any).enrollments?.[0] || null;
+    return {
+      id: c.id,
+      slug: c.slug,
+      title: c.title,
+      batchTag: c.batchTag,
+      description: c.description,
+      thumbnailUrl: c.thumbnailUrl,
+      deliveryMode: c.deliveryMode,
+      passingScorePct: c.passingScorePct,
+      requiredCompletionPct: c.requiredCompletionPct,
+      moduleCount: c.modules.length,
+      lessonCount: totalLessons,
+      isEnrolled: !!enrollment,
+      progressPct: enrollment ? enrollment.progressPct : 0,
+    };
+  });
+}
+
+export async function getCourseBySlug(slugOrId: string, userId?: string) {
+  const course = await prisma.course.findFirst({
+    where: {
+      OR: [{ slug: slugOrId }, { id: slugOrId }],
+    },
+    include: {
+      teamsSchedule: true,
+      modules: {
+        orderBy: { orderIndex: "asc" },
+        include: {
+          lessons: {
+            orderBy: { orderIndex: "asc" },
+            select: {
+              id: true,
+              title: true,
+              type: true,
+              orderIndex: true,
+              videoDurationSec: true,
+            },
+          },
+        },
+      },
+      quiz: {
+        select: {
+          id: true,
+          title: true,
+          timeLimitMinutes: true,
+          isEnabled: true,
+        },
+      },
+      enrollments: userId
+        ? {
+            where: { userId },
+          }
+        : false,
+    },
+  });
+
+  if (!course) return null;
+
+  const isEnrolled = !!(course as any).enrollments?.[0];
+  const enrollment = (course as any).enrollments?.[0] || null;
+
+  // Mask private Teams meeting URL if user is not enrolled
+  const sanitizedTeamsSchedule = course.teamsSchedule
+    ? {
+        sessionTitle: course.teamsSchedule.sessionTitle,
+        scheduledAt: course.teamsSchedule.scheduledAt,
+        isActive: course.teamsSchedule.isActive,
+        notes: course.teamsSchedule.notes,
+        teamsMeetingUrl: isEnrolled ? course.teamsSchedule.teamsMeetingUrl : null,
+      }
+    : null;
+
+  return {
+    ...course,
+    teamsSchedule: sanitizedTeamsSchedule,
+    isEnrolled,
+    enrollment,
+  };
+}
+
+export async function enrollStudent(courseId: string, userId: string) {
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    include: {
+      modules: {
+        orderBy: { orderIndex: "asc" },
+        include: {
+          lessons: {
+            orderBy: { orderIndex: "asc" },
+            take: 1,
+          },
+        },
+        take: 1,
+      },
+    },
+  });
+
+  if (!course || !course.isPublished) {
+    throw new Error("Course not found or not published");
+  }
+
+  const initialLessonId = course.modules[0]?.lessons[0]?.id || null;
+
+  const enrollment = await prisma.enrollment.upsert({
+    where: {
+      userId_courseId: { userId, courseId },
+    },
+    update: {},
+    create: {
+      userId,
+      courseId,
+      progressPct: 0,
+      lastLessonId: initialLessonId,
+    },
+  });
+
+  return enrollment;
+}
+
+export async function getStudentCoursePlayer(courseId: string, userId: string) {
+  const enrollment = await prisma.enrollment.findUnique({
+    where: { userId_courseId: { userId, courseId } },
+  });
+
+  if (!enrollment) {
+    throw new Error("NOT_ENROLLED");
+  }
+
+  const course = await prisma.course.findUnique({
+    where: { id: courseId },
+    include: {
+      teamsSchedule: true,
+      quiz: {
+        select: {
+          id: true,
+          title: true,
+          timeLimitMinutes: true,
+          isEnabled: true,
+          questions: { select: { id: true } },
+        },
+      },
+      modules: {
+        orderBy: { orderIndex: "asc" },
+        include: {
+          lessons: {
+            orderBy: { orderIndex: "asc" },
+            include: {
+              materials: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!course) throw new Error("Course not found");
+
+  // Get completed lessons for this user
+  const lessonIds = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
+  const completedProgress = await prisma.lessonProgress.findMany({
+    where: {
+      userId,
+      lessonItemId: { in: lessonIds },
+      isCompleted: true,
+    },
+    select: { lessonItemId: true },
+  });
+
+  const completedSet = new Set(completedProgress.map((p) => p.lessonItemId));
+
+  // Check if student has already passed quiz & certificate
+  const certificate = await prisma.certificate.findUnique({
+    where: { userId_courseId: { userId, courseId } },
+  });
+
+  const isQuizUnlocked = enrollment.progressPct >= course.requiredCompletionPct;
+
+  return {
+    course,
+    enrollment,
+    completedLessonIds: Array.from(completedSet),
+    isQuizUnlocked,
+    certificate,
+  };
+}
+
+export async function toggleLessonComplete(lessonId: string, userId: string, completed: boolean) {
+  const lesson = await prisma.lessonItem.findUnique({
+    where: { id: lessonId },
+    include: {
+      module: {
+        include: {
+          course: {
+            include: {
+              modules: {
+                include: { lessons: { select: { id: true } } },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!lesson) throw new Error("Lesson not found");
+
+  const courseId = lesson.module.courseId;
+
+  // 1. Upsert LessonProgress
+  await prisma.lessonProgress.upsert({
+    where: {
+      userId_lessonItemId: { userId, lessonItemId: lessonId },
+    },
+    update: {
+      isCompleted: completed,
+      completedAt: completed ? new Date() : null,
+    },
+    create: {
+      userId,
+      lessonItemId: lessonId,
+      isCompleted: completed,
+      completedAt: completed ? new Date() : null,
+    },
+  });
+
+  // 2. Count total lessons in this course
+  const allLessonIds = lesson.module.course.modules.flatMap((m) => m.lessons.map((l) => l.id));
+  const totalLessons = allLessonIds.length;
+
+  const completedCount = await prisma.lessonProgress.count({
+    where: {
+      userId,
+      lessonItemId: { in: allLessonIds },
+      isCompleted: true,
+    },
+  });
+
+  const progressPct = totalLessons > 0 ? Math.round((completedCount / totalLessons) * 100) : 100;
+
+  // 3. Update Enrollment
+  const updatedEnrollment = await prisma.enrollment.update({
+    where: { userId_courseId: { userId, courseId } },
+    data: {
+      progressPct,
+      lastLessonId: lessonId,
+      completedAt: progressPct >= 100 ? new Date() : null,
+    },
+  });
+
+  return { progressPct, isCompleted: completed, enrollment: updatedEnrollment };
+}

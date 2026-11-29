@@ -1,0 +1,79 @@
+/**
+ * @module src/app/api/admin/courses/[courseId]/route.ts
+ * @description Admin course fetch, update, and cascade delete operations.
+ */
+import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth";
+import { getAdminCourseDetails, updateCourse, deleteCourse } from "@/services/admin.service";
+import { updateCourseSchema } from "@/validations/course.schema";
+
+export async function GET(
+  _req: Request,
+  { params }: { params: { courseId: string } }
+) {
+  try {
+    await requireAdmin();
+    const course = await getAdminCourseDetails(params.courseId);
+
+    if (!course) {
+      return NextResponse.json(
+        { success: false, error: { code: "NOT_FOUND", message: "Course not found" } },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, data: { course } });
+  } catch (error: any) {
+    const status = error.message === "FORBIDDEN" ? 403 : 401;
+    return NextResponse.json(
+      { success: false, error: { code: "ADMIN_ERROR", message: error.message } },
+      { status }
+    );
+  }
+}
+
+export async function PATCH(
+  req: Request,
+  { params }: { params: { courseId: string } }
+) {
+  try {
+    await requireAdmin();
+    const body = await req.json();
+    const parsed = updateCourseSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: { code: "VALIDATION_ERROR", message: parsed.error.errors[0].message } },
+        { status: 400 }
+      );
+    }
+
+    const course = await updateCourse(params.courseId, parsed.data);
+
+    return NextResponse.json({ success: true, data: { course } });
+  } catch (error: any) {
+    const status = error.message === "FORBIDDEN" ? 403 : 500;
+    return NextResponse.json(
+      { success: false, error: { code: "ADMIN_ERROR", message: error.message } },
+      { status }
+    );
+  }
+}
+
+export async function DELETE(
+  _req: Request,
+  { params }: { params: { courseId: string } }
+) {
+  try {
+    await requireAdmin();
+    await deleteCourse(params.courseId);
+
+    return NextResponse.json({ success: true });
+  } catch (error: any) {
+    const status = error.message === "FORBIDDEN" ? 403 : 500;
+    return NextResponse.json(
+      { success: false, error: { code: "ADMIN_ERROR", message: error.message } },
+      { status }
+    );
+  }
+}

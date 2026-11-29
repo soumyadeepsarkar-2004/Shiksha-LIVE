@@ -1,0 +1,121 @@
+/**
+ * @module src/components/admin/studio/StudioWorkspace.tsx
+ * @description Tabbed authoring workspace for Course Studio.
+ */
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+import StudioHeaderBar from "./StudioHeaderBar";
+import CourseSettingsTab from "./CourseSettingsTab";
+import TeamsScheduleTab from "./TeamsScheduleTab";
+import CurriculumBuilderTab from "./CurriculumBuilderTab";
+import QuizBuilderTab from "./QuizBuilderTab";
+import { Settings, Users, BookOpen, Award } from "lucide-react";
+
+interface StudioWorkspaceProps {
+  course: any;
+}
+
+export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
+  const router = useRouter();
+  const [activeTab, setActiveTab] = useState<"settings" | "teams" | "curriculum" | "quiz">("curriculum");
+
+  const refreshData = () => {
+    router.refresh();
+  };
+
+  return (
+    <div className="flex-1 flex flex-col">
+      {/* Top Persistent Header Bar */}
+      <StudioHeaderBar
+        courseId={course.id}
+        title={course.title}
+        batchTag={course.batchTag}
+        deliveryMode={course.deliveryMode}
+        initialPublished={course.isPublished}
+      />
+
+      {/* 4-Tab Navigation Bar */}
+      <div className="bg-white border-b border-slate-200 px-6">
+        <div className="max-w-7xl mx-auto flex space-x-1">
+          <button
+            onClick={() => setActiveTab("curriculum")}
+            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-bold border-b-2 transition ${
+              activeTab === "curriculum"
+                ? "border-indigo-600 text-indigo-950"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <BookOpen className="w-4 h-4" />
+            <span>Curriculum Builder</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("teams")}
+            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-bold border-b-2 transition ${
+              activeTab === "teams"
+                ? "border-indigo-600 text-indigo-950"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <Users className="w-4 h-4" />
+            <span>Microsoft Teams Live</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("quiz")}
+            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-bold border-b-2 transition ${
+              activeTab === "quiz"
+                ? "border-indigo-600 text-indigo-950"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <Award className="w-4 h-4" />
+            <span>Final Test Builder</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("settings")}
+            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-bold border-b-2 transition ${
+              activeTab === "settings"
+                ? "border-indigo-600 text-indigo-950"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <Settings className="w-4 h-4" />
+            <span>Settings & Metadata</span>
+          </button>
+        </div>
+      </div>
+
+      {/* Active Tab Viewport */}
+      <div className="flex-1 p-6 sm:p-8 max-w-7xl mx-auto w-full">
+        {activeTab === "curriculum" && (
+          <CurriculumBuilderTab
+            courseId={course.id}
+            initialModules={course.modules}
+            onRefresh={refreshData}
+          />
+        )}
+
+        {activeTab === "teams" && (
+          <TeamsScheduleTab
+            courseId={course.id}
+            initialSchedule={course.teamsSchedule}
+          />
+        )}
+
+        {activeTab === "quiz" && (
+          <QuizBuilderTab
+            courseId={course.id}
+            initialQuiz={course.quiz}
+            onRefresh={refreshData}
+          />
+        )}
+
+        {activeTab === "settings" && <CourseSettingsTab course={course} />}
+      </div>
+    </div>
+  );
+}

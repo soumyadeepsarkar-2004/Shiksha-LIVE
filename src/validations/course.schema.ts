@@ -1,0 +1,39 @@
+/**
+ * @module src/validations/course.schema.ts
+ * @description Zod input schemas for course creation, updating, and Teams live schedule.
+ */
+import { z } from "zod";
+
+export const createCourseSchema = z.object({
+  title: z.string().min(3, "Title must be at least 3 characters").max(150),
+  batchTag: z.string().min(2, "Batch tag is required (e.g. LAKSHYA 2026)").max(50),
+  deliveryMode: z.enum(["TEAMS_ONLY", "RECORDED_AND_LIVE"]),
+  description: z.string().min(10, "Description must be at least 10 characters"),
+  thumbnailUrl: z.string().optional().nullable(),
+  passingScorePct: z.number().int().min(1).max(100).default(70),
+  requiredCompletionPct: z.number().int().min(1).max(100).default(100),
+  moduleCount: z.number().int().min(1).max(20).default(3),
+});
+
+export const updateCourseSchema = z.object({
+  title: z.string().min(3).max(150).optional(),
+  batchTag: z.string().min(2).max(50).optional(),
+  deliveryMode: z.enum(["TEAMS_ONLY", "RECORDED_AND_LIVE"]).optional(),
+  description: z.string().min(10).optional(),
+  thumbnailUrl: z.string().optional().nullable(),
+  passingScorePct: z.number().int().min(1).max(100).optional(),
+  requiredCompletionPct: z.number().int().min(1).max(100).optional(),
+  isPublished: z.boolean().optional(),
+});
+
+export const teamsScheduleSchema = z.object({
+  sessionTitle: z.string().min(3, "Session title is required"),
+  teamsMeetingUrl: z.string().url("Valid Microsoft Teams URL is required"),
+  scheduledAt: z.string().datetime().optional().nullable(),
+  isActive: z.boolean().default(true),
+  notes: z.string().optional().nullable(),
+});
+
+export type CreateCourseInput = z.infer<typeof createCourseSchema>;
+export type UpdateCourseInput = z.infer<typeof updateCourseSchema>;
+export type TeamsScheduleInput = z.infer<typeof teamsScheduleSchema>;
