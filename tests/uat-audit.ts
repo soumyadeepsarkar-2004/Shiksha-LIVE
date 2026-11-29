@@ -78,7 +78,7 @@ async function runAudit() {
   if (typeof progressResult.progressPct !== "number") {
     throw new Error("Progress percentage calculation failed");
   }
-  console.log(`  ✓ Student lesson completion toggled: ${progressResult.progressPct}% (${progressResult.completedCount}/${progressResult.totalCount} completed)`);
+  console.log(`  ✓ Student lesson completion toggled: ${progressResult.progressPct}% complete (isCompleted: ${progressResult.isCompleted})`);
   passedCount++;
 
   // UAT-04: Anti-Cheat Final Assessment Engine

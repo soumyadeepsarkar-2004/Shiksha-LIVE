@@ -37,7 +37,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${plusJakartaSans.variable} ${cinzel.variable}`}>
-      <body className="min-h-screen flex flex-col font-sans bg-[#F8F9FF] text-[#0B1C30] selection:bg-amber-100 selection:text-amber-900 antialiased">
+      <body className="min-h-screen flex flex-col font-sans bg-[#F5F7FA] text-[#1F1F1F] selection:bg-[#0056D2] selection:text-white antialiased">
         {children}
       </body>
     </html>

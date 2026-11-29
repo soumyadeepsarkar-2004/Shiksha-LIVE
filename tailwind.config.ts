@@ -9,6 +9,18 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
+        coursera: {
+          blue: "#0056D2",
+          darkBlue: "#00419E",
+          midnight: "#002766",
+          lightBlue: "#EBF3FF",
+          border: "#E1E6EB",
+          text: "#1F1F1F",
+          subtext: "#5E5E5E",
+          bg: "#F5F7FA",
+          success: "#1F7042",
+          warning: "#9E6A00",
+        },
         brand: {
           indigo: "#1E1B4B",
           saffron: "#D97706",

@@ -1,6 +1,6 @@
 /**
  * @module src/app/(student)/layout.tsx
- * @description Stitch-aligned student navigation shell, brand header, streak pill, and session controls.
+ * @description Coursera-style global navigation header, Explore dropdown, search bar, and session controls.
  */
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
@@ -9,12 +9,13 @@ import {
   BookOpen,
   LayoutDashboard,
   Shield,
-  Flame,
   Bell,
-  Sparkles,
-  HelpCircle,
-  FileText,
-  User,
+  Search,
+  ChevronDown,
+  Award,
+  ExternalLink,
+  Flame,
+  GraduationCap,
 } from "lucide-react";
 
 export default async function StudentLayout({
@@ -25,74 +26,84 @@ export default async function StudentLayout({
   const session = await getCurrentSession();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FF]">
-      {/* Student Top Navigation Bar matching Stitch Design System */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-xl border-b border-slate-200/80 shadow-[0_1px_8px_rgba(0,0,0,0.04)] text-slate-800 no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center space-x-8">
-            <Link href="/" className="flex items-center space-x-3 group">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E1B4B] to-[#4F46E5] text-white flex items-center justify-center font-headline font-bold text-base shadow-sm group-hover:scale-105 transition-transform">
-                SL
-              </div>
-              <div className="flex flex-col text-left">
-                <span className="font-headline font-extrabold text-lg text-[#070235] tracking-tight leading-tight">
-                  Siksha<span className="text-[#4B41E1]">Live</span>
-                </span>
-                <span className="text-[10px] font-semibold text-slate-500 uppercase tracking-wider leading-none">
-                  Student Portal
-                </span>
-              </div>
+    <div className="min-h-screen flex flex-col bg-[#F5F7FA]">
+      {/* Coursera-Style Navigation Header */}
+      <header className="sticky top-0 z-40 bg-white border-b border-[#E1E6EB] text-[#1F1F1F] shadow-[0_1px_4px_rgba(0,0,0,0.05)] no-print">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          {/* Left Brand & Explore */}
+          <div className="flex items-center space-x-6 sm:space-x-8">
+            <Link href="/" className="flex items-center space-x-2 group shrink-0">
+              <span className="font-headline font-black text-2xl tracking-tight text-[#0056D2]">
+                Siksha<span className="text-[#002766]">Live</span>
+              </span>
             </Link>
 
-            <nav className="hidden md:flex items-center space-x-1">
+            {/* Coursera "Explore" Button */}
+            <div className="hidden md:flex items-center space-x-3">
+              <Link
+                href="/courses"
+                className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-md border border-[#0056D2] text-[#0056D2] hover:bg-[#EBF3FF] text-xs font-bold transition"
+              >
+                <span>Explore</span>
+                <ChevronDown className="w-3.5 h-3.5" />
+              </Link>
+
+              {/* Search Bar */}
+              <div className="relative w-64 lg:w-80">
+                <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                <input
+                  type="text"
+                  placeholder="What do you want to learn?"
+                  className="w-full pl-9 pr-4 py-1.5 bg-[#F5F7FA] border border-[#E1E6EB] rounded-full text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2] transition"
+                  readOnly
+                />
+              </div>
+            </div>
+
+            {/* Nav Tabs */}
+            <nav className="hidden lg:flex items-center space-x-1">
               <Link
                 href="/dashboard"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold text-[#4B41E1] bg-[#EFF4FF] transition"
+                className="px-3 py-2 text-xs font-bold text-[#0056D2] border-b-2 border-[#0056D2] transition"
               >
-                <LayoutDashboard className="w-4 h-4 text-[#4B41E1]" />
-                <span>My Learning</span>
+                In Progress
               </Link>
               <Link
                 href="/courses"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
+                className="px-3 py-2 text-xs font-semibold text-[#5E5E5E] hover:text-[#1F1F1F] transition"
               >
-                <BookOpen className="w-4 h-4 text-slate-500" />
-                <span>Batch Catalog</span>
+                Browse Catalog
               </Link>
               <Link
                 href="/dashboard"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
+                className="px-3 py-2 text-xs font-semibold text-[#5E5E5E] hover:text-[#1F1F1F] transition"
               >
-                <FileText className="w-4 h-4 text-slate-500" />
-                <span>Study Notes</span>
-              </Link>
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition"
-              >
-                <HelpCircle className="w-4 h-4 text-slate-500" />
-                <span>Doubts Forum</span>
+                Accomplishments
               </Link>
             </nav>
           </div>
 
-          <div className="flex items-center space-x-3 sm:space-x-4">
-            {/* Gamified Live Streak Badge */}
-            <div className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-amber-50 border border-amber-200/80 text-amber-900 font-bold text-xs shadow-sm">
-              <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
-              <span>14 Days Streak</span>
+          {/* Right User Actions */}
+          <div className="flex items-center space-x-3 sm:space-x-4 shrink-0">
+            {/* Gamified Live Streak Pill */}
+            <div className="hidden sm:inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-amber-50 border border-amber-200/80 text-amber-900 font-bold text-[11px]">
+              <Flame className="w-3.5 h-3.5 text-amber-600 fill-amber-600" />
+              <span>14 Days Learning Streak</span>
             </div>
 
-            {/* Notification Bell */}
-            <div className="relative p-2 rounded-xl text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition cursor-pointer">
+            {/* Notifications */}
+            <button
+              aria-label="Notifications"
+              className="p-2 text-slate-500 hover:text-slate-900 rounded-full hover:bg-slate-100 transition relative"
+            >
               <Bell className="w-4 h-4" />
-              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-red-500 ring-2 ring-white" />
-            </div>
+              <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-[#0056D2]" />
+            </button>
 
             {session ? (
-              <div className="flex items-center space-x-3 pl-2 border-l border-slate-200">
+              <div className="flex items-center space-x-3 pl-2 border-l border-[#E1E6EB]">
                 <div className="flex items-center space-x-2.5">
-                  <div className="w-9 h-9 rounded-full bg-[#1E1B4B] text-white flex items-center justify-center font-bold text-xs ring-2 ring-[#4B41E1]/20">
+                  <div className="w-8 h-8 rounded-full bg-[#0056D2] text-white flex items-center justify-center font-bold text-xs ring-2 ring-[#0056D2]/20">
                     {session.fullName
                       .split(" ")
                       .map((n) => n[0])
@@ -100,12 +111,12 @@ export default async function StudentLayout({
                       .substring(0, 2)
                       .toUpperCase()}
                   </div>
-                  <div className="hidden lg:flex flex-col text-left">
+                  <div className="hidden sm:flex flex-col text-left">
                     <span className="text-xs font-bold text-slate-900 leading-tight">
                       {session.fullName}
                     </span>
                     <span className="text-[10px] text-slate-500 font-medium">
-                      {session.role === "ADMIN" ? "Lead Faculty & Admin" : "Enrolled Scholar"}
+                      {session.role === "ADMIN" ? "Faculty Admin" : "Enrolled Learner"}
                     </span>
                   </div>
                 </div>
@@ -113,9 +124,9 @@ export default async function StudentLayout({
                 {session.role === "ADMIN" && (
                   <Link
                     href="/admin"
-                    className="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 bg-[#1E1B4B] hover:bg-indigo-950 text-white rounded-xl shadow-sm transition"
+                    className="inline-flex items-center space-x-1 text-xs font-bold px-3 py-1.5 bg-[#002766] hover:bg-slate-900 text-white rounded-md transition"
                   >
-                    <Shield className="w-3.5 h-3.5 text-amber-400" />
+                    <Shield className="w-3 h-3 text-amber-400" />
                     <span>Admin Studio</span>
                   </Link>
                 )}
@@ -123,7 +134,7 @@ export default async function StudentLayout({
                 <form action="/api/auth/logout" method="POST">
                   <button
                     type="submit"
-                    className="p-2 text-slate-400 hover:text-red-600 rounded-xl hover:bg-red-50 transition"
+                    className="p-1.5 text-slate-400 hover:text-red-600 rounded-md hover:bg-red-50 transition"
                     title="Sign Out"
                   >
                     <LogOut className="w-4 h-4" />
@@ -134,15 +145,15 @@ export default async function StudentLayout({
               <div className="flex items-center space-x-2">
                 <Link
                   href="/login"
-                  className="text-xs font-semibold px-3 py-2 rounded-xl text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition"
+                  className="text-xs font-bold text-[#0056D2] hover:underline px-2.5 py-1.5"
                 >
-                  Sign In
+                  Log In
                 </Link>
                 <Link
                   href="/register"
-                  className="text-xs font-bold px-3.5 py-2 rounded-xl bg-[#4B41E1] hover:bg-indigo-700 text-white shadow-sm transition"
+                  className="text-xs font-bold px-3.5 py-1.5 rounded-md bg-[#0056D2] hover:bg-[#00419E] text-white transition shadow-sm"
                 >
-                  Register
+                  Join for Free
                 </Link>
               </div>
             )}
