@@ -1,6 +1,6 @@
 /**
  * @module src/app/(student)/courses/page.tsx
- * @description Coursera-style Course Catalog & Browse Programs portal.
+ * @description Coursera + Physics Wallah (PW) Hybrid Course Catalog & Programs Portal.
  */
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
@@ -15,6 +15,7 @@ import {
   GraduationCap,
   ChevronRight,
   Radio,
+  Zap,
 } from "lucide-react";
 
 export default async function CoursesCatalogPage({
@@ -42,7 +43,7 @@ export default async function CoursesCatalogPage({
                 All Courses &amp; Live Programs
               </h1>
               <p className="text-xs sm:text-sm text-[#5E5E5E] mt-1">
-                Explore specialized university-grade cohorts with live Microsoft Teams lectures and verified credentials.
+                Explore specialized university-grade cohorts with live Microsoft Teams lectures, Daily Practice Problems (DPP), and verified credentials.
               </p>
             </div>
 
@@ -105,7 +106,7 @@ export default async function CoursesCatalogPage({
                 className="bg-white rounded-lg border border-[#E1E6EB] overflow-hidden shadow-sm hover:shadow-md hover:border-[#0056D2]/60 transition flex flex-col justify-between group"
               >
                 <div>
-                  {/* Coursera Course Card Top Banner */}
+                  {/* Card Top Banner */}
                   <div className="h-40 bg-[#002766] p-4 flex flex-col justify-between relative text-white">
                     <div className="flex items-center justify-between z-10">
                       <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-white/20 backdrop-blur-md">
@@ -113,7 +114,7 @@ export default async function CoursesCatalogPage({
                       </span>
                       {course.deliveryMode === "TEAMS_ONLY" ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-[#0056D2] text-white">
-                          <Radio className="w-3 h-3" />
+                          <Radio className="w-3 h-3 text-red-400 animate-pulse" />
                           <span>Teams Live</span>
                         </span>
                       ) : (
@@ -133,27 +134,33 @@ export default async function CoursesCatalogPage({
 
                   {/* Body Content */}
                   <div className="p-5 space-y-3">
-                    <div className="text-[11px] font-bold text-[#0056D2]">
-                      SikshaLive Academic Faculty
+                    <div className="flex items-center justify-between">
+                      <span className="text-[11px] font-bold text-[#0056D2]">
+                        IIT Delhi Alumni Board
+                      </span>
+                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 flex items-center gap-1">
+                        <Zap className="w-3 h-3 text-amber-600" />
+                        <span>Daily DPPs</span>
+                      </span>
                     </div>
 
                     <p className="text-xs text-[#5E5E5E] line-clamp-2 leading-relaxed">
                       {course.description}
                     </p>
 
-                    {/* Coursera Star Rating & Student Count */}
+                    {/* Star Rating & Student Count */}
                     <div className="flex items-center space-x-1.5 text-xs">
-                      <span className="font-bold text-[#1F1F1F]">4.9</span>
+                      <span className="font-bold text-[#1F1F1F]">4.95</span>
                       <div className="flex items-center text-amber-500">
                         <Star className="w-3.5 h-3.5 fill-amber-500" />
                       </div>
-                      <span className="text-[#5E5E5E] text-[11px]">(2,842 reviews)</span>
-                      <span className="text-[#5E5E5E] text-[11px]">• Intermediate</span>
+                      <span className="text-[#5E5E5E] text-[11px]">(48,200+ reviews)</span>
+                      <span className="text-[#5E5E5E] text-[11px]">• Advanced Track</span>
                     </div>
 
                     <div className="pt-2 border-t border-[#E1E6EB] text-xs text-[#5E5E5E] flex items-center justify-between">
-                      <span>{course.moduleCount} Weeks Syllabus</span>
-                      <span>{course.lessonCount} Items</span>
+                      <span>{course.moduleCount} Weeks Structured Track</span>
+                      <span>{course.lessonCount} Items + AITS CBT</span>
                     </div>
                   </div>
                 </div>
@@ -169,7 +176,7 @@ export default async function CoursesCatalogPage({
                         href={`/learn/${course.id}`}
                         className="inline-flex items-center gap-1 text-xs font-bold text-[#0056D2] hover:underline"
                       >
-                        <span>Continue</span>
+                        <span>Resume Program</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </Link>
                     </div>

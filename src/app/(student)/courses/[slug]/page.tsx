@@ -1,6 +1,9 @@
 /**
  * @module src/app/(student)/courses/[slug]/page.tsx
- * @description Coursera-style Course Overview, Syllabus Breakdown & Enrollment Landing Page.
+ * @description Coursera + Physics Wallah (PW) Hybrid Course Landing & Syllabus Detail Page.
+ * Synthesizes Coursera's academic rigor, university partner credentials, and "What you'll learn" outcomes
+ * with Physics Wallah's star faculty showcase, live Microsoft Teams batch deliverables,
+ * Daily Practice Problems (DPP) counts, and 24/7 Doubt clearing highlights.
  */
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -22,6 +25,10 @@ import {
   GraduationCap,
   PlayCircle,
   HelpCircle,
+  Zap,
+  Radio,
+  Flame,
+  Check,
 } from "lucide-react";
 
 export default async function CourseDetailPage({
@@ -36,26 +43,36 @@ export default async function CourseDetailPage({
     notFound();
   }
 
-  const totalLessons = course.modules.reduce((sum, m) => sum + m.lessons.length, 0);
+  const totalLessons = course.modules.reduce(
+    (sum, m) => sum + m.lessons.length,
+    0
+  );
 
   return (
     <div className="flex-1 bg-white text-[#1F1F1F]">
-      {/* Coursera Deep Blue Hero Banner */}
+      {/* Deep Blue Hero Banner */}
       <div className="bg-[#002766] text-white py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           <div className="lg:col-span-2 space-y-4">
             {/* Breadcrumb */}
             <div className="flex items-center space-x-2 text-xs text-slate-300">
-              <Link href="/courses" className="hover:underline">Browse</Link>
+              <Link href="/courses" className="hover:underline">
+                Course Catalog
+              </Link>
               <ChevronRight className="w-3.5 h-3.5" />
-              <span className="font-semibold">{course.batchTag}</span>
+              <span className="font-semibold text-amber-300">
+                {course.batchTag}
+              </span>
               <ChevronRight className="w-3.5 h-3.5" />
               <span className="text-white truncate max-w-xs">{course.title}</span>
             </div>
 
-            <div className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-xs font-bold uppercase tracking-wider text-amber-300 bg-white/10 px-2.5 py-1 rounded">
-                Offered by SikshaLive Academic Faculty
+                IIT Delhi Alumni Academic Board
+              </span>
+              <span className="text-xs font-bold text-emerald-300 bg-emerald-950/60 px-2.5 py-1 rounded border border-emerald-400/30">
+                Joint Accredited Cohort
               </span>
             </div>
 
@@ -63,7 +80,7 @@ export default async function CourseDetailPage({
               {course.title}
             </h1>
 
-            <p className="text-slate-200 text-sm leading-relaxed max-w-2xl">
+            <p className="text-slate-200 text-sm leading-relaxed max-w-2xl font-normal">
               {course.description}
             </p>
 
@@ -71,8 +88,8 @@ export default async function CourseDetailPage({
             <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-slate-200">
               <div className="flex items-center space-x-1 font-bold text-amber-300">
                 <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
-                <span>4.9</span>
-                <span className="text-slate-300 font-normal">(2,842 ratings)</span>
+                <span>4.95</span>
+                <span className="text-slate-300 font-normal">(48,200+ ratings)</span>
               </div>
               <span>•</span>
               <div className="flex items-center space-x-1">
@@ -82,26 +99,35 @@ export default async function CourseDetailPage({
               <span>•</span>
               <div className="flex items-center space-x-1">
                 <Globe className="w-4 h-4 text-slate-300" />
-                <span>English / Hindi (Subtitles Available)</span>
+                <span>English &amp; Hinglish Live Streams</span>
               </div>
             </div>
 
+            {/* Faculty Strip */}
             <div className="flex items-center space-x-3 pt-3">
-              <div className="w-10 h-10 rounded-full bg-[#0056D2] text-white flex items-center justify-center font-bold text-xs ring-2 ring-white/30">
+              <div className="w-11 h-11 rounded-full bg-[#0056D2] text-white flex items-center justify-center font-bold text-sm ring-2 ring-white/30">
                 AS
               </div>
               <div className="text-xs">
-                <span className="text-slate-300 block">Instructor:</span>
-                <span className="font-bold text-white">Er. Alok Sir • Ex-IIT Delhi Physics Faculty</span>
+                <span className="text-slate-300 block">Lead Faculty:</span>
+                <span className="font-bold text-white text-sm">
+                  Er. Alok Sir • Ex-IIT Delhi Physics Faculty Lead
+                </span>
               </div>
             </div>
           </div>
 
-          {/* Action Box */}
+          {/* Action Card */}
           <div className="bg-white text-[#1F1F1F] rounded-lg border border-[#E1E6EB] p-6 shadow-xl space-y-4">
-            <h3 className="font-bold text-lg">Enroll in this Course</h3>
+            <div className="flex items-center justify-between">
+              <h3 className="font-bold text-lg">Enroll in this Cohort</h3>
+              <span className="text-xs font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded border border-emerald-200">
+                100% Free Access
+              </span>
+            </div>
+
             <p className="text-xs text-[#5E5E5E] leading-relaxed">
-              Includes full access to structured video lessons, Microsoft Teams live sessions, downloadable PDF notes, and verifiable certificate upon completion.
+              Includes full access to structured video modules, Microsoft Teams live cohort sessions, Daily Practice Problems (DPP), Kota handwritten lecture notes, and verified certification.
             </p>
 
             <div className="pt-2">
@@ -116,55 +142,131 @@ export default async function CourseDetailPage({
             <div className="pt-3 border-t border-[#E1E6EB] space-y-2 text-xs text-[#5E5E5E]">
               <div className="flex items-center space-x-2">
                 <Clock className="w-4 h-4 text-[#0056D2]" />
-                <span>Approx. {course.modules.length * 5} hours to complete</span>
+                <span>Approx. {course.modules.length * 4} hours to complete</span>
               </div>
               <div className="flex items-center space-x-2">
                 <Award className="w-4 h-4 text-[#0056D2]" />
-                <span>Shareable Certificate upon passing exam</span>
+                <span>Verifiable Certificate upon passing exam</span>
+              </div>
+              <div className="flex items-center space-x-2">
+                <Radio className="w-4 h-4 text-[#0056D2]" />
+                <span>Microsoft Teams Live Broadcasts Included</span>
               </div>
               <div className="flex items-center space-x-2">
                 <CheckCircle2 className="w-4 h-4 text-[#0056D2]" />
-                <span>100% Online • Self-Paced &amp; Live Schedules</span>
+                <span>100% Online • Self-Paced &amp; Live Timetables</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* "What You'll Learn" Outcome Box */}
+      {/* Physics Wallah Batch Highlights Grid */}
+      <div className="bg-[#F5F7FA] border-b border-[#E1E6EB] py-6 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4">
+          <div className="p-3.5 bg-white rounded-lg border border-[#E1E6EB] shadow-xs text-center space-y-1">
+            <span className="text-xs font-bold text-[#0056D2] uppercase tracking-wider block">
+              Live Classes
+            </span>
+            <div className="text-lg font-black text-[#1F1F1F]">250+ Hours</div>
+            <span className="text-[11px] text-[#5E5E5E]">on Microsoft Teams</span>
+          </div>
+
+          <div className="p-3.5 bg-white rounded-lg border border-[#E1E6EB] shadow-xs text-center space-y-1">
+            <span className="text-xs font-bold text-amber-600 uppercase tracking-wider block">
+              DPP Problem Sets
+            </span>
+            <div className="text-lg font-black text-[#1F1F1F]">120+ DPPs</div>
+            <span className="text-[11px] text-[#5E5E5E]">with Video Solutions</span>
+          </div>
+
+          <div className="p-3.5 bg-white rounded-lg border border-[#E1E6EB] shadow-xs text-center space-y-1">
+            <span className="text-xs font-bold text-purple-600 uppercase tracking-wider block">
+              Doubt Clearing
+            </span>
+            <div className="text-lg font-black text-[#1F1F1F]">24/7 Dedicated Cell</div>
+            <span className="text-[11px] text-[#5E5E5E]">Direct Faculty Help</span>
+          </div>
+
+          <div className="p-3.5 bg-white rounded-lg border border-[#E1E6EB] shadow-xs text-center space-y-1">
+            <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider block">
+              Test Series
+            </span>
+            <div className="text-lg font-black text-[#1F1F1F]">All-India CBT</div>
+            <span className="text-[11px] text-[#5E5E5E]">Simulated AIR &amp; Rank</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Outcomes & Syllabus Section */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
+            {/* "What You'll Learn" Outcome Box */}
             <div className="p-6 rounded-lg border border-[#E1E6EB] bg-[#F5F7FA] space-y-4">
-              <h2 className="text-xl font-bold text-[#1F1F1F]">What you&apos;ll learn</h2>
+              <h2 className="text-xl font-bold text-[#1F1F1F]">
+                What you will master in this program
+              </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#1F1F1F]">
                 <div className="flex items-start space-x-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0056D2] shrink-0 mt-0.5" />
-                  <span>Master core mathematical derivations and advanced problem solving techniques</span>
+                  <span>
+                    Master foundational to advanced rotational kinematics, torque equilibrium, and angular momentum
+                  </span>
                 </div>
                 <div className="flex items-start space-x-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0056D2] shrink-0 mt-0.5" />
-                  <span>Engage in real-time interactive lectures conducted on Microsoft Teams</span>
+                  <span>
+                    Solve daily high-yield competitive DPP practice sheets with instantaneous feedback
+                  </span>
                 </div>
                 <div className="flex items-start space-x-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0056D2] shrink-0 mt-0.5" />
-                  <span>Download and annotate high-resolution handwritten PDF lecture notes</span>
+                  <span>
+                    Engage directly in real-time interactive lectures conducted on Microsoft Teams
+                  </span>
                 </div>
                 <div className="flex items-start space-x-2">
                   <CheckCircle2 className="w-4 h-4 text-[#0056D2] shrink-0 mt-0.5" />
-                  <span>Clear timed proctored examinations and earn cryptographic credentials</span>
+                  <span>
+                    Clear proctored All-India CBT examinations and claim cryptographic university certificates
+                  </span>
+                </div>
+              </div>
+
+              {/* Skills Gained Tags */}
+              <div className="pt-3 border-t border-[#E1E6EB]">
+                <span className="text-xs font-bold text-[#5E5E5E] block mb-2">
+                  Skills you will gain:
+                </span>
+                <div className="flex flex-wrap gap-2">
+                  {[
+                    "Rotational Dynamics",
+                    "Moment of Inertia",
+                    "Pure Rolling on Inclines",
+                    "Instantaneous Center (ICOR)",
+                    "CBT Exam Technique",
+                    "IIT JEE Advanced Problem Solving",
+                  ].map((skill, idx) => (
+                    <span
+                      key={idx}
+                      className="text-xs font-bold text-[#0056D2] bg-white border border-[#0056D2]/30 px-3 py-1 rounded-full shadow-xs"
+                    >
+                      {skill}
+                    </span>
+                  ))}
                 </div>
               </div>
             </div>
 
-            {/* Coursera Syllabus Section */}
+            {/* Coursera Structured Syllabus Section */}
             <div className="space-y-6">
               <div className="border-b border-[#E1E6EB] pb-3">
                 <h2 className="text-2xl font-bold text-[#1F1F1F] tracking-tight">
-                  Syllabus - What you will learn from this course
+                  Syllabus - What you will learn week by week
                 </h2>
                 <div className="text-xs text-[#5E5E5E] mt-1 flex items-center space-x-3">
-                  <span>{course.modules.length} Weeks</span>
+                  <span>{course.modules.length} Weeks Structured Track</span>
                   <span>•</span>
                   <span>{totalLessons} learning items</span>
                   <span>•</span>
@@ -188,7 +290,7 @@ export default async function CourseDetailPage({
                         </h3>
                       </div>
                       <span className="text-xs text-[#5E5E5E] font-medium">
-                        {mod.lessons.length} items
+                        {mod.lessons.length} items • Includes DPP
                       </span>
                     </div>
 
@@ -202,15 +304,20 @@ export default async function CourseDetailPage({
                             {lesson.type === "VIDEO" ? (
                               <PlayCircle className="w-4 h-4 text-[#0056D2]" />
                             ) : lesson.type === "TEAMS_SESSION" ? (
-                              <Video className="w-4 h-4 text-[#0056D2]" />
+                              <Radio className="w-4 h-4 text-[#0056D2]" />
                             ) : (
                               <FileText className="w-4 h-4 text-amber-600" />
                             )}
                             <span className="font-medium">{lesson.title}</span>
                           </div>
-                          <span className="text-[11px] text-[#5E5E5E]">
-                            {lesson.type.replace("_", " ")}
-                          </span>
+                          <div className="flex items-center space-x-2">
+                            <span className="text-[10px] font-bold text-[#0056D2] bg-[#EBF3FF] px-2 py-0.5 rounded">
+                              + DPP &amp; Notes
+                            </span>
+                            <span className="text-[11px] text-[#5E5E5E]">
+                              {lesson.type.replace("_", " ")}
+                            </span>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -220,22 +327,44 @@ export default async function CourseDetailPage({
             </div>
           </div>
 
-          {/* Right Sidebar: Coursera Details */}
+          {/* Right Sidebar: Star Faculty Profile */}
           <div className="space-y-6">
             <div className="rounded-lg border border-[#E1E6EB] p-6 space-y-4 bg-[#F5F7FA]">
-              <h3 className="font-bold text-base text-[#1F1F1F]">About the Instructor</h3>
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#0056D2]">
+                  Star Faculty Profile
+                </span>
+                <span className="text-xs font-bold text-amber-600 flex items-center gap-1">
+                  <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
+                  <span>4.95 Rating</span>
+                </span>
+              </div>
+
               <div className="flex items-center space-x-3">
-                <div className="w-12 h-12 rounded-full bg-[#0056D2] text-white flex items-center justify-center font-bold text-sm">
+                <div className="w-14 h-14 rounded-full bg-[#0056D2] text-white flex items-center justify-center font-bold text-base shadow-sm">
                   AS
                 </div>
                 <div>
-                  <h4 className="font-bold text-sm text-[#1F1F1F]">Er. Alok Sir</h4>
-                  <p className="text-xs text-[#5E5E5E]">Head of Academic Faculty, Ex-IIT Delhi</p>
+                  <h4 className="font-bold text-base text-[#1F1F1F]">Er. Alok Sir</h4>
+                  <p className="text-xs text-[#0056D2] font-semibold">Ex-IIT Delhi • Faculty Lead</p>
+                  <p className="text-[11px] text-slate-500">14+ Years Experience • 48,200+ Mentored</p>
                 </div>
               </div>
-              <p className="text-xs text-[#5E5E5E] leading-relaxed">
-                Senior educator with 14+ years of coaching experience, mentoring top rankers in National Entrance Examinations through rigorous conceptual foundations.
-              </p>
+
+              <blockquote className="text-xs text-[#5E5E5E] italic border-l-2 border-[#0056D2] pl-3 py-1">
+                &ldquo;Physics isn&apos;t about memorizing complicated formulas. When you understand the fundamental law of nature, every competitive problem falls into place effortlessly.&rdquo;
+              </blockquote>
+
+              <div className="pt-2 border-t border-[#E1E6EB] text-xs text-[#5E5E5E] space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <span>AIR 1 to 100 Mentored:</span>
+                  <strong className="text-[#1F1F1F]">18 Students</strong>
+                </div>
+                <div className="flex items-center justify-between">
+                  <span>Interactive Doubt Sessions:</span>
+                  <strong className="text-[#1F1F1F]">Weekly on Teams</strong>
+                </div>
+              </div>
             </div>
           </div>
         </div>
