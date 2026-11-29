@@ -5,13 +5,26 @@
  */
 import prisma from "@/lib/prisma";
 
-export async function getCatalogCourses(userId?: string, mode?: string, batchTag?: string) {
+export async function getCatalogCourses(
+  userId?: string,
+  mode?: string,
+  batchTag?: string,
+  searchQuery?: string
+) {
   const where: any = { isPublished: true };
   if (mode && (mode === "TEAMS_ONLY" || mode === "RECORDED_AND_LIVE")) {
     where.deliveryMode = mode;
   }
   if (batchTag) {
     where.batchTag = { contains: batchTag };
+  }
+  if (searchQuery && searchQuery.trim()) {
+    const q = searchQuery.trim();
+    where.OR = [
+      { title: { contains: q } },
+      { description: { contains: q } },
+      { batchTag: { contains: q } },
+    ];
   }
 
   const courses = await prisma.course.findMany({

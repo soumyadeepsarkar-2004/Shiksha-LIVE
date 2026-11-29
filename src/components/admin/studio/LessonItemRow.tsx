@@ -39,7 +39,7 @@ export default function LessonItemRow({
         ) : lesson.type === "TEAMS_SESSION" ? (
           <Users className="w-4 h-4 text-indigo-600 flex-shrink-0" />
         ) : (
-          <FileText className="w-4 h-4 text-amber-600 flex-shrink-0" />
+          <FileText className="w-4 h-4 text-[#0056D2] flex-shrink-0" />
         )}
         <span className="font-semibold text-slate-800 truncate">{lesson.title}</span>
         <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 flex-shrink-0">

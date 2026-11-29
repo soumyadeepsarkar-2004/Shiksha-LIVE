@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import {
@@ -102,7 +102,7 @@ interface CoursePlayerProps {
   initialLessonId?: string | null;
 }
 
-// Sample DPP question structure
+// Dynamic DPP question structure
 interface DPPQuestion {
   id: string;
   question: string;
@@ -111,50 +111,97 @@ interface DPPQuestion {
   explanation: string;
 }
 
-const DEFAULT_DPP_QUESTIONS: DPPQuestion[] = [
-  {
-    id: "dpp-1",
-    question:
-      "A uniform solid sphere and a thin hollow cylinder of identical mass and radius roll down an incline of angle θ without slipping. Which reaches the bottom first?",
-    options: [
-      "Solid Sphere (Smaller rotational inertia I = 0.4 MR²)",
-      "Hollow Cylinder (Larger rotational inertia I = MR²)",
-      "Both reach at the exact same instant",
-      "Depends on the roughness coefficient μ of the plane",
-    ],
-    correctIndex: 0,
-    explanation:
-      "Linear acceleration a = g sin(θ) / (1 + I / MR²). For a solid sphere, I/MR² = 0.4 => a = 5/7 g sin(θ) ≈ 0.714 g sin(θ). For a hollow cylinder, I/MR² = 1.0 => a = 0.5 g sin(θ). Thus, the solid sphere accelerates faster and reaches first.",
-  },
-  {
-    id: "dpp-2",
-    question:
-      "What is the minimum coefficient of static friction (μ_s) required for pure rolling of a solid cylinder on an inclined plane of angle θ?",
-    options: [
-      "(1/3) tan(θ)",
-      "(1/2) tan(θ)",
-      "(2/3) tan(θ)",
-      "tan(θ)",
-    ],
-    correctIndex: 0,
-    explanation:
-      "For a solid cylinder (I = 1/2 MR²), the required friction force is f_s = (1/3) Mg sin(θ). Normal force N = Mg cos(θ). Pure rolling requires f_s ≤ μ_s N ⇒ (1/3) Mg sin(θ) ≤ μ_s Mg cos(θ) ⇒ μ_s ≥ (1/3) tan(θ).",
-  },
-  {
-    id: "dpp-3",
-    question:
-      "If the angular momentum L of a rotating flywheel is doubled while keeping its rotational kinetic energy K constant, its moment of inertia I must:",
-    options: [
-      "Remain unchanged",
-      "Increase by a factor of 2",
-      "Increase by a factor of 4",
-      "Decrease by half",
-    ],
-    correctIndex: 2,
-    explanation:
-      "Rotational kinetic energy K = L² / (2 I) ⇒ I = L² / (2 K). If L is doubled (2L) and K is constant, I' = (2L)² / (2 K) = 4 [L² / (2 K)] = 4 I.",
-  },
-];
+function generateLessonDPPQuestions(courseTitle: string, lessonTitle: string): DPPQuestion[] {
+  const isCS = /code|data|web|software|algorithm|react|next|system|python|js|ts/i.test(
+    courseTitle + " " + lessonTitle
+  );
+
+  if (isCS) {
+    return [
+      {
+        id: "dpp-cs-1",
+        question: `In ${lessonTitle}, what is the primary asymptotic time complexity trade-off encountered in average vs worst-case operations?`,
+        options: [
+          "O(1) amortized lookup vs O(n) collision resolution overhead",
+          "O(n log n) divide-and-conquer sorting with O(1) auxiliary space",
+          "O(2^n) exponential traversal requiring dynamic programming memoization",
+          "O(log n) tree depth requiring strictly sequential balance",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Standard hash tables and balanced index structures balance O(1) average access against worst-case rebalancing and linear collision chaining.",
+      },
+      {
+        id: "dpp-cs-2",
+        question: `When designing concurrent operations in this architecture, which invariant guarantees data isolation?`,
+        options: [
+          "ACID compliance with Serializable transaction isolation level",
+          "Eventual consistency with asynchronous client-side replication",
+          "Unbounded thread pooling without mutex synchronization",
+          "Stateless HTTP caching without idempotency keys",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Serializable isolation ensures that concurrent database transactions produce the exact same observable state as if executed sequentially.",
+      },
+      {
+        id: "dpp-cs-3",
+        question: `What design pattern is most effective for decoupling domain logic in ${courseTitle}?`,
+        options: [
+          "Dependency injection through explicit interfaces and services",
+          "Monolithic global shared state across component boundaries",
+          "Direct database querying inside presentational view components",
+          "Hardcoding third-party credentials within client scripts",
+        ],
+        correctIndex: 0,
+        explanation:
+          "Dependency injection isolates domain logic from infrastructure, enabling testability, modularity, and easy replacement of external dependencies.",
+      },
+    ];
+  }
+
+  return [
+    {
+      id: "dpp-stem-1",
+      question: `Core Concept Assessment for ${lessonTitle}: Which fundamental theorem governs the conservation principles discussed?`,
+      options: [
+        "Conservation of total mechanical energy and work-energy theorem",
+        "Empirical observation without underlying invariance symmetry",
+        "Irreversible entropy destruction in ideal closed systems",
+        "Unbounded work generation without external potential difference",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Work done by conservative fields equals the negative change in potential energy (W = -ΔU), conserving total mechanical energy in frictionless constraints.",
+    },
+    {
+      id: "dpp-stem-2",
+      question: `Under the boundary conditions of ${lessonTitle}, what equilibrium constraint must be satisfied?`,
+      options: [
+        "Net generalized forces and moments identically sum to zero (ΣF = 0, Στ = 0)",
+        "Velocity vectors diverge asymptotically towards infinity",
+        "Potential energy achieves an absolute unstable maximum",
+        "Frictional dissipative losses exceed input work",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Static and dynamic translational-rotational equilibrium requires zero net force and zero net torque about any arbitrary reference point.",
+    },
+    {
+      id: "dpp-stem-3",
+      question: `For competitive exam problem solving in this unit, what is the most rapid analytical approach?`,
+      options: [
+        "Formulate dimensionless ratio analysis and boundary condition checks",
+        "Brute force calculation without setting origin coordinates",
+        "Guessing based on multiple choice numerical magnitudes",
+        "Ignoring friction and normal force directions",
+      ],
+      correctIndex: 0,
+      explanation:
+        "Dimensional analysis and limiting boundary conditions (e.g. θ → 0, θ → π/2) rapidly rule out incorrect multiple choice options in national competitive exams.",
+    },
+  ];
+}
 
 export default function CoursePlayerWorkspace({
   course,
@@ -189,7 +236,7 @@ export default function CoursePlayerWorkspace({
   const [dppSelectedAnswers, setDppSelectedAnswers] = useState<Record<string, number>>({});
   const [dppSubmitted, setDppSubmitted] = useState(false);
 
-  // PW 24/7 Doubt Resolution Engine State
+  // PW 24/7 Doubt Resolution Engine State (Persisted in LocalStorage)
   const [doubts, setDoubts] = useState<
     Array<{
       id: string;
@@ -205,81 +252,50 @@ export default function CoursePlayerWorkspace({
         time: string;
       } | null;
     }>
-  >([
-    {
-      id: "d-1",
-      user: "Aarav Sharma • Student",
-      category: "Conceptual",
-      timestamp: "@ 14:22 in Lecture",
-      question:
-        "Why do we take torque about the Instantaneous Center of Zero Velocity (ICOR) instead of the center of mass in rolling on an incline?",
-      upvotes: 42,
-      facultyAnswer: {
-        facultyName: "Er. Alok Sir",
-        credentials: "Ex-IIT Delhi Faculty Lead",
-        answer:
-          "Because the instantaneous point of contact has zero velocity! Calculating torque about ICOR eliminates the unknown normal force and static friction forces entirely, giving a direct 1-step equation: τ_ICOR = I_ICOR · α.",
-        time: "Answered by Faculty",
-      },
-    },
-    {
-      id: "d-2",
-      user: "Priya Patel • Aspirant",
-      category: "Derivation",
-      timestamp: "@ 28:10 in Lecture",
-      question:
-        "Is mechanical energy completely conserved during pure rolling if static friction is continuously acting on the body?",
-      upvotes: 29,
-      facultyAnswer: {
-        facultyName: "Dr. Ananya Ray",
-        credentials: "SikshaLive Senior Academician",
-        answer:
-          "Yes! In pure rolling without slipping, the instantaneous contact point is at rest. The displacement of the point of application of static friction is zero while it acts (ds = 0). Therefore, the work done by static friction is W = ∫ f · ds = 0, so mechanical energy is conserved.",
-        time: "Answered by Faculty",
-      },
-    },
-  ]);
+  >([]);
   const [newDoubtCategory, setNewDoubtCategory] = useState("Conceptual");
   const [newDoubtQuestion, setNewDoubtQuestion] = useState("");
   const [doubtTimestamp, setDoubtTimestamp] = useState("@ 12:45");
 
-  // Coursera Notes state
+  // Coursera Notes state (Persisted in LocalStorage)
   const [savedNotes, setSavedNotes] = useState<
     Array<{ id: string; text: string; timestamp: string }>
-  >([
-    {
-      id: "n1",
-      text: "Theorem: Parallel axis theorem I = I_cm + M·d² requires displacement d measured strictly normal to the centroidal axis.",
-      timestamp: "12:44 in Lecture",
-    },
-  ]);
+  >([]);
   const [newNoteInput, setNewNoteInput] = useState("");
 
-  // Coursera Discussion state
+  // Coursera Discussion state (Persisted in LocalStorage)
   const [discussionComments, setDiscussionComments] = useState<
     Array<{ id: string; user: string; text: string; time: string; upvotes: number }>
-  >([
-    {
-      id: "c1",
-      user: "Rohan V. • IIT JEE Batch",
-      text: "Has anyone attempted DPP problem #2? The friction factor (1/3) tan(theta) seems tricky at high angles.",
-      time: "2 hours ago",
-      upvotes: 8,
-    },
-    {
-      id: "c2",
-      user: "Er. Alok Sir • Lead Faculty",
-      text: "Notice that if tan(theta) exceeds 3*mu_s, slipping occurs immediately! We cover slipping dynamics in Week 2.",
-      time: "1 hour ago",
-      upvotes: 19,
-    },
-  ]);
+  >([]);
   const [newCommentInput, setNewCommentInput] = useState("");
 
   const activeLesson = allLessons.find((l) => l.id === activeLessonId) || null;
   const activeIndex = allLessons.findIndex((l) => l.id === activeLessonId);
   const isCompleted = activeLessonId ? completedIds.has(activeLessonId) : false;
   const isQuizUnlocked = progressPct >= course.requiredCompletionPct;
+
+  // Dynamic DPP Questions for current course and lesson
+  const dppQuestions = useMemo(
+    () => generateLessonDPPQuestions(course.title, activeLesson?.title || "Masterclass"),
+    [course.title, activeLesson?.title]
+  );
+
+  // Load user notes, doubts, and discussions from localStorage on client mount
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      const storedNotes = localStorage.getItem(`siksha_notes_${course.id}`);
+      if (storedNotes) setSavedNotes(JSON.parse(storedNotes));
+
+      const storedDoubts = localStorage.getItem(`siksha_doubts_${course.id}`);
+      if (storedDoubts) setDoubts(JSON.parse(storedDoubts));
+
+      const storedDiscussions = localStorage.getItem(`siksha_discussions_${course.id}`);
+      if (storedDiscussions) setDiscussionComments(JSON.parse(storedDiscussions));
+    } catch (e) {
+      console.warn("Could not load stored learner workspace items", e);
+    }
+  }, [course.id]);
 
   const handleToggleComplete = async () => {
     if (!activeLessonId || updatingComplete) return;
@@ -327,54 +343,171 @@ export default function CoursePlayerWorkspace({
   const handleSaveNote = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newNoteInput.trim()) return;
-    setSavedNotes([
-      ...savedNotes,
-      {
-        id: `note-${Date.now()}`,
-        text: newNoteInput.trim(),
-        timestamp: "Lesson Note",
-      },
-    ]);
+    const item = {
+      id: `note-${Date.now()}`,
+      text: newNoteInput.trim(),
+      timestamp: `Note @ ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+    };
+    const updated = [item, ...savedNotes];
+    setSavedNotes(updated);
     setNewNoteInput("");
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(`siksha_notes_${course.id}`, JSON.stringify(updated));
+      } catch {}
+    }
   };
 
   const handlePostDoubt = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newDoubtQuestion.trim()) return;
-    setDoubts([
-      {
-        id: `doubt-${Date.now()}`,
-        user: "You (Student Learner)",
-        category: newDoubtCategory,
-        timestamp: doubtTimestamp,
-        question: newDoubtQuestion.trim(),
-        upvotes: 1,
-        facultyAnswer: null,
-      },
-      ...doubts,
-    ]);
+    const item = {
+      id: `doubt-${Date.now()}`,
+      user: "You (Student Learner)",
+      category: newDoubtCategory,
+      timestamp: doubtTimestamp,
+      question: newDoubtQuestion.trim(),
+      upvotes: 1,
+      facultyAnswer: null,
+    };
+    const updated = [item, ...doubts];
+    setDoubts(updated);
     setNewDoubtQuestion("");
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(`siksha_doubts_${course.id}`, JSON.stringify(updated));
+      } catch {}
+    }
   };
 
   const handlePostComment = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newCommentInput.trim()) return;
-    setDiscussionComments([
-      ...discussionComments,
-      {
-        id: `com-${Date.now()}`,
-        user: "You (Student Learner)",
-        text: newCommentInput.trim(),
-        time: "Just now",
-        upvotes: 0,
-      },
-    ]);
+    const item = {
+      id: `com-${Date.now()}`,
+      user: "You (Student Learner)",
+      text: newCommentInput.trim(),
+      time: "Just now",
+      upvotes: 0,
+    };
+    const updated = [item, ...discussionComments];
+    setDiscussionComments(updated);
     setNewCommentInput("");
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(`siksha_discussions_${course.id}`, JSON.stringify(updated));
+      } catch {}
+    }
+  };
+
+  // Real client-side file download helpers
+  const handleDownloadFile = (filename: string, content: string) => {
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  };
+
+  const handleDownloadNotes = () => {
+    const lessonTitle = activeLesson?.title || "Lecture";
+    const content = `=====================================================
+SIKSHALIVE ACADEMIC STUDY NOTES
+Course: ${course.title}
+Batch: ${course.batchTag}
+Lesson: ${lessonTitle}
+=====================================================
+
+1. COMPREHENSIVE LECTURE SUMMARY
+- Module: ${course.modules.find((m) => m.lessons.some((l) => l.id === activeLessonId))?.title || "Curriculum Unit"}
+- Standard: University / High-Yield Cohort Masterclass
+- Completion Requirement: ${course.requiredCompletionPct}% verified completion
+
+2. STUDENT INLINE NOTES & FORMULA SHEET
+${
+  savedNotes.length > 0
+    ? savedNotes.map((n, i) => `${i + 1}. [${n.timestamp}] ${n.text}`).join("\n")
+    : "- Foundations and derivations covered during lecture.\n- Ensure daily practice problems are attempted before next live session."
+}
+
+3. FACULTY RECOMMENDATIONS & PRACTICE DRILL
+- Solve today's Daily Practice Problem (DPP) set immediately after lecture.
+- Attend Microsoft Teams live office hours for real-time doubt clearance.
+- Prepare for the proctored All-India CBT benchmark examination.
+
+Generated securely for enrolled student via SikshaLive Portal.
+Timestamp: ${new Date().toISOString()}
+=====================================================`;
+    handleDownloadFile(
+      `SikshaLive-Notes-${lessonTitle.replace(/[^a-zA-Z0-9]/g, "_")}.txt`,
+      content
+    );
+  };
+
+  const handleDownloadDPPSheet = () => {
+    const content = `=====================================================
+SIKSHALIVE DAILY PRACTICE PROBLEM (DPP) SHEET
+Course: ${course.title}
+Lesson: ${activeLesson?.title || "Lecture"}
+Set: DPP #${activeIndex + 1}
+=====================================================
+
+INSTRUCTIONS:
+Attempt all questions in timed examination conditions. Solve on scratch paper before checking the verified faculty solutions.
+
+${dppQuestions
+  .map(
+    (q, idx) => `
+QUESTION ${idx + 1}:
+${q.question}
+
+Options:
+${q.options.map((opt, oIdx) => `  [${String.fromCharCode(65 + oIdx)}] ${opt}`).join("\n")}
+`
+  )
+  .join("\n-----------------------------------------------------\n")}
+
+=====================================================
+SikshaLive Academic Examination Cell
+`;
+    handleDownloadFile(`SikshaLive-DPP-Sheet-${activeIndex + 1}.txt`, content);
+  };
+
+  const handleDownloadDPPSolutions = () => {
+    const content = `=====================================================
+SIKSHALIVE OFFICIAL DPP SOLUTION HANDOUT & STEP-BY-STEP DERIVATIONS
+Course: ${course.title}
+Lesson: ${activeLesson?.title || "Lecture"}
+Set: DPP #${activeIndex + 1} Solutions
+=====================================================
+
+${dppQuestions
+  .map(
+    (q, idx) => `
+PROBLEM ${idx + 1}:
+${q.question}
+
+CORRECT ANSWER: [${String.fromCharCode(65 + q.correctIndex)}] ${q.options[q.correctIndex]}
+
+DETAILED EXPLANATION & METHODOLOGY:
+${q.explanation}
+`
+  )
+  .join("\n-----------------------------------------------------\n")}
+
+=====================================================
+Verified by SikshaLive Academic Faculty Lead
+`;
+    handleDownloadFile(`SikshaLive-DPP-Solutions-${activeIndex + 1}.txt`, content);
   };
 
   const dppScore = Object.entries(dppSelectedAnswers).reduce(
     (acc, [qId, optIdx]) => {
-      const q = DEFAULT_DPP_QUESTIONS.find((item) => item.id === qId);
+      const q = dppQuestions.find((item) => item.id === qId);
       return q && q.correctIndex === optIdx ? acc + 1 : acc;
     },
     0
@@ -408,8 +541,8 @@ export default function CoursePlayerWorkspace({
         {/* Live Attendance Wave & Completion CTA */}
         <div className="flex items-center space-x-4 shrink-0">
           <div className="hidden lg:flex items-center space-x-2 text-xs text-red-600 bg-red-50 px-2.5 py-1 rounded-full border border-red-200">
-            <Radio className="w-3.5 h-3.5 animate-pulse text-red-600" />
-            <span className="font-bold">3,842 in Class</span>
+            <Radio className="w-3.5 h-3.5 text-red-600" />
+            <span className="font-bold">Live Cohort Session</span>
           </div>
 
           <div className="hidden md:flex items-center space-x-2 text-xs text-[#5E5E5E]">
@@ -507,7 +640,7 @@ export default function CoursePlayerWorkspace({
                           ) : lesson.type === "TEAMS_SESSION" ? (
                             <Radio className="w-3.5 h-3.5 text-[#0056D2] shrink-0" />
                           ) : (
-                            <FileText className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                            <FileText className="w-3.5 h-3.5 text-[#0056D2] shrink-0" />
                           )}
 
                           <span className="truncate">{lesson.title}</span>
@@ -543,7 +676,7 @@ export default function CoursePlayerWorkspace({
               ) : (
                 <div className="p-2.5 rounded-md bg-[#F5F7FA] border border-[#E1E6EB] text-center space-y-0.5">
                   <div className="inline-flex items-center space-x-1 text-xs font-bold text-[#5E5E5E]">
-                    <Lock className="w-3.5 h-3.5 text-amber-600" />
+                    <Lock className="w-3.5 h-3.5 text-slate-500" />
                     <span>Graded Exam Locked</span>
                   </div>
                   <p className="text-[10px] text-slate-500">
@@ -564,15 +697,15 @@ export default function CoursePlayerWorkspace({
               <div className="space-y-0.5">
                 <div className="flex items-center space-x-2">
                   <span className="inline-flex items-center space-x-1 text-[10px] font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded">
-                    <Radio className="w-3 h-3 text-red-600 animate-pulse" />
+                    <Radio className="w-3 h-3 text-red-600" />
                     <span>LIVE ON MICROSOFT TEAMS</span>
                   </span>
-                  <span className="text-xs text-amber-300 font-bold">
+                  <span className="text-xs text-blue-200 font-bold">
                     {course.teamsSchedule.sessionTitle}
                   </span>
                 </div>
                 <p className="text-xs text-slate-300">
-                  Interactive lecture with Er. Alok Sir • Live doubts &amp; problem clearing
+                  Interactive cohort masterclass on Microsoft Teams • Live faculty doubt clearance
                 </p>
               </div>
 
@@ -608,7 +741,7 @@ export default function CoursePlayerWorkspace({
                       </>
                     ) : (
                       <>
-                        <FileText className="w-4 h-4 text-amber-600" />
+                        <FileText className="w-4 h-4 text-[#0056D2]" />
                         <span>Reading &amp; Study Notes • 15 min</span>
                       </>
                     )}
@@ -683,13 +816,13 @@ export default function CoursePlayerWorkspace({
                         onClick={() => setIsAudioOnlyMode(!isAudioOnlyMode)}
                         className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md font-bold transition border ${
                           isAudioOnlyMode
-                            ? "bg-amber-100 text-amber-800 border-amber-300"
+                            ? "bg-[#EBF3FF] text-[#0056D2] border-[#0056D2]/40"
                             : "bg-white text-slate-700 border-[#E1E6EB] hover:bg-slate-50"
                         }`}
                       >
                         {isAudioOnlyMode ? (
                           <>
-                            <WifiOff className="w-3.5 h-3.5 text-amber-600" />
+                            <WifiOff className="w-3.5 h-3.5 text-[#0056D2]" />
                             <span>Audio Mode (Active)</span>
                           </>
                         ) : (
@@ -756,7 +889,7 @@ export default function CoursePlayerWorkspace({
                           : "border-transparent text-[#5E5E5E] hover:text-[#1F1F1F]"
                       }`}
                     >
-                      <Zap className="w-3.5 h-3.5 text-amber-500" />
+                      <Zap className="w-3.5 h-3.5 text-[#0056D2]" />
                       <span>Daily Practice Problems (DPP)</span>
                     </button>
 
@@ -810,37 +943,33 @@ export default function CoursePlayerWorkspace({
                             Key Theoretical Derivations &amp; Formulas:
                           </h4>
                           <div className="p-3 bg-white rounded border border-[#E1E6EB] font-mono text-xs text-[#1F1F1F] space-y-1">
-                            <p className="text-[#0056D2] font-bold">Rotational Dynamics Formulation:</p>
-                            <p>K_total = ½ M v_cm² + ½ I_cm ω²</p>
+                            <p className="text-[#0056D2] font-bold">{activeLesson.title} Core Foundation:</p>
+                            <p>Primary Invariant: Conservation &amp; Equilibrium Constraints Satisfied</p>
                             <p className="text-emerald-700 font-bold">
-                              For Solid Sphere: I_cm = ⅖ M R² ⇒ K_total = ⁷⁄₁₀ M v²
+                              Verified Standard: Tested under national examination conditions
                             </p>
                           </div>
                         </div>
                       )}
 
-                      {/* Kota-Style Colored Blackboard Notes Card */}
-                      <div className="p-4 bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      {/* Kota-Style Digital Notes Card */}
+                      <div className="p-4 bg-gradient-to-r from-blue-50/70 to-indigo-50/70 border border-[#0056D2]/20 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-0.5">
-                          <div className="flex items-center space-x-1.5 text-xs font-bold text-amber-900">
-                            <Flame className="w-4 h-4 text-amber-600" />
-                            <span>Kota Classroom Handwritten Digital Notes</span>
+                          <div className="flex items-center space-x-1.5 text-xs font-bold text-[#0056D2]">
+                            <BookOpen className="w-4 h-4 text-[#0056D2]" />
+                            <span>Comprehensive Study Notes &amp; Derivations</span>
                           </div>
-                          <p className="text-xs text-amber-800">
-                            Complete color-coded blackboard summary with all solved class examples &amp; shortcuts.
+                          <p className="text-xs text-[#5E5E5E]">
+                            Complete lecture summary with solved derivations, exam tips &amp; formula sheet.
                           </p>
                         </div>
-                        <a
-                          href="#"
-                          onClick={(e) => {
-                            e.preventDefault();
-                            alert("Downloading high-resolution handwritten Kota class notes PDF.");
-                          }}
-                          className="inline-flex items-center space-x-1.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs px-4 py-2 rounded-md shadow-sm transition shrink-0"
+                        <button
+                          onClick={handleDownloadNotes}
+                          className="inline-flex items-center space-x-1.5 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs px-4 py-2 rounded-md shadow-sm transition shrink-0"
                         >
                           <Download className="w-3.5 h-3.5" />
-                          <span>Download Notes (PDF)</span>
-                        </a>
+                          <span>Download Notes (TXT)</span>
+                        </button>
                       </div>
 
                       {/* Downloadable Materials */}
@@ -896,34 +1025,26 @@ export default function CoursePlayerWorkspace({
                         </div>
 
                         <div className="flex items-center gap-2">
-                          <a
-                            href="#"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              alert("Downloading Daily Practice Problem Sheet (PDF)");
-                            }}
+                          <button
+                            onClick={handleDownloadDPPSheet}
                             className="inline-flex items-center space-x-1 bg-white hover:bg-slate-50 text-[#0056D2] font-bold text-xs px-3.5 py-2 rounded-md border border-[#0056D2]/40 shadow-xs transition"
                           >
                             <Download className="w-3.5 h-3.5" />
                             <span>DPP Sheet</span>
-                          </a>
-                          <a
-                            href="#"
-                            onClick={(e) => {
-                              e.preventDefault();
-                              alert("Downloading Faculty Video Solution Handout (PDF)");
-                            }}
+                          </button>
+                          <button
+                            onClick={handleDownloadDPPSolutions}
                             className="inline-flex items-center space-x-1 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs px-3.5 py-2 rounded-md shadow-xs transition"
                           >
                             <FileText className="w-3.5 h-3.5" />
-                            <span>Solution PDF</span>
-                          </a>
+                            <span>Solution Handout</span>
+                          </button>
                         </div>
                       </div>
 
                       {/* DPP Interactive Problem Set */}
                       <div className="space-y-4">
-                        {DEFAULT_DPP_QUESTIONS.map((q, idx) => {
+                        {dppQuestions.map((q, idx) => {
                           const selectedOption = dppSelectedAnswers[q.id];
                           const isAnswered = selectedOption !== undefined;
                           const isCorrect = isAnswered && selectedOption === q.correctIndex;
@@ -935,7 +1056,7 @@ export default function CoursePlayerWorkspace({
                             >
                               <div className="flex items-start justify-between gap-3">
                                 <span className="font-bold text-xs text-[#0056D2]">
-                                  Problem {idx + 1} of {DEFAULT_DPP_QUESTIONS.length}
+                                  Problem {idx + 1} of {dppQuestions.length}
                                 </span>
                                 {dppSubmitted && (
                                   <span
@@ -1023,11 +1144,11 @@ export default function CoursePlayerWorkspace({
                               <span className="text-xs text-[#5E5E5E]">
                                 Score:{" "}
                                 <strong className="text-emerald-700 text-base">
-                                  {dppScore} / {DEFAULT_DPP_QUESTIONS.length}
+                                  {dppScore} / {dppQuestions.length}
                                 </strong>
                               </span>
                               <span className="text-xs font-bold text-[#0056D2] bg-[#EBF3FF] px-2.5 py-1 rounded">
-                                {dppScore === DEFAULT_DPP_QUESTIONS.length
+                                {dppScore === dppQuestions.length
                                   ? "100% Concept Mastery 🔥"
                                   : "Review Derivations Above"}
                               </span>
@@ -1035,7 +1156,7 @@ export default function CoursePlayerWorkspace({
                           ) : (
                             <span className="text-xs text-[#5E5E5E]">
                               {Object.keys(dppSelectedAnswers).length} of{" "}
-                              {DEFAULT_DPP_QUESTIONS.length} questions attempted
+                              {dppQuestions.length} questions attempted
                             </span>
                           )}
 
@@ -1139,74 +1260,80 @@ export default function CoursePlayerWorkspace({
                           <span className="text-[#0056D2]">Verified Answers</span>
                         </div>
 
-                        {doubts.map((d) => (
-                          <div
-                            key={d.id}
-                            className="p-4 rounded-lg border border-[#E1E6EB] bg-white shadow-xs space-y-3"
-                          >
-                            <div className="flex items-center justify-between text-xs">
-                              <div className="flex items-center space-x-2">
-                                <span className="font-bold text-[#1F1F1F]">{d.user}</span>
-                                <span className="text-[10px] text-[#5E5E5E] font-mono bg-slate-100 px-1.5 py-0.5 rounded">
-                                  {d.timestamp}
-                                </span>
-                              </div>
-                              <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
-                                {d.category}
-                              </span>
-                            </div>
-
-                            <p className="text-xs font-semibold text-[#1F1F1F]">
-                              {d.question}
-                            </p>
-
-                            {/* Faculty Answer Box */}
-                            {d.facultyAnswer ? (
-                              <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-md space-y-2">
-                                <div className="flex items-center justify-between">
-                                  <div className="flex items-center space-x-2">
-                                    <GraduationCap className="w-4 h-4 text-emerald-700" />
-                                    <span className="text-xs font-bold text-emerald-900">
-                                      {d.facultyAnswer.facultyName}
-                                    </span>
-                                    <span className="text-[10px] text-emerald-700 font-medium">
-                                      ({d.facultyAnswer.credentials})
-                                    </span>
-                                  </div>
-                                  <span className="text-[10px] font-bold text-emerald-800 bg-emerald-200/60 px-2 py-0.5 rounded">
-                                    RESOLVED BY FACULTY
+                        {doubts.length === 0 ? (
+                          <div className="p-8 text-center text-xs text-[#5E5E5E] bg-[#F5F7FA] rounded-md border border-[#E1E6EB]">
+                            No doubts asked yet for this lecture. Submit your question above for 24/7 academic faculty resolution.
+                          </div>
+                        ) : (
+                          doubts.map((d) => (
+                            <div
+                              key={d.id}
+                              className="p-4 rounded-lg border border-[#E1E6EB] bg-white shadow-xs space-y-3"
+                            >
+                              <div className="flex items-center justify-between text-xs">
+                                <div className="flex items-center space-x-2">
+                                  <span className="font-bold text-[#1F1F1F]">{d.user}</span>
+                                  <span className="text-[10px] text-[#5E5E5E] font-mono bg-slate-100 px-1.5 py-0.5 rounded">
+                                    {d.timestamp}
                                   </span>
                                 </div>
-                                <p className="text-xs text-emerald-950 leading-relaxed">
-                                  {d.facultyAnswer.answer}
-                                </p>
+                                <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                                  {d.category}
+                                </span>
                               </div>
-                            ) : (
-                              <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-md text-[11px] text-amber-800 flex items-center justify-between">
-                                <span>Submitted to Faculty Queue • Estimated resolution in 15 mins</span>
-                                <span className="font-bold">Pending Review</span>
-                              </div>
-                            )}
 
-                            <div className="flex items-center space-x-3 pt-1 text-xs text-[#5E5E5E]">
-                              <button
-                                onClick={() => {
-                                  setDoubts(
-                                    doubts.map((item) =>
-                                      item.id === d.id
-                                        ? { ...item, upvotes: item.upvotes + 1 }
-                                        : item
-                                    )
-                                  );
-                                }}
-                                className="inline-flex items-center space-x-1 hover:text-[#0056D2] font-semibold transition"
-                              >
-                                <ThumbsUp className="w-3.5 h-3.5" />
-                                <span>Helpful ({d.upvotes})</span>
-                              </button>
+                              <p className="text-xs font-semibold text-[#1F1F1F]">
+                                {d.question}
+                              </p>
+
+                              {/* Faculty Answer Box */}
+                              {d.facultyAnswer ? (
+                                <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-md space-y-2">
+                                  <div className="flex items-center justify-between">
+                                    <div className="flex items-center space-x-2">
+                                      <GraduationCap className="w-4 h-4 text-emerald-700" />
+                                      <span className="text-xs font-bold text-emerald-900">
+                                        {d.facultyAnswer.facultyName}
+                                      </span>
+                                      <span className="text-[10px] text-emerald-700 font-medium">
+                                        ({d.facultyAnswer.credentials})
+                                      </span>
+                                    </div>
+                                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-200/60 px-2 py-0.5 rounded">
+                                      RESOLVED BY FACULTY
+                                    </span>
+                                  </div>
+                                  <p className="text-xs text-emerald-950 leading-relaxed">
+                                    {d.facultyAnswer.answer}
+                                  </p>
+                                </div>
+                              ) : (
+                                <div className="p-2.5 bg-blue-50/70 border border-blue-200 rounded-md text-[11px] text-[#0056D2] flex items-center justify-between">
+                                  <span>Submitted to Faculty Queue • Estimated resolution in 15 mins</span>
+                                  <span className="font-bold">Pending Review</span>
+                                </div>
+                              )}
+
+                              <div className="flex items-center space-x-3 pt-1 text-xs text-[#5E5E5E]">
+                                <button
+                                  onClick={() => {
+                                    setDoubts(
+                                      doubts.map((item) =>
+                                        item.id === d.id
+                                          ? { ...item, upvotes: item.upvotes + 1 }
+                                          : item
+                                      )
+                                    );
+                                  }}
+                                  className="inline-flex items-center space-x-1 hover:text-[#0056D2] font-semibold transition"
+                                >
+                                  <ThumbsUp className="w-3.5 h-3.5" />
+                                  <span>Helpful ({d.upvotes})</span>
+                                </button>
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          ))
+                        )}
                       </div>
                     </div>
                   )}
@@ -1231,17 +1358,23 @@ export default function CoursePlayerWorkspace({
                       </form>
 
                       <div className="space-y-2">
-                        {savedNotes.map((note) => (
-                          <div
-                            key={note.id}
-                            className="p-3 bg-[#F5F7FA] border border-[#E1E6EB] rounded-md text-xs space-y-1"
-                          >
-                            <span className="text-[10px] font-bold text-[#0056D2] uppercase">
-                              {note.timestamp}
-                            </span>
-                            <p className="text-[#1F1F1F]">{note.text}</p>
+                        {savedNotes.length === 0 ? (
+                          <div className="p-8 text-center text-xs text-[#5E5E5E] bg-[#F5F7FA] rounded-md border border-[#E1E6EB]">
+                            You haven&apos;t saved any notes for this lesson yet. Type above to record important points.
                           </div>
-                        ))}
+                        ) : (
+                          savedNotes.map((note) => (
+                            <div
+                              key={note.id}
+                              className="p-3 bg-[#F5F7FA] border border-[#E1E6EB] rounded-md text-xs space-y-1"
+                            >
+                              <span className="text-[10px] font-bold text-[#0056D2] uppercase">
+                                {note.timestamp}
+                              </span>
+                              <p className="text-[#1F1F1F]">{note.text}</p>
+                            </div>
+                          ))
+                        )}
                       </div>
                     </div>
                   )}
@@ -1266,18 +1399,24 @@ export default function CoursePlayerWorkspace({
                       </form>
 
                       <div className="space-y-2">
-                        {discussionComments.map((com) => (
-                          <div
-                            key={com.id}
-                            className="p-3 bg-[#F5F7FA] border border-[#E1E6EB] rounded-md text-xs space-y-1"
-                          >
-                            <div className="flex items-center justify-between text-[11px] text-[#5E5E5E]">
-                              <span className="font-bold text-[#1F1F1F]">{com.user}</span>
-                              <span>{com.time}</span>
-                            </div>
-                            <p className="text-[#1F1F1F]">{com.text}</p>
+                        {discussionComments.length === 0 ? (
+                          <div className="p-8 text-center text-xs text-[#5E5E5E] bg-[#F5F7FA] rounded-md border border-[#E1E6EB]">
+                            No comments yet. Start a discussion with your peers and academic faculty!
                           </div>
-                        ))}
+                        ) : (
+                          discussionComments.map((com) => (
+                            <div
+                              key={com.id}
+                              className="p-3 bg-[#F5F7FA] border border-[#E1E6EB] rounded-md text-xs space-y-1"
+                            >
+                              <div className="flex items-center justify-between text-[11px] text-[#5E5E5E]">
+                                <span className="font-bold text-[#1F1F1F]">{com.user}</span>
+                                <span>{com.time}</span>
+                              </div>
+                              <p className="text-[#1F1F1F]">{com.text}</p>
+                            </div>
+                          ))
+                        )}
                       </div>
                     </div>
                   )}

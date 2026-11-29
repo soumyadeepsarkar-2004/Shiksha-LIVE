@@ -24,6 +24,7 @@ export default function EnrollButton({
   const router = useRouter();
   const [loading, setLoading] = useState(false);
   const [enrolled, setEnrolled] = useState(isEnrolled);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleEnroll = async () => {
     if (!isAuthenticated) {
@@ -37,6 +38,7 @@ export default function EnrollButton({
     }
 
     setLoading(true);
+    setErrorMsg(null);
     try {
       const res = await fetch(`/api/courses/${courseId}/enroll`, {
         method: "POST",
@@ -50,7 +52,7 @@ export default function EnrollButton({
       router.push(`/learn/${courseId}`);
       router.refresh();
     } catch (err: any) {
-      alert(err.message);
+      setErrorMsg(err.message || "Failed to enroll. Please try again.");
       setLoading(false);
     }
   };
@@ -59,7 +61,7 @@ export default function EnrollButton({
     return (
       <button
         onClick={() => router.push(`/learn/${courseId}`)}
-        className="w-full inline-flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition"
+        className="w-full inline-flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-md shadow-md transition"
       >
         <CheckCircle2 className="w-5 h-5" />
         <span>Continue Learning ({progressPct}%)</span>
@@ -69,22 +71,27 @@ export default function EnrollButton({
   }
 
   return (
-    <button
-      onClick={handleEnroll}
-      disabled={loading}
-      className="w-full inline-flex items-center justify-center space-x-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold py-3.5 px-6 rounded-xl shadow-lg transition disabled:opacity-50"
-    >
-      {loading ? (
-        <>
-          <Loader2 className="w-5 h-5 animate-spin" />
-          <span>Enrolling...</span>
-        </>
-      ) : (
-        <>
-          <span>Enroll Now (Free Batch Access)</span>
-          <ArrowRight className="w-4 h-4" />
-        </>
+    <div className="space-y-2">
+      <button
+        onClick={handleEnroll}
+        disabled={loading}
+        className="w-full inline-flex items-center justify-center space-x-2 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold py-3.5 px-6 rounded-md shadow-md transition disabled:opacity-50"
+      >
+        {loading ? (
+          <>
+            <Loader2 className="w-5 h-5 animate-spin" />
+            <span>Enrolling...</span>
+          </>
+        ) : (
+          <>
+            <span>Enroll in Cohort (Free Access)</span>
+            <ArrowRight className="w-4 h-4" />
+          </>
+        )}
+      </button>
+      {errorMsg && (
+        <p className="text-xs text-red-600 text-center font-medium">{errorMsg}</p>
       )}
-    </button>
+    </div>
   );
 }

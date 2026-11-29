@@ -21,10 +21,15 @@ import {
 export default async function CoursesCatalogPage({
   searchParams,
 }: {
-  searchParams: { mode?: string; batch?: string };
+  searchParams: { mode?: string; batch?: string; q?: string };
 }) {
   const session = await getCurrentSession();
-  const courses = await getCatalogCourses(session?.sub, searchParams.mode, searchParams.batch);
+  const courses = await getCatalogCourses(
+    session?.sub,
+    searchParams.mode,
+    searchParams.batch,
+    searchParams.q
+  );
 
   return (
     <div className="flex-1 w-full bg-[#F5F7FA]">
@@ -126,7 +131,7 @@ export default async function CoursesCatalogPage({
                     </div>
 
                     <div className="z-10">
-                      <h3 className="font-bold text-white text-base line-clamp-2 leading-snug group-hover:text-amber-200 transition-colors">
+                      <h3 className="font-bold text-white text-base line-clamp-2 leading-snug group-hover:text-blue-200 transition-colors">
                         {course.title}
                       </h3>
                     </div>
@@ -138,8 +143,8 @@ export default async function CoursesCatalogPage({
                       <span className="text-[11px] font-bold text-[#0056D2]">
                         IIT Delhi Alumni Board
                       </span>
-                      <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 flex items-center gap-1">
-                        <Zap className="w-3 h-3 text-amber-600" />
+                      <span className="text-[10px] font-bold text-[#0056D2] bg-[#EBF3FF] px-2 py-0.5 rounded border border-[#0056D2]/30 flex items-center gap-1">
+                        <Zap className="w-3 h-3 text-[#0056D2]" />
                         <span>Daily DPPs</span>
                       </span>
                     </div>

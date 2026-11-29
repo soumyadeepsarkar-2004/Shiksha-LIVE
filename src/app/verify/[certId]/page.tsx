@@ -58,7 +58,7 @@ export default async function VerifyCertificatePage({
                 <span className="text-base font-headline font-bold text-white block">
                   {verifiedData.courseTitle}
                 </span>
-                <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 mt-1">
+                <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-400/20 text-blue-300 border border-blue-400/30 mt-1">
                   Cohort: {verifiedData.batchTag}
                 </span>
               </div>
@@ -68,7 +68,7 @@ export default async function VerifyCertificatePage({
                   <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold">
                     Exam Score
                   </span>
-                  <span className="text-xl font-headline font-extrabold text-amber-400">
+                  <span className="text-xl font-headline font-extrabold text-emerald-400">
                     {verifiedData.scorePct}%
                   </span>
                 </div>
@@ -91,7 +91,7 @@ export default async function VerifyCertificatePage({
             <div className="pt-2 text-center">
               <Link
                 href="/courses"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:text-amber-300"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-400 hover:text-blue-300"
               >
                 <span>Explore SikshaLive Course Catalog</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -110,7 +110,7 @@ export default async function VerifyCertificatePage({
             <div className="pt-2">
               <Link
                 href="/courses"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-amber-400 hover:underline"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-400 hover:underline"
               >
                 <span>Browse Valid Batches</span>
                 <ArrowRight className="w-3.5 h-3.5" />

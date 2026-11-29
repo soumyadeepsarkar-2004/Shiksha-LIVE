@@ -81,63 +81,70 @@ export default async function StudentDashboardPage() {
         )
       : 0;
 
-  // Mock weekly batch timetable slots (PW Signature schedule)
-  const weeklyTimetable = [
-    {
-      day: "Mon",
-      subject: "JEE Physics",
-      topic: "Rotational Dynamics & Torque Equations",
-      faculty: "Er. Alok Sir",
-      time: "10:00 AM - 11:30 AM",
-      status: "COMPLETED",
-      mode: "Teams Live Recording",
-    },
-    {
-      day: "Tue",
-      subject: "Physical Chemistry",
-      topic: "Thermodynamic Enthalpy & Spontaneity",
-      faculty: "Dr. Sharma",
-      time: "02:00 PM - 03:30 PM",
-      status: "COMPLETED",
-      mode: "Recorded Masterclass",
-    },
-    {
-      day: "Wed",
-      subject: "JEE Physics",
-      topic: "Rolling Dynamics & Instantaneous Center (ICOR)",
-      faculty: "Er. Alok Sir",
-      time: "10:00 AM - 11:30 AM",
-      status: "LIVE_NOW",
-      mode: "Live on Microsoft Teams",
-    },
-    {
-      day: "Thu",
-      subject: "Higher Mathematics",
-      topic: "Definite Integrals & Area Under Curves",
-      faculty: "Prof. S. Mukherjee",
-      time: "04:00 PM - 05:30 PM",
-      status: "UPCOMING",
-      mode: "Live Masterclass",
-    },
-    {
-      day: "Fri",
-      subject: "Physics Wallah DPP Cell",
-      topic: "Weekly DPP Problem Clearing & 24/7 Doubts",
-      faculty: "Er. Alok Sir + TA Cell",
-      time: "10:00 AM - 11:30 AM",
-      status: "UPCOMING",
-      mode: "Interactive Q&A Session",
-    },
-    {
-      day: "Sat",
-      subject: "All-India Test Series (AITS)",
-      topic: "Comprehensive CBT Graded Mock Exam",
-      faculty: "National Examination Cell",
-      time: "09:00 AM - 12:00 PM",
-      status: "REGISTERED",
-      mode: "Proctored CBT Arena",
-    },
-  ];
+  // Fetch completed lessons count and quiz attempts
+  const completedLessonsCount = await prisma.lessonProgress.count({
+    where: { userId: session.sub, isCompleted: true },
+  });
+
+  const totalLessonsInEnrolledCourses = enrollments.reduce(
+    (sum, e) => sum + e.course.modules.reduce((mSum, m) => mSum + m.lessons.length, 0),
+    0
+  );
+
+  const quizAttempts = await prisma.quizAttempt.findMany({
+    where: { userId: session.sub },
+    orderBy: { startedAt: "desc" },
+  });
+
+  const passedQuizzesCount = quizAttempts.filter((q) => q.passed).length;
+  const bestQuizScore =
+    quizAttempts.length > 0
+      ? Math.max(...quizAttempts.map((q) => q.scorePct || 0))
+      : 0;
+
+  // Real dynamic timetable slots derived from enrolled courses
+  const weeklyTimetable = enrollments.flatMap((e, eIdx) => {
+    const slots = [];
+    if (e.course.teamsSchedule) {
+      const sched = e.course.teamsSchedule;
+      const formattedDay = sched.scheduledAt
+        ? new Intl.DateTimeFormat("en-US", { weekday: "short" }).format(
+            new Date(sched.scheduledAt)
+          )
+        : "Live Cohort";
+      const formattedTime = sched.scheduledAt
+        ? new Date(sched.scheduledAt).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit",
+          })
+        : "Interactive Live";
+
+      slots.push({
+        day: formattedDay,
+        subject: e.course.title,
+        topic: sched.sessionTitle || "Live Cohort Lecture",
+        faculty: "Course Academic Faculty",
+        time: formattedTime,
+        status: sched.isActive ? "LIVE_NOW" : "SCHEDULED",
+        mode: "Microsoft Teams Classroom",
+      });
+    }
+    // Also add scheduled modules/lessons
+    e.course.modules.slice(0, 2).forEach((mod, mIdx) => {
+      const days = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const day = days[(eIdx * 2 + mIdx) % days.length];
+      slots.push({
+        day,
+        subject: e.course.title,
+        topic: mod.title,
+        faculty: "SikshaLive Academic Faculty",
+        time: "Cohort Module Session",
+        status: e.progressPct > 50 ? "COMPLETED" : "IN_PROGRESS",
+        mode: `${mod.lessons.length} Learning Items`,
+      });
+    });
+    return slots;
+  });
 
   return (
     <div className="flex-1 w-full bg-[#F5F7FA]">
@@ -184,16 +191,16 @@ export default async function StudentDashboardPage() {
               <span className="text-[11px] font-bold uppercase tracking-wider text-[#0056D2] bg-[#EBF3FF] px-2.5 py-0.5 rounded">
                 Learner Dashboard
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-800 bg-amber-50 px-2.5 py-0.5 rounded border border-amber-200">
-                <Flame className="w-3.5 h-3.5 text-amber-600 fill-amber-600" />
-                <span>14 Days Learning Streak</span>
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0056D2] bg-[#EBF3FF] px-2.5 py-0.5 rounded border border-[#0056D2]/20">
+                <Sparkles className="w-3.5 h-3.5 text-[#0056D2]" />
+                <span>Verified Student Cohort</span>
               </span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-bold text-[#1F1F1F] tracking-tight">
               Welcome back, {session.fullName}
             </h1>
             <p className="text-xs sm:text-sm text-[#5E5E5E] mt-1">
-              Pick up where you left off, solve today&apos;s Daily Practice Problems (DPP), or join live Microsoft Teams masterclasses.
+              Pick up where you left off, solve your lesson practice problems, or join live Microsoft Teams masterclasses.
             </p>
           </div>
 
@@ -206,7 +213,7 @@ export default async function StudentDashboardPage() {
           </Link>
         </div>
 
-        {/* PW Daily Habit & DPP Question Target Widget */}
+        {/* Live Academic Progress & Assessment Statistics */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-white p-5 rounded-lg border border-[#E1E6EB] shadow-xs flex items-center gap-4">
             <div className="w-12 h-12 rounded-lg bg-[#EBF3FF] text-[#0056D2] flex items-center justify-center shrink-0">
@@ -214,10 +221,16 @@ export default async function StudentDashboardPage() {
             </div>
             <div>
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                Today&apos;s DPP Target
+                Lessons Completed
               </span>
-              <div className="text-lg font-black text-[#1F1F1F]">24 of 30 Solved</div>
-              <span className="text-xs text-emerald-600 font-semibold">80% Accuracy Index</span>
+              <div className="text-lg font-black text-[#1F1F1F]">
+                {completedLessonsCount} of {totalLessonsInEnrolledCourses} Lessons
+              </div>
+              <span className="text-xs text-emerald-600 font-semibold">
+                {totalLessonsInEnrolledCourses > 0
+                  ? `${Math.round((completedLessonsCount / totalLessonsInEnrolledCourses) * 100)}% Curriculum Covered`
+                  : "Enroll in a course to start"}
+              </span>
             </div>
           </div>
 
@@ -227,23 +240,31 @@ export default async function StudentDashboardPage() {
             </div>
             <div>
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                Weekly Study Hours
+                Estimated Study Time
               </span>
-              <div className="text-lg font-black text-[#1F1F1F]">17.5 / 20.0 Hours</div>
-              <span className="text-xs text-purple-600 font-semibold">On track for certificate</span>
+              <div className="text-lg font-black text-[#1F1F1F]">
+                {(completedLessonsCount * 0.75).toFixed(1)} Hours Logged
+              </div>
+              <span className="text-xs text-purple-600 font-semibold">
+                {enrollments.length > 0 ? `${avgProgress}% Average Progress` : "0 Courses Active"}
+              </span>
             </div>
           </div>
 
           <div className="bg-white p-5 rounded-lg border border-[#E1E6EB] shadow-xs flex items-center gap-4">
-            <div className="w-12 h-12 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-              <Award className="w-6 h-6 text-amber-600" />
+            <div className="w-12 h-12 rounded-lg bg-[#EBF3FF] text-[#0056D2] flex items-center justify-center shrink-0">
+              <Award className="w-6 h-6 text-[#0056D2]" />
             </div>
             <div>
               <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                AITS Rank Benchmark
+                Exams &amp; Assessments
               </span>
-              <div className="text-lg font-black text-[#1F1F1F]">AIR #42 Simulated</div>
-              <span className="text-xs text-amber-700 font-semibold">99.4th Percentile Cohort</span>
+              <div className="text-lg font-black text-[#1F1F1F]">
+                {quizAttempts.length > 0 ? `${bestQuizScore}% Best Score` : "No Attempts Yet"}
+              </div>
+              <span className="text-xs text-[#0056D2] font-semibold">
+                {passedQuizzesCount} Quizzes Passed • {certificates.length} Certificates
+              </span>
             </div>
           </div>
         </div>
@@ -253,7 +274,9 @@ export default async function StudentDashboardPage() {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-red-600 animate-pulse" />
+                <span className="px-2 py-0.5 rounded text-[10px] font-bold uppercase bg-red-100 text-red-700">
+                  LIVE
+                </span>
                 <h2 className="text-xs font-bold uppercase tracking-wider text-[#1F1F1F]">
                   Active Live Classrooms on Microsoft Teams
                 </h2>
@@ -341,50 +364,58 @@ export default async function StudentDashboardPage() {
             </span>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {weeklyTimetable.map((slot, i) => (
-              <div
-                key={i}
-                className={`p-4 rounded-lg border transition ${
-                  slot.status === "LIVE_NOW"
-                    ? "bg-white border-[#0056D2] ring-2 ring-[#0056D2]/20 shadow-sm"
-                    : "bg-white border-[#E1E6EB] hover:border-slate-300"
-                }`}
-              >
-                <div className="flex items-center justify-between pb-2 border-b border-[#E1E6EB]">
-                  <span className="text-xs font-black text-[#0056D2] uppercase tracking-wider">
-                    {slot.day} • {slot.time}
-                  </span>
-                  <span
-                    className={`text-[10px] font-bold px-2 py-0.5 rounded ${
-                      slot.status === "LIVE_NOW"
-                        ? "bg-red-100 text-red-700 animate-pulse"
-                        : slot.status === "COMPLETED"
-                        ? "bg-emerald-100 text-emerald-800"
-                        : slot.status === "REGISTERED"
-                        ? "bg-purple-100 text-purple-800"
-                        : "bg-slate-100 text-slate-700"
-                    }`}
-                  >
-                    {slot.status.replace("_", " ")}
-                  </span>
-                </div>
+          {weeklyTimetable.length === 0 ? (
+            <div className="bg-white rounded-lg border border-[#E1E6EB] p-8 text-center space-y-2">
+              <Calendar className="w-8 h-8 text-slate-300 mx-auto" />
+              <h4 className="text-sm font-bold text-[#1F1F1F]">No batch schedule active</h4>
+              <p className="text-xs text-[#5E5E5E] max-w-sm mx-auto">
+                Enroll in a cohort course to unlock your weekly live lecture timetable and Microsoft Teams sessions.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {weeklyTimetable.map((slot, i) => (
+                <div
+                  key={i}
+                  className={`p-4 rounded-lg border transition ${
+                    slot.status === "LIVE_NOW"
+                      ? "bg-white border-[#0056D2] ring-2 ring-[#0056D2]/20 shadow-sm"
+                      : "bg-white border-[#E1E6EB] hover:border-slate-300"
+                  }`}
+                >
+                  <div className="flex items-center justify-between pb-2 border-b border-[#E1E6EB]">
+                    <span className="text-xs font-black text-[#0056D2] uppercase tracking-wider">
+                      {slot.day} • {slot.time}
+                    </span>
+                    <span
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                        slot.status === "LIVE_NOW"
+                          ? "bg-red-100 text-red-700"
+                          : slot.status === "COMPLETED"
+                          ? "bg-emerald-100 text-emerald-800"
+                          : "bg-slate-100 text-slate-700"
+                      }`}
+                    >
+                      {slot.status.replace("_", " ")}
+                    </span>
+                  </div>
 
-                <div className="pt-3 space-y-1.5">
-                  <span className="text-[11px] font-bold text-slate-500 block">
-                    {slot.subject}
-                  </span>
-                  <h4 className="font-bold text-sm text-[#1F1F1F] line-clamp-1">
-                    {slot.topic}
-                  </h4>
-                  <div className="text-xs text-[#5E5E5E] flex items-center justify-between pt-1">
-                    <span>Faculty: {slot.faculty}</span>
-                    <span className="text-[#0056D2] font-semibold">{slot.mode}</span>
+                  <div className="pt-3 space-y-1.5">
+                    <span className="text-[11px] font-bold text-slate-500 block">
+                      {slot.subject}
+                    </span>
+                    <h4 className="font-bold text-sm text-[#1F1F1F] line-clamp-1">
+                      {slot.topic}
+                    </h4>
+                    <div className="text-xs text-[#5E5E5E] flex items-center justify-between pt-1">
+                      <span>Faculty: {slot.faculty}</span>
+                      <span className="text-[#0056D2] font-semibold">{slot.mode}</span>
+                    </div>
                   </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Coursera "In Progress" Active Courses Section */}
@@ -437,7 +468,7 @@ export default async function StudentDashboardPage() {
                     <div className="flex items-start gap-4 flex-1">
                       {/* University / Provider Thumbnail */}
                       <div className="hidden sm:flex w-24 h-24 rounded-md bg-[#002766] text-white flex-col items-center justify-center shrink-0 p-2 text-center shadow-inner">
-                        <GraduationCap className="w-6 h-6 text-amber-400 mb-1" />
+                        <GraduationCap className="w-6 h-6 text-blue-300 mb-1" />
                         <span className="text-[10px] font-bold tracking-tight uppercase leading-tight">
                           {enr.course.batchTag}
                         </span>

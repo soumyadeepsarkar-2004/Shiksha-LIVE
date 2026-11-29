@@ -42,7 +42,7 @@ export default async function AdminOverviewPage() {
           href="/admin/courses/new"
           className="inline-flex items-center gap-2 bg-[#070235] hover:bg-[#1E1B4B] text-white font-headline font-bold text-xs px-5 py-2.5 rounded-xl shadow-sm transition self-start sm:self-auto"
         >
-          <Plus className="w-4 h-4 text-amber-400" />
+          <Plus className="w-4 h-4 text-white" />
           <span>Create New Course</span>
         </Link>
       </div>
@@ -79,10 +79,10 @@ export default async function AdminOverviewPage() {
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-2 group hover:border-amber-500/40 transition">
+        <div className="bg-white border border-slate-200/80 rounded-3xl p-5 shadow-sm space-y-2 group hover:border-[#0056D2]/40 transition">
           <div className="flex items-center justify-between text-slate-400">
             <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Total Enrollments</span>
-            <div className="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-xl bg-blue-50 text-[#0056D2] flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
           </div>
@@ -145,7 +145,7 @@ export default async function AdminOverviewPage() {
                     </div>
                   </td>
                   <td className="px-6 py-4">
-                    <span className="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 font-bold text-[10px]">
+                    <span className="px-2.5 py-0.5 rounded-full bg-blue-100 text-[#0056D2] font-bold text-[10px]">
                       {c.batchTag}
                     </span>
                   </td>

@@ -70,7 +70,7 @@ export default function RegisterPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
               <label className="block text-xs font-semibold text-slate-300">
-                Full Name <span className="text-amber-400 font-normal">(Printed on Certificates)</span>
+                Full Name <span className="text-blue-300 font-normal">(Printed on Certificates)</span>
               </label>
               <input
                 type="text"
@@ -109,7 +109,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 flex justify-center items-center py-3 px-4 rounded-2xl shadow-md text-xs font-headline font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 disabled:opacity-50 transition"
+              className="w-full mt-2 flex justify-center items-center py-3 px-4 rounded-xl shadow-md text-xs font-headline font-bold text-white bg-[#0056D2] hover:bg-[#00419E] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0056D2] disabled:opacity-50 transition"
             >
               {loading ? (
                 <>
@@ -127,7 +127,7 @@ export default function RegisterPage() {
 
           <div className="pt-2 text-center text-xs text-slate-400">
             Already have an account?{" "}
-            <Link href="/login" className="font-semibold text-amber-400 hover:text-amber-300">
+            <Link href="/login" className="font-semibold text-blue-400 hover:text-blue-300">
               Sign In
             </Link>
           </div>

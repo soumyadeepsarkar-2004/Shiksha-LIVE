@@ -52,7 +52,7 @@ export default function S3MaterialUploader({
   return (
     <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
       <div className="flex items-center space-x-2 text-xs font-bold text-slate-800">
-        <FileText className="w-4 h-4 text-amber-600" />
+        <FileText className="w-4 h-4 text-[#0056D2]" />
         <span>Downloadable Study Notes & Handouts (PDF)</span>
       </div>
 
@@ -115,7 +115,7 @@ export default function S3MaterialUploader({
           <button
             type="button"
             onClick={handleAddMaterial}
-            className="inline-flex items-center space-x-1 px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg transition"
+            className="inline-flex items-center space-x-1 px-3 py-1.5 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs rounded-lg transition"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add Attachment</span>

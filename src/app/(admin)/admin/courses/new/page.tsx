@@ -189,7 +189,7 @@ export default function NewCourseWizardPage() {
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center space-x-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs px-6 py-2.5 rounded-xl shadow transition disabled:opacity-50"
+              className="inline-flex items-center space-x-2 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow transition disabled:opacity-50"
             >
               {loading ? (
                 <>

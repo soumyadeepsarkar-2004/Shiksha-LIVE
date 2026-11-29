@@ -60,7 +60,7 @@ export default async function CourseDetailPage({
                 Course Catalog
               </Link>
               <ChevronRight className="w-3.5 h-3.5" />
-              <span className="font-semibold text-amber-300">
+              <span className="font-semibold text-blue-300">
                 {course.batchTag}
               </span>
               <ChevronRight className="w-3.5 h-3.5" />
@@ -68,7 +68,7 @@ export default async function CourseDetailPage({
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-amber-300 bg-white/10 px-2.5 py-1 rounded">
+              <span className="text-xs font-bold uppercase tracking-wider text-blue-300 bg-white/10 px-2.5 py-1 rounded">
                 IIT Delhi Alumni Academic Board
               </span>
               <span className="text-xs font-bold text-emerald-300 bg-emerald-950/60 px-2.5 py-1 rounded border border-emerald-400/30">
@@ -86,7 +86,7 @@ export default async function CourseDetailPage({
 
             {/* Ratings & Metadata */}
             <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-slate-200">
-              <div className="flex items-center space-x-1 font-bold text-amber-300">
+              <div className="flex items-center space-x-1 font-bold text-blue-200">
                 <Star className="w-4 h-4 fill-amber-400 text-amber-400" />
                 <span>4.95</span>
                 <span className="text-slate-300 font-normal">(48,200+ ratings)</span>
@@ -173,7 +173,7 @@ export default async function CourseDetailPage({
           </div>
 
           <div className="p-3.5 bg-white rounded-lg border border-[#E1E6EB] shadow-xs text-center space-y-1">
-            <span className="text-xs font-bold text-amber-600 uppercase tracking-wider block">
+            <span className="text-xs font-bold text-[#0056D2] uppercase tracking-wider block">
               DPP Problem Sets
             </span>
             <div className="text-lg font-black text-[#1F1F1F]">120+ DPPs</div>
@@ -306,7 +306,7 @@ export default async function CourseDetailPage({
                             ) : lesson.type === "TEAMS_SESSION" ? (
                               <Radio className="w-4 h-4 text-[#0056D2]" />
                             ) : (
-                              <FileText className="w-4 h-4 text-amber-600" />
+                              <FileText className="w-4 h-4 text-[#0056D2]" />
                             )}
                             <span className="font-medium">{lesson.title}</span>
                           </div>
@@ -334,7 +334,7 @@ export default async function CourseDetailPage({
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[#0056D2]">
                   Star Faculty Profile
                 </span>
-                <span className="text-xs font-bold text-amber-600 flex items-center gap-1">
+                <span className="text-xs font-bold text-[#0056D2] flex items-center gap-1">
                   <Star className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
                   <span>4.95 Rating</span>
                 </span>

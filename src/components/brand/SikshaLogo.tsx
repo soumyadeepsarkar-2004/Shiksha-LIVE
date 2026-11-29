@@ -50,11 +50,7 @@ export default function SikshaLogo({
       <div
         className={`${iconBoxSize} bg-gradient-to-tr from-[#070235] via-[#1E1B4B] to-[#0056D2] text-white flex items-center justify-center shadow-sm ring-1 ring-white/10 group-hover:scale-105 transition-transform shrink-0 relative overflow-hidden`}
       >
-        {/* Subtle background glow */}
-        <div className="absolute -top-2 -right-2 w-5 h-5 bg-amber-400/30 rounded-full blur-xs pointer-events-none" />
         <GraduationCap className={`${iconSize} text-white`} />
-        {/* Live micro-dot on emblem */}
-        <span className="absolute bottom-1 right-1 w-1.5 h-1.5 rounded-full bg-amber-400 ring-1 ring-white/60" />
       </div>
 
       {/* Brand Typography & Wordmark */}
@@ -71,18 +67,12 @@ export default function SikshaLogo({
             </span>
           </span>
 
-          {/* Pulse Live Dot */}
-          <span className="relative flex h-2 w-2 mb-1">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-500 opacity-75" />
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-red-600" />
-          </span>
-
           {/* Optional Badge (e.g. STUDIO, PORTAL) */}
           {badge && (
             <span
               className={`font-headline font-bold uppercase tracking-wider px-1.5 py-0.5 rounded ${badgeTextSize} ${
                 isDark
-                  ? "bg-white/15 text-amber-300 border border-white/20"
+                  ? "bg-white/15 text-blue-200 border border-white/20"
                   : "bg-[#EBF3FF] text-[#0056D2] border border-[#0056D2]/30"
               }`}
             >

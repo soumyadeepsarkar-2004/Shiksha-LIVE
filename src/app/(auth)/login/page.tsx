@@ -94,7 +94,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-2 flex justify-center items-center py-3 px-4 rounded-2xl shadow-md text-xs font-headline font-bold text-slate-950 bg-amber-400 hover:bg-amber-300 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-amber-500 disabled:opacity-50 transition"
+          className="w-full mt-2 flex justify-center items-center py-3 px-4 rounded-2xl shadow-md text-xs font-headline font-bold text-white bg-[#0056D2] hover:bg-[#00419E] focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[#0056D2] disabled:opacity-50 transition"
         >
           {loading ? (
             <>
@@ -112,8 +112,8 @@ function LoginForm() {
 
       {/* 1-Click Demo Profile Switcher */}
       <div className="pt-4 border-t border-slate-700/80">
-        <div className="flex items-center space-x-1 text-[11px] font-bold uppercase tracking-wider text-amber-400 mb-3">
-          <Sparkles className="w-3.5 h-3.5" />
+        <div className="flex items-center space-x-1 text-[11px] font-bold uppercase tracking-wider text-blue-300 mb-3">
+          <Sparkles className="w-3.5 h-3.5 text-blue-300" />
           <span>1-Click Quick Demo Profiles</span>
         </div>
 
@@ -123,7 +123,7 @@ function LoginForm() {
             onClick={() => fillDemo("student")}
             className="flex items-center justify-center space-x-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
           >
-            <User className="w-3.5 h-3.5 text-indigo-400" />
+            <User className="w-3.5 h-3.5 text-blue-400" />
             <span>Student Demo</span>
           </button>
 
@@ -132,7 +132,7 @@ function LoginForm() {
             onClick={() => fillDemo("admin")}
             className="flex items-center justify-center space-x-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
           >
-            <Shield className="w-3.5 h-3.5 text-amber-400" />
+            <Shield className="w-3.5 h-3.5 text-blue-400" />
             <span>Admin Demo</span>
           </button>
         </div>
@@ -153,7 +153,7 @@ export default function LoginPage() {
         </h2>
         <p className="text-xs text-slate-400">
           Or{" "}
-          <Link href="/register" className="font-semibold text-amber-400 hover:text-amber-300">
+          <Link href="/register" className="font-semibold text-blue-400 hover:text-blue-300">
             register for a new student cohort account
           </Link>
         </p>

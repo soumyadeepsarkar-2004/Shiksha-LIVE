@@ -127,7 +127,7 @@ export default async function HomePage() {
             <div className="rounded-lg border-2 border-[#0056D2] bg-[#F5F7FA] p-6 shadow-md space-y-4 relative overflow-hidden">
               <div className="flex items-center justify-between">
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-red-700 bg-red-100 px-2.5 py-0.5 rounded">
-                  <Radio className="w-3.5 h-3.5 text-red-600 animate-pulse" />
+                  <Radio className="w-3.5 h-3.5 text-red-600" />
                   <span>LIVE ON TEAMS • 3,842 IN CLASS</span>
                 </span>
                 <span className="text-xs font-bold text-[#0056D2] bg-[#EBF3FF] px-2 py-0.5 rounded">
@@ -191,8 +191,8 @@ export default async function HomePage() {
             </div>
 
             <div className="p-5 rounded-lg border border-[#E1E6EB] bg-[#F5F7FA] space-y-2">
-              <div className="w-10 h-10 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center">
-                <Zap className="w-5 h-5 text-amber-600" />
+              <div className="w-10 h-10 rounded-lg bg-[#EBF3FF] text-[#0056D2] flex items-center justify-center">
+                <Zap className="w-5 h-5 text-[#0056D2]" />
               </div>
               <h3 className="font-bold text-sm text-[#1F1F1F]">Daily Practice Problems (DPP)</h3>
               <p className="text-xs text-[#5E5E5E] leading-relaxed">
@@ -282,7 +282,7 @@ export default async function HomePage() {
                     <span className="text-[11px] font-bold text-[#0056D2]">
                       IIT Delhi Alumni Board
                     </span>
-                    <span className="text-[10px] font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+                    <span className="text-[10px] font-bold text-[#0056D2] bg-[#EBF3FF] px-2 py-0.5 rounded border border-[#0056D2]/30">
                       DPP Included
                     </span>
                   </div>

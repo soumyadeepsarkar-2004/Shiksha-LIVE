@@ -93,7 +93,7 @@ export default async function AdminStudentsLedgerPage() {
                     ) : (
                       student.certificates.map((cert) => (
                         <div key={cert.id} className="flex items-center space-x-2">
-                          <span className="font-mono text-[10px] font-bold text-slate-900 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                          <span className="font-mono text-[10px] font-bold text-[#0056D2] bg-blue-50 border border-blue-200 px-2 py-0.5 rounded">
                             {cert.certificateCode}
                           </span>
                           <Link

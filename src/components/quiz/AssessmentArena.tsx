@@ -576,7 +576,7 @@ export default function AssessmentArena({
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#0056D2] bg-[#EBF3FF] px-2.5 py-0.5 rounded">
               AITS Graded Benchmark
             </span>
-            <span className="text-xs font-bold text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
+            <span className="text-xs font-bold text-[#0056D2] bg-[#EBF3FF] px-2 py-0.5 rounded border border-[#0056D2]/30">
               Verified Certificate Track
             </span>
           </div>

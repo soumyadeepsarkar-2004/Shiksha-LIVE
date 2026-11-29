@@ -61,7 +61,7 @@ export default function StudioHeaderBar({
         </Link>
         <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
 
-        <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 shrink-0">
+        <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-[#0056D2] shrink-0">
           {batchTag}
         </span>
 

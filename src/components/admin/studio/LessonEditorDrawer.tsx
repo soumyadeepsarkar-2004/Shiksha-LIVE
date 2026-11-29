@@ -152,7 +152,7 @@ export default function LessonEditorDrawer({
                 onClick={() => setType("STUDY_MATERIAL")}
                 className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center space-x-1.5 transition ${
                   type === "STUDY_MATERIAL"
-                    ? "bg-amber-50 border-amber-600 text-amber-950"
+                    ? "bg-[#EBF3FF] border-[#0056D2] text-[#0056D2]"
                     : "border-slate-200 text-slate-600 hover:bg-slate-50"
                 }`}
               >

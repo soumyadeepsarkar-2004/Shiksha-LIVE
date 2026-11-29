@@ -50,7 +50,7 @@ export default async function AdminLayout({
                 href="/admin"
                 className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white bg-white/10 transition"
               >
-                <LayoutDashboard className="w-4 h-4 text-amber-400" />
+                <LayoutDashboard className="w-4 h-4 text-blue-400" />
                 <span>Overview &amp; KPIs</span>
               </Link>
               <Link
