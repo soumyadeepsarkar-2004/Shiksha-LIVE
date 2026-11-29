@@ -7,6 +7,7 @@
 
 import Link from "next/link";
 import { Printer, ArrowLeft, ShieldCheck, ExternalLink, Award, Share2 } from "lucide-react";
+import SikshaLogo from "@/components/brand/SikshaLogo";
 
 interface CertificateViewProps {
   certificate: {
@@ -89,14 +90,7 @@ export default function CertificatePrintView({ certificate }: CertificateViewPro
       >
         {/* Top Header Row */}
         <div className="flex items-start justify-between pb-8 border-b border-[#E1E6EB]">
-          <div>
-            <span className="font-headline font-black text-2xl tracking-tight text-[#0056D2] block">
-              Siksha<span className="text-[#002766]">Live</span>
-            </span>
-            <span className="text-[11px] text-slate-500 font-semibold uppercase tracking-wider block mt-0.5">
-              Academic Faculty of Sciences
-            </span>
-          </div>
+          <SikshaLogo size="lg" subtitle="Academic Faculty of Sciences" asLink={false} />
 
           <div className="text-right">
             <span className="text-xs text-slate-400 block font-medium">Issue Date</span>

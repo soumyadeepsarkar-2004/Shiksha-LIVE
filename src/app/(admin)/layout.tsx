@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth";
+import SikshaLogo from "@/components/brand/SikshaLogo";
 import {
   Shield,
   LayoutDashboard,
@@ -36,19 +37,13 @@ export default async function AdminLayout({
       <header className="sticky top-0 z-40 bg-[#070235] border-b border-indigo-950 text-white shadow-md no-print">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-6 sm:space-x-8">
-            <Link href="/admin" className="flex items-center space-x-3 group">
-              <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-[#4B41E1] to-amber-500 text-white flex items-center justify-center font-headline font-bold text-sm shadow-sm group-hover:scale-105 transition-transform">
-                SL
-              </div>
-              <div className="flex flex-col text-left">
-                <span className="font-headline font-extrabold text-base tracking-tight text-white leading-tight">
-                  Siksha<span className="text-amber-400">Live</span>
-                </span>
-                <span className="text-[10px] font-semibold text-slate-400 uppercase tracking-wider leading-none">
-                  Admin &amp; Authoring Studio
-                </span>
-              </div>
-            </Link>
+            <SikshaLogo
+              variant="dark"
+              size="md"
+              badge="Studio"
+              subtitle="Curriculum Architect"
+              href="/admin"
+            />
 
             <nav className="hidden md:flex items-center space-x-1">
               <Link

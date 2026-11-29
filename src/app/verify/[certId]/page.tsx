@@ -5,6 +5,7 @@
 import Link from "next/link";
 import { verifyCertificate } from "@/services/certificate.service";
 import { ShieldCheck, ShieldAlert, Award, ArrowRight, CheckCircle2 } from "lucide-react";
+import SikshaLogo from "@/components/brand/SikshaLogo";
 
 export default async function VerifyCertificatePage({
   params,
@@ -18,17 +19,9 @@ export default async function VerifyCertificatePage({
       <div className="max-w-xl mx-auto w-full space-y-6">
         {/* Top Brand Link */}
         <div className="text-center space-y-2">
-          <Link href="/" className="inline-flex items-center gap-2.5 text-2xl font-headline font-black text-white">
-            <span className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#1E1B4B] to-[#4F46E5] text-white flex items-center justify-center font-bold text-base shadow-sm">
-              SL
-            </span>
-            <span>
-              Siksha<span className="text-[#4B41E1]">Live</span>
-            </span>
-          </Link>
-          <p className="text-xs text-slate-400 uppercase tracking-widest font-semibold">
-            Cryptographic Credential Verification Registry
-          </p>
+          <div className="flex justify-center">
+            <SikshaLogo variant="dark" size="lg" subtitle="Cryptographic Credential Registry" />
+          </div>
         </div>
 
         {verifiedData ? (

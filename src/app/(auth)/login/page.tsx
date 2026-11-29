@@ -8,6 +8,7 @@ import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { LogIn, ShieldAlert, Sparkles, User, Shield, Loader2 } from "lucide-react";
+import SikshaLogo from "@/components/brand/SikshaLogo";
 
 function LoginForm() {
   const router = useRouter();
@@ -144,14 +145,9 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-[#070235] text-white flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
-        <Link href="/" className="inline-flex items-center space-x-2.5">
-          <span className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#1E1B4B] to-[#4F46E5] text-white flex items-center justify-center font-headline font-bold text-base shadow-sm">
-            SL
-          </span>
-          <span className="font-headline font-black text-2xl text-white">
-            Siksha<span className="text-[#4B41E1]">Live</span>
-          </span>
-        </Link>
+        <div className="flex justify-center pb-2">
+          <SikshaLogo variant="dark" size="lg" subtitle="Unified Student & Faculty Portal" />
+        </div>
         <h2 className="font-headline font-extrabold text-xl text-white tracking-tight">
           Sign In to Your Account
         </h2>

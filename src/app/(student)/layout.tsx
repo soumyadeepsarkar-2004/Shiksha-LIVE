@@ -4,6 +4,7 @@
  */
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
+import SikshaLogo from "@/components/brand/SikshaLogo";
 import {
   LogOut,
   BookOpen,
@@ -32,11 +33,7 @@ export default async function StudentLayout({
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Left Brand & Explore */}
           <div className="flex items-center space-x-6 sm:space-x-8">
-            <Link href="/" className="flex items-center space-x-2 group shrink-0">
-              <span className="font-headline font-black text-2xl tracking-tight text-[#0056D2]">
-                Siksha<span className="text-[#002766]">Live</span>
-              </span>
-            </Link>
+            <SikshaLogo size="md" subtitle="Student Portal" href="/dashboard" />
 
             {/* Coursera "Explore" Button */}
             <div className="hidden md:flex items-center space-x-3">

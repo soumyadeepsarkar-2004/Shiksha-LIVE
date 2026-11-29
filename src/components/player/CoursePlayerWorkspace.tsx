@@ -10,6 +10,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import SikshaLogo from "@/components/brand/SikshaLogo";
 import {
   ChevronLeft,
   ChevronRight,
@@ -392,13 +393,7 @@ export default function CoursePlayerWorkspace({
             {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
-          <Link
-            href="/dashboard"
-            className="hidden sm:inline-flex items-center space-x-1 text-xs font-bold text-[#0056D2] hover:underline shrink-0"
-          >
-            <ChevronLeft className="w-4 h-4" />
-            <span>Course Home</span>
-          </Link>
+          <SikshaLogo size="sm" href="/dashboard" />
 
           <div className="flex items-center space-x-2 truncate border-l border-slate-200 pl-4">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[#0056D2] bg-[#EBF3FF] px-2 py-0.5 rounded shrink-0">

@@ -8,6 +8,7 @@
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import { getCatalogCourses } from "@/services/course.service";
+import SikshaLogo from "@/components/brand/SikshaLogo";
 import {
   Video,
   Users,
@@ -37,11 +38,7 @@ export default async function HomePage() {
       {/* Top Header */}
       <header className="sticky top-0 z-40 bg-white border-b border-[#E1E6EB] shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center space-x-2">
-            <span className="font-headline font-black text-2xl tracking-tight text-[#0056D2]">
-              Siksha<span className="text-[#002766]">Live</span>
-            </span>
-          </Link>
+          <SikshaLogo size="md" subtitle="Academic & Live Cohorts" />
 
           <nav className="flex items-center space-x-4">
             <Link
@@ -315,6 +312,20 @@ export default async function HomePage() {
           ))}
         </div>
       </section>
+
+      {/* Footer matching Stitch Brand Tokens */}
+      <footer className="bg-[#070235] text-white border-t border-indigo-950 py-12 px-4 sm:px-6 lg:px-8 mt-auto">
+        <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6">
+          <SikshaLogo variant="dark" size="md" subtitle="Certified Learning Infrastructure" />
+          <div className="flex flex-wrap items-center gap-6 text-xs text-slate-400">
+            <Link href="/courses" className="hover:text-white transition">Course Catalog</Link>
+            <Link href="/login" className="hover:text-white transition">Student Portal</Link>
+            <Link href="/admin" className="hover:text-white transition">Admin Studio</Link>
+            <span>•</span>
+            <span>&copy; {new Date().getFullYear()} SikshaLive Academy. All rights reserved.</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
