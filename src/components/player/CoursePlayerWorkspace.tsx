@@ -46,6 +46,7 @@ import {
   Bot,
   BarChart2,
   Lightbulb,
+  Bookmark,
 } from "lucide-react";
 
 interface LessonMaterial {
@@ -379,6 +380,36 @@ export default function CoursePlayerWorkspace({
         localStorage.setItem(`siksha_notes_${course.id}`, JSON.stringify(updated));
       } catch {}
     }
+  };
+
+  const handleSaveCopilotToNotes = (text: string) => {
+    const item = {
+      id: `note-ai-${Date.now()}`,
+      text: text,
+      timestamp: `AI Insight @ ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
+    };
+    const updated = [item, ...savedNotes];
+    setSavedNotes(updated);
+    if (typeof window !== "undefined") {
+      try {
+        localStorage.setItem(`siksha_notes_${course.id}`, JSON.stringify(updated));
+      } catch {}
+    }
+  };
+
+  const handleExportNotes = () => {
+    if (savedNotes.length === 0) return;
+    const header = `# Study Notes: ${course.title}\n**Batch:** ${course.batchTag} | **Exported:** ${new Date().toLocaleDateString()}\n\n---\n\n`;
+    const body = savedNotes
+      .map((n, i) => `### Note ${i + 1} (${n.timestamp})\n${n.text}\n`)
+      .join("\n");
+    const blob = new Blob([header + body], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `${course.title.replace(/[^a-zA-Z0-9]/g, "_")}_Notes.md`;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const handlePostDoubt = (e: React.FormEvent) => {
@@ -1468,6 +1499,23 @@ Verified by SikshaLive Academic Faculty Lead
                   {/* TAB 4: Coursera-Style Notes Taker */}
                   {activeStageTab === "notes" && (
                     <div className="space-y-3">
+                      <div className="flex items-center justify-between pb-1">
+                        <div>
+                          <h4 className="text-xs font-bold text-[#1F1F1F]">Course Study Notes</h4>
+                          <p className="text-[11px] text-[#5E5E5E]">Save timestamped lecture notes, formula sheets, and AI insights</p>
+                        </div>
+                        {savedNotes.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={handleExportNotes}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#0056D2] text-[#0056D2] bg-blue-50/50 hover:bg-blue-100/50 text-[11px] font-bold transition"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Export Notes (.md)</span>
+                          </button>
+                        )}
+                      </div>
+
                       <form onSubmit={handleSaveNote} className="flex gap-2">
                         <input
                           type="text"
@@ -1602,6 +1650,19 @@ Verified by SikshaLive Academic Faculty Lead
                               <div className="whitespace-pre-wrap leading-relaxed">
                                 {msg.text}
                               </div>
+
+                              {msg.sender === "copilot" && (
+                                <div className="pt-2 border-t border-slate-100 flex items-center justify-end">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleSaveCopilotToNotes(msg.text)}
+                                    className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0056D2] hover:text-[#00419E] bg-blue-50 hover:bg-blue-100/70 px-2 py-0.5 rounded transition"
+                                  >
+                                    <Bookmark className="w-3 h-3" />
+                                    <span>Pin to My Notes</span>
+                                  </button>
+                                </div>
+                              )}
                             </div>
                           </div>
                         ))}

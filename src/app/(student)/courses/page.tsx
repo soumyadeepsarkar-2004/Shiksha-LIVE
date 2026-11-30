@@ -100,7 +100,7 @@ export default async function CoursesCatalogPage({
             <div className="space-y-1">
               <h3 className="text-lg font-bold text-[#1F1F1F]">No Published Courses Found</h3>
               <p className="text-xs text-[#5E5E5E] leading-relaxed">
-                The platform catalog is ready. As soon as faculty or administrators publish cohorts from the Admin Studio, they will appear here.
+                The platform catalog is ready. New accredited courses and live cohorts will appear here once published.
               </p>
             </div>
             <div className="pt-2 flex flex-wrap justify-center gap-3">

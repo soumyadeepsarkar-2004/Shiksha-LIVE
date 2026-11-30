@@ -286,7 +286,7 @@ export default async function HomePage() {
               Featured Courses &amp; Programs
             </h2>
             <p className="text-xs text-[#5E5E5E] mt-1">
-              Active cohorts and programs published directly from the Admin Studio.
+              Active cohorts and certified programs curated by industry &amp; academic mentors.
             </p>
           </div>
 

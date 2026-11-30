@@ -281,6 +281,98 @@ export default function AssessmentArena({
               : "You need 70% or higher to pass this assignment and unlock your verified certificate. Review your syllabus notes and retry when ready."}
           </p>
 
+          {/* Detailed Question Review Breakdown (Coursera + PW AITS Style) */}
+          {result.breakdown && result.breakdown.length > 0 && (
+            <div className="pt-6 border-t border-slate-200 text-left space-y-4">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-bold text-sm text-[#1F1F1F]">
+                    Question-by-Question Diagnostic Review
+                  </h3>
+                  <p className="text-xs text-[#5E5E5E]">
+                    Review your answers against the official benchmark keys
+                  </p>
+                </div>
+                <span className="text-xs font-semibold px-2.5 py-1 rounded bg-slate-100 text-slate-700">
+                  {result.breakdown.filter((b: any) => b.isCorrect).length} / {result.breakdown.length} Correct
+                </span>
+              </div>
+
+              <div className="space-y-3">
+                {result.breakdown.map((item: any, idx: number) => {
+                  const qObj = questions.find((q) => q.id === item.questionId);
+                  return (
+                    <div
+                      key={item.questionId || idx}
+                      className={`p-4 rounded-lg border text-xs space-y-2 ${
+                        item.isCorrect
+                          ? "bg-emerald-50/40 border-emerald-200"
+                          : "bg-red-50/40 border-red-200"
+                      }`}
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="font-bold text-slate-800">
+                          <span className="mr-1.5 text-slate-500 font-mono">Q{idx + 1}.</span>
+                          {item.prompt}
+                        </div>
+                        <span
+                          className={`inline-flex items-center gap-1 font-bold px-2 py-0.5 rounded text-[10px] shrink-0 ${
+                            item.isCorrect
+                              ? "bg-emerald-100 text-emerald-800"
+                              : "bg-red-100 text-red-800"
+                          }`}
+                        >
+                          {item.isCorrect ? (
+                            <>
+                              <CheckCircle2 className="w-3 h-3 text-emerald-600" />
+                              <span>Correct (+{item.points})</span>
+                            </>
+                          ) : (
+                            <>
+                              <XCircle className="w-3 h-3 text-red-600" />
+                              <span>Incorrect (0/{item.points})</span>
+                            </>
+                          )}
+                        </span>
+                      </div>
+
+                      {qObj && qObj.options && (
+                        <div className="space-y-1 pl-4 pt-1">
+                          {qObj.options.map((opt, optIdx) => {
+                            const isChosen = item.selectedIndex === optIdx;
+                            const isKey = item.correctIndex === optIdx;
+
+                            let optStyle = "text-slate-600 border-slate-100 bg-white";
+                            if (isKey) optStyle = "text-emerald-900 border-emerald-300 bg-emerald-100/60 font-semibold";
+                            else if (isChosen && !item.isCorrect) optStyle = "text-red-900 border-red-300 bg-red-100/60 font-semibold";
+
+                            return (
+                              <div
+                                key={optIdx}
+                                className={`px-3 py-1.5 rounded border text-[11px] flex items-center justify-between ${optStyle}`}
+                              >
+                                <span>
+                                  <span className="font-mono mr-2">{String.fromCharCode(65 + optIdx)}.</span>
+                                  {opt}
+                                </span>
+                                {isKey && (
+                                  <span className="text-[10px] font-bold text-emerald-700 uppercase">Official Key</span>
+                                )}
+                                {isChosen && !isKey && (
+                                  <span className="text-[10px] font-bold text-red-700 uppercase">Your Answer</span>
+                                )}
+                              </div>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
           <div className="pt-4 flex flex-wrap items-center justify-center gap-3">
             {result.passed && result.certificate && (
               <Link

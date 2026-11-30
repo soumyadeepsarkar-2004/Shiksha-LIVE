@@ -244,7 +244,7 @@ export default async function CourseDetailPage({
                   <BookOpen className="w-8 h-8 text-slate-300 mx-auto" />
                   <p className="text-xs font-bold text-slate-700">Curriculum in Preparation</p>
                   <p className="text-[11px] text-slate-500">
-                    The course syllabus modules are being scheduled by the instructor in Admin Studio.
+                    The course syllabus modules and learning materials are currently being scheduled.
                   </p>
                 </div>
               ) : (

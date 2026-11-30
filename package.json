@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "test": "tsx tests/uat-audit.ts",
+    "test": "tsx tests/uat-audit.ts && tsx tests/journey-audit.ts",
+    "test:uat": "tsx tests/uat-audit.ts",
+    "test:journey": "tsx tests/journey-audit.ts",
     "start": "next start",
     "lint": "next lint",
     "db:push": "prisma db push",
