@@ -34,8 +34,17 @@ jobs:
       - name: Push SQLite Schema for CI Runner
         run: npx prisma db push --skip-generate
 
+      - name: Seed Production Deterministic Accounts & Flagship Cohorts
+        run: npx tsx prisma/seed.ts
+
       - name: Run End-to-End UAT Audit Test Suite
         run: npx tsx tests/uat-audit.ts
 
       - name: Build Next.js Production Bundle
         run: npm run build
+
+      - name: Start Production Server & Execute Journey Audit
+        run: |
+          npm start &
+          sleep 4
+          npx tsx tests/journey-audit.ts
