@@ -82,7 +82,7 @@ export default function TeamsScheduleTab({
             required
             value={sessionTitle}
             onChange={(e) => setSessionTitle(e.target.value)}
-            placeholder="e.g. Physics Wallah Live Session — Moment of Inertia Masterclass"
+            placeholder="e.g. Cohort Masterclass — Rotational Dynamics & Moment of Inertia"
             className="mt-1 block w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm focus:ring-2 focus:ring-indigo-600 focus:bg-white transition"
           />
         </div>

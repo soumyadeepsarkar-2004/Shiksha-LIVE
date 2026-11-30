@@ -1,6 +1,6 @@
 /**
  * @module prisma/seed-data/teams-only-course.ts
- * @description Physics Wallah-style zero-video live batch: JEE Physics Crash Batch 2026.
+ * @description Synchronous live cohort batch: JEE Physics Crash Batch 2026.
  */
 export const teamsOnlyCourseData = {
   title: "JEE Physics Crash Batch 2026 — Rotational Dynamics & Gravitation",

@@ -1,6 +1,6 @@
 /**
  * @module src/app/(student)/courses/[slug]/page.tsx
- * @description Coursera + Physics Wallah (PW) Hybrid Course Landing & Syllabus Detail Page.
+ * @description SikshaLive Academic Course Landing & Syllabus Detail Page.
  * Dynamic syllabus progression, lecture structure, live Teams status, and verified certification.
  * 100% dynamic rendering from database without hardcoded mock data.
  */

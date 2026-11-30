@@ -1,6 +1,6 @@
-# SikshaLive — Next-Gen Hybrid Learning Platform Infrastructure
+# SikshaLive — Next-Gen Live Learning Infrastructure
 
-> **Coursera Academic Rigor + Physics Wallah (PW) High-Energy Live Cohorts**  
+> **Rigorous Modular Syllabi + High-Velocity Real-Time Live Cohorts**  
 > Engineered for zero-cost scalability (100–200 concurrent active scholars) on Vercel, Neon Serverless PostgreSQL with PgBouncer connection pooling, and Cloudflare Stream / R2.
 
 ---
@@ -23,7 +23,7 @@
                  Prisma Database Client   Cloud Storage & Realtime
                               │               │
                ┌──────────────▼──────┐        ├─ Cloudflare Stream (HLS/DASH)
-               │ Serverless Postgres │        ├─ Cloudflare R2 / AWS S3 (Kota Notes)
+               │ Serverless Postgres │        ├─ Cloudflare R2 / AWS S3 (Lecture Notes)
                │ (Neon.tech/PgBouncer)│        └─ Microsoft Teams Graph API
                └─────────────────────┘
 ```
@@ -47,11 +47,11 @@
   - Student Credential Ledger (`/admin/students`)
   - Protected by Edge Middleware, Server Actions, and strict role guards (`role === "ADMIN"`).
 
-### 2. Hybrid Pedagogy
-- **Coursera Structure**:
+### 2. SikshaLive Pedagogy
+- **Academic Progression Structure**:
   - Structured week-by-week modular syllabus progression with prerequisite milestone gates
   - Verified cryptographic certificates issued upon reaching passing threshold
-- **Physics Wallah Live Mechanics**:
+- **Real-Time Live Cohort Mechanics**:
   - Weekly live Microsoft Teams lecture schedules with direct single sign-on join links
   - Daily Practice Problems (DPP) arena with instant scoring, formula derivations, and video solutions
   - 24/7 Dedicated Doubt Cell with upvoting, categorization, and faculty answers

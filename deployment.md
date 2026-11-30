@@ -1,6 +1,6 @@
 # SikshaLive — Production Deployment & Operations Architecture Guide
 
-This guide details the complete production deployment procedure for **SikshaLive**, a hybrid university-grade learning management and cohort platform combining Coursera's structured curriculum with Physics Wallah (PW)'s live delivery mechanics.
+This guide details the complete production deployment procedure for **SikshaLive**, a premier university-grade learning management and synchronous cohort platform featuring structured modular curriculum progression with real-time live masterclass broadcasts and proctored diagnostic assessment arenas.
 
 ---
 
@@ -36,7 +36,7 @@ This guide details the complete production deployment procedure for **SikshaLive
 | **App Hosting** | Vercel / Railway / AWS ECS Fargate | Handles 100–200 concurrent users seamlessly |
 | **Relational Database** | Neon.tech (Serverless Postgres) or Supabase | Autoscaling serverless connection pooling (PgBouncer) |
 | **Video Streaming** | Cloudflare Stream | Global edge-cached HLS/DASH adaptive bitrate delivery |
-| **Material Storage** | AWS S3 / Cloudflare R2 | S3-compatible presigned URLs for Kota notes and DPP PDFs |
+| **Material Storage** | AWS S3 / Cloudflare R2 | S3-compatible presigned URLs for lecture notes and DPP PDFs |
 | **Live Cohorts** | Microsoft Teams | Enterprise Tenant Graph API Webhooks & SSO |
 
 ---

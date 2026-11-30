@@ -25,9 +25,9 @@ const cinzel = Cinzel({
 });
 
 export const metadata: Metadata = {
-  title: "SikshaLive — Structured Progression & Live Batches",
+  title: "SikshaLive — Premier Live Academic & Cohort Learning Infrastructure",
   description:
-    "An enterprise EdTech platform blending Coursera-style structured syllabus progression with Physics Wallah high-energy live Microsoft Teams classrooms.",
+    "SikshaLive is the premier real-time academic infrastructure uniting structured cohort curricula with real-time masterclasses, diagnostic practice problems, and cryptographically verified digital credentials.",
 };
 
 export default function RootLayout({
@@ -37,7 +37,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${plusJakartaSans.variable} ${cinzel.variable}`}>
-      <body className="min-h-screen flex flex-col font-sans bg-[#F5F7FA] text-[#1F1F1F] selection:bg-[#0056D2] selection:text-white antialiased">
+      <body className="min-h-screen flex flex-col font-sans bg-[#050B1E] text-white selection:bg-[#0056D2] selection:text-white antialiased">
         {children}
       </body>
     </html>

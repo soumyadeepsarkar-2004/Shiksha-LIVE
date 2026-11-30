@@ -1,6 +1,6 @@
 /**
  * @module src/app/(student)/dashboard/page.tsx
- * @description Coursera + Physics Wallah (PW) Hybrid Student Learning Dashboard.
+ * @description SikshaLive Unified Student Learning Dashboard.
  * Redesigned with a luxury dark blue gradient, luminous glassmorphic cards,
  * animated consistency arena, and live interactive timetable cockpit.
  */
@@ -276,7 +276,7 @@ export default async function StudentDashboardPage() {
           </div>
         </div>
 
-        {/* Coursera + PW Cohort Mastery & Consistency Arena */}
+        {/* SikshaLive Cohort Mastery & Consistency Arena */}
         <div className="bg-white/[0.03] rounded-3xl border border-white/10 p-6 sm:p-7 shadow-sm space-y-6 backdrop-blur-xl">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-white/10 gap-3">
             <div className="flex items-center space-x-3">
@@ -288,7 +288,7 @@ export default async function StudentDashboardPage() {
                   Cohort Mastery &amp; Consistency Arena
                 </h3>
                 <p className="text-xs text-slate-400">
-                  Synthesizing Coursera weekly commitment milestones with Physics Wallah competitive rank metrics
+                  Track your active weekly commitment milestones alongside competitive national cohort rank metrics
                 </p>
               </div>
             </div>
@@ -471,7 +471,7 @@ export default async function StudentDashboardPage() {
           </div>
         )}
 
-        {/* Physics Wallah Style Weekly Batch Timetable / Schedule Grid */}
+        {/* Weekly Batch Timetable / Schedule Grid */}
         <div id="schedule" className="space-y-4">
           <div className="flex items-center justify-between">
             <div>
@@ -541,7 +541,7 @@ export default async function StudentDashboardPage() {
           )}
         </div>
 
-        {/* Coursera "In Progress" Active Courses Section */}
+        {/* In-Progress Active Programs Section */}
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h2 className="text-xl font-bold text-white tracking-tight">
@@ -637,7 +637,7 @@ export default async function StudentDashboardPage() {
                       </div>
                     </div>
 
-                    {/* Right Action Block (Coursera "Resume" Button) */}
+                    {/* Action Block */}
                     <div className="flex lg:flex-col items-center lg:items-end justify-between gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-white/10 shrink-0">
                       <div className="hidden lg:flex flex-col text-right">
                         <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
@@ -665,7 +665,7 @@ export default async function StudentDashboardPage() {
           )}
         </div>
 
-        {/* Coursera "Accomplishments" / Certificates Section */}
+        {/* Accomplishments & Verified Certificates Section */}
         <div id="accomplishments" className="space-y-4 pt-4 border-t border-white/10">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
@@ -694,7 +694,7 @@ export default async function StudentDashboardPage() {
                   key={cert.id}
                   className="bg-white/[0.03] rounded-2xl border border-white/10 p-6 shadow-sm hover:border-sky-400/50 hover:shadow-[0_0_30px_rgba(56,189,248,0.15)] transition flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 backdrop-blur-md"
                 >
-                  {/* Miniature Coursera Certificate Badge */}
+                  {/* Miniature Certificate Badge */}
                   <div className="w-full sm:w-36 h-24 rounded-xl border border-white/10 bg-[#071330] p-2.5 flex flex-col justify-between shrink-0 shadow-inner">
                     <div className="flex items-center justify-between">
                       <span className="text-[8px] font-black tracking-widest text-sky-400 uppercase">

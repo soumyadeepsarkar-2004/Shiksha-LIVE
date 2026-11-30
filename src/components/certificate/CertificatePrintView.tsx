@@ -1,7 +1,7 @@
 /**
  * @module src/components/certificate/CertificatePrintView.tsx
- * @description Coursera-style verified Course Certificate of Completion with
- * university partner branding, authorized signatories, verification URL, and LinkedIn share button.
+ * @description SikshaLive verified Course Certificate of Completion with
+ * authorized signatories, cryptographic SHA-256 verification QR/URL, and LinkedIn share button.
  */
 "use client";
 
@@ -83,7 +83,7 @@ export default function CertificatePrintView({ certificate }: CertificateViewPro
         </div>
       </div>
 
-      {/* Coursera-Format Official Course Certificate */}
+      {/* SikshaLive Official Course Certificate */}
       <div
         className="w-full max-w-4xl bg-white border border-[#E1E6EB] rounded-lg shadow-xl p-10 sm:p-14 relative flex flex-col justify-between"
         style={{ minHeight: "580px" }}

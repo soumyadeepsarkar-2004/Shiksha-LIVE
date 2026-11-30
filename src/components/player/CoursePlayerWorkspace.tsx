@@ -1,10 +1,10 @@
 /**
  * @module src/components/player/CoursePlayerWorkspace.tsx
- * @description Coursera + Physics Wallah (PW) Hybrid Course Workspace.
- * Blends Coursera's structured week-by-week syllabus progression, verified certificates,
- * and academic note-taking with Physics Wallah's Daily Practice Problems (DPP) interactive arena,
- * 24/7 Doubt Resolution Engine (Saarthi), Kota-style handwritten lecture notes,
- * adaptive bitrate/bandwidth saver, and live Microsoft Teams broadcast.
+ * @description SikshaLive Unified Academic Learning Workspace.
+ * Features structured modular syllabus progression, verified cryptographic credentials,
+ * synchronized lecture notes, Daily Practice Problems (DPP) arena,
+ * 24/7 Academic Doubt Resolution Desk, adaptive bitrate streaming,
+ * and live Microsoft Teams lecture integration.
  */
 "use client";
 
@@ -247,7 +247,7 @@ export default function CoursePlayerWorkspace({
   const [copilotInput, setCopilotInput] = useState("");
   const [isCopilotThinking, setIsCopilotThinking] = useState(false);
 
-  // Live Lecture Comprehension Poll State (PW Live Feature)
+  // Live Lecture Comprehension Poll State
   const [pollSelected, setPollSelected] = useState<number | null>(null);
   const [pollSubmitted, setPollSubmitted] = useState(false);
   const [pollVotes, setPollVotes] = useState({ 0: 68, 1: 22, 2: 10 });
@@ -260,7 +260,7 @@ export default function CoursePlayerWorkspace({
   const [dppSelectedAnswers, setDppSelectedAnswers] = useState<Record<string, number>>({});
   const [dppSubmitted, setDppSubmitted] = useState(false);
 
-  // PW 24/7 Doubt Resolution Engine State (Persisted in LocalStorage)
+  // 24/7 Academic Doubt Resolution State (Persisted in LocalStorage)
   const [doubts, setDoubts] = useState<
     Array<{
       id: string;
@@ -281,13 +281,13 @@ export default function CoursePlayerWorkspace({
   const [newDoubtQuestion, setNewDoubtQuestion] = useState("");
   const [doubtTimestamp, setDoubtTimestamp] = useState("@ 12:45");
 
-  // Coursera Notes state (Persisted in LocalStorage)
+  // Synchronized Notes state (Persisted in LocalStorage)
   const [savedNotes, setSavedNotes] = useState<
     Array<{ id: string; text: string; timestamp: string }>
   >([]);
   const [newNoteInput, setNewNoteInput] = useState("");
 
-  // Coursera Discussion state (Persisted in LocalStorage)
+  // Cohort Discussion state (Persisted in LocalStorage)
   const [discussionComments, setDiscussionComments] = useState<
     Array<{ id: string; user: string; text: string; time: string; upvotes: number }>
   >([]);
@@ -667,7 +667,7 @@ Verified by SikshaLive Academic Faculty Lead
       </header>
 
       <div className="flex-1 flex overflow-hidden">
-        {/* Left Coursera Week-by-Week Syllabus Navigation Sidebar */}
+        {/* Left Modular Syllabus Navigation Sidebar */}
         <aside
           className={`${
             sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
@@ -684,7 +684,7 @@ Verified by SikshaLive Academic Faculty Lead
               </div>
             </div>
             <span className="text-[10px] font-bold text-[#0056D2] bg-[#EBF3FF] px-2 py-0.5 rounded">
-              PW + Coursera
+              SikshaLive Core
             </span>
           </div>
 
@@ -880,7 +880,7 @@ Verified by SikshaLive Academic Faculty Lead
                       )}
                     </div>
 
-                    {/* PW & Coursera Player Control Bar */}
+                    {/* SikshaLive Player Control Bar */}
                     <div className="p-3 bg-[#F5F7FA] border border-[#E1E6EB] rounded-lg flex flex-wrap items-center justify-between gap-3 text-xs">
                       {/* Speed Controller */}
                       <div className="flex items-center space-x-2">
@@ -902,7 +902,7 @@ Verified by SikshaLive Academic Faculty Lead
                         </div>
                       </div>
 
-                      {/* Bandwidth Saver / Audio-Only Toggle (Signature PW Feature) */}
+                      {/* Bandwidth Saver / Audio-Only Toggle */}
                       <button
                         onClick={() => setIsAudioOnlyMode(!isAudioOnlyMode)}
                         className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md font-bold transition border ${
@@ -956,7 +956,7 @@ Verified by SikshaLive Academic Faculty Lead
                   </div>
                 )}
 
-                {/* PW Live Comprehension Check Poll */}
+                {/* Live Comprehension Check Poll */}
                 <div className="p-4 bg-gradient-to-r from-blue-50/80 to-indigo-50/80 border border-blue-200/80 rounded-xl space-y-3">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-2">
@@ -1011,7 +1011,7 @@ Verified by SikshaLive Academic Faculty Lead
                   </div>
                 </div>
 
-                {/* Coursera + PW 6-Tab Learning Suite */}
+                {/* SikshaLive 6-Tab Learning Suite */}
                 <div className="pt-4 border-t border-[#E1E6EB] space-y-4">
                   {/* Tab Navigation */}
                   <div className="flex space-x-2 sm:space-x-4 border-b border-[#E1E6EB] pb-2 text-xs font-bold overflow-x-auto">
@@ -1110,7 +1110,7 @@ Verified by SikshaLive Academic Faculty Lead
                         </div>
                       )}
 
-                      {/* Kota-Style Digital Notes Card */}
+                      {/* Comprehensive Digital Notes Card */}
                       <div className="p-4 bg-gradient-to-r from-blue-50/70 to-indigo-50/70 border border-[#0056D2]/20 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-0.5">
                           <div className="flex items-center space-x-1.5 text-xs font-bold text-[#0056D2]">
@@ -1164,14 +1164,14 @@ Verified by SikshaLive Academic Faculty Lead
                     </div>
                   )}
 
-                  {/* TAB 2: Physics Wallah DPP (Daily Practice Problems) Arena */}
+                  {/* TAB 2: Daily Practice Problems (DPP) Arena */}
                   {activeStageTab === "dpp" && (
                     <div className="space-y-5">
                       <div className="p-4 bg-[#EBF3FF] border border-[#0056D2]/30 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="space-y-1">
                           <div className="flex items-center space-x-2">
                             <span className="text-xs font-bold uppercase tracking-wider text-[#0056D2] bg-white px-2 py-0.5 rounded shadow-xs">
-                              PW Signature DPP
+                              SikshaLive Curated DPP
                             </span>
                             <span className="text-xs font-bold text-[#1F1F1F]">
                               Daily Practice Problem Set #{activeIndex + 1}
@@ -1344,7 +1344,7 @@ Verified by SikshaLive Academic Faculty Lead
                     </div>
                   )}
 
-                  {/* TAB 3: PW 24/7 Doubt Resolution Engine (Saarthi) */}
+                  {/* TAB 3: 24/7 Academic Doubt Resolution Desk */}
                   {activeStageTab === "doubts" && (
                     <div className="space-y-4">
                       {/* Doubt Submission Form */}
@@ -1496,7 +1496,7 @@ Verified by SikshaLive Academic Faculty Lead
                     </div>
                   )}
 
-                  {/* TAB 4: Coursera-Style Notes Taker */}
+                  {/* TAB 4: Academic Notes Taker */}
                   {activeStageTab === "notes" && (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between pb-1">
@@ -1554,7 +1554,7 @@ Verified by SikshaLive Academic Faculty Lead
                     </div>
                   )}
 
-                  {/* TAB 5: Coursera Discussion Forum */}
+                  {/* TAB 5: Scholar Discussion Forum */}
                   {activeStageTab === "discussion" && (
                     <div className="space-y-3">
                       <form onSubmit={handlePostComment} className="flex gap-2">
@@ -1596,7 +1596,7 @@ Verified by SikshaLive Academic Faculty Lead
                     </div>
                   )}
 
-                  {/* TAB 6: AI Study Copilot (Coursera Coach + PW Saarthi AI) */}
+                  {/* TAB 6: AI Study Copilot (SikshaLive AI Tutor) */}
                   {activeStageTab === "copilot" && (
                     <div className="space-y-4">
                       {/* Smart Quick-Action Prompts Bar */}
@@ -1710,7 +1710,7 @@ Verified by SikshaLive Academic Faculty Lead
             )}
           </div>
 
-          {/* Coursera-Style Bottom Action Bar */}
+          {/* Bottom Action Bar */}
           <footer className="bg-white border-t border-[#E1E6EB] px-6 py-3.5 flex items-center justify-between sticky bottom-0 z-20 shadow-sm">
             <button
               onClick={handlePrevious}

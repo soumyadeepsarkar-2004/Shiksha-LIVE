@@ -1,9 +1,9 @@
 /**
  * @module src/components/quiz/AssessmentArena.tsx
- * @description Coursera + Physics Wallah (PW) Hybrid CBT Examination Arena.
- * Features Coursera's rigorous academic evaluation and instant credential minting with
- * PW's All-India Test Series (AITS) CBT Question Palette, simulated All India Rank (AIR),
- * Percentile analytics, anti-cheat tab monitoring, and topic-level mastery reports.
+ * @description SikshaLive Proctored CBT Examination & Diagnostic Arena.
+ * Features rigorous academic evaluation, instant credential minting,
+ * proctored CBT question palette, percentile analytics,
+ * anti-cheat tab monitoring, and topic-level mastery reports.
  */
 "use client";
 
@@ -184,7 +184,7 @@ export default function AssessmentArena({
     return `${mins.toString().padStart(2, "0")}:${secs.toString().padStart(2, "0")}`;
   };
 
-  // Result Screen (Coursera + PW AITS Hybrid)
+  // Result Screen (SikshaLive Proctored Arena)
   if (result) {
     // Simulated All-India Benchmark Metrics based on scorePct
     const simulatedAIR = result.passed
@@ -240,7 +240,7 @@ export default function AssessmentArena({
             </div>
           </div>
 
-          {/* PW All-India Test Series (AITS) Performance Cards */}
+          {/* Benchmark Performance Cards */}
           {result.passed && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
               <div className="p-4 rounded-lg bg-[#EBF3FF] border border-[#0056D2]/30 text-center space-y-1">
@@ -281,7 +281,7 @@ export default function AssessmentArena({
               : "You need 70% or higher to pass this assignment and unlock your verified certificate. Review your syllabus notes and retry when ready."}
           </p>
 
-          {/* Detailed Question Review Breakdown (Coursera + PW AITS Style) */}
+          {/* Detailed Question Review Breakdown */}
           {result.breakdown && result.breakdown.length > 0 && (
             <div className="pt-6 border-t border-slate-200 text-left space-y-4">
               <div className="flex items-center justify-between">
@@ -411,22 +411,22 @@ export default function AssessmentArena({
     );
   }
 
-  // Active Coursera + PW CBT Exam Interface
+  // Active SikshaLive Proctored CBT Exam Interface
   if (examStarted && questions.length > 0) {
     const currentQ = questions[currentQIndex];
     const answeredCount = Object.keys(answers).length;
     const isMarked = markedForReview.has(currentQ.id);
 
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex flex-col bg-[#F5F7FA]">
+      <div className="min-h-[calc(100vh-4rem)] flex flex-col bg-[#050B1E] text-white">
         {/* Top Sticky Assignment Bar */}
-        <header className="sticky top-0 z-30 bg-white border-b border-[#E1E6EB] px-4 sm:px-6 py-3 shadow-sm">
+        <header className="sticky top-0 z-30 bg-[#071026]/90 backdrop-blur-md border-b border-white/[0.08] px-4 sm:px-6 py-3 shadow-sm">
           <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-[#0056D2]">
-                Coursera &amp; PW CBT Examination
+              <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
+                SikshaLive Proctored CBT Assessment
               </span>
-              <h2 className="text-sm font-bold text-[#1F1F1F] truncate max-w-sm">
+              <h2 className="text-sm font-bold text-white truncate max-w-sm">
                 {quizTitle || courseTitle}
               </h2>
             </div>
@@ -580,7 +580,7 @@ export default function AssessmentArena({
             </div>
           </div>
 
-          {/* PW All-India Test Series (AITS) Question Palette */}
+          {/* Proctored Question Palette */}
           <div className="lg:col-span-4 space-y-4">
             <div className="bg-white rounded-lg border border-[#E1E6EB] p-5 space-y-4 shadow-sm">
               <div className="flex items-center justify-between text-xs font-bold">

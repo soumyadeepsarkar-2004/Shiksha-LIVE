@@ -1,6 +1,6 @@
 /**
  * @module src/app/(student)/layout.tsx
- * @description Coursera-style global navigation header, Explore dropdown, search bar, and session controls.
+ * @description SikshaLive global navigation header, Explore catalog dropdown, search bar, and session controls.
  */
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
@@ -36,7 +36,7 @@ export default async function StudentLayout({
           <div className="flex items-center space-x-6 sm:space-x-8">
             <SikshaLogo variant="dark" size="md" subtitle="Student Portal" href="/dashboard" />
 
-            {/* Coursera "Explore" Button */}
+            {/* Explore Button */}
             <div className="hidden md:flex items-center space-x-3">
               <Link
                 href="/courses"

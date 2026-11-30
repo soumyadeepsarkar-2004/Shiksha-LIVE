@@ -1,6 +1,6 @@
 /**
  * @module src/app/(student)/courses/page.tsx
- * @description Coursera + Physics Wallah (PW) Hybrid Course Catalog & Programs Portal.
+ * @description SikshaLive Academic Course Catalog & Programs Portal.
  * Redesigned with a luxury dark blue gradient, luminous white/blue glassmorphic cards,
  * and high-contrast educational badges.
  */
