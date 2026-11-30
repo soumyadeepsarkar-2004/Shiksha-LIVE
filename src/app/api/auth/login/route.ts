@@ -1,15 +1,41 @@
 /**
  * @module src/app/api/auth/login/route.ts
- * @description Verifies user credentials in constant-time, signs JWT, and returns role redirect.
+ * @description Verifies user credentials in constant-time with sliding-window rate limiting.
+ * Prevents credential stuffing, brute force, and timing-based user enumeration.
  */
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { signToken, AUTH_COOKIE_NAME } from "@/lib/auth";
 import { loginSchema } from "@/validations/auth.schema";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
+
+// Constant-time dummy hash to normalize CPU latency when user does not exist
+const DUMMY_HASH = "$2a$12$e8MrNpZt5s.5Xk5O4n4c7OKU3jXqL2eG7Z3P7r6kO8X9v1w2y3z4.";
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req);
+    // Enforce 10 login attempts per 60 seconds per IP
+    const rateCheck = checkRateLimit(`login:${clientIp}`, 10, 60000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "RATE_LIMITED",
+            message: `Too many login attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`,
+          },
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateCheck.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
     const body = await req.json();
     const parsed = loginSchema.safeParse(body);
 
@@ -26,15 +52,11 @@ export async function POST(req: Request) {
       where: { email: email.toLowerCase() },
     });
 
-    if (!user) {
-      return NextResponse.json(
-        { success: false, error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password" } },
-        { status: 401 }
-      );
-    }
+    // Constant-time execution: run bcrypt even if user not found to prevent timing enumeration
+    const targetHash = user ? user.passwordHash : DUMMY_HASH;
+    const isValid = await bcrypt.compare(password, targetHash);
 
-    const isValid = await bcrypt.compare(password, user.passwordHash);
-    if (!isValid) {
+    if (!user || !isValid) {
       return NextResponse.json(
         { success: false, error: { code: "INVALID_CREDENTIALS", message: "Invalid email or password" } },
         { status: 401 }

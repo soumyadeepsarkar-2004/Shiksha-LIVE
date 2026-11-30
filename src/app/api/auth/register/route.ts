@@ -1,15 +1,38 @@
 /**
  * @module src/app/api/auth/register/route.ts
- * @description Registers a new student account, hashes password, and issues session cookie.
+ * @description Registers a new student account with sliding-window rate limiting.
+ * Protects platform from spam registrations and bot attacks.
  */
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { signToken, AUTH_COOKIE_NAME } from "@/lib/auth";
 import { registerSchema } from "@/validations/auth.schema";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
 
 export async function POST(req: Request) {
   try {
+    const clientIp = getClientIp(req);
+    // Limit to 5 registrations per 10 minutes per IP
+    const rateCheck = checkRateLimit(`register:${clientIp}`, 5, 600000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "RATE_LIMITED",
+            message: `Too many registration attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`,
+          },
+        },
+        {
+          status: 429,
+          headers: {
+            "Retry-After": String(rateCheck.retryAfterSeconds),
+          },
+        }
+      );
+    }
+
     const body = await req.json();
     const parsed = registerSchema.safeParse(body);
 

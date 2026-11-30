@@ -26,12 +26,32 @@ async function runJourneyAudit() {
   console.log("  ✓ Course Catalog is responsive (200 OK)");
 
   // 2. Strict Security RBAC Checks
-  console.log("\n[STAGE 2] Testing Edge RBAC Security Invariants...");
+  console.log("\n[STAGE 2] Testing Edge RBAC & Security Header Invariants...");
+  
+  // Security Headers verification
+  const secHeaders = homeRes.headers;
+  const xFrame = secHeaders.get("x-frame-options");
+  const xContent = secHeaders.get("x-content-type-options");
+  if (xFrame !== "DENY") {
+    throw new Error(`Security Header Failure: X-Frame-Options expected DENY, got ${xFrame}`);
+  }
+  if (xContent !== "nosniff") {
+    throw new Error(`Security Header Failure: X-Content-Type-Options expected nosniff, got ${xContent}`);
+  }
+  console.log("  ✓ HTTP Security Headers verified (X-Frame-Options: DENY, X-Content-Type-Options: nosniff)");
+
   const unauthAdminRes = await fetch(`${BASE_URL}/admin`, { redirect: "manual" });
   if (unauthAdminRes.status !== 307) {
     throw new Error(`Expected 307 redirect for unauthenticated /admin, got ${unauthAdminRes.status}`);
   }
   console.log("  ✓ Unauthenticated visitor to /admin correctly redirected (307)");
+
+  // Edge API Guard: Unauthenticated call to /api/admin/stats must return 401
+  const unauthApiAdminRes = await fetch(`${BASE_URL}/api/admin/stats`);
+  if (unauthApiAdminRes.status !== 401) {
+    throw new Error(`Expected 401 for unauthenticated /api/admin/stats, got ${unauthApiAdminRes.status}`);
+  }
+  console.log("  ✓ Edge API Guard: Unauthenticated access to /api/admin/* blocked (401 Unauthorized)");
 
   // 3. Student Session Journey
   console.log("\n[STAGE 3] Simulating Student Portal Journey...");
@@ -53,6 +73,15 @@ async function runJourneyAudit() {
     throw new Error(`Expected 307 redirect for student accessing /admin, got ${studentAdminRes.status}`);
   }
   console.log("  ✓ Student blocked from /admin and redirected to dashboard");
+
+  // Student attempts to call /api/admin/* (must be blocked with 403 Forbidden)
+  const studentApiAdminRes = await fetch(`${BASE_URL}/api/admin/stats`, {
+    headers: studentHeaders,
+  });
+  if (studentApiAdminRes.status !== 403) {
+    throw new Error(`Expected 403 for student accessing /api/admin/stats, got ${studentApiAdminRes.status}`);
+  }
+  console.log("  ✓ Edge API Guard: Student access to /api/admin/* blocked (403 Forbidden)");
 
   // Student visits dashboard
   const studentDashRes = await fetch(`${BASE_URL}/dashboard`, { headers: studentHeaders });

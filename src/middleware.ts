@@ -1,7 +1,7 @@
 /**
  * @module src/middleware.ts
- * @description Edge RBAC guard protecting /dashboard, /learn/*, and /admin/* routes.
- * Redirects unauthenticated visitors and prevents non-admin access to Admin Studio.
+ * @description Edge RBAC guard protecting /dashboard, /learn/*, /profile, /admin/*, and /api/admin/* routes.
+ * Enforces zero-trust edge isolation: rejects unauthorized API calls with 401/403 and redirects unauthenticated visits.
  */
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -25,7 +25,37 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  // 1. Guest routes (/login, /register) -> redirect to appropriate portal if already authenticated
+  // 1. Edge API Guard: /api/admin and /api/admin/*
+  // Rejects unauthenticated or student calls at the edge before hitting Node.js handlers
+  if (pathname === "/api/admin" || pathname.startsWith("/api/admin/")) {
+    if (!session) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "UNAUTHORIZED",
+            message: "Authentication required for administrative operations",
+          },
+        },
+        { status: 401 }
+      );
+    }
+    if (session.role !== "ADMIN") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "FORBIDDEN",
+            message: "Access denied: Administrator privileges required",
+          },
+        },
+        { status: 403 }
+      );
+    }
+    return NextResponse.next();
+  }
+
+  // 2. Guest routes (/login, /register) -> redirect to appropriate portal if already authenticated
   if (pathname === "/login" || pathname === "/register") {
     if (session) {
       if (session.role === "ADMIN") {
@@ -36,8 +66,8 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // 2. Admin routes (/admin, /admin/*) -> strict ADMIN role guard
-  if (pathname.startsWith("/admin")) {
+  // 3. Admin routes (/admin, /admin/*) -> strict ADMIN role guard
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
     if (!session) {
       const loginUrl = new URL("/login", req.url);
       loginUrl.searchParams.set("redirect", pathname);
@@ -50,8 +80,13 @@ export async function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  // 3. Student protected routes (/dashboard, /learn/*)
-  if (pathname.startsWith("/dashboard") || pathname.startsWith("/learn")) {
+  // 4. Student protected routes (/dashboard, /learn/*, /profile)
+  if (
+    pathname === "/dashboard" ||
+    pathname.startsWith("/dashboard/") ||
+    pathname.startsWith("/learn") ||
+    pathname === "/profile"
+  ) {
     if (!session) {
       const loginUrl = new URL("/login", req.url);
       loginUrl.searchParams.set("redirect", pathname);
@@ -65,9 +100,13 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
+    "/admin",
+    "/admin/:path*",
+    "/api/admin/:path*",
+    "/dashboard",
     "/dashboard/:path*",
     "/learn/:path*",
-    "/admin/:path*",
+    "/profile",
     "/login",
     "/register",
   ],
