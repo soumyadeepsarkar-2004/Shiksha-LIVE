@@ -28,19 +28,19 @@ export default async function StudentLayout({
   const session = await getCurrentSession();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F7FA]">
-      {/* Coursera-Style Navigation Header */}
-      <header className="sticky top-0 z-40 bg-white border-b border-[#E1E6EB] text-[#1F1F1F] shadow-[0_1px_4px_rgba(0,0,0,0.05)] no-print">
+    <div className="min-h-screen flex flex-col bg-[#050B1E] text-white selection:bg-[#0056D2] selection:text-white relative">
+      {/* Translucent Glass Navigation Header */}
+      <header className="sticky top-0 z-40 bg-[#050B1E]/85 backdrop-blur-xl border-b border-white/[0.08] text-white shadow-lg no-print">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           {/* Left Brand & Explore */}
           <div className="flex items-center space-x-6 sm:space-x-8">
-            <SikshaLogo size="md" subtitle="Student Portal" href="/dashboard" />
+            <SikshaLogo variant="dark" size="md" subtitle="Student Portal" href="/dashboard" />
 
             {/* Coursera "Explore" Button */}
             <div className="hidden md:flex items-center space-x-3">
               <Link
                 href="/courses"
-                className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-md border border-[#0056D2] text-[#0056D2] hover:bg-[#EBF3FF] text-xs font-bold transition"
+                className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full border border-sky-400/30 text-sky-300 hover:bg-sky-500/10 text-xs font-bold transition backdrop-blur-md"
               >
                 <span>Explore</span>
                 <ChevronDown className="w-3.5 h-3.5" />
@@ -53,7 +53,7 @@ export default async function StudentLayout({
                   type="text"
                   name="q"
                   placeholder="What do you want to learn?"
-                  className="w-full pl-9 pr-4 py-1.5 bg-[#F5F7FA] border border-[#E1E6EB] rounded-full text-xs text-slate-800 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2] transition"
+                  className="w-full pl-9 pr-4 py-1.5 bg-white/[0.04] border border-white/10 rounded-full text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
                 />
               </form>
             </div>
@@ -62,19 +62,19 @@ export default async function StudentLayout({
             <nav className="hidden lg:flex items-center space-x-1">
               <Link
                 href="/dashboard"
-                className="px-3 py-2 text-xs font-bold text-[#0056D2] border-b-2 border-[#0056D2] transition"
+                className="px-3 py-2 text-xs font-bold text-sky-400 border-b-2 border-sky-400 transition"
               >
                 In Progress
               </Link>
               <Link
                 href="/courses"
-                className="px-3 py-2 text-xs font-semibold text-[#5E5E5E] hover:text-[#1F1F1F] transition"
+                className="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white transition"
               >
                 Browse Catalog
               </Link>
               <Link
                 href="/dashboard#accomplishments"
-                className="px-3 py-2 text-xs font-semibold text-[#5E5E5E] hover:text-[#1F1F1F] transition"
+                className="px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white transition"
               >
                 Accomplishments
               </Link>
@@ -84,8 +84,8 @@ export default async function StudentLayout({
           {/* Right User Actions */}
           <div className="flex items-center space-x-3 sm:space-x-4 shrink-0">
             {/* Gamified Live Streak Pill */}
-            <div className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#EBF3FF] border border-[#0056D2]/30 text-[#0056D2] font-bold text-[11px]">
-              <Sparkles className="w-3.5 h-3.5 text-[#0056D2]" />
+            <div className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 font-bold text-[11px] shadow-[0_0_15px_rgba(56,189,248,0.2)]">
+              <Sparkles className="w-3.5 h-3.5 text-sky-400" />
               <span>Active Cohort Member</span>
             </div>
 
@@ -93,13 +93,13 @@ export default async function StudentLayout({
             <NotificationBell />
 
             {session ? (
-              <div className="flex items-center space-x-3 pl-2 border-l border-[#E1E6EB]">
+              <div className="flex items-center space-x-3 pl-2 border-l border-white/10">
                 <Link
                   href="/profile"
                   title="View Account Profile & Settings"
                   className="flex items-center space-x-2.5 hover:opacity-90 transition group"
                 >
-                  <div className="w-8 h-8 rounded-full bg-[#0056D2] group-hover:bg-[#00419E] text-white flex items-center justify-center font-bold text-xs ring-2 ring-[#0056D2]/20 transition shadow-xs">
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-sky-400 group-hover:from-blue-500 group-hover:to-sky-300 text-white flex items-center justify-center font-bold text-xs ring-2 ring-sky-400/30 transition shadow-sm">
                     {session.fullName
                       .split(" ")
                       .map((n) => n[0])
@@ -108,28 +108,28 @@ export default async function StudentLayout({
                       .toUpperCase()}
                   </div>
                   <div className="hidden sm:flex flex-col text-left">
-                    <span className="text-xs font-bold text-slate-900 leading-tight group-hover:text-[#0056D2] transition">
+                    <span className="text-xs font-bold text-white leading-tight group-hover:text-sky-300 transition">
                       {session.fullName}
                     </span>
-                    <span className="text-[10px] text-slate-500 font-medium">
+                    <span className="text-[10px] text-slate-400 font-medium">
                       {session.role === "ADMIN" ? "Faculty Admin" : "Enrolled Learner"}
                     </span>
                   </div>
                 </Link>
 
-                <LogoutButton />
+                <LogoutButton className="text-slate-400 hover:text-red-400 hover:bg-white/10" />
               </div>
             ) : (
               <div className="flex items-center space-x-2">
                 <Link
                   href="/login"
-                  className="text-xs font-bold text-[#0056D2] hover:underline px-2.5 py-1.5"
+                  className="text-xs font-bold text-slate-300 hover:text-white px-2.5 py-1.5"
                 >
                   Log In
                 </Link>
                 <Link
                   href="/register"
-                  className="text-xs font-bold px-3.5 py-1.5 rounded-md bg-[#0056D2] hover:bg-[#00419E] text-white transition shadow-sm"
+                  className="text-xs font-bold px-3.5 py-1.5 rounded-full bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white transition shadow-[0_0_20px_rgba(56,189,248,0.35)]"
                 >
                   Join for Free
                 </Link>
