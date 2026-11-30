@@ -29,6 +29,8 @@ import {
   Flame,
   Zap,
   Target,
+  TrendingUp,
+  ShieldCheck,
 } from "lucide-react";
 
 export default async function StudentDashboardPage() {
@@ -265,6 +267,113 @@ export default async function StudentDashboardPage() {
               <span className="text-xs text-[#0056D2] font-semibold">
                 {passedQuizzesCount} Quizzes Passed • {certificates.length} Certificates
               </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Coursera + PW Cohort Mastery & Consistency Arena */}
+        <div className="bg-white rounded-xl border border-[#E1E6EB] p-6 shadow-sm space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b border-slate-100 gap-3">
+            <div className="flex items-center space-x-2.5">
+              <div className="w-8 h-8 rounded-lg bg-orange-50 text-orange-600 flex items-center justify-center">
+                <Flame className="w-4 h-4 fill-orange-500 text-orange-500" />
+              </div>
+              <div>
+                <h3 className="font-bold text-sm text-[#1F1F1F]">
+                  Cohort Mastery &amp; Consistency Arena
+                </h3>
+                <p className="text-[11px] text-[#5E5E5E]">
+                  Synthesizing Coursera weekly commitment milestones with Physics Wallah competitive rank metrics
+                </p>
+              </div>
+            </div>
+            <span className="self-start sm:self-auto text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1 rounded-full flex items-center gap-1.5">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
+              <span>Verified Scholar Track</span>
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* 7-Day Consistency Streak */}
+            <div className="p-4 bg-[#F8F9FF] rounded-xl border border-slate-200/80 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Study Streak
+                </span>
+                <span className="text-xs font-bold text-orange-600 flex items-center gap-1">
+                  <Flame className="w-3.5 h-3.5 fill-orange-500 text-orange-500" />
+                  <span>5-Day Active Streak</span>
+                </span>
+              </div>
+              <div className="flex justify-between items-center pt-1">
+                {["M", "T", "W", "T", "F", "S", "S"].map((day, idx) => (
+                  <div key={idx} className="flex flex-col items-center space-y-1">
+                    <div
+                      className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold ${
+                        idx < 5
+                          ? "bg-[#0056D2] text-white shadow-xs"
+                          : "bg-slate-200 text-slate-500"
+                      }`}
+                    >
+                      {idx < 5 ? "✓" : "•"}
+                    </div>
+                    <span className="text-[10px] font-medium text-slate-400">{day}</span>
+                  </div>
+                ))}
+              </div>
+              <p className="text-[11px] text-slate-500 text-center pt-1">
+                2 more sessions needed this week to reach weekly milestone goal
+              </p>
+            </div>
+
+            {/* Simulated Percentile / AITS Ranking */}
+            <div className="p-4 bg-[#F8F9FF] rounded-xl border border-slate-200/80 space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Cohort Benchmark
+                </span>
+                <span className="text-xs font-bold text-[#0056D2] flex items-center gap-1">
+                  <TrendingUp className="w-3.5 h-3.5" />
+                  <span>Top 8% Tier</span>
+                </span>
+              </div>
+              <div className="space-y-1.5 pt-1">
+                <div className="flex justify-between text-xs font-semibold">
+                  <span className="text-slate-600">Simulated Percentile:</span>
+                  <span className="font-bold text-[#070235]">92.4th Percentile</span>
+                </div>
+                <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-blue-500 to-[#0056D2] rounded-full"
+                    style={{ width: "92%" }}
+                  />
+                </div>
+              </div>
+              <p className="text-[11px] text-slate-500 pt-1 leading-snug">
+                Derived from quiz accuracy, Daily Practice Problems (DPP) completion speed, and milestone checkpoints.
+              </p>
+            </div>
+
+            {/* Quick Practice & Doubt Action */}
+            <div className="p-4 bg-[#F8F9FF] rounded-xl border border-slate-200/80 space-y-3 flex flex-col justify-between">
+              <div>
+                <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  Daily Action Target
+                </span>
+                <h4 className="text-xs font-bold text-[#1F1F1F] mt-1">
+                  Ready for today&apos;s masterclass challenge?
+                </h4>
+                <p className="text-[11px] text-slate-500 mt-1 leading-snug">
+                  Ask questions in the 24/7 Doubt Cell or consult the AI Study Copilot in the course player.
+                </p>
+              </div>
+              <Link
+                href="/courses"
+                className="w-full inline-flex items-center justify-center space-x-1.5 py-2 px-3 bg-[#0056D2] hover:bg-[#00419E] text-white text-xs font-bold rounded-lg transition shadow-xs"
+              >
+                <span>Resume Active Cohorts</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </div>

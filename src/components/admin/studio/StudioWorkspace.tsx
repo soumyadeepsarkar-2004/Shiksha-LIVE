@@ -11,7 +11,8 @@ import CourseSettingsTab from "./CourseSettingsTab";
 import TeamsScheduleTab from "./TeamsScheduleTab";
 import CurriculumBuilderTab from "./CurriculumBuilderTab";
 import QuizBuilderTab from "./QuizBuilderTab";
-import { Settings, Users, BookOpen, Award } from "lucide-react";
+import CohortBroadcaster from "@/components/admin/CohortBroadcaster";
+import { Settings, Users, BookOpen, Award, Radio } from "lucide-react";
 
 interface StudioWorkspaceProps {
   course: any;
@@ -19,7 +20,7 @@ interface StudioWorkspaceProps {
 
 export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
   const router = useRouter();
-  const [activeTab, setActiveTab] = useState<"settings" | "teams" | "curriculum" | "quiz">("curriculum");
+  const [activeTab, setActiveTab] = useState<"settings" | "teams" | "curriculum" | "quiz" | "broadcast">("curriculum");
 
   const refreshData = () => {
     router.refresh();
@@ -86,6 +87,18 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
             <Settings className="w-4 h-4" />
             <span>Settings &amp; Metadata</span>
           </button>
+
+          <button
+            onClick={() => setActiveTab("broadcast")}
+            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-headline font-bold border-b-2 transition ${
+              activeTab === "broadcast"
+                ? "border-[#0056D2] text-[#0056D2]"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <Radio className="w-4 h-4 text-[#0056D2]" />
+            <span>Cohort Broadcaster</span>
+          </button>
         </div>
       </div>
 
@@ -118,6 +131,16 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
           <CourseSettingsTab
             course={course}
           />
+        )}
+
+        {activeTab === "broadcast" && (
+          <div className="max-w-3xl mx-auto">
+            <CohortBroadcaster
+              courseId={course.id}
+              courseTitle={course.title}
+              batchTag={course.batchTag}
+            />
+          </div>
         )}
       </div>
     </div>

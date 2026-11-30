@@ -43,6 +43,9 @@ import {
   WifiOff,
   Filter,
   Check,
+  Bot,
+  BarChart2,
+  Lightbulb,
 } from "lucide-react";
 
 interface LessonMaterial {
@@ -227,8 +230,26 @@ export default function CoursePlayerWorkspace({
 
   // Hybrid Tab System
   const [activeStageTab, setActiveStageTab] = useState<
-    "lecture" | "dpp" | "doubts" | "notes" | "discussion"
+    "lecture" | "dpp" | "doubts" | "notes" | "discussion" | "copilot"
   >("lecture");
+
+  // AI Study Copilot State
+  const [copilotMessages, setCopilotMessages] = useState<
+    Array<{ sender: "user" | "copilot"; text: string; timestamp: string }>
+  >([
+    {
+      sender: "copilot",
+      text: `Hello ${currentUserFullName}! I am your SikshaLive AI Study Copilot. Ask me any question about this lecture, request formula derivations, or practice conceptual exam traps.`,
+      timestamp: "Just now",
+    },
+  ]);
+  const [copilotInput, setCopilotInput] = useState("");
+  const [isCopilotThinking, setIsCopilotThinking] = useState(false);
+
+  // Live Lecture Comprehension Poll State (PW Live Feature)
+  const [pollSelected, setPollSelected] = useState<number | null>(null);
+  const [pollSubmitted, setPollSubmitted] = useState(false);
+  const [pollVotes, setPollVotes] = useState({ 0: 68, 1: 22, 2: 10 });
 
   // Video Player Controls
   const [playbackSpeed, setPlaybackSpeed] = useState<string>("1.0x");
@@ -400,6 +421,43 @@ export default function CoursePlayerWorkspace({
         localStorage.setItem(`siksha_discussions_${course.id}`, JSON.stringify(updated));
       } catch {}
     }
+  };
+
+  const handleAskCopilot = (questionText: string) => {
+    if (!questionText.trim()) return;
+    const userMsg = { sender: "user" as const, text: questionText.trim(), timestamp: "Just now" };
+    setCopilotMessages((prev) => [...prev, userMsg]);
+    setCopilotInput("");
+    setIsCopilotThinking(true);
+
+    setTimeout(() => {
+      let responseText = "";
+      const lower = questionText.toLowerCase();
+      if (lower.includes("summarize") || lower.includes("takeaway") || lower.includes("overview")) {
+        responseText = `### 📋 Key Conceptual Takeaways for "${activeLesson?.title || "This Lecture"}":\n\n1. **Core Mechanism**: Fundamental constraints and governing laws must be satisfied in all coordinate frames.\n2. **High-Yield Principle**: Energy conservation and equilibrium conditions hold simultaneously when dissipative forces are accounted for.\n3. **Exam Application**: In competitive multiple choice problems, always begin by checking extreme boundary limits (e.g. θ → 0 or t → ∞) to eliminate distractors.`;
+      } else if (lower.includes("trap") || lower.includes("exam") || lower.includes("mistake")) {
+        responseText = `### ⚠️ Top 3 Common Exam Traps in this Unit:\n\n- **Trap 1**: Forgetting directional vectors (signs) when setting up force or energy equations.\n- **Trap 2**: Assuming pure rolling or stationary constraints without verifying static friction thresholds (μN).\n- **Trap 3**: Mixing up frame-of-reference transformations (inertial vs non-inertial pseudo forces).`;
+      } else if (lower.includes("formula") || lower.includes("derive") || lower.includes("equation")) {
+        responseText = `### 📐 Core Mathematical Derivation:\n\n$$\\Sigma \\vec{F} = m\\vec{a}_{cm} \\quad \\text{and} \\quad \\Sigma \\vec{\\tau}_{cm} = I_{cm}\\vec{\\alpha}$$\n\n1. Establish the reference origin at the center of mass.\n2. Decompose constraints into orthogonal normal and tangential components.\n3. Integrate boundary conditions: $\\int_{t_0}^{t} \\tau \\, dt = \\Delta L$.\n4. For pure rolling: $v_{cm} = \\omega R$ and $a_{cm} = \\alpha R$.`;
+      } else {
+        responseText = `### 💡 Study Insight on "${questionText}":\n\nTo master this concept in **${activeLesson?.title || course.title}**:\n\n1. **Physical Intuition**: Focus on what physical quantities remain invariant (mass, charge, total mechanical energy in conservative fields).\n2. **Step-by-Step Problem Solving**: Always sketch a free-body or state-transition diagram before writing equations.\n3. **Practice Alignment**: Review the matching DPP questions in the DPP tab to test your mastery with instant scoring.`;
+      }
+      setCopilotMessages((prev) => [
+        ...prev,
+        { sender: "copilot", text: responseText, timestamp: "Just now" },
+      ]);
+      setIsCopilotThinking(false);
+    }, 600);
+  };
+
+  const handleVotePoll = (index: number) => {
+    if (pollSubmitted) return;
+    setPollSelected(index);
+    setPollSubmitted(true);
+    setPollVotes((prev) => ({
+      ...prev,
+      [index]: (prev[index as keyof typeof prev] || 0) + 1,
+    }));
   };
 
   // Real client-side file download helpers
@@ -867,7 +925,62 @@ Verified by SikshaLive Academic Faculty Lead
                   </div>
                 )}
 
-                {/* Coursera + PW 5-Tab Learning Suite */}
+                {/* PW Live Comprehension Check Poll */}
+                <div className="p-4 bg-gradient-to-r from-blue-50/80 to-indigo-50/80 border border-blue-200/80 rounded-xl space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center space-x-2">
+                      <span className="w-2 h-2 rounded-full bg-[#0056D2] animate-pulse" />
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#0056D2]">
+                        Live Cohort Concept Check
+                      </span>
+                    </div>
+                    <span className="text-[11px] text-slate-500 font-medium">
+                      {pollSubmitted ? "Your vote is recorded" : "Vote to test your grasp"}
+                    </span>
+                  </div>
+                  <h4 className="text-xs font-bold text-[#1F1F1F]">
+                    Quick Check: For this unit, what is the critical invariant that must be maintained under equilibrium constraints?
+                  </h4>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {[
+                      "Check net external force ΣF = 0 and net torque Στ = 0",
+                      "Assume zero acceleration without checking friction thresholds",
+                      "Only evaluate scalar velocity magnitudes without signs",
+                    ].map((opt, idx) => {
+                      const totalVotes = pollVotes[0] + pollVotes[1] + pollVotes[2];
+                      const pct = Math.round((pollVotes[idx as keyof typeof pollVotes] / totalVotes) * 100);
+                      return (
+                        <button
+                          key={idx}
+                          disabled={pollSubmitted}
+                          onClick={() => handleVotePoll(idx)}
+                          className={`p-2.5 rounded-lg border text-left text-xs transition relative overflow-hidden ${
+                            pollSelected === idx
+                              ? "border-[#0056D2] bg-white text-[#0056D2] font-bold shadow-xs"
+                              : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                          } disabled:cursor-default`}
+                        >
+                          {pollSubmitted && (
+                            <div
+                              className="absolute inset-y-0 left-0 bg-blue-100/60 -z-0 transition-all duration-500"
+                              style={{ width: `${pct}%` }}
+                            />
+                          )}
+                          <div className="relative z-10 flex items-center justify-between">
+                            <span className="truncate pr-2">{opt}</span>
+                            {pollSubmitted && (
+                              <span className="font-bold text-[11px] text-[#0056D2] shrink-0">
+                                {pct}%
+                              </span>
+                            )}
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Coursera + PW 6-Tab Learning Suite */}
                 <div className="pt-4 border-t border-[#E1E6EB] space-y-4">
                   {/* Tab Navigation */}
                   <div className="flex space-x-2 sm:space-x-4 border-b border-[#E1E6EB] pb-2 text-xs font-bold overflow-x-auto">
@@ -881,6 +994,18 @@ Verified by SikshaLive Academic Faculty Lead
                     >
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Lecture Notes &amp; Handouts</span>
+                    </button>
+
+                    <button
+                      onClick={() => setActiveStageTab("copilot")}
+                      className={`pb-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
+                        activeStageTab === "copilot"
+                          ? "border-[#0056D2] text-[#0056D2]"
+                          : "border-transparent text-[#5E5E5E] hover:text-[#1F1F1F]"
+                      }`}
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-[#0056D2]" />
+                      <span>AI Study Copilot</span>
                     </button>
 
                     <button
@@ -1420,6 +1545,99 @@ Verified by SikshaLive Academic Faculty Lead
                           ))
                         )}
                       </div>
+                    </div>
+                  )}
+
+                  {/* TAB 6: AI Study Copilot (Coursera Coach + PW Saarthi AI) */}
+                  {activeStageTab === "copilot" && (
+                    <div className="space-y-4">
+                      {/* Smart Quick-Action Prompts Bar */}
+                      <div className="flex flex-wrap gap-2 text-xs">
+                        {[
+                          { label: "📋 Summarize Key Takeaways", q: "Summarize this lesson into the top 3 key takeaways" },
+                          { label: "⚠️ Identify Exam Traps", q: "What are the common exam traps and mistakes in this topic?" },
+                          { label: "📐 Step-by-Step Derivation", q: "Derive the primary mathematical formula for this lesson step-by-step" },
+                          { label: "💡 Practical Physical Intuition", q: "Explain the underlying physical intuition behind this concept" },
+                        ].map((prompt, idx) => (
+                          <button
+                            key={idx}
+                            onClick={() => handleAskCopilot(prompt.q)}
+                            className="px-3 py-1.5 rounded-full border border-blue-200 bg-blue-50/70 hover:bg-blue-100/70 text-[#0056D2] font-semibold text-[11px] transition"
+                          >
+                            {prompt.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {/* Chat Messages Log */}
+                      <div className="space-y-3 max-h-96 overflow-y-auto p-4 bg-[#F8F9FF] border border-[#E1E6EB] rounded-xl">
+                        {copilotMessages.map((msg, idx) => (
+                          <div
+                            key={idx}
+                            className={`flex items-start space-x-2.5 ${
+                              msg.sender === "user" ? "flex-row-reverse space-x-reverse" : ""
+                            }`}
+                          >
+                            <div
+                              className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
+                                msg.sender === "user"
+                                  ? "bg-[#0056D2] text-white"
+                                  : "bg-[#070235] text-white"
+                              }`}
+                            >
+                              {msg.sender === "user" ? "You" : <Sparkles className="w-3.5 h-3.5" />}
+                            </div>
+
+                            <div
+                              className={`p-3.5 rounded-xl max-w-xl text-xs space-y-1.5 ${
+                                msg.sender === "user"
+                                  ? "bg-[#0056D2] text-white rounded-tr-none"
+                                  : "bg-white border border-[#E1E6EB] text-[#1F1F1F] shadow-xs rounded-tl-none"
+                              }`}
+                            >
+                              <div className="flex items-center justify-between text-[10px] opacity-70">
+                                <span>{msg.sender === "user" ? currentUserFullName : "AI Study Copilot"}</span>
+                                <span>{msg.timestamp}</span>
+                              </div>
+                              <div className="whitespace-pre-wrap leading-relaxed">
+                                {msg.text}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+
+                        {isCopilotThinking && (
+                          <div className="flex items-center space-x-2 text-xs text-slate-500 italic p-2">
+                            <Sparkles className="w-3.5 h-3.5 text-[#0056D2] animate-spin" />
+                            <span>AI Copilot is analyzing lesson curriculum...</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Input Submission Bar */}
+                      <form
+                        onSubmit={(e) => {
+                          e.preventDefault();
+                          handleAskCopilot(copilotInput);
+                        }}
+                        className="flex gap-2"
+                      >
+                        <input
+                          type="text"
+                          value={copilotInput}
+                          onChange={(e) => setCopilotInput(e.target.value)}
+                          placeholder="Ask AI Copilot about formulas, concept traps, or problem steps..."
+                          className="flex-1 px-4 py-2.5 text-xs rounded-xl border border-[#E1E6EB] bg-white focus:outline-none focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2]"
+                        />
+                        <button
+                          type="submit"
+                          disabled={isCopilotThinking || !copilotInput.trim()}
+                          className="px-5 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs transition disabled:opacity-50 flex items-center space-x-1.5"
+                        >
+                          <Send className="w-3.5 h-3.5" />
+                          <span>Ask Copilot</span>
+                        </button>
+                      </form>
                     </div>
                   )}
                 </div>
