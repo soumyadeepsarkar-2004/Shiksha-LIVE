@@ -26,13 +26,26 @@ export default function CohortBroadcaster({
   const [priority, setPriority] = useState<"urgent" | "normal" | "exam">("urgent");
   const [status, setStatus] = useState<"idle" | "broadcasting" | "sent">("idle");
 
-  const handleBroadcast = (e: React.FormEvent) => {
+  const handleBroadcast = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !message.trim()) return;
 
     setStatus("broadcasting");
 
-    setTimeout(() => {
+    try {
+      // 1. Dispatch to server-side database broadcast endpoint
+      await fetch("/api/notifications/broadcast", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: `[${batchTag}] ${title.trim()}`,
+          message: message.trim(),
+          type: "cohort",
+          linkUrl: `/learn/${courseId}`,
+        }),
+      });
+
+      // 2. Also record in local state for instantaneous studio preview
       const newAnnouncement = {
         id: `ann-${Date.now()}`,
         courseId,
@@ -64,7 +77,10 @@ export default function CohortBroadcaster({
       setMessage("");
 
       setTimeout(() => setStatus("idle"), 4000);
-    }, 600);
+    } catch (err) {
+      console.error("Failed to broadcast announcement:", err);
+      setStatus("idle");
+    }
   };
 
   return (

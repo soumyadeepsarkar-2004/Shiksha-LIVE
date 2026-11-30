@@ -22,6 +22,7 @@ model User {
   progress     LessonProgress[]
   quizAttempts QuizAttempt[]
   certificates Certificate[]
+  notifications Notification[]
 
   @@index([role])
 }
@@ -189,4 +190,20 @@ model Certificate {
   course          Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("system") // system | cohort | announcement | achievement
+  read      Boolean  @default(false)
+  linkUrl   String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@index([userId, createdAt])
 }

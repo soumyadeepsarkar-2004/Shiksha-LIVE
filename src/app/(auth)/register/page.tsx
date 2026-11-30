@@ -77,7 +77,7 @@ export default function RegisterPage() {
                 required
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder="e.g. Aarav Sharma"
+                placeholder="Enter your full name"
                 className="mt-1.5 block w-full px-4 py-2.5 bg-[#070D1A] border border-slate-700 rounded-2xl text-white placeholder-slate-500 text-xs focus:outline-none focus:ring-2 focus:ring-[#4B41E1] focus:border-transparent transition"
               />
             </div>

@@ -8,6 +8,7 @@
  */
 import prisma from "@/lib/prisma";
 import crypto from "crypto";
+import { createNotification } from "@/services/notification.service";
 
 export async function startQuizAttempt(courseId: string, userId: string) {
   // 1. Verify enrollment and progress threshold
@@ -207,6 +208,17 @@ export async function submitQuizAttempt(
           scorePct,
         },
       });
+
+      try {
+        await createNotification(userId, {
+          title: "Official Verified Certificate Issued!",
+          message: `Congratulations! You passed ${attempt.quiz.course.title} with a final score of ${scorePct}%. Your certificate ${certificateCode} is ready to view.`,
+          type: "achievement",
+          linkUrl: `/certificates/${certificate.id}`,
+        });
+      } catch (notifErr) {
+        console.warn("Could not dispatch certificate notification:", notifErr);
+      }
     }
   }
 

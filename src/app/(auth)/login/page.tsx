@@ -1,13 +1,13 @@
 /**
  * @module src/app/(auth)/login/page.tsx
- * @description Unified Sign-In portal with automatic role-based redirect and 1-click demo profiles.
+ * @description Unified Sign-In portal with automatic role-based redirect.
  */
 "use client";
 
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { LogIn, ShieldAlert, Sparkles, User, Shield, Loader2 } from "lucide-react";
+import { LogIn, ShieldAlert, Loader2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 
 function LoginForm() {
@@ -44,17 +44,6 @@ function LoginForm() {
       setError(err.message);
       setLoading(false);
     }
-  };
-
-  const fillDemo = (role: "student" | "admin") => {
-    if (role === "admin") {
-      setEmail("admin@sikshalive.in");
-      setPassword("admin123");
-    } else {
-      setEmail("student@sikshalive.in");
-      setPassword("student123");
-    }
-    setError(null);
   };
 
   return (
@@ -110,32 +99,8 @@ function LoginForm() {
         </button>
       </form>
 
-      {/* 1-Click Demo Profile Switcher */}
-      <div className="pt-4 border-t border-slate-700/80">
-        <div className="flex items-center space-x-1 text-[11px] font-bold uppercase tracking-wider text-blue-300 mb-3">
-          <Sparkles className="w-3.5 h-3.5 text-blue-300" />
-          <span>1-Click Quick Demo Profiles</span>
-        </div>
-
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            type="button"
-            onClick={() => fillDemo("student")}
-            className="flex items-center justify-center space-x-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
-          >
-            <User className="w-3.5 h-3.5 text-blue-400" />
-            <span>Student Demo</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => fillDemo("admin")}
-            className="flex items-center justify-center space-x-1.5 py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold border border-slate-700 transition"
-          >
-            <Shield className="w-3.5 h-3.5 text-blue-400" />
-            <span>Admin Demo</span>
-          </button>
-        </div>
+      <div className="pt-2 text-center text-[11px] text-slate-400 border-t border-slate-700/80">
+        <span>Protected by enterprise HS256 cryptographic session tokens</span>
       </div>
     </div>
   );

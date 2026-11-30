@@ -94,8 +94,12 @@ export default async function StudentLayout({
 
             {session ? (
               <div className="flex items-center space-x-3 pl-2 border-l border-[#E1E6EB]">
-                <div className="flex items-center space-x-2.5">
-                  <div className="w-8 h-8 rounded-full bg-[#0056D2] text-white flex items-center justify-center font-bold text-xs ring-2 ring-[#0056D2]/20">
+                <Link
+                  href="/profile"
+                  title="View Account Profile & Settings"
+                  className="flex items-center space-x-2.5 hover:opacity-90 transition group"
+                >
+                  <div className="w-8 h-8 rounded-full bg-[#0056D2] group-hover:bg-[#00419E] text-white flex items-center justify-center font-bold text-xs ring-2 ring-[#0056D2]/20 transition shadow-xs">
                     {session.fullName
                       .split(" ")
                       .map((n) => n[0])
@@ -104,14 +108,14 @@ export default async function StudentLayout({
                       .toUpperCase()}
                   </div>
                   <div className="hidden sm:flex flex-col text-left">
-                    <span className="text-xs font-bold text-slate-900 leading-tight">
+                    <span className="text-xs font-bold text-slate-900 leading-tight group-hover:text-[#0056D2] transition">
                       {session.fullName}
                     </span>
                     <span className="text-[10px] text-slate-500 font-medium">
                       {session.role === "ADMIN" ? "Faculty Admin" : "Enrolled Learner"}
                     </span>
                   </div>
-                </div>
+                </Link>
 
                 <LogoutButton />
               </div>

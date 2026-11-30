@@ -63,6 +63,16 @@ async function runJourneyAudit() {
   }
   console.log("  ✓ Student dashboard accessible with Cohort Mastery & Consistency Arena");
 
+  // Student visits profile & settings
+  const studentProfileRes = await fetch(`${BASE_URL}/profile`, { headers: studentHeaders });
+  if (!studentProfileRes.ok) throw new Error(`Student profile failed: ${studentProfileRes.status}`);
+  console.log("  ✓ Student profile & legal credentials page accessible (200 OK)");
+
+  // Student checks notification feed
+  const studentNotifRes = await fetch(`${BASE_URL}/api/notifications`, { headers: studentHeaders });
+  if (!studentNotifRes.ok) throw new Error(`Notification feed failed: ${studentNotifRes.status}`);
+  console.log("  ✓ Database-backed notifications API accessible (200 OK)");
+
   // 4. Admin Session Journey
   console.log("\n[STAGE 4] Simulating Admin Studio Journey...");
   const adminToken = await signToken({
