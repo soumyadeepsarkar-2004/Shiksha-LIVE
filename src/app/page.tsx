@@ -93,9 +93,52 @@ export default async function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col text-white selection:bg-[#0056D2] selection:text-white relative overflow-hidden font-sans">
+    <div className="min-h-screen flex flex-col text-white selection:bg-[#0056D2] selection:text-white relative overflow-x-clip font-sans">
+      {/* Global Frosted Glass Navigation Header (Flush Top & Sticky) */}
+      <header className="sticky top-0 z-50 glass-nav transition-all">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+          <SikshaLogo variant="dark" size="md" subtitle="Academic Infrastructure" />
+
+          <nav className="flex items-center space-x-2 sm:space-x-6 lg:space-x-8 shrink-0">
+            <Link
+              href="/courses"
+              className="hidden md:flex text-xs font-semibold text-slate-300 hover:text-white transition items-center gap-1.5"
+            >
+              <span>Curriculum &amp; Programs</span>
+              <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+            </Link>
+
+            {session ? (
+              <Link
+                href="/dashboard"
+                className="inline-flex items-center space-x-1.5 sm:space-x-2 text-xs font-bold bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-3.5 sm:px-5 py-2 rounded-full shadow-[0_0_25px_rgba(56,189,248,0.35)] transition"
+              >
+                <span className="hidden sm:inline">Learner Workspace</span>
+                <span className="sm:hidden">Workspace</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            ) : (
+              <div className="flex items-center space-x-2 sm:space-x-3">
+                <Link
+                  href="/login"
+                  className="text-xs font-semibold text-slate-300 hover:text-white transition px-2 sm:px-3 py-1.5"
+                >
+                  Sign In
+                </Link>
+                <Link
+                  href="/register"
+                  className="inline-flex items-center text-xs font-bold bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-3.5 sm:px-5 py-2 rounded-full shadow-[0_0_20px_rgba(56,189,248,0.35)] transition whitespace-nowrap"
+                >
+                  <span>Get Started</span>
+                </Link>
+              </div>
+            )}
+          </nav>
+        </div>
+      </header>
+
       {/* SECTION 1: PREMIER INSTITUTIONAL HERO */}
-      <div className="relative pt-6 pb-24 overflow-hidden">
+      <div className="relative pb-24 overflow-x-clip">
         {/* Ambient Radial Gradient Mesh Backdrops */}
         <div className="pointer-events-none absolute -top-48 left-1/2 -translate-x-1/2 -z-10 w-[1280px] h-[700px] bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(56,189,248,0.20),rgba(0,86,210,0.30),transparent)] blur-3xl animate-pulse-glow" />
         <div className="pointer-events-none absolute top-[35%] -right-48 -z-10 w-[650px] h-[650px] bg-[radial-gradient(circle,rgba(79,70,229,0.16),transparent_70%)] blur-3xl" />
@@ -103,49 +146,6 @@ export default async function HomePage() {
 
         {/* Subtle Matrix Dot Grid */}
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,#000_70%,transparent_100%)]" />
-
-        {/* Global Frosted Glass Navigation Header */}
-        <header className="sticky top-0 z-50 glass-nav transition-all">
-          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-            <SikshaLogo variant="dark" size="md" subtitle="Academic Infrastructure" />
-
-            <nav className="flex items-center space-x-2 sm:space-x-6 lg:space-x-8 shrink-0">
-              <Link
-                href="/courses"
-                className="hidden md:flex text-xs font-semibold text-slate-300 hover:text-white transition items-center gap-1.5"
-              >
-                <span>Curriculum &amp; Programs</span>
-                <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-              </Link>
-
-              {session ? (
-                <Link
-                  href="/dashboard"
-                  className="inline-flex items-center space-x-1.5 sm:space-x-2 text-xs font-bold bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-3.5 sm:px-5 py-2 rounded-full shadow-[0_0_25px_rgba(56,189,248,0.35)] transition"
-                >
-                  <span className="hidden sm:inline">Learner Workspace</span>
-                  <span className="sm:hidden">Workspace</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-              ) : (
-                <div className="flex items-center space-x-2 sm:space-x-3">
-                  <Link
-                    href="/login"
-                    className="text-xs font-semibold text-slate-300 hover:text-white transition px-2 sm:px-3 py-1.5"
-                  >
-                    Sign In
-                  </Link>
-                  <Link
-                    href="/register"
-                    className="inline-flex items-center text-xs font-bold bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-3.5 sm:px-5 py-2 rounded-full shadow-[0_0_20px_rgba(56,189,248,0.35)] transition whitespace-nowrap"
-                  >
-                    <span>Get Started</span>
-                  </Link>
-                </div>
-              )}
-            </nav>
-          </div>
-        </header>
 
         {/* Hero Section Content */}
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24">
