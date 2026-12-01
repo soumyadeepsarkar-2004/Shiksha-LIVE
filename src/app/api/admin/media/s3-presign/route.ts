@@ -1,9 +1,11 @@
 /**
  * @module src/app/api/admin/media/s3-presign/route.ts
- * @description Generates real SigV4 presigned S3/R2 PUT URLs or local secure upload targets.
+ * @description Generates SigV4 presigned S3/R2 PUT URLs, Vercel Blob direct client upload tokens
+ * (bypassing 4.5MB serverless limits for videos & large PDFs), or local dev targets.
  */
 import { NextResponse } from "next/server";
 import { z } from "zod";
+import { generateClientTokenFromReadWriteToken } from "@vercel/blob/client";
 import { requireAdmin } from "@/lib/auth";
 import {
   createPresignedPutUrl,
@@ -20,12 +22,15 @@ const ALLOWED_MIME_TYPES = new Set([
   "text/plain",
   "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
   "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+  "video/mp4",
+  "video/webm",
+  "video/quicktime",
 ]);
 
 const presignSchema = z.object({
   fileName: z.string().min(1).max(180),
   contentType: z.string().min(1).max(150).default("application/pdf"),
-  folder: z.enum(["materials", "thumbnails"]).default("materials"),
+  folder: z.enum(["materials", "thumbnails", "videos"]).default("materials"),
 });
 
 export async function POST(req: Request) {
@@ -67,15 +72,23 @@ export async function POST(req: Request) {
     }
 
     if (isVercelBlobConfigured()) {
+      const clientToken = await generateClientTokenFromReadWriteToken({
+        pathname: fileKey,
+        allowedContentTypes: [contentType],
+        maximumSizeInBytes: folder === "videos" ? 500 * 1024 * 1024 : 25 * 1024 * 1024,
+        validUntil: Date.now() + 10 * 60 * 1000,
+      });
+
       return NextResponse.json({
         success: true,
         data: {
-          mode: "blob",
-          method: "POST",
-          uploadUrl: `/api/admin/media/upload?key=${encodeURIComponent(fileKey)}`,
+          mode: "blob-client",
+          method: "PUT",
+          clientToken,
+          uploadUrl: "/api/admin/media/upload",
           fileUrl: `/api/media/blob?key=${encodeURIComponent(fileKey)}`,
           key: fileKey,
-          expiresInSeconds: 300,
+          expiresInSeconds: 600,
         },
       });
     }

@@ -9,7 +9,7 @@ import { get } from "@vercel/blob";
 import { getCurrentSession } from "@/lib/auth";
 import { isVercelBlobConfigured } from "@/lib/s3";
 
-const SAFE_KEY_REGEX = /^(materials|thumbnails)\/[a-zA-Z0-9._-]+$/;
+const SAFE_KEY_REGEX = /^(materials|thumbnails|videos)\/[a-zA-Z0-9._-]+$/;
 
 export const dynamic = "force-dynamic";
 
@@ -32,8 +32,8 @@ export async function GET(req: Request) {
       );
     }
 
-    const isMaterial = key.startsWith("materials/");
-    if (isMaterial) {
+    const isProtected = key.startsWith("materials/") || key.startsWith("videos/");
+    if (isProtected) {
       const session = await getCurrentSession();
       if (!session || session.role !== "ADMIN") {
         return NextResponse.json(
@@ -41,7 +41,7 @@ export async function GET(req: Request) {
             success: false,
             error: {
               code: "FORBIDDEN",
-              message: "Direct access to course handouts is restricted; open from your enrolled classroom.",
+              message: "Direct access to course handouts and videos is restricted; open from your enrolled classroom.",
             },
           },
           { status: 403 }
@@ -49,7 +49,11 @@ export async function GET(req: Request) {
       }
     }
 
-    const result = await get(key, { access: "private" });
+    const rangeHeader = req.headers.get("range");
+    const result = await get(key, {
+      access: "private",
+      headers: rangeHeader ? { Range: rangeHeader } : undefined,
+    });
     if (!result || result.statusCode !== 200 || !result.stream) {
       return NextResponse.json(
         { success: false, error: { code: "NOT_FOUND", message: "Media object not found" } },
@@ -61,7 +65,7 @@ export async function GET(req: Request) {
       status: 200,
       headers: {
         "Content-Type": result.blob.contentType || "application/octet-stream",
-        "Cache-Control": isMaterial ? "private, no-store" : "public, max-age=86400",
+        "Cache-Control": isProtected ? "private, no-store" : "public, max-age=86400",
         "X-Content-Type-Options": "nosniff",
       },
     });

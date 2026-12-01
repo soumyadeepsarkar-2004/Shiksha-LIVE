@@ -57,7 +57,10 @@ export async function GET(
     }
 
     const embedUrl = lesson.streamVideoUid
-      ? await getStreamEmbedUrl(lesson.streamVideoUid)
+      ? await getStreamEmbedUrl(lesson.streamVideoUid, {
+          courseId: params.courseId,
+          lessonId: lesson.id,
+        })
       : null;
 
     return NextResponse.json({

@@ -11,7 +11,7 @@ import { requireAdmin } from "@/lib/auth";
 import { isServerlessRuntime, isVercelBlobConfigured } from "@/lib/s3";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
-const SAFE_KEY_REGEX = /^(materials|thumbnails)\/[a-zA-Z0-9._-]+$/;
+const SAFE_KEY_REGEX = /^(materials|thumbnails|videos)\/[a-zA-Z0-9._-]+$/;
 
 const ALLOWED_EXTENSIONS = new Set([
   ".pdf",
@@ -22,6 +22,9 @@ const ALLOWED_EXTENSIONS = new Set([
   ".txt",
   ".docx",
   ".pptx",
+  ".mp4",
+  ".webm",
+  ".mov",
 ]);
 
 export async function POST(req: Request) {

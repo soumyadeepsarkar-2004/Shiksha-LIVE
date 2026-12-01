@@ -908,12 +908,42 @@ Verified by SikshaLive Academic Faculty Lead
                           </div>
                         </div>
                       ) : activeLesson.streamVideoUid ? (
-                        <iframe
-                          src={activeLesson.embedUrl || `https://iframe.videodelivery.net/${activeLesson.streamVideoUid}`}
-                          className="w-full h-full border-0"
-                          allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
-                          allowFullScreen
-                        />
+                        (() => {
+                          const src =
+                            activeLesson.embedUrl ||
+                            `https://iframe.videodelivery.net/${activeLesson.streamVideoUid}`;
+                          const isNativeStream =
+                            src.startsWith("/api/learn/") ||
+                            src.startsWith("/uploads/") ||
+                            /\.(mp4|webm|mov)(\?.*)?$/i.test(src);
+
+                          if (isNativeStream) {
+                            return (
+                              <video
+                                key={src}
+                                src={src}
+                                controls
+                                controlsList="nodownload"
+                                disablePictureInPicture
+                                onContextMenu={(e) => e.preventDefault()}
+                                onLoadedMetadata={(e) => {
+                                  const rate = parseFloat(playbackSpeed.replace("x", ""));
+                                  if (!Number.isNaN(rate)) e.currentTarget.playbackRate = rate;
+                                }}
+                                className="w-full h-full object-contain bg-black"
+                              />
+                            );
+                          }
+
+                          return (
+                            <iframe
+                              src={src}
+                              className="w-full h-full border-0"
+                              allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
+                              allowFullScreen
+                            />
+                          );
+                        })()
                       ) : (
                         <div className="text-center p-6 sm:p-8 space-y-2 text-white">
                           <PlayCircle className="w-12 h-12 text-sky-400 mx-auto" />

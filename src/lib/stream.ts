@@ -1,9 +1,10 @@
 /**
  * @module src/lib/stream.ts
- * @description Generates RS256 signed Cloudflare Stream playback tokens for enrolled students.
- * Falls back cleanly to standard delivery URL when signing keys are not configured.
+ * @description Resolves lesson video playback URLs across private Vercel Blob/S3 videos,
+ * external HTTPS MP4/YouTube URLs, and RS256 signed Cloudflare Stream tokens.
  */
 import { SignJWT, importJWK, type JWK } from "jose";
+import { extractS3ObjectKey } from "@/lib/s3";
 
 export function isStreamSigningConfigured(): boolean {
   return Boolean(
@@ -51,12 +52,45 @@ export async function createSignedStreamToken(
 }
 
 /**
- * Build the iframe playback URL for a Cloudflare Stream asset.
+ * Normalize YouTube share links to embeddable URLs when supplied as external video URLs.
  */
-export async function getStreamEmbedUrl(videoUid: string): Promise<string> {
-  const token = await createSignedStreamToken(videoUid);
+function normalizeExternalVideoUrl(rawUrl: string): string {
+  try {
+    const u = new URL(rawUrl);
+    if (u.hostname.includes("youtu.be")) {
+      const id = u.pathname.replace(/^\//, "");
+      if (id) return `https://www.youtube.com/embed/${id}`;
+    }
+    if (u.hostname.includes("youtube.com") && u.searchParams.get("v")) {
+      return `https://www.youtube.com/embed/${u.searchParams.get("v")}`;
+    }
+  } catch {
+    return rawUrl;
+  }
+  return rawUrl;
+}
+
+/**
+ * Build playback URL for a recorded lesson across Private Blob/S3, external video URLs, or Cloudflare Stream.
+ */
+export async function getStreamEmbedUrl(
+  videoRef: string,
+  context?: { courseId: string; lessonId: string }
+): Promise<string> {
+  if (videoRef.startsWith("/api/media/blob?") || extractS3ObjectKey(videoRef)) {
+    if (context) {
+      return `/api/learn/${context.courseId}/video/${context.lessonId}`;
+    }
+    return videoRef;
+  }
+
+  if (videoRef.startsWith("https://") || videoRef.startsWith("http://") || videoRef.startsWith("/uploads/")) {
+    return normalizeExternalVideoUrl(videoRef);
+  }
+
+  const token = await createSignedStreamToken(videoRef);
   if (token) {
     return `https://iframe.videodelivery.net/${token}`;
   }
-  return `https://iframe.videodelivery.net/${encodeURIComponent(videoUid)}`;
+  return `https://iframe.videodelivery.net/${encodeURIComponent(videoRef)}`;
 }

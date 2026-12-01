@@ -267,7 +267,7 @@ export async function getStudentCoursePlayer(courseId: string, userId: string) {
             fileUrl: toProtectedMaterialUrl(courseId, m.id, m.fileUrl),
           })),
           embedUrl: lesson.streamVideoUid
-            ? await getStreamEmbedUrl(lesson.streamVideoUid)
+            ? await getStreamEmbedUrl(lesson.streamVideoUid, { courseId, lessonId: lesson.id })
             : null,
         }))
       ),

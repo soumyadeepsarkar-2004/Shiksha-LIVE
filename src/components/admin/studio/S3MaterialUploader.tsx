@@ -5,6 +5,7 @@
 "use client";
 
 import { useState } from "react";
+import { put } from "@vercel/blob/client";
 import { FileText, Plus, Trash2, UploadCloud, Loader2, AlertCircle } from "lucide-react";
 
 interface MaterialItem {
@@ -54,11 +55,19 @@ export default function S3MaterialUploader({
         throw new Error(presignJson.error?.message || "Failed to initialize upload");
       }
 
-      const { mode, method, uploadUrl, fileUrl: resolvedUrl } = presignJson.data;
+      const { mode, method, uploadUrl, fileUrl: resolvedUrl, key, clientToken } = presignJson.data;
 
       let resolvedFileUrl = resolvedUrl;
 
-      if (mode === "s3" || method === "PUT") {
+      if (mode === "blob-client" && clientToken) {
+        const blobResult = await put(key, file, {
+          access: "private",
+          token: clientToken,
+          multipart: true,
+          contentType,
+        });
+        resolvedFileUrl = `/api/media/blob?key=${encodeURIComponent(blobResult.pathname)}`;
+      } else if (mode === "s3" || method === "PUT") {
         const putRes = await fetch(uploadUrl, {
           method: "PUT",
           headers: { "Content-Type": contentType },
