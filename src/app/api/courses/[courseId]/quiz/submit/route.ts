@@ -1,12 +1,13 @@
 /**
  * @module src/app/api/courses/[courseId]/quiz/submit/route.ts
- * @description Grades submitted answers server-side, validates strict timer limits,
+ * @description Grades submitted answers server-side atomically, validates timer limits,
  * and mints cryptographically unique Certificate upon passing.
  */
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { submitQuizAttempt } from "@/services/quiz.service";
 import { submitQuizSchema } from "@/validations/quiz.schema";
+import { handleApiError } from "@/lib/api-error";
 
 export async function POST(
   req: Request,
@@ -32,11 +33,7 @@ export async function POST(
     );
 
     return NextResponse.json({ success: true, data: result });
-  } catch (error: any) {
-    const status = error.message === "UNAUTHORIZED" ? 401 : 400;
-    return NextResponse.json(
-      { success: false, error: { code: "QUIZ_SUBMIT_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "QUIZ_SUBMIT_ERROR", "Unable to submit assessment");
   }
 }

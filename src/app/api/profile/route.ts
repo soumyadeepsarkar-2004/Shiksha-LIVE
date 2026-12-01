@@ -1,11 +1,12 @@
 /**
  * @module src/app/api/profile/route.ts
- * @description Profile management API for viewing and updating user credentials.
+ * @description Profile management API with tokenVersion revocation on password changes and cookie refresh.
  */
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { getCurrentSession } from "@/lib/auth";
+import { AUTH_COOKIE_NAME, getCurrentSession, signToken } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { handleApiError } from "@/lib/api-error";
 
 export async function GET() {
   const session = await getCurrentSession();
@@ -76,7 +77,11 @@ export async function PATCH(req: Request) {
       );
     }
 
-    const updateData: { fullName?: string; passwordHash?: string } = {};
+    const updateData: {
+      fullName?: string;
+      passwordHash?: string;
+      tokenVersion?: { increment: number };
+    } = {};
 
     if (fullName && typeof fullName === "string" && fullName.trim().length >= 2) {
       updateData.fullName = fullName.trim();
@@ -106,19 +111,51 @@ export async function PATCH(req: Request) {
       }
 
       updateData.passwordHash = await bcrypt.hash(newPassword, 12);
+      // Revoke all other active sessions immediately on password change
+      updateData.tokenVersion = { increment: 1 };
     }
 
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
       data: updateData,
-      select: { id: true, email: true, fullName: true, role: true },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        role: true,
+        tokenVersion: true,
+      },
     });
 
-    return NextResponse.json({ success: true, data: updatedUser });
-  } catch (err: any) {
-    return NextResponse.json(
-      { success: false, error: { code: "UPDATE_ERROR", message: err.message } },
-      { status: 500 }
-    );
+    // Refresh current caller's JWT cookie with updated fullName and tokenVersion
+    const freshToken = await signToken({
+      sub: updatedUser.id,
+      email: updatedUser.email,
+      role: updatedUser.role as "STUDENT" | "ADMIN",
+      fullName: updatedUser.fullName,
+      tokenVersion: updatedUser.tokenVersion,
+    });
+
+    const response = NextResponse.json({
+      success: true,
+      data: {
+        id: updatedUser.id,
+        email: updatedUser.email,
+        fullName: updatedUser.fullName,
+        role: updatedUser.role,
+      },
+    });
+
+    response.cookies.set(AUTH_COOKIE_NAME, freshToken, {
+      httpOnly: true,
+      secure: process.env.NODE_ENV === "production",
+      sameSite: "lax",
+      path: "/",
+      maxAge: 60 * 60 * 24 * 7,
+    });
+
+    return response;
+  } catch (err) {
+    return handleApiError(err, "UPDATE_ERROR", "Failed to update profile");
   }
 }

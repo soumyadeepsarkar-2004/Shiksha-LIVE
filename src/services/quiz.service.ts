@@ -1,17 +1,13 @@
 /**
  * @module src/services/quiz.service.ts
- * @description Anti-cheat quiz engine, server-side grading, and certificate issuing.
- * Security Invariants:
- * 1. Question `correctIndex` is stripped from client payloads before submission.
- * 2. Exam time is checked against server-side `startedAt` with a strict 15-second grace window.
- * 3. Certificates are minted only after verifying the passing score threshold.
+ * @description Anti-cheat quiz engine with atomic transaction locking, server-side grading,
+ * live cohort percentile analytics, and idempotent certificate issuing.
  */
 import prisma from "@/lib/prisma";
 import crypto from "crypto";
 import { createNotification } from "@/services/notification.service";
 
 export async function startQuizAttempt(courseId: string, userId: string) {
-  // 1. Verify enrollment and progress threshold
   const enrollment = await prisma.enrollment.findUnique({
     where: { userId_courseId: { userId, courseId } },
     include: { course: { include: { quiz: { include: { questions: true } } } } },
@@ -27,56 +23,59 @@ export async function startQuizAttempt(courseId: string, userId: string) {
   }
 
   if (enrollment.progressPct < course.requiredCompletionPct) {
-    throw new Error(`PROGRESS_INSUFFICIENT: Need ${course.requiredCompletionPct}% completion to unlock test`);
+    throw new Error(
+      `PROGRESS_INSUFFICIENT: Need ${course.requiredCompletionPct}% completion to unlock test`
+    );
   }
 
   if (course.quiz.questions.length === 0) {
     throw new Error("NO_QUESTIONS_FOUND");
   }
 
-  // 2. Check for an active unfinished attempt or create new one
-  let activeAttempt = await prisma.quizAttempt.findFirst({
-    where: {
-      quizId: course.quiz.id,
-      userId,
-      submittedAt: null,
-    },
-    orderBy: { startedAt: "desc" },
-  });
+  const activeAttempt = await prisma.$transaction(async (tx) => {
+    let existing = await tx.quizAttempt.findFirst({
+      where: {
+        quizId: course.quiz!.id,
+        userId,
+        submittedAt: null,
+      },
+      orderBy: { startedAt: "desc" },
+    });
 
-  // If previous attempt is expired, mark it failed and create a new attempt
-  if (activeAttempt) {
-    const elapsedSec = (Date.now() - activeAttempt.startedAt.getTime()) / 1000;
-    const maxSec = course.quiz.timeLimitMinutes * 60 + 15;
-    if (elapsedSec > maxSec) {
-      await prisma.quizAttempt.update({
-        where: { id: activeAttempt.id },
+    if (existing) {
+      const elapsedSec = (Date.now() - existing.startedAt.getTime()) / 1000;
+      const maxSec = course.quiz!.timeLimitMinutes * 60 + 15;
+      if (elapsedSec > maxSec) {
+        await tx.quizAttempt.updateMany({
+          where: { id: existing.id, submittedAt: null },
+          data: {
+            submittedAt: new Date(),
+            scorePct: 0,
+            passed: false,
+          },
+        });
+        existing = null;
+      }
+    }
+
+    if (!existing) {
+      existing = await tx.quizAttempt.create({
         data: {
-          submittedAt: new Date(),
-          scorePct: 0,
-          passed: false,
+          quizId: course.quiz!.id,
+          userId,
+          startedAt: new Date(),
         },
       });
-      activeAttempt = null;
     }
-  }
 
-  if (!activeAttempt) {
-    activeAttempt = await prisma.quizAttempt.create({
-      data: {
-        quizId: course.quiz.id,
-        userId,
-        startedAt: new Date(),
-      },
-    });
-  }
+    return existing;
+  });
 
-  // 3. Prepare sanitized questions (SHUFFLE and STRIP correctIndex)
   const sanitizedQuestions = course.quiz.questions
     .map((q) => {
       let parsedOptions: string[] = [];
       try {
-        parsedOptions = typeof q.options === "string" ? JSON.parse(q.options) : q.options;
+        parsedOptions = typeof q.options === "string" ? JSON.parse(q.options) : (q.options as string[]);
       } catch {
         parsedOptions = ["A", "B", "C", "D"];
       }
@@ -119,7 +118,7 @@ export async function submitQuizAttempt(
     },
   });
 
-  if (!attempt || attempt.userId !== userId) {
+  if (!attempt || attempt.userId !== userId || attempt.quiz.courseId !== courseId) {
     throw new Error("INVALID_ATTEMPT");
   }
 
@@ -127,12 +126,11 @@ export async function submitQuizAttempt(
     throw new Error("ATTEMPT_ALREADY_SUBMITTED");
   }
 
-  // Check elapsed time against limit + 15s grace buffer
   const elapsedSec = (Date.now() - attempt.startedAt.getTime()) / 1000;
   const maxSec = attempt.quiz.timeLimitMinutes * 60 + 15;
   if (elapsedSec > maxSec) {
-    await prisma.quizAttempt.update({
-      where: { id: attempt.id },
+    await prisma.quizAttempt.updateMany({
+      where: { id: attempt.id, userId, submittedAt: null },
       data: {
         submittedAt: new Date(),
         scorePct: 0,
@@ -176,16 +174,66 @@ export async function submitQuizAttempt(
   const scorePct = totalPoints > 0 ? Math.round((earnedPoints / totalPoints) * 100) : 0;
   const passed = scorePct >= attempt.quiz.course.passingScorePct;
 
-  // Record submission in database
-  await prisma.quizAttempt.update({
-    where: { id: attempt.id },
-    data: {
-      submittedAt: new Date(),
-      scorePct,
-      passed,
-      answersJson: JSON.stringify(answers),
-    },
+  // Atomically claim submission & mint certificate inside transaction to eliminate race conditions
+  const { certificate, newlyMinted } = await prisma.$transaction(async (tx) => {
+    const claimed = await tx.quizAttempt.updateMany({
+      where: {
+        id: attempt.id,
+        userId,
+        submittedAt: null,
+      },
+      data: {
+        submittedAt: new Date(),
+        scorePct,
+        passed,
+        answersJson: JSON.stringify(answers),
+      },
+    });
+
+    if (claimed.count === 0) {
+      throw new Error("ATTEMPT_ALREADY_SUBMITTED");
+    }
+
+    if (!passed) {
+      return { certificate: null, newlyMinted: false };
+    }
+
+    const existingCert = await tx.certificate.findUnique({
+      where: { userId_courseId: { userId, courseId } },
+    });
+
+    if (existingCert) {
+      return { certificate: existingCert, newlyMinted: false };
+    }
+
+    const part1 = crypto.randomBytes(2).toString("hex").toUpperCase();
+    const part2 = crypto.randomBytes(2).toString("hex").toUpperCase();
+    const certificateCode = `SL-2026-${part1}-${part2}`;
+
+    const minted = await tx.certificate.create({
+      data: {
+        certificateCode,
+        userId,
+        courseId,
+        scorePct,
+      },
+    });
+
+    return { certificate: minted, newlyMinted: true };
   });
+
+  if (newlyMinted && certificate) {
+    try {
+      await createNotification(userId, {
+        title: "Official Verified Certificate Issued!",
+        message: `Congratulations! You passed ${attempt.quiz.course.title} with a final score of ${scorePct}%. Your certificate ${certificate.certificateCode} is ready to view.`,
+        type: "achievement",
+        linkUrl: `/certificates/${certificate.id}`,
+      });
+    } catch (notifErr) {
+      console.warn("Could not dispatch certificate notification:", notifErr);
+    }
+  }
 
   // Compute genuine cohort standing from persisted QuizAttempt records
   const submittedAttempts = await prisma.quizAttempt.findMany({
@@ -223,47 +271,6 @@ export async function submitQuizAttempt(
       ? "100.0"
       : (((totalCandidates - rank) / (totalCandidates - 1)) * 100).toFixed(1);
 
-  const cohortStats = {
-    rank,
-    totalCandidates,
-    percentile,
-  };
-
-  // If passed, atomically mint or retrieve Certificate
-  let certificate = null;
-  if (passed) {
-    certificate = await prisma.certificate.findUnique({
-      where: { userId_courseId: { userId, courseId } },
-    });
-
-    if (!certificate) {
-      // SL-2026-XXXX-XXXX
-      const part1 = crypto.randomBytes(2).toString("hex").toUpperCase();
-      const part2 = crypto.randomBytes(2).toString("hex").toUpperCase();
-      const certificateCode = `SL-2026-${part1}-${part2}`;
-
-      certificate = await prisma.certificate.create({
-        data: {
-          certificateCode,
-          userId,
-          courseId,
-          scorePct,
-        },
-      });
-
-      try {
-        await createNotification(userId, {
-          title: "Official Verified Certificate Issued!",
-          message: `Congratulations! You passed ${attempt.quiz.course.title} with a final score of ${scorePct}%. Your certificate ${certificateCode} is ready to view.`,
-          type: "achievement",
-          linkUrl: `/certificates/${certificate.id}`,
-        });
-      } catch (notifErr) {
-        console.warn("Could not dispatch certificate notification:", notifErr);
-      }
-    }
-  }
-
   return {
     scorePct,
     passed,
@@ -272,6 +279,10 @@ export async function submitQuizAttempt(
     earnedPoints,
     breakdown,
     certificate,
-    cohortStats,
+    cohortStats: {
+      rank,
+      totalCandidates,
+      percentile,
+    },
   };
 }

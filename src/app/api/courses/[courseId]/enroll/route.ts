@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { enrollStudent } from "@/services/course.service";
+import { handleApiError } from "@/lib/api-error";
 
 export async function POST(
   _req: Request,
@@ -18,11 +19,13 @@ export async function POST(
       { success: true, data: { enrollment } },
       { status: 201 }
     );
-  } catch (error: any) {
-    const status = error.message === "UNAUTHORIZED" ? 401 : 400;
-    return NextResponse.json(
-      { success: false, error: { code: "ENROLL_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    if (error instanceof Error && error.message === "Course not found or not published") {
+      return NextResponse.json(
+        { success: false, error: { code: "COURSE_UNAVAILABLE", message: error.message } },
+        { status: 404 }
+      );
+    }
+    return handleApiError(error, "ENROLL_ERROR", "Unable to complete enrollment");
   }
 }

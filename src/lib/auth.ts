@@ -1,10 +1,10 @@
 /**
  * @module src/lib/auth.ts
- * @description Stateless JWT-based authentication utility using `jose`.
- * Signs and verifies HTTP-only secure session cookies without external auth vendor lock-in.
+ * @description Stateless JWT-based authentication utility with database tokenVersion revocation check.
  */
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
+import prisma from "@/lib/prisma";
 
 const TOKEN_NAME = "siksha_session";
 
@@ -23,6 +23,7 @@ export interface SessionPayload {
   email: string;
   role: "STUDENT" | "ADMIN";
   fullName: string;
+  tokenVersion?: number;
 }
 
 /**
@@ -37,7 +38,7 @@ export async function signToken(payload: SessionPayload): Promise<string> {
 }
 
 /**
- * Verify and decode an incoming JWT token
+ * Verify and decode an incoming JWT token cryptographically
  */
 export async function verifyToken(token: string): Promise<SessionPayload | null> {
   try {
@@ -49,13 +50,43 @@ export async function verifyToken(token: string): Promise<SessionPayload | null>
 }
 
 /**
- * Extract active session from request cookies (Server Components / Route Handlers)
+ * Extract active session from request cookies and verify live account status & tokenVersion.
+ * Automatically rejects revoked tokens (e.g., after password change) and reflects latest fullName/role.
  */
 export async function getCurrentSession(): Promise<SessionPayload | null> {
   const cookieStore = cookies();
   const token = cookieStore.get(TOKEN_NAME)?.value;
   if (!token) return null;
-  return await verifyToken(token);
+
+  const decoded = await verifyToken(token);
+  if (!decoded?.sub) return null;
+
+  const user = await prisma.user.findUnique({
+    where: { id: decoded.sub },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      fullName: true,
+      tokenVersion: true,
+    },
+  });
+
+  if (!user) return null;
+  if (
+    decoded.tokenVersion !== undefined &&
+    user.tokenVersion !== decoded.tokenVersion
+  ) {
+    return null;
+  }
+
+  return {
+    sub: user.id,
+    email: user.email,
+    role: user.role as "STUDENT" | "ADMIN",
+    fullName: user.fullName,
+    tokenVersion: user.tokenVersion,
+  };
 }
 
 /**

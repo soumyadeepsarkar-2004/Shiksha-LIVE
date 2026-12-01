@@ -14,7 +14,6 @@ export async function getCertificate(certIdOrCode: string) {
         select: {
           id: true,
           fullName: true,
-          email: true,
         },
       },
       course: {

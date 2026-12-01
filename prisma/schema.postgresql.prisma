@@ -32,12 +32,17 @@ model User {
   passwordHash String
   fullName     String
   role         Role             @default(STUDENT)
+  tokenVersion Int              @default(1)
   createdAt    DateTime         @default(now())
 
-  enrollments  Enrollment[]
-  progress     LessonProgress[]
-  quizAttempts QuizAttempt[]
-  certificates Certificate[]
+  enrollments   Enrollment[]
+  progress      LessonProgress[]
+  quizAttempts  QuizAttempt[]
+  certificates  Certificate[]
+  notifications Notification[]
+  notes         LessonNote[]
+  doubts        CourseDoubt[]
+  comments      LessonComment[]
 
   @@index([role])
 }
@@ -61,6 +66,9 @@ model Course {
   modules               Module[]
   enrollments           Enrollment[]
   certificates          Certificate[]
+  notes                 LessonNote[]
+  doubts                CourseDoubt[]
+  comments              LessonComment[]
 
   @@index([isPublished])
 }
@@ -105,6 +113,9 @@ model LessonItem {
   module           Module           @relation(fields: [moduleId], references: [id], onDelete: Cascade)
   materials        LessonMaterial[]
   progress         LessonProgress[]
+  notes            LessonNote[]
+  doubts           CourseDoubt[]
+  comments         LessonComment[]
 
   @@index([moduleId, orderIndex])
 }
@@ -205,4 +216,75 @@ model Certificate {
   course          Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
 
   @@unique([userId, courseId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  type      String   @default("system")
+  read      Boolean  @default(false)
+  linkUrl   String?
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, read])
+  @@index([userId, createdAt])
+}
+
+model LessonNote {
+  id             String     @id @default(cuid())
+  userId         String
+  courseId       String
+  lessonItemId   String
+  text           String
+  timestampLabel String
+  createdAt      DateTime   @default(now())
+
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course         Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonItem     LessonItem @relation(fields: [lessonItemId], references: [id], onDelete: Cascade)
+
+  @@index([userId, courseId])
+  @@index([lessonItemId])
+}
+
+model CourseDoubt {
+  id             String     @id @default(cuid())
+  userId         String
+  courseId       String
+  lessonItemId   String
+  category       String     @default("Conceptual")
+  timestampLabel String     @default("@ 00:00")
+  question       String
+  upvotes        Int        @default(0)
+  facultyAnswer  String?
+  facultyName    String?
+  answeredAt     DateTime?
+  createdAt      DateTime   @default(now())
+
+  user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course         Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonItem     LessonItem @relation(fields: [lessonItemId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, lessonItemId])
+  @@index([userId])
+}
+
+model LessonComment {
+  id           String     @id @default(cuid())
+  userId       String
+  courseId     String
+  lessonItemId String
+  text         String
+  upvotes      Int        @default(0)
+  createdAt    DateTime   @default(now())
+
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course       Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessonItem   LessonItem @relation(fields: [lessonItemId], references: [id], onDelete: Cascade)
+
+  @@index([courseId, lessonItemId])
 }

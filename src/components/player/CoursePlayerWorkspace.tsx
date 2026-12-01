@@ -305,22 +305,29 @@ export default function CoursePlayerWorkspace({
     [course.title, activeLesson?.title]
   );
 
-  // Load user notes, doubts, and discussions from localStorage on client mount
+  // Load persisted notes, doubts, and discussions from database API
   useEffect(() => {
-    if (typeof window === "undefined") return;
-    try {
-      const storedNotes = localStorage.getItem(`siksha_notes_${course.id}`);
-      if (storedNotes) setSavedNotes(JSON.parse(storedNotes));
-
-      const storedDoubts = localStorage.getItem(`siksha_doubts_${course.id}`);
-      if (storedDoubts) setDoubts(JSON.parse(storedDoubts));
-
-      const storedDiscussions = localStorage.getItem(`siksha_discussions_${course.id}`);
-      if (storedDiscussions) setDiscussionComments(JSON.parse(storedDiscussions));
-    } catch (e) {
-      console.warn("Could not load stored learner workspace items", e);
+    let cancelled = false;
+    async function loadWorkspace() {
+      try {
+        const q = activeLessonId ? `?lessonId=${encodeURIComponent(activeLessonId)}` : "";
+        const res = await fetch(`/api/learn/${course.id}/workspace${q}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (!cancelled && json.success && json.data) {
+          setSavedNotes(json.data.notes || []);
+          setDoubts(json.data.doubts || []);
+          setDiscussionComments(json.data.comments || []);
+        }
+      } catch (e) {
+        console.warn("Could not load persisted learner workspace items", e);
+      }
     }
-  }, [course.id]);
+    loadWorkspace();
+    return () => {
+      cancelled = true;
+    };
+  }, [course.id, activeLessonId]);
 
   const handleToggleComplete = async () => {
     if (!activeLessonId || updatingComplete) return;
@@ -365,36 +372,54 @@ export default function CoursePlayerWorkspace({
     }
   };
 
-  const handleSaveNote = (e: React.FormEvent) => {
+  const handleSaveNote = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newNoteInput.trim()) return;
-    const item = {
-      id: `note-${Date.now()}`,
-      text: newNoteInput.trim(),
-      timestamp: `Note @ ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
-    };
-    const updated = [item, ...savedNotes];
-    setSavedNotes(updated);
+    if (!newNoteInput.trim() || !activeLessonId) return;
+    const text = newNoteInput.trim();
+    const timestampLabel = `Note @ ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
     setNewNoteInput("");
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(`siksha_notes_${course.id}`, JSON.stringify(updated));
-      } catch {}
+
+    try {
+      const res = await fetch(`/api/learn/${course.id}/workspace`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "note",
+          lessonItemId: activeLessonId,
+          text,
+          timestampLabel,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.success && json.data) {
+        setSavedNotes((prev) => [json.data, ...prev]);
+        return;
+      }
+    } catch (err) {
+      console.warn("Failed to persist note:", err);
     }
   };
 
-  const handleSaveCopilotToNotes = (text: string) => {
-    const item = {
-      id: `note-ai-${Date.now()}`,
-      text: text,
-      timestamp: `AI Insight @ ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`,
-    };
-    const updated = [item, ...savedNotes];
-    setSavedNotes(updated);
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(`siksha_notes_${course.id}`, JSON.stringify(updated));
-      } catch {}
+  const handleSaveCopilotToNotes = async (text: string) => {
+    if (!activeLessonId) return;
+    const timestampLabel = `AI Insight @ ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    try {
+      const res = await fetch(`/api/learn/${course.id}/workspace`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "note",
+          lessonItemId: activeLessonId,
+          text,
+          timestampLabel,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.success && json.data) {
+        setSavedNotes((prev) => [json.data, ...prev]);
+      }
+    } catch (err) {
+      console.warn("Failed to pin insight:", err);
     }
   };
 
@@ -413,45 +438,55 @@ export default function CoursePlayerWorkspace({
     URL.revokeObjectURL(url);
   };
 
-  const handlePostDoubt = (e: React.FormEvent) => {
+  const handlePostDoubt = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newDoubtQuestion.trim()) return;
-    const item = {
-      id: `doubt-${Date.now()}`,
-      user: currentUserFullName,
-      category: newDoubtCategory,
-      timestamp: doubtTimestamp,
-      question: newDoubtQuestion.trim(),
-      upvotes: 1,
-      facultyAnswer: null,
-    };
-    const updated = [item, ...doubts];
-    setDoubts(updated);
+    if (!newDoubtQuestion.trim() || !activeLessonId) return;
+    const question = newDoubtQuestion.trim();
     setNewDoubtQuestion("");
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(`siksha_doubts_${course.id}`, JSON.stringify(updated));
-      } catch {}
+
+    try {
+      const res = await fetch(`/api/learn/${course.id}/workspace`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "doubt",
+          lessonItemId: activeLessonId,
+          category: newDoubtCategory,
+          timestampLabel: doubtTimestamp,
+          question,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.success && json.data) {
+        setDoubts((prev) => [json.data, ...prev]);
+      }
+    } catch (err) {
+      console.warn("Failed to submit doubt:", err);
     }
   };
 
-  const handlePostComment = (e: React.FormEvent) => {
+  const handlePostComment = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCommentInput.trim()) return;
-    const item = {
-      id: `com-${Date.now()}`,
-      user: currentUserFullName,
-      text: newCommentInput.trim(),
-      time: "Just now",
-      upvotes: 0,
-    };
-    const updated = [item, ...discussionComments];
-    setDiscussionComments(updated);
+    if (!newCommentInput.trim() || !activeLessonId) return;
+    const text = newCommentInput.trim();
     setNewCommentInput("");
-    if (typeof window !== "undefined") {
-      try {
-        localStorage.setItem(`siksha_discussions_${course.id}`, JSON.stringify(updated));
-      } catch {}
+
+    try {
+      const res = await fetch(`/api/learn/${course.id}/workspace`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "comment",
+          lessonItemId: activeLessonId,
+          text,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.success && json.data) {
+        setDiscussionComments((prev) => [json.data, ...prev]);
+      }
+    } catch (err) {
+      console.warn("Failed to post discussion comment:", err);
     }
   };
 
@@ -1484,14 +1519,21 @@ Verified by SikshaLive Academic Faculty Lead
 
                               <div className="flex items-center space-x-3 pt-1 text-xs text-slate-400">
                                 <button
-                                  onClick={() => {
-                                    setDoubts(
-                                      doubts.map((item) =>
+                                  onClick={async () => {
+                                    setDoubts((prev) =>
+                                      prev.map((item) =>
                                         item.id === d.id
                                           ? { ...item, upvotes: item.upvotes + 1 }
                                           : item
                                       )
                                     );
+                                    try {
+                                      await fetch(`/api/learn/${course.id}/workspace`, {
+                                        method: "POST",
+                                        headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ action: "upvote_doubt", doubtId: d.id }),
+                                      });
+                                    } catch {}
                                   }}
                                   className="inline-flex items-center space-x-1 hover:text-sky-300 font-semibold transition"
                                 >

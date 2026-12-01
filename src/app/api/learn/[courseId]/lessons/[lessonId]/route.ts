@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { getStreamEmbedUrl } from "@/lib/stream";
+import { handleApiError } from "@/lib/api-error";
 
 export async function GET(
   _req: Request,
@@ -35,12 +36,13 @@ export async function GET(
       where: { id: params.lessonId },
       include: {
         materials: true,
+        module: { select: { courseId: true } },
       },
     });
 
-    if (!lesson) {
+    if (!lesson || lesson.module.courseId !== params.courseId) {
       return NextResponse.json(
-        { success: false, error: { code: "NOT_FOUND", message: "Lesson not found" } },
+        { success: false, error: { code: "NOT_FOUND", message: "Lesson not found in this course" } },
         { status: 404 }
       );
     }
@@ -66,11 +68,7 @@ export async function GET(
         },
       },
     });
-  } catch (error: any) {
-    const status = error.message === "UNAUTHORIZED" ? 401 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "LESSON_FETCH_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "LESSON_FETCH_ERROR", "Unable to load lesson");
   }
 }

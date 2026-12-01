@@ -277,6 +277,15 @@ export async function toggleLessonComplete(lessonId: string, userId: string, com
 
   const courseId = lesson.module.courseId;
 
+  // Enforce active enrollment before writing progress rows
+  const existingEnrollment = await prisma.enrollment.findUnique({
+    where: { userId_courseId: { userId, courseId } },
+    select: { id: true },
+  });
+  if (!existingEnrollment) {
+    throw new Error("NOT_ENROLLED");
+  }
+
   // 1. Upsert LessonProgress
   await prisma.lessonProgress.upsert({
     where: {

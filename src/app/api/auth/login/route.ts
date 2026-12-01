@@ -68,6 +68,7 @@ export async function POST(req: Request) {
       email: user.email,
       role: user.role as any,
       fullName: user.fullName,
+      tokenVersion: user.tokenVersion,
     });
 
     const redirectUrl = user.role === "ADMIN" ? "/admin" : "/dashboard";

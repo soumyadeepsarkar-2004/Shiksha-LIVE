@@ -75,6 +75,7 @@ export async function POST(req: Request) {
       email: user.email,
       role: "STUDENT",
       fullName: user.fullName,
+      tokenVersion: user.tokenVersion,
     });
 
     const response = NextResponse.json(

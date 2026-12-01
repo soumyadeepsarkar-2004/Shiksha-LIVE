@@ -6,6 +6,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import { startQuizAttempt } from "@/services/quiz.service";
+import { handleApiError } from "@/lib/api-error";
 
 export async function POST(
   _req: Request,
@@ -16,11 +17,7 @@ export async function POST(
     const quizData = await startQuizAttempt(params.courseId, session.sub);
 
     return NextResponse.json({ success: true, data: quizData });
-  } catch (error: any) {
-    const status = error.message === "UNAUTHORIZED" ? 401 : 400;
-    return NextResponse.json(
-      { success: false, error: { code: "QUIZ_START_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "QUIZ_START_ERROR", "Unable to start examination");
   }
 }

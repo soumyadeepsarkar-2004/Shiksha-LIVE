@@ -17,7 +17,7 @@ interface CertificateViewProps {
     issuedAt: string;
     user: {
       fullName: string;
-      email: string;
+      email?: string;
     };
     course: {
       id: string;

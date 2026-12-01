@@ -4,6 +4,7 @@
  */
 import fs from "fs";
 import path from "path";
+import prisma from "../src/lib/prisma";
 import { signToken } from "../src/lib/auth";
 
 if (!process.env.JWT_SECRET) {
@@ -69,14 +70,30 @@ async function runJourneyAudit() {
 
   // 3. Student Session Journey
   console.log("\n[STAGE 3] Simulating Student Portal Journey...");
+  const studentRecord = await prisma.user.findUnique({ where: { email: "student@sikshalive.in" } });
+  const adminRecord = await prisma.user.findUnique({ where: { email: "admin@sikshalive.in" } });
+  if (!studentRecord || !adminRecord) {
+    throw new Error("Seeded accounts missing for journey test");
+  }
+
   const studentToken = await signToken({
-    sub: "student-journey-test-id",
+    sub: studentRecord.id,
     role: "STUDENT",
-    fullName: "Aarav Sharma",
-    email: "student@sikshalive.in",
+    fullName: studentRecord.fullName,
+    email: studentRecord.email,
+    tokenVersion: studentRecord.tokenVersion,
   });
 
   const studentHeaders = { Cookie: `siksha_session=${studentToken}` };
+
+  // Unenrolled student must be blocked from workspace API (403 Forbidden)
+  const unauthWorkspaceRes = await fetch(`${BASE_URL}/api/learn/nonexistent-course-id/workspace`, {
+    headers: studentHeaders,
+  });
+  if (unauthWorkspaceRes.status !== 403) {
+    throw new Error(`Expected 403 for unenrolled workspace access, got ${unauthWorkspaceRes.status}`);
+  }
+  console.log("  ✓ Workspace API strictly enforces course enrollment (403 Forbidden)");
 
   // Student attempts /admin (must be bounced to dashboard)
   const studentAdminRes = await fetch(`${BASE_URL}/admin`, {
@@ -119,10 +136,11 @@ async function runJourneyAudit() {
   // 4. Admin Session Journey
   console.log("\n[STAGE 4] Simulating Admin Studio Journey...");
   const adminToken = await signToken({
-    sub: "admin-journey-test-id",
+    sub: adminRecord.id,
     role: "ADMIN",
-    fullName: "SikshaLive Admin",
-    email: "admin@sikshalive.in",
+    fullName: adminRecord.fullName,
+    email: adminRecord.email,
+    tokenVersion: adminRecord.tokenVersion,
   });
 
   const adminHeaders = { Cookie: `siksha_session=${adminToken}` };

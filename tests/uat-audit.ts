@@ -8,7 +8,7 @@ import bcrypt from "bcryptjs";
 import { signToken, verifyToken } from "../src/lib/auth";
 import { toggleLessonComplete } from "../src/services/course.service";
 import { startQuizAttempt, submitQuizAttempt } from "../src/services/quiz.service";
-import { verifyCertificate } from "../src/services/certificate.service";
+import { verifyCertificate, getCertificate } from "../src/services/certificate.service";
 
 async function runAudit() {
   console.log("=================================================");
@@ -132,6 +132,17 @@ async function runAudit() {
     console.log(
       `  ✓ Student lesson completion toggled: ${progressResult.progressPct}% complete (isCompleted: ${progressResult.isCompleted})`
     );
+    // Verify unenrolled user cannot toggle completion
+    let blockedUnenrolled = false;
+    try {
+      await toggleLessonComplete(firstLesson.id, adminUser.id, true);
+    } catch (err: any) {
+      if (err.message === "NOT_ENROLLED") blockedUnenrolled = true;
+    }
+    if (!blockedUnenrolled) {
+      throw new Error("SECURITY INVARIANT VIOLATION: Unenrolled user toggled lesson completion!");
+    }
+    console.log("  ✓ Security Check: toggleLessonComplete rejects unenrolled accounts (NOT_ENROLLED)");
     passedCount++;
 
     // UAT-04: Anti-Cheat Final Assessment Engine
@@ -163,6 +174,18 @@ async function runAudit() {
       throw new Error("Certificate was not minted upon passing exam");
     }
     console.log(`  ✓ Certificate minted: ${submitResult.certificate.certificateCode}`);
+
+    // Verify duplicate/race submission is atomically blocked
+    let blockedDuplicate = false;
+    try {
+      await submitQuizAttempt(testCourse.id, studentUser.id, attemptPayload.attemptId, answerMap);
+    } catch (err: any) {
+      if (err.message === "ATTEMPT_ALREADY_SUBMITTED") blockedDuplicate = true;
+    }
+    if (!blockedDuplicate) {
+      throw new Error("CONCURRENCY VIOLATION: Duplicate quiz submission succeeded!");
+    }
+    console.log("  ✓ Concurrency Check: Duplicate/race quiz submission atomically blocked");
     passedCount++;
 
     // UAT-05: Public Certificate Verification Registry
@@ -171,6 +194,11 @@ async function runAudit() {
     if (!verified || verified.recipientName !== studentUser.fullName) {
       throw new Error("Public certificate verification lookup failed");
     }
+    const certObj = await getCertificate(submitResult.certificate.id);
+    if (!certObj || "email" in certObj.user) {
+      throw new Error("SECURITY INVARIANT VIOLATION: getCertificate exposed user email PII!");
+    }
+    console.log("  ✓ Privacy Check: getCertificate strictly omits user email PII");
     console.log(`  ✓ Verified certificate ${verified.certificateCode} for recipient: ${verified.recipientName}`);
     console.log(`  ✓ Batch: ${verified.batchTag}, Final Score: ${verified.scorePct}%`);
     passedCount++;
