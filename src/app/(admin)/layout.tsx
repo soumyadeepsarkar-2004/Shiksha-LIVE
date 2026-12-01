@@ -8,7 +8,7 @@ import { getCurrentSession } from "@/lib/auth";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import LogoutButton from "@/components/navigation/LogoutButton";
 import NotificationBell from "@/components/navigation/NotificationBell";
-import { LayoutDashboard, Users, ExternalLink, Plus, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Users, ExternalLink, Plus, ShieldCheck, MessageSquareText } from "lucide-react";
 
 export default async function AdminLayout({
   children,
@@ -59,6 +59,13 @@ export default async function AdminLayout({
               >
                 <Users className="w-4 h-4 text-emerald-400" />
                 <span>Student Ledger</span>
+              </Link>
+              <Link
+                href="/admin/queries"
+                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition"
+              >
+                <MessageSquareText className="w-4 h-4 text-sky-400" />
+                <span>Query Panel</span>
               </Link>
               <Link
                 href="/admin/operations"
@@ -112,6 +119,12 @@ export default async function AdminLayout({
             className="px-3 py-1 rounded-full glass-subtle text-emerald-300 whitespace-nowrap"
           >
             Student Ledger
+          </Link>
+          <Link
+            href="/admin/queries"
+            className="px-3 py-1 rounded-full glass-subtle text-sky-300 whitespace-nowrap"
+          >
+            Query Panel
           </Link>
           <Link
             href="/admin/operations"

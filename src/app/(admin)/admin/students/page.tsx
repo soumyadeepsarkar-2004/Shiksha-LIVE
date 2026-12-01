@@ -4,6 +4,7 @@
  */
 import Link from "next/link";
 import { getStudentsLedger } from "@/services/admin.service";
+import RevokeCertButton from "@/components/admin/RevokeCertButton";
 import { ExternalLink, ArrowLeft } from "lucide-react";
 
 export default async function AdminStudentsLedgerPage() {
@@ -49,8 +50,18 @@ export default async function AdminStudentsLedgerPage() {
               {students.map((student) => (
                 <tr key={student.id} className="hover:bg-white/[0.03] transition">
                   <td className="px-6 py-4 align-top">
-                    <span className="font-bold text-white block">{student.fullName}</span>
-                    <span className="text-[11px] text-slate-400">{student.email}</span>
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-bold text-white">{student.fullName}</span>
+                      <Link
+                        href={`/scholar/${student.id}`}
+                        target="_blank"
+                        title="Open Public Scholar Profile"
+                        className="text-sky-400 hover:text-sky-300"
+                      >
+                        <ExternalLink className="w-3 h-3" />
+                      </Link>
+                    </div>
+                    <span className="text-[11px] text-slate-400 block">{student.email}</span>
                   </td>
 
                   <td className="px-4 py-4 align-top space-y-1.5">
@@ -106,6 +117,7 @@ export default async function AdminStudentsLedgerPage() {
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
                           </Link>
+                          <RevokeCertButton certId={cert.id} certCode={cert.certificateCode} />
                         </div>
                       ))
                     )}

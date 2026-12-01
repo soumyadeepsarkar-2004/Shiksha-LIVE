@@ -30,6 +30,9 @@ export async function GET() {
       email: true,
       fullName: true,
       role: true,
+      headline: true,
+      bio: true,
+      isPublicProfile: true,
       createdAt: true,
       enrollments: {
         include: {
@@ -70,7 +73,7 @@ export async function PATCH(req: Request) {
 
   try {
     const body = await req.json();
-    const { fullName, currentPassword, newPassword } = body;
+    const { fullName, headline, bio, isPublicProfile, currentPassword, newPassword } = body;
 
     const user = await prisma.user.findUnique({
       where: { id: session.sub },
@@ -85,12 +88,26 @@ export async function PATCH(req: Request) {
 
     const updateData: {
       fullName?: string;
+      headline?: string | null;
+      bio?: string | null;
+      isPublicProfile?: boolean;
       passwordHash?: string;
       tokenVersion?: { increment: number };
     } = {};
 
     if (fullName && typeof fullName === "string" && fullName.trim().length >= 2) {
       updateData.fullName = fullName.trim();
+    }
+    if (headline !== undefined) {
+      updateData.headline =
+        typeof headline === "string" && headline.trim() ? headline.trim().slice(0, 120) : null;
+    }
+    if (bio !== undefined) {
+      updateData.bio =
+        typeof bio === "string" && bio.trim() ? bio.trim().slice(0, 600) : null;
+    }
+    if (typeof isPublicProfile === "boolean") {
+      updateData.isPublicProfile = isPublicProfile;
     }
 
     if (newPassword) {

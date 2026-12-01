@@ -7,6 +7,8 @@ import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import ProfileManagerForm from "@/components/student/ProfileManagerForm";
+import CopyProfileLinkButton from "@/components/student/CopyProfileLinkButton";
+import { computeScholarBadges } from "@/lib/badges";
 import {
   Award,
   BookOpen,
@@ -14,6 +16,8 @@ import {
   ChevronRight,
   ExternalLink,
   ArrowRight,
+  Trophy,
+  Sparkles,
 } from "lucide-react";
 
 export default async function ProfilePage() {
@@ -46,6 +50,11 @@ export default async function ProfilePage() {
   if (!user) {
     redirect("/login");
   }
+
+  const badges = computeScholarBadges({
+    enrollments: user.enrollments,
+    certificates: user.certificates,
+  });
 
   return (
     <div className="flex-1 w-full text-white py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
@@ -104,6 +113,54 @@ export default async function ProfilePage() {
               </div>
             </div>
           </div>
+
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <CopyProfileLinkButton path={`/scholar/${user.id}`} />
+            <Link
+              href={`/scholar/${user.id}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/15 border border-white/15 text-xs font-bold text-white transition"
+            >
+              <span>View Public Page</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+        </div>
+
+        {/* Earned Achievement Badges Showcase */}
+        <div className="bg-white/[0.03] rounded-3xl border border-white/10 backdrop-blur-md p-6 shadow-xl space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Trophy className="w-5 h-5 text-amber-400" />
+              <h2 className="text-sm font-bold text-white">
+                Your Achievement Badges ({badges.length})
+              </h2>
+            </div>
+            <span className="text-[11px] text-slate-400">
+              Visible on <code className="text-sky-300">/scholar/{user.id}</code>
+            </span>
+          </div>
+
+          {badges.length === 0 ? (
+            <p className="text-xs text-slate-400">
+              Enroll in a cohort and pass certification exams to unlock verified profile badges.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+              {badges.map((badge) => (
+                <div
+                  key={badge.id}
+                  className="p-3.5 rounded-2xl border border-amber-400/25 bg-amber-500/10 text-amber-100 space-y-1"
+                >
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-200">
+                    <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span>{badge.title}</span>
+                  </div>
+                  <p className="text-[11px] text-slate-300">{badge.subtitle}</p>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -116,7 +173,13 @@ export default async function ProfilePage() {
               <p className="text-xs text-slate-400 mb-6">
                 Update your legal name as it should appear on your verified digital certificates.
               </p>
-              <ProfileManagerForm initialFullName={user.fullName} email={user.email} />
+              <ProfileManagerForm
+                initialFullName={user.fullName}
+                email={user.email}
+                initialHeadline={user.headline}
+                initialBio={user.bio}
+                initialIsPublicProfile={user.isPublicProfile}
+              />
             </div>
 
             {/* Enrolled Cohorts Card */}

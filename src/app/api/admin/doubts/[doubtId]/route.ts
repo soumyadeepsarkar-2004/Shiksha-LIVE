@@ -1,6 +1,6 @@
 /**
  * @module src/app/api/admin/doubts/[doubtId]/route.ts
- * @description Faculty response endpoint resolving student course doubts and notifying learners.
+ * @description Faculty response & moderation endpoint for resolving or deleting student course queries.
  */
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -39,7 +39,7 @@ export async function PATCH(
 
     if (!existing) {
       return NextResponse.json(
-        { success: false, error: { code: "NOT_FOUND", message: "Doubt not found" } },
+        { success: false, error: { code: "NOT_FOUND", message: "Query not found" } },
         { status: 404 }
       );
     }
@@ -57,7 +57,7 @@ export async function PATCH(
       await tx.notification.create({
         data: {
           userId: existing.userId,
-          title: `Faculty Answered Your Doubt in ${existing.course.title}`,
+          title: `Instructor Replied in ${existing.course.title}`,
           message: parsed.data.facultyAnswer.slice(0, 140),
           type: "doubt",
           linkUrl: `/learn/${existing.courseId}`,
@@ -79,6 +79,42 @@ export async function PATCH(
 
     return NextResponse.json({ success: true, data: { doubt: updated } });
   } catch (error) {
-    return handleApiError(error, "DOUBT_RESOLVE_ERROR", "Unable to submit faculty answer");
+    return handleApiError(error, "DOUBT_RESOLVE_ERROR", "Unable to submit instructor reply");
+  }
+}
+
+export async function DELETE(
+  req: Request,
+  { params }: { params: { doubtId: string } }
+) {
+  try {
+    const session = await requireAdmin();
+    const existing = await prisma.courseDoubt.findUnique({
+      where: { id: params.doubtId },
+      select: { id: true, courseId: true, userId: true },
+    });
+
+    if (!existing) {
+      return NextResponse.json(
+        { success: false, error: { code: "NOT_FOUND", message: "Query not found" } },
+        { status: 404 }
+      );
+    }
+
+    await prisma.courseDoubt.delete({ where: { id: existing.id } });
+
+    await recordAuditLog({
+      actorId: session.sub,
+      actorEmail: session.email,
+      action: "DOUBT_DELETE",
+      targetType: "DOUBT",
+      targetId: existing.id,
+      metadata: { courseId: existing.courseId, studentId: existing.userId },
+      req,
+    });
+
+    return NextResponse.json({ success: true });
+  } catch (error) {
+    return handleApiError(error, "DOUBT_DELETE_ERROR", "Unable to delete query");
   }
 }

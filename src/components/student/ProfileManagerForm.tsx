@@ -12,14 +12,23 @@ import { CheckCircle2, AlertCircle, Loader2, User } from "lucide-react";
 interface ProfileManagerFormProps {
   initialFullName: string;
   email: string;
+  initialHeadline?: string | null;
+  initialBio?: string | null;
+  initialIsPublicProfile?: boolean;
 }
 
 export default function ProfileManagerForm({
   initialFullName,
   email,
+  initialHeadline = "",
+  initialBio = "",
+  initialIsPublicProfile = true,
 }: ProfileManagerFormProps) {
   const router = useRouter();
   const [fullName, setFullName] = useState(initialFullName);
+  const [headline, setHeadline] = useState(initialHeadline || "");
+  const [bio, setBio] = useState(initialBio || "");
+  const [isPublicProfile, setIsPublicProfile] = useState(initialIsPublicProfile);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -40,7 +49,7 @@ export default function ProfileManagerForm({
     setLoading(true);
 
     try {
-      const payload: any = { fullName };
+      const payload: any = { fullName, headline, bio, isPublicProfile };
       if (newPassword) {
         payload.currentPassword = currentPassword;
         payload.newPassword = newPassword;
@@ -113,6 +122,52 @@ export default function ProfileManagerForm({
           value={email}
           className="w-full px-4 py-2.5 bg-white/[0.04] border border-white/10 rounded-xl text-xs text-slate-400 cursor-not-allowed"
         />
+      </div>
+
+      {/* Public Scholar Showcase Details */}
+      <div className="pt-4 border-t border-white/10 space-y-4">
+        <div>
+          <label className="block text-xs font-bold text-slate-200 mb-1.5">
+            Academic Headline / Target Track
+          </label>
+          <input
+            type="text"
+            maxLength={120}
+            value={headline}
+            onChange={(e) => setHeadline(e.target.value)}
+            placeholder="e.g. Full-Stack Engineering & JEE 2026 Scholar"
+            className="w-full px-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-bold text-slate-200 mb-1.5">
+            Public Bio <span className="text-slate-400 font-normal">(Shown on your shareable Scholar Profile)</span>
+          </label>
+          <textarea
+            rows={3}
+            maxLength={600}
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            placeholder="Share your learning goals, achievements, or subjects..."
+            className="w-full px-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
+          />
+        </div>
+
+        <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 cursor-pointer">
+          <div>
+            <span className="text-xs font-bold text-white block">Enable Public Shareable Profile</span>
+            <span className="text-[11px] text-slate-400">
+              Allow anyone with your link to view your earned badges, bio, and verified certificates (email stays private).
+            </span>
+          </div>
+          <input
+            type="checkbox"
+            checked={isPublicProfile}
+            onChange={(e) => setIsPublicProfile(e.target.checked)}
+            className="w-4 h-4 accent-sky-500 shrink-0"
+          />
+        </label>
       </div>
 
       {/* Change Password Section */}

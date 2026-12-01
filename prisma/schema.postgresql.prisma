@@ -31,10 +31,13 @@ model User {
   id           String           @id @default(cuid())
   email        String           @unique
   passwordHash String
-  fullName     String
-  role         Role             @default(STUDENT)
-  tokenVersion Int              @default(1)
-  createdAt    DateTime         @default(now())
+  fullName        String
+  role            Role             @default(STUDENT)
+  tokenVersion    Int              @default(1)
+  headline        String?
+  bio             String?
+  isPublicProfile Boolean          @default(true)
+  createdAt       DateTime         @default(now())
 
   enrollments   Enrollment[]
   progress      LessonProgress[]
