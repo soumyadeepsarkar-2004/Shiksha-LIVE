@@ -1,66 +1,124 @@
 /**
  * @module src/app/api/webhooks/payments/route.ts
- * @description Signature-verified, idempotent payment webhook handler unlocking cohort enrollments.
+ * @description Signature-verified, idempotent payment webhook handler supporting Razorpay,
+ * Stripe, and direct HMAC-signed webhooks to unlock cohort enrollments automatically.
  */
 import crypto from "crypto";
 import { NextResponse } from "next/server";
-import { z } from "zod";
 import prisma from "@/lib/prisma";
 import { recordAuditLog } from "@/lib/audit";
 import { handleApiError } from "@/lib/api-error";
 
-const webhookPayloadSchema = z.object({
-  eventId: z.string().min(4).max(120),
-  provider: z.string().min(2).max(40).default("razorpay"),
-  eventType: z.string().min(2).max(80),
-  orderId: z.string().min(1),
-});
+function safeCompareHex(a: string, b: string): boolean {
+  const bufA = Buffer.from(a.trim(), "utf8");
+  const bufB = Buffer.from(b.trim(), "utf8");
+  if (bufA.length !== bufB.length) return false;
+  return crypto.timingSafeEqual(bufA, bufB);
+}
 
-function verifyHmacSignature(rawBody: string, signatureHex: string, secret: string): boolean {
+function verifyHmacHex(rawBody: string, signatureHex: string, secret: string): boolean {
   const expected = crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
-  const sigBuf = Buffer.from(signatureHex.trim(), "utf8");
-  const expBuf = Buffer.from(expected, "utf8");
-  if (sigBuf.length !== expBuf.length) return false;
-  return crypto.timingSafeEqual(sigBuf, expBuf);
+  return safeCompareHex(signatureHex, expected);
+}
+
+function verifyStripeSignature(rawBody: string, header: string, secret: string): boolean {
+  const parts = Object.fromEntries(
+    header.split(",").map((kv) => {
+      const [k, v] = kv.split("=");
+      return [k?.trim(), v?.trim()];
+    })
+  );
+  if (!parts.t || !parts.v1) return false;
+  const expected = crypto
+    .createHmac("sha256", secret)
+    .update(`${parts.t}.${rawBody}`, "utf8")
+    .digest("hex");
+  return safeCompareHex(parts.v1, expected);
 }
 
 export async function POST(req: Request) {
   try {
-    const secret = process.env.PAYMENT_WEBHOOK_SECRET;
-    if (!secret || secret.trim().length < 16) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: {
-            code: "WEBHOOK_SECRET_NOT_CONFIGURED",
-            message: "Payment webhook verification secret is not configured.",
-          },
-        },
-        { status: 503 }
-      );
-    }
-
     const rawBody = await req.text();
-    const sig = req.headers.get("x-payment-signature") || "";
-    if (!sig || !verifyHmacSignature(rawBody, sig, secret)) {
-      return NextResponse.json(
-        { success: false, error: { code: "INVALID_SIGNATURE", message: "Webhook signature mismatch" } },
-        { status: 401 }
+    const stripeSig = req.headers.get("stripe-signature");
+    const razorpaySig = req.headers.get("x-razorpay-signature");
+    const genericSig = req.headers.get("x-payment-signature");
+
+    let provider = "razorpay";
+    let eventId = "";
+    let eventType = "";
+    let orderId = "";
+
+    const bodyJson = JSON.parse(rawBody);
+
+    if (stripeSig) {
+      const secret = process.env.STRIPE_WEBHOOK_SECRET || process.env.PAYMENT_WEBHOOK_SECRET;
+      if (!secret || secret.trim().length < 16) {
+        return NextResponse.json(
+          { success: false, error: { code: "WEBHOOK_SECRET_NOT_CONFIGURED", message: "Stripe webhook secret not configured" } },
+          { status: 503 }
+        );
+      }
+      if (!verifyStripeSignature(rawBody, stripeSig, secret)) {
+        return NextResponse.json(
+          { success: false, error: { code: "INVALID_SIGNATURE", message: "Stripe signature mismatch" } },
+          { status: 401 }
+        );
+      }
+      provider = "stripe";
+      eventId = String(bodyJson.id || "");
+      eventType = bodyJson.type === "checkout.session.completed" ? "payment.captured" : String(bodyJson.type || "");
+      orderId = String(bodyJson.data?.object?.metadata?.orderId || "");
+    } else if (razorpaySig) {
+      const secret = process.env.RAZORPAY_WEBHOOK_SECRET || process.env.PAYMENT_WEBHOOK_SECRET;
+      if (!secret || secret.trim().length < 16) {
+        return NextResponse.json(
+          { success: false, error: { code: "WEBHOOK_SECRET_NOT_CONFIGURED", message: "Razorpay webhook secret not configured" } },
+          { status: 503 }
+        );
+      }
+      if (!verifyHmacHex(rawBody, razorpaySig, secret)) {
+        return NextResponse.json(
+          { success: false, error: { code: "INVALID_SIGNATURE", message: "Razorpay signature mismatch" } },
+          { status: 401 }
+        );
+      }
+      provider = "razorpay";
+      eventId = String(req.headers.get("x-razorpay-event-id") || bodyJson.payload?.payment?.entity?.id || "");
+      eventType = String(bodyJson.event || "payment.captured");
+      orderId = String(
+        bodyJson.payload?.payment?.entity?.notes?.orderId ||
+          bodyJson.payload?.order?.entity?.receipt ||
+          ""
       );
+    } else {
+      const secret = process.env.PAYMENT_WEBHOOK_SECRET;
+      if (!secret || secret.trim().length < 16) {
+        return NextResponse.json(
+          { success: false, error: { code: "WEBHOOK_SECRET_NOT_CONFIGURED", message: "Payment webhook secret not configured" } },
+          { status: 503 }
+        );
+      }
+      if (!genericSig || !verifyHmacHex(rawBody, genericSig, secret)) {
+        return NextResponse.json(
+          { success: false, error: { code: "INVALID_SIGNATURE", message: "Webhook signature mismatch" } },
+          { status: 401 }
+        );
+      }
+      provider = String(bodyJson.provider || "razorpay");
+      eventId = String(bodyJson.eventId || "");
+      eventType = String(bodyJson.eventType || "");
+      orderId = String(bodyJson.orderId || "");
     }
 
-    const parsed = webhookPayloadSchema.safeParse(JSON.parse(rawBody));
-    if (!parsed.success) {
+    if (!eventId || !eventType || !orderId) {
       return NextResponse.json(
-        { success: false, error: { code: "VALIDATION_ERROR", message: parsed.error.errors[0].message } },
+        { success: false, error: { code: "VALIDATION_ERROR", message: "Missing required webhook event/order identifiers" } },
         { status: 400 }
       );
     }
 
-    const { eventId, provider, eventType, orderId } = parsed.data;
     const payloadHash = crypto.createHash("sha256").update(rawBody, "utf8").digest("hex");
 
-    // Check deduplicated webhook table first
     const alreadyProcessed = await prisma.paymentWebhookEvent.findUnique({
       where: { eventId },
     });
@@ -102,8 +160,8 @@ export async function POST(req: Request) {
         await tx.notification.create({
           data: {
             userId: order.userId,
-            title: `Cohort Unlocked: ${order.course.title}`,
-            message: "Payment confirmed. Welcome to your live SikshaLive cohort!",
+            title: `Payment Verified & Cohort Unlocked: ${order.course.title}`,
+            message: "Your payment is confirmed and full cohort access is now active.",
             type: "enrollment",
             linkUrl: `/learn/${order.courseId}`,
           },

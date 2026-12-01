@@ -42,7 +42,8 @@ async function main() {
   });
 
   if (!existingStudent) {
-    const studentHash = await bcrypt.hash("student123", 12);
+    const studentPassword = process.env.STUDENT_BOOTSTRAP_PASSWORD || "student123";
+    const studentHash = await bcrypt.hash(studentPassword, 12);
     const student = await prisma.user.create({
       data: {
         email: "student@sikshalive.in",

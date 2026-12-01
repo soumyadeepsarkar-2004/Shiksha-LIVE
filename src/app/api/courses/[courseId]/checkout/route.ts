@@ -1,12 +1,12 @@
 /**
  * @module src/app/api/courses/[courseId]/checkout/route.ts
- * @description Idempotent PaymentOrder creator for paid cohorts.
- * Returns any existing active pending/paid order matching user+course+idempotencyKey.
+ * @description Idempotent PaymentOrder creator wired to Razorpay / Stripe gateway adapters.
  */
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { initializeGatewayCheckout, getPaymentGatewayMode } from "@/lib/payments";
 import { handleApiError } from "@/lib/api-error";
 
 export async function POST(
@@ -18,7 +18,7 @@ export async function POST(
 
     const course = await prisma.course.findUnique({
       where: { id: params.courseId },
-      select: { id: true, title: true, isPublished: true, pricePaise: true },
+      select: { id: true, slug: true, title: true, isPublished: true, pricePaise: true },
     });
 
     if (!course || !course.isPublished) {
@@ -46,22 +46,57 @@ export async function POST(
     });
 
     if (existing) {
-      return NextResponse.json({ success: true, data: { order: existing, idempotentHit: true } });
+      const gateway =
+        existing.status === "PAID"
+          ? { provider: existing.provider, externalOrderId: existing.externalRef || undefined }
+          : await initializeGatewayCheckout({
+              orderId: existing.id,
+              courseId: course.id,
+              courseSlug: course.slug,
+              courseTitle: course.title,
+              amountPaise: existing.amountPaise,
+              customerEmail: session.email,
+            });
+
+      return NextResponse.json({
+        success: true,
+        data: { order: existing, gateway, idempotentHit: true },
+      });
     }
 
+    const gatewayMode = getPaymentGatewayMode();
     const order = await prisma.paymentOrder.create({
       data: {
         userId: session.sub,
         courseId: course.id,
         amountPaise: course.pricePaise,
         currency: "INR",
-        provider: "razorpay",
+        provider: gatewayMode === "reserved-only" ? "razorpay" : gatewayMode,
         idempotencyKey,
         externalRef: `ord_${crypto.randomBytes(8).toString("hex")}`,
       },
     });
 
-    return NextResponse.json({ success: true, data: { order, idempotentHit: false } }, { status: 201 });
+    const gateway = await initializeGatewayCheckout({
+      orderId: order.id,
+      courseId: course.id,
+      courseSlug: course.slug,
+      courseTitle: course.title,
+      amountPaise: order.amountPaise,
+      customerEmail: session.email,
+    });
+
+    const updatedOrder = gateway.externalOrderId
+      ? await prisma.paymentOrder.update({
+          where: { id: order.id },
+          data: { externalRef: gateway.externalOrderId, provider: gateway.provider },
+        })
+      : order;
+
+    return NextResponse.json(
+      { success: true, data: { order: updatedOrder, gateway, idempotentHit: false } },
+      { status: 201 }
+    );
   } catch (error) {
     return handleApiError(error, "CHECKOUT_ERROR", "Unable to initialize cohort checkout");
   }

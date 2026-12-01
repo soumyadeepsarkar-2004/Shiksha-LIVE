@@ -211,12 +211,16 @@ export default async function CoursesCatalogPage({
                     </div>
                   ) : (
                     <div className="flex items-center justify-between w-full">
-                      <span className="text-xs font-semibold text-slate-300">Free Enrollment</span>
+                      <span className="text-xs font-semibold text-slate-300">
+                        {course.pricePaise > 0
+                          ? `₹${(course.pricePaise / 100).toLocaleString("en-IN")}`
+                          : "Free Enrollment"}
+                      </span>
                       <Link
                         href={`/courses/${course.slug}`}
                         className="inline-flex items-center gap-1 text-xs font-bold bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-4 py-1.5 rounded-full shadow-[0_0_15px_rgba(56,189,248,0.3)] transition"
                       >
-                        <span>Enroll Now</span>
+                        <span>{course.pricePaise > 0 ? "Unlock Cohort" : "Enroll Now"}</span>
                         <ArrowRight className="w-3 h-3" />
                       </Link>
                     </div>

@@ -110,7 +110,9 @@ export default async function CourseDetailPage({
             <div className="flex items-center justify-between">
               <h3 className="font-bold text-lg">Enroll in this Cohort</h3>
               <span className="text-xs font-bold text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-400/25">
-                Open Enrollment
+                {course.pricePaise > 0
+                  ? `₹${(course.pricePaise / 100).toLocaleString("en-IN")}`
+                  : "Free Access"}
               </span>
             </div>
 
@@ -121,6 +123,8 @@ export default async function CourseDetailPage({
             <div className="pt-2">
               <EnrollButton
                 courseId={course.id}
+                courseTitle={course.title}
+                pricePaise={course.pricePaise}
                 isEnrolled={course.isEnrolled}
                 isAuthenticated={!!session}
                 progressPct={course.enrollment?.progressPct || 0}

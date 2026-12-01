@@ -3,6 +3,7 @@
  * @description Centralized API error mapper preventing raw internal/Prisma stack leaks.
  */
 import { NextResponse } from "next/server";
+import * as Sentry from "@sentry/nextjs";
 
 const KNOWN_ERROR_MAP: Record<string, { status: number; code: string; message: string }> = {
   UNAUTHORIZED: {
@@ -70,6 +71,9 @@ export function handleApiError(
 
   // Log full error internally while hiding implementation details from clients
   console.error(`[API:${fallbackCode}]`, error);
+  if (process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN) {
+    Sentry.captureException(error, { tags: { code: fallbackCode } });
+  }
 
   return NextResponse.json(
     {

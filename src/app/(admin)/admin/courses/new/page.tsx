@@ -19,6 +19,7 @@ export default function NewCourseWizardPage() {
   const [moduleCount, setModuleCount] = useState(3);
   const [passingScorePct, setPassingScorePct] = useState(70);
   const [requiredCompletionPct, setRequiredCompletionPct] = useState(100);
+  const [priceInr, setPriceInr] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -39,6 +40,7 @@ export default function NewCourseWizardPage() {
           moduleCount,
           passingScorePct,
           requiredCompletionPct,
+          pricePaise: Math.max(0, Math.round(priceInr * 100)),
         }),
       });
 
@@ -138,7 +140,7 @@ export default function NewCourseWizardPage() {
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-white/10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-white/10">
             <div>
               <label className="block text-xs font-bold text-slate-300">Initial Modules</label>
               <input
@@ -150,6 +152,19 @@ export default function NewCourseWizardPage() {
                 className="mt-1 block w-full px-3.5 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white text-sm"
               />
               <span className="text-[10px] text-slate-400">Auto-scaffolded</span>
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-slate-300">Cohort Fee (₹ INR)</label>
+              <input
+                type="number"
+                min={0}
+                max={500000}
+                value={priceInr}
+                onChange={(e) => setPriceInr(Math.max(0, parseInt(e.target.value) || 0))}
+                className="mt-1 block w-full px-3.5 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white text-sm"
+              />
+              <span className="text-[10px] text-slate-400">0 = Free Open Cohort</span>
             </div>
 
             <div>

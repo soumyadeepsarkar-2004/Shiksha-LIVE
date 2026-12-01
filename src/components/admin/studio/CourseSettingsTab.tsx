@@ -16,6 +16,7 @@ interface CourseSettingsTabProps {
     description: string;
     passingScorePct: number;
     requiredCompletionPct: number;
+    pricePaise?: number;
   };
 }
 
@@ -26,6 +27,7 @@ export default function CourseSettingsTab({ course }: CourseSettingsTabProps) {
   const [description, setDescription] = useState(course.description);
   const [passingScorePct, setPassingScorePct] = useState(course.passingScorePct);
   const [requiredCompletionPct, setRequiredCompletionPct] = useState(course.requiredCompletionPct);
+  const [priceInr, setPriceInr] = useState(Math.round((course.pricePaise ?? 0) / 100));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -45,6 +47,7 @@ export default function CourseSettingsTab({ course }: CourseSettingsTabProps) {
           description,
           passingScorePct,
           requiredCompletionPct,
+          pricePaise: Math.max(0, Math.round(priceInr * 100)),
         }),
       });
       const data = await res.json();
@@ -114,7 +117,19 @@ export default function CourseSettingsTab({ course }: CourseSettingsTabProps) {
           />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-white/10">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-white/10">
+          <div>
+            <label className="block text-xs font-bold text-slate-200">Cohort Fee (₹ INR)</label>
+            <input
+              type="number"
+              min={0}
+              max={500000}
+              value={priceInr}
+              onChange={(e) => setPriceInr(Math.max(0, parseInt(e.target.value) || 0))}
+              className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-sm"
+            />
+          </div>
+
           <div>
             <label className="block text-xs font-bold text-slate-200">Passing Score (%)</label>
             <input

@@ -1,4 +1,7 @@
 /** @type {import('next').NextConfig} */
+import sentryConfigPkg from "@sentry/nextjs/config";
+const { withSentryConfig } = sentryConfigPkg;
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -8,6 +11,7 @@ const nextConfig = {
     ]
   },
   experimental: {
+    instrumentationHook: true,
     serverComponentsExternalPackages: ["jose", "bcryptjs"]
   },
   async headers() {
@@ -42,7 +46,7 @@ const nextConfig = {
           {
             key: "Content-Security-Policy",
             value:
-              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; frame-src 'self' https://iframe.videodelivery.net https://*.cloudflarestream.com; connect-src 'self' https:; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';",
+              "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://checkout.razorpay.com https://js.stripe.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; frame-src 'self' https://iframe.videodelivery.net https://*.cloudflarestream.com https://api.razorpay.com https://checkout.stripe.com; connect-src 'self' https: https://*.ingest.sentry.io; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self';",
           },
         ],
       },
@@ -50,4 +54,9 @@ const nextConfig = {
   },
 };
 
-export default nextConfig;
+export default withSentryConfig(nextConfig, {
+  silent: true,
+  sourcemaps: {
+    disable: !process.env.SENTRY_AUTH_TOKEN,
+  },
+});

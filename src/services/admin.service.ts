@@ -70,6 +70,7 @@ export async function createCourseWithModules(data: CreateCourseInput) {
         thumbnailUrl: data.thumbnailUrl,
         passingScorePct: data.passingScorePct,
         requiredCompletionPct: data.requiredCompletionPct,
+        pricePaise: data.pricePaise ?? 0,
         isPublished: false,
       },
     });

@@ -73,6 +73,7 @@ export async function getCatalogCourses(
       deliveryMode: c.deliveryMode,
       passingScorePct: c.passingScorePct,
       requiredCompletionPct: c.requiredCompletionPct,
+      pricePaise: c.pricePaise,
       moduleCount: c.modules.length,
       lessonCount: totalLessons,
       isEnrolled: !!enrollment,

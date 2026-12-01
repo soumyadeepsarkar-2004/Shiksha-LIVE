@@ -7,6 +7,7 @@ import prisma from "@/lib/prisma";
 import { isRedisConfigured } from "@/lib/redis";
 import { isS3Configured, isServerlessRuntime, isVercelBlobConfigured } from "@/lib/s3";
 import { isStreamSigningConfigured } from "@/lib/stream";
+import { getPaymentGatewayMode } from "@/lib/payments";
 
 export const dynamic = "force-dynamic";
 
@@ -34,6 +35,11 @@ export async function GET() {
         rateLimit: redisActive ? "redis" : "memory",
         authCache: redisActive ? "redis+memory" : "memory",
         videoSigning: isStreamSigningConfigured() ? "rs256" : "unsigned",
+        monitoring:
+          process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN
+            ? "sentry"
+            : "console",
+        payments: getPaymentGatewayMode(),
       },
       timestamp: new Date().toISOString(),
     });
