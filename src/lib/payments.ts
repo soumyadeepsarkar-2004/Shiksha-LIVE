@@ -214,3 +214,98 @@ export async function verifyAndFulfillStripeSession(
 
   return true;
 }
+
+/**
+ * Verify synchronous Razorpay checkout handler HMAC signature (`order_id|payment_id`)
+ * and unlock enrollment atomically without waiting for async webhook delivery.
+ */
+export async function verifyAndFulfillRazorpayPayment(params: {
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  razorpaySignature: string;
+  userId: string;
+  courseId: string;
+}): Promise<boolean> {
+  const keySecret = process.env.RAZORPAY_KEY_SECRET;
+  if (!keySecret) return false;
+
+  const expected = crypto
+    .createHmac("sha256", keySecret)
+    .update(`${params.razorpayOrderId}|${params.razorpayPaymentId}`, "utf8")
+    .digest("hex");
+
+  const sigBuf = Buffer.from(params.razorpaySignature.trim(), "utf8");
+  const expBuf = Buffer.from(expected, "utf8");
+  if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+    return false;
+  }
+
+  const order = await prisma.paymentOrder.findFirst({
+    where: {
+      externalRef: params.razorpayOrderId,
+      userId: params.userId,
+      courseId: params.courseId,
+    },
+    include: { course: { select: { title: true } } },
+  });
+
+  if (!order) return false;
+
+  const eventKey = `rzp_handler_${params.razorpayPaymentId}`;
+  const payloadHash = crypto
+    .createHash("sha256")
+    .update(`${params.razorpayOrderId}|${params.razorpayPaymentId}`, "utf8")
+    .digest("hex");
+
+  await prisma.$transaction(async (tx) => {
+    const existingEvt = await tx.paymentWebhookEvent.findUnique({ where: { eventId: eventKey } });
+    if (!existingEvt) {
+      await tx.paymentWebhookEvent.create({
+        data: {
+          eventId: eventKey,
+          provider: "razorpay",
+          eventType: "checkout.handler.verified",
+          payloadHash,
+        },
+      });
+    }
+
+    if (order.status !== "PAID") {
+      await tx.paymentOrder.update({
+        where: { id: order.id },
+        data: { status: "PAID", paidAt: new Date() },
+      });
+
+      await tx.notification.create({
+        data: {
+          userId: params.userId,
+          title: `Payment Verified & Cohort Unlocked: ${order.course.title}`,
+          message: "Your Razorpay payment is confirmed and cohort access is now active.",
+          type: "enrollment",
+          linkUrl: `/learn/${params.courseId}`,
+        },
+      });
+    }
+
+    await tx.enrollment.upsert({
+      where: { userId_courseId: { userId: params.userId, courseId: params.courseId } },
+      update: {},
+      create: { userId: params.userId, courseId: params.courseId, progressPct: 0 },
+    });
+  });
+
+  await recordAuditLog({
+    actorId: params.userId,
+    actorEmail: "razorpay",
+    action: "RAZORPAY_PAYMENT_VERIFIED",
+    targetType: "ORDER",
+    targetId: order.id,
+    metadata: {
+      razorpayOrderId: params.razorpayOrderId,
+      razorpayPaymentId: params.razorpayPaymentId,
+      courseId: params.courseId,
+    },
+  });
+
+  return true;
+}

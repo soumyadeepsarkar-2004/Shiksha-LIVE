@@ -68,9 +68,29 @@ export default function EnrollButton({
         name: "SikshaLive",
         description: courseTitle,
         order_id: data.externalRef,
-        handler: () => {
-          router.push(`/learn/${courseId}`);
-          router.refresh();
+        handler: async (response: {
+          razorpay_payment_id: string;
+          razorpay_order_id: string;
+          razorpay_signature: string;
+        }) => {
+          try {
+            setLoading(true);
+            const verifyRes = await fetch(`/api/courses/${courseId}/checkout/verify`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(response),
+            });
+            if (!verifyRes.ok) {
+              const vJson = await verifyRes.json().catch(() => ({}));
+              throw new Error(vJson.error?.message || "Payment signature verification failed");
+            }
+            setEnrolled(true);
+            router.push(`/learn/${courseId}`);
+            router.refresh();
+          } catch (err: any) {
+            setErrorMsg(err.message || "Payment verification failed. Contact support.");
+            setLoading(false);
+          }
         },
       });
       rzp.open();
