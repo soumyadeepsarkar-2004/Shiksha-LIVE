@@ -1,7 +1,10 @@
 /**
  * @module src/lib/payments.ts
- * @description Live payment gateway adapters (Razorpay & Stripe) with native fetch and zero extra SDK lock-in.
+ * @description Live payment gateway adapters (Razorpay & Stripe) + verified session fulfillment.
  */
+import crypto from "crypto";
+import prisma from "@/lib/prisma";
+import { recordAuditLog } from "@/lib/audit";
 
 export type PaymentGatewayMode = "razorpay" | "stripe" | "reserved-only";
 
@@ -24,6 +27,7 @@ export interface GatewayOrderResult {
 
 export async function initializeGatewayCheckout(params: {
   orderId: string;
+  userId: string;
   courseId: string;
   courseSlug: string;
   courseTitle: string;
@@ -49,6 +53,7 @@ export async function initializeGatewayCheckout(params: {
         receipt: params.orderId,
         notes: {
           orderId: params.orderId,
+          userId: params.userId,
           courseId: params.courseId,
           customerEmail: params.customerEmail,
         },
@@ -73,7 +78,7 @@ export async function initializeGatewayCheckout(params: {
     const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000").replace(/\/$/, "");
     const form = new URLSearchParams({
       mode: "payment",
-      success_url: `${appUrl}/learn/${params.courseId}?checkout=success`,
+      success_url: `${appUrl}/learn/${params.courseId}?checkout=success&session_id={CHECKOUT_SESSION_ID}`,
       cancel_url: `${appUrl}/courses/${params.courseSlug}?checkout=cancelled`,
       customer_email: params.customerEmail,
       "line_items[0][price_data][currency]": "inr",
@@ -81,6 +86,7 @@ export async function initializeGatewayCheckout(params: {
       "line_items[0][price_data][product_data][name]": params.courseTitle,
       "line_items[0][quantity]": "1",
       "metadata[orderId]": params.orderId,
+      "metadata[userId]": params.userId,
       "metadata[courseId]": params.courseId,
     });
 
@@ -107,4 +113,104 @@ export async function initializeGatewayCheckout(params: {
   }
 
   return { provider: "reserved" };
+}
+
+/**
+ * Verify a returning Stripe Checkout Session directly with Stripe API and unlock enrollment atomically.
+ * Eliminates race conditions between browser return redirect and asynchronous webhook delivery.
+ */
+export async function verifyAndFulfillStripeSession(
+  sessionId: string,
+  userId: string,
+  courseId: string
+): Promise<boolean> {
+  const stripeKey = process.env.STRIPE_SECRET_KEY;
+  if (!stripeKey || !sessionId || !sessionId.startsWith("cs_")) {
+    return false;
+  }
+
+  const res = await fetch(
+    `https://api.stripe.com/v1/checkout/sessions/${encodeURIComponent(sessionId)}`,
+    {
+      method: "GET",
+      headers: { Authorization: `Bearer ${stripeKey}` },
+      cache: "no-store",
+    }
+  );
+  if (!res.ok) return false;
+
+  const session = (await res.json()) as {
+    id: string;
+    payment_status?: string;
+    metadata?: { orderId?: string; userId?: string; courseId?: string };
+  };
+
+  if (
+    session.payment_status !== "paid" ||
+    session.metadata?.courseId !== courseId ||
+    session.metadata?.userId !== userId ||
+    !session.metadata?.orderId
+  ) {
+    return false;
+  }
+
+  const orderId = session.metadata.orderId;
+  const eventKey = `stripe_session_${session.id}`;
+  const payloadHash = crypto.createHash("sha256").update(session.id, "utf8").digest("hex");
+
+  await prisma.$transaction(async (tx) => {
+    const existingEvt = await tx.paymentWebhookEvent.findUnique({ where: { eventId: eventKey } });
+    if (!existingEvt) {
+      await tx.paymentWebhookEvent.create({
+        data: {
+          eventId: eventKey,
+          provider: "stripe",
+          eventType: "checkout.session.verified",
+          payloadHash,
+        },
+      });
+    }
+
+    const order = await tx.paymentOrder.findUnique({
+      where: { id: orderId },
+      include: { course: { select: { title: true } } },
+    });
+    if (!order || order.userId !== userId || order.courseId !== courseId) {
+      return;
+    }
+
+    if (order.status !== "PAID") {
+      await tx.paymentOrder.update({
+        where: { id: order.id },
+        data: { status: "PAID", paidAt: new Date() },
+      });
+
+      await tx.notification.create({
+        data: {
+          userId,
+          title: `Payment Verified & Cohort Unlocked: ${order.course.title}`,
+          message: "Your payment was verified by Stripe. Welcome to your SikshaLive cohort!",
+          type: "enrollment",
+          linkUrl: `/learn/${courseId}`,
+        },
+      });
+    }
+
+    await tx.enrollment.upsert({
+      where: { userId_courseId: { userId, courseId } },
+      update: {},
+      create: { userId, courseId, progressPct: 0 },
+    });
+  });
+
+  await recordAuditLog({
+    actorId: userId,
+    actorEmail: "stripe",
+    action: "PAYMENT_SESSION_VERIFIED",
+    targetType: "ORDER",
+    targetId: orderId,
+    metadata: { sessionId: session.id, courseId },
+  });
+
+  return true;
 }

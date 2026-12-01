@@ -51,6 +51,7 @@ export async function POST(
           ? { provider: existing.provider, externalOrderId: existing.externalRef || undefined }
           : await initializeGatewayCheckout({
               orderId: existing.id,
+              userId: session.sub,
               courseId: course.id,
               courseSlug: course.slug,
               courseTitle: course.title,
@@ -79,6 +80,7 @@ export async function POST(
 
     const gateway = await initializeGatewayCheckout({
       orderId: order.id,
+      userId: session.sub,
       courseId: course.id,
       courseSlug: course.slug,
       courseTitle: course.title,
