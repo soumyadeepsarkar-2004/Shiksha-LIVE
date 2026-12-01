@@ -1,6 +1,6 @@
 /**
  * @module src/components/admin/studio/StudioWorkspace.tsx
- * @description 4-Tab authoring workspace for Course Studio matching Stitch Screen 2.
+ * @description Responsive 5-Tab authoring workspace for Course Studio in frosted glass design.
  */
 "use client";
 
@@ -26,8 +26,16 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
     router.refresh();
   };
 
+  const tabs = [
+    { id: "curriculum" as const, label: "Curriculum Builder", icon: BookOpen },
+    { id: "teams" as const, label: "Microsoft Teams Live", icon: Users },
+    { id: "quiz" as const, label: "Final Test Builder", icon: Award },
+    { id: "settings" as const, label: "Settings & Metadata", icon: Settings },
+    { id: "broadcast" as const, label: "Cohort Broadcaster", icon: Radio },
+  ];
+
   return (
-    <div className="flex-1 flex flex-col bg-[#F8F9FF]">
+    <div className="flex-1 flex flex-col text-white">
       {/* Top Persistent Header Bar */}
       <StudioHeaderBar
         courseId={course.id}
@@ -37,73 +45,32 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
         initialPublished={course.isPublished}
       />
 
-      {/* 4-Tab Navigation Bar */}
-      <div className="bg-white border-b border-slate-200/80 px-6">
-        <div className="max-w-7xl mx-auto flex space-x-2 pt-2">
-          <button
-            onClick={() => setActiveTab("curriculum")}
-            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-headline font-bold border-b-2 transition ${
-              activeTab === "curriculum"
-                ? "border-[#4B41E1] text-[#4B41E1]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <BookOpen className="w-4 h-4" />
-            <span>Curriculum Builder</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("teams")}
-            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-headline font-bold border-b-2 transition ${
-              activeTab === "teams"
-                ? "border-[#4B41E1] text-[#4B41E1]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <Users className="w-4 h-4" />
-            <span>Microsoft Teams Live</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("quiz")}
-            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-headline font-bold border-b-2 transition ${
-              activeTab === "quiz"
-                ? "border-[#4B41E1] text-[#4B41E1]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <Award className="w-4 h-4" />
-            <span>Final Test Builder</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("settings")}
-            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-headline font-bold border-b-2 transition ${
-              activeTab === "settings"
-                ? "border-[#4B41E1] text-[#4B41E1]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <Settings className="w-4 h-4" />
-            <span>Settings &amp; Metadata</span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("broadcast")}
-            className={`inline-flex items-center space-x-2 py-3 px-4 text-xs font-headline font-bold border-b-2 transition ${
-              activeTab === "broadcast"
-                ? "border-[#0056D2] text-[#0056D2]"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <Radio className="w-4 h-4 text-[#0056D2]" />
-            <span>Cohort Broadcaster</span>
-          </button>
+      {/* Responsive Scrollable Tab Navigation Bar */}
+      <div className="glass-nav border-t-0 px-3 sm:px-6">
+        <div className="max-w-7xl mx-auto flex space-x-1 sm:space-x-2 pt-1 overflow-x-auto no-scrollbar">
+          {tabs.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                onClick={() => setActiveTab(tab.id)}
+                className={`inline-flex items-center space-x-2 py-3 px-3.5 text-xs font-headline font-bold border-b-2 whitespace-nowrap transition ${
+                  isActive
+                    ? "border-sky-400 text-sky-300"
+                    : "border-transparent text-slate-400 hover:text-white"
+                }`}
+              >
+                <Icon className={`w-4 h-4 ${isActive ? "text-sky-400" : ""}`} />
+                <span>{tab.label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {/* Active Tab Viewport */}
-      <div className="flex-1 p-6 sm:p-8 max-w-7xl mx-auto w-full">
+      <div className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl mx-auto w-full">
         {activeTab === "curriculum" && (
           <CurriculumBuilderTab
             courseId={course.id}
@@ -127,11 +94,7 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
           />
         )}
 
-        {activeTab === "settings" && (
-          <CourseSettingsTab
-            course={course}
-          />
-        )}
+        {activeTab === "settings" && <CourseSettingsTab course={course} />}
 
         {activeTab === "broadcast" && (
           <div className="max-w-3xl mx-auto">

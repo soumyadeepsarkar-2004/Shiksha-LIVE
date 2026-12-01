@@ -25,10 +25,10 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#040816] via-[#06102B] to-[#040816] text-white">
-      {/* Admin Studio Navigation Header */}
-      <header className="sticky top-0 z-40 bg-[#050B1E]/85 backdrop-blur-xl border-b border-white/[0.08] text-white shadow-lg no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <div className="min-h-screen flex flex-col text-white">
+      {/* Admin Studio Frosted Glass Header */}
+      <header className="sticky top-0 z-40 glass-nav text-white no-print">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center space-x-6 sm:space-x-8">
             <SikshaLogo
               variant="dark"
@@ -84,6 +84,35 @@ export default async function AdminLayout({
               <LogoutButton className="text-slate-400 hover:text-red-400 hover:bg-white/10" />
             </div>
           </div>
+        </div>
+
+        {/* Mobile Admin Quick Navigation Strip */}
+        <div className="md:hidden border-t border-white/[0.08] px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px] font-semibold">
+          <Link
+            href="/admin"
+            className="px-3 py-1 rounded-full glass-subtle text-sky-300 whitespace-nowrap"
+          >
+            Overview
+          </Link>
+          <Link
+            href="/admin/courses/new"
+            className="px-3 py-1 rounded-full glass-subtle text-slate-200 whitespace-nowrap"
+          >
+            New Course
+          </Link>
+          <Link
+            href="/admin/students"
+            className="px-3 py-1 rounded-full glass-subtle text-emerald-300 whitespace-nowrap"
+          >
+            Student Ledger
+          </Link>
+          <Link
+            href="/dashboard"
+            target="_blank"
+            className="px-3 py-1 rounded-full glass-subtle text-slate-300 whitespace-nowrap"
+          >
+            Student View
+          </Link>
         </div>
       </header>
 

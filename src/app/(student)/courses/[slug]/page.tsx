@@ -38,9 +38,9 @@ export default async function CourseDetailPage({
   );
 
   return (
-    <div className="flex-1 bg-gradient-to-b from-[#040816] via-[#06102B] to-[#040816] text-white">
-      {/* Deep Midnight Blue Hero Banner */}
-      <div className="bg-gradient-to-br from-[#04091B] via-[#081A45] to-[#04091B] border-b border-white/10 text-white py-12 px-4 sm:px-6 lg:px-8">
+    <div className="flex-1 text-white">
+      {/* Deep Midnight Blue Glass Hero Banner */}
+      <div className="bg-white/[0.02] backdrop-blur-xl border-b border-white/10 text-white py-10 sm:py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           <div className="lg:col-span-2 space-y-4">
             {/* Breadcrumb */}

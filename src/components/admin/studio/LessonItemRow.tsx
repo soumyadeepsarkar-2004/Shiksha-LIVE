@@ -1,6 +1,6 @@
 /**
  * @module src/components/admin/studio/LessonItemRow.tsx
- * @description Single lesson item row with type icon, order controls, edit, and delete.
+ * @description Frosted glass lesson item row with type icon, order controls, edit, and delete.
  */
 "use client";
 
@@ -32,17 +32,17 @@ export default function LessonItemRow({
   onDelete,
 }: LessonItemRowProps) {
   return (
-    <div className="px-4 py-2.5 bg-white flex items-center justify-between text-xs hover:bg-slate-50/80 transition">
-      <div className="flex items-center space-x-3 min-w-0 pr-3">
+    <div className="px-4 py-3 flex items-center justify-between text-xs hover:bg-white/[0.04] transition gap-2">
+      <div className="flex items-center space-x-2.5 min-w-0 pr-2">
         {lesson.type === "VIDEO" ? (
-          <Video className="w-4 h-4 text-teal-600 flex-shrink-0" />
+          <Video className="w-4 h-4 text-teal-400 flex-shrink-0" />
         ) : lesson.type === "TEAMS_SESSION" ? (
-          <Users className="w-4 h-4 text-indigo-600 flex-shrink-0" />
+          <Users className="w-4 h-4 text-sky-400 flex-shrink-0" />
         ) : (
-          <FileText className="w-4 h-4 text-[#0056D2] flex-shrink-0" />
+          <FileText className="w-4 h-4 text-indigo-300 flex-shrink-0" />
         )}
-        <span className="font-semibold text-slate-800 truncate">{lesson.title}</span>
-        <span className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 flex-shrink-0">
+        <span className="font-semibold text-slate-100 truncate">{lesson.title}</span>
+        <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-slate-300 flex-shrink-0">
           {lesson.type.replace("_", " ")}
         </span>
       </div>
@@ -51,7 +51,7 @@ export default function LessonItemRow({
         <button
           onClick={onMoveUp}
           disabled={isFirst}
-          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 rounded"
+          className="p-1.5 text-slate-400 hover:text-white disabled:opacity-20 rounded-lg hover:bg-white/10"
           title="Move Up"
         >
           <ArrowUp className="w-3.5 h-3.5" />
@@ -59,7 +59,7 @@ export default function LessonItemRow({
         <button
           onClick={onMoveDown}
           disabled={isLast}
-          className="p-1 text-slate-400 hover:text-slate-700 disabled:opacity-20 rounded"
+          className="p-1.5 text-slate-400 hover:text-white disabled:opacity-20 rounded-lg hover:bg-white/10"
           title="Move Down"
         >
           <ArrowDown className="w-3.5 h-3.5" />
@@ -67,7 +67,7 @@ export default function LessonItemRow({
 
         <button
           onClick={onEdit}
-          className="p-1.5 text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 rounded"
+          className="p-1.5 text-sky-400 hover:text-sky-300 hover:bg-sky-500/15 rounded-lg"
           title="Edit Lesson"
         >
           <Edit className="w-3.5 h-3.5" />
@@ -75,7 +75,7 @@ export default function LessonItemRow({
 
         <button
           onClick={onDelete}
-          className="p-1.5 text-red-500 hover:text-red-700 hover:bg-red-50 rounded"
+          className="p-1.5 text-red-400 hover:text-red-300 hover:bg-red-500/15 rounded-lg"
           title="Delete Lesson"
         >
           <Trash2 className="w-3.5 h-3.5" />

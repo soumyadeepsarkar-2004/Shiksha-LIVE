@@ -93,7 +93,7 @@ export default async function HomePage() {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#040816] text-white selection:bg-[#0056D2] selection:text-white relative overflow-hidden font-sans">
+    <div className="min-h-screen flex flex-col text-white selection:bg-[#0056D2] selection:text-white relative overflow-hidden font-sans">
       {/* SECTION 1: PREMIER INSTITUTIONAL HERO */}
       <div className="relative pt-6 pb-24 overflow-hidden">
         {/* Ambient Radial Gradient Mesh Backdrops */}
@@ -104,15 +104,15 @@ export default async function HomePage() {
         {/* Subtle Matrix Dot Grid */}
         <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,#000_70%,transparent_100%)]" />
 
-        {/* Global Navigation Header */}
-        <header className="sticky top-0 z-50 bg-[#040816]/80 backdrop-blur-xl border-b border-white/[0.08] transition-all">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        {/* Global Frosted Glass Navigation Header */}
+        <header className="sticky top-0 z-50 glass-nav transition-all">
+          <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
             <SikshaLogo variant="dark" size="md" subtitle="Academic Infrastructure" />
 
-            <nav className="flex items-center space-x-4 sm:space-x-8">
+            <nav className="flex items-center space-x-2 sm:space-x-6 lg:space-x-8 shrink-0">
               <Link
                 href="/courses"
-                className="text-xs font-semibold text-slate-300 hover:text-white transition flex items-center gap-1.5"
+                className="hidden md:flex text-xs font-semibold text-slate-300 hover:text-white transition items-center gap-1.5"
               >
                 <span>Curriculum &amp; Programs</span>
                 <ChevronRight className="w-3.5 h-3.5 opacity-60" />
@@ -121,22 +121,23 @@ export default async function HomePage() {
               {session ? (
                 <Link
                   href="/dashboard"
-                  className="inline-flex items-center space-x-2 text-xs font-bold bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-5 py-2 rounded-full shadow-[0_0_25px_rgba(56,189,248,0.35)] transition"
+                  className="inline-flex items-center space-x-1.5 sm:space-x-2 text-xs font-bold bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-3.5 sm:px-5 py-2 rounded-full shadow-[0_0_25px_rgba(56,189,248,0.35)] transition"
                 >
-                  <span>Learner Workspace</span>
+                  <span className="hidden sm:inline">Learner Workspace</span>
+                  <span className="sm:hidden">Workspace</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               ) : (
-                <div className="flex items-center space-x-3">
+                <div className="flex items-center space-x-2 sm:space-x-3">
                   <Link
                     href="/login"
-                    className="text-xs font-semibold text-slate-300 hover:text-white transition px-3 py-1.5"
+                    className="text-xs font-semibold text-slate-300 hover:text-white transition px-2 sm:px-3 py-1.5"
                   >
                     Sign In
                   </Link>
                   <Link
                     href="/register"
-                    className="inline-flex items-center text-xs font-bold bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-5 py-2 rounded-full shadow-[0_0_20px_rgba(56,189,248,0.35)] transition"
+                    className="inline-flex items-center text-xs font-bold bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-3.5 sm:px-5 py-2 rounded-full shadow-[0_0_20px_rgba(56,189,248,0.35)] transition whitespace-nowrap"
                   >
                     <span>Get Started</span>
                   </Link>

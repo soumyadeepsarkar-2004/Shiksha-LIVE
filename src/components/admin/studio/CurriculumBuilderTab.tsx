@@ -1,13 +1,13 @@
 /**
  * @module src/components/admin/studio/CurriculumBuilderTab.tsx
- * @description Master curriculum tab for managing modules, lessons, and drag-and-drop/up-down reordering.
+ * @description Master curriculum tab for managing modules, lessons, and reordering in frosted glass design.
  */
 "use client";
 
 import { useState } from "react";
 import ModuleAccordionCard from "./ModuleAccordionCard";
 import LessonEditorDrawer from "./LessonEditorDrawer";
-import { Plus, Loader2 } from "lucide-react";
+import { Plus } from "lucide-react";
 
 interface CurriculumBuilderTabProps {
   courseId: string;
@@ -27,7 +27,6 @@ export default function CurriculumBuilderTab({
   const [activeModuleId, setActiveModuleId] = useState<string>("");
   const [editingLesson, setEditingLesson] = useState<any | null>(null);
 
-  // Add new module
   const handleCreateModule = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newModuleTitle.trim()) return;
@@ -50,7 +49,6 @@ export default function CurriculumBuilderTab({
     }
   };
 
-  // Reorder modules
   const handleMoveModule = async (index: number, direction: "up" | "down") => {
     const newMods = [...modules];
     const targetIdx = direction === "up" ? index - 1 : index + 1;
@@ -72,7 +70,6 @@ export default function CurriculumBuilderTab({
     }
   };
 
-  // Delete module
   const handleDeleteModule = async (moduleId: string) => {
     if (!confirm("Are you sure you want to delete this module and its lessons?")) return;
     try {
@@ -86,7 +83,6 @@ export default function CurriculumBuilderTab({
     }
   };
 
-  // Delete lesson
   const handleDeleteLesson = async (lessonId: string) => {
     if (!confirm("Are you sure you want to delete this lesson?")) return;
     try {
@@ -97,7 +93,6 @@ export default function CurriculumBuilderTab({
     }
   };
 
-  // Reorder lessons within module
   const handleReorderLessons = async (moduleId: string, orderedIds: string[]) => {
     try {
       await fetch(`/api/admin/lessons/reorder`, {
@@ -116,17 +111,17 @@ export default function CurriculumBuilderTab({
 
   return (
     <div className="space-y-6 max-w-4xl">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-slate-900">Curriculum & Module Hierarchy</h2>
-          <p className="text-xs text-slate-500">
+          <h2 className="text-lg font-bold text-white">Curriculum &amp; Module Hierarchy</h2>
+          <p className="text-xs text-slate-400">
             Structure modules, add video/Teams/study material items, and reorder sequence
           </p>
         </div>
 
         <button
           onClick={() => setAddingModule(true)}
-          className="inline-flex items-center space-x-1.5 bg-indigo-950 hover:bg-indigo-900 text-white font-bold text-xs px-4 py-2 rounded-xl shadow transition"
+          className="inline-flex items-center justify-center space-x-1.5 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition self-start sm:self-auto"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Add New Module</span>
@@ -135,7 +130,10 @@ export default function CurriculumBuilderTab({
 
       {/* Add Module Inline Form */}
       {addingModule && (
-        <form onSubmit={handleCreateModule} className="p-4 bg-indigo-50 border border-indigo-200 rounded-2xl flex items-center space-x-3">
+        <form
+          onSubmit={handleCreateModule}
+          className="p-4 glass-panel border-sky-400/35 rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+        >
           <input
             type="text"
             required
@@ -143,21 +141,23 @@ export default function CurriculumBuilderTab({
             value={newModuleTitle}
             onChange={(e) => setNewModuleTitle(e.target.value)}
             placeholder="e.g. Module Title: Electromagnetism & Induction"
-            className="flex-1 px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-600"
+            className="flex-1 px-3.5 py-2.5 glass-input rounded-xl text-xs font-semibold"
           />
-          <button
-            type="submit"
-            className="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow"
-          >
-            Create
-          </button>
-          <button
-            type="button"
-            onClick={() => setAddingModule(false)}
-            className="px-3 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-medium rounded-xl"
-          >
-            Cancel
-          </button>
+          <div className="flex items-center gap-2 justify-end">
+            <button
+              type="submit"
+              className="px-4 py-2 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white text-xs font-bold rounded-xl shadow"
+            >
+              Create
+            </button>
+            <button
+              type="button"
+              onClick={() => setAddingModule(false)}
+              className="px-3 py-2 glass-subtle hover:bg-white/10 text-slate-300 text-xs font-medium rounded-xl"
+            >
+              Cancel
+            </button>
+          </div>
         </form>
       )}
 

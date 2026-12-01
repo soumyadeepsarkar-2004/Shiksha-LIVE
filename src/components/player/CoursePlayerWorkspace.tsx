@@ -606,98 +606,107 @@ Verified by SikshaLive Academic Faculty Lead
   );
 
   return (
-    <div className="flex-1 flex flex-col h-[calc(100vh-4rem)] overflow-hidden bg-white text-[#1F1F1F]">
-      {/* Top Navigation Strip */}
-      <header className="bg-white border-b border-[#E1E6EB] px-4 sm:px-6 h-14 flex items-center justify-between shrink-0 shadow-sm z-20">
-        <div className="flex items-center space-x-4 min-w-0 pr-4">
+    <div className="flex-1 flex flex-col min-h-[calc(100vh-4rem)] md:h-[calc(100vh-4rem)] md:overflow-hidden text-white">
+      {/* Top Frosted Glass Navigation Strip */}
+      <header className="glass-nav px-3 sm:px-6 h-14 flex items-center justify-between shrink-0 z-20 gap-2">
+        <div className="flex items-center space-x-2.5 sm:space-x-4 min-w-0 pr-2">
           <button
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-1.5 text-slate-600 hover:text-slate-900 rounded-md hover:bg-slate-100 transition shrink-0"
+            className="p-2 text-slate-300 hover:text-white rounded-xl bg-white/[0.04] hover:bg-white/10 border border-white/10 transition shrink-0"
             title="Toggle Course Syllabus"
           >
-            {sidebarOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {sidebarOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
           </button>
 
-          <SikshaLogo size="sm" href="/dashboard" />
+          <SikshaLogo variant="dark" size="sm" href="/dashboard" />
 
-          <div className="flex items-center space-x-2 truncate border-l border-slate-200 pl-4">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-[#0056D2] bg-[#EBF3FF] px-2 py-0.5 rounded shrink-0">
+          <div className="hidden sm:flex items-center space-x-2 truncate border-l border-white/15 pl-4">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 border border-sky-400/25 px-2.5 py-0.5 rounded-full shrink-0">
               {course.batchTag}
             </span>
-            <span className="font-bold text-sm text-[#1F1F1F] truncate">
+            <span className="font-bold text-sm text-white truncate">
               {course.title}
             </span>
           </div>
         </div>
 
         {/* Live Attendance Wave & Completion CTA */}
-        <div className="flex items-center space-x-4 shrink-0">
-          <div className="hidden lg:flex items-center space-x-2 text-xs text-red-600 bg-red-50 px-2.5 py-1 rounded-full border border-red-200">
-            <Radio className="w-3.5 h-3.5 text-red-600" />
+        <div className="flex items-center space-x-2.5 sm:space-x-4 shrink-0">
+          <div className="hidden lg:flex items-center space-x-2 text-xs text-red-300 bg-red-500/15 px-3 py-1 rounded-full border border-red-400/30">
+            <Radio className="w-3.5 h-3.5 text-red-400 animate-pulse" />
             <span className="font-bold">Live Cohort Session</span>
           </div>
 
-          <div className="hidden md:flex items-center space-x-2 text-xs text-[#5E5E5E]">
+          <div className="hidden md:flex items-center space-x-2 text-xs text-slate-300">
             <span>Progress:</span>
-            <div className="w-20 h-1.5 bg-[#E1E6EB] rounded-full overflow-hidden">
+            <div className="w-20 h-1.5 bg-white/10 rounded-full overflow-hidden">
               <div
-                className="h-full bg-[#0056D2] rounded-full transition-all duration-300"
+                className="h-full bg-gradient-to-r from-[#0056D2] to-sky-400 rounded-full transition-all duration-300"
                 style={{ width: `${progressPct}%` }}
               />
             </div>
-            <span className="font-bold text-[#0056D2]">{progressPct}%</span>
+            <span className="font-bold text-sky-300">{progressPct}%</span>
           </div>
 
           <button
             onClick={handleToggleComplete}
             disabled={updatingComplete || !activeLessonId}
-            className={`inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-md text-xs font-bold transition shadow-sm ${
+            className={`inline-flex items-center space-x-1.5 px-3 sm:px-3.5 py-1.5 rounded-xl text-xs font-bold transition shadow-sm ${
               isCompleted
-                ? "bg-emerald-50 text-emerald-800 border border-emerald-300 hover:bg-emerald-100"
-                : "bg-[#0056D2] text-white hover:bg-[#00419E]"
+                ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30"
+                : "bg-gradient-to-r from-[#0056D2] to-sky-500 text-white hover:brightness-110"
             }`}
           >
             <CheckCircle2
               className={`w-3.5 h-3.5 ${
-                isCompleted ? "text-emerald-600" : "text-white"
+                isCompleted ? "text-emerald-400" : "text-white"
               }`}
             />
-            <span>{isCompleted ? "Completed" : "Mark Complete"}</span>
+            <span className="hidden sm:inline">{isCompleted ? "Completed" : "Mark Complete"}</span>
+            <span className="sm:hidden">{isCompleted ? "Done" : "Complete"}</span>
           </button>
         </div>
       </header>
 
-      <div className="flex-1 flex overflow-hidden">
-        {/* Left Modular Syllabus Navigation Sidebar */}
+      <div className="flex-1 flex overflow-hidden relative">
+        {/* Mobile Backdrop Scrim */}
+        {sidebarOpen && (
+          <div
+            className="fixed inset-0 bg-[#040816]/70 backdrop-blur-sm z-20 md:hidden"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+
+        {/* Left Modular Syllabus Frosted Glass Sidebar */}
         <aside
           className={`${
             sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-          } fixed md:static inset-y-14 md:inset-auto z-30 w-80 min-w-[320px] max-w-[320px] bg-[#F5F7FA] border-r border-[#E1E6EB] flex flex-col justify-between transition-transform duration-300 ease-in-out shadow-sm`}
+          } fixed md:static top-14 bottom-0 left-0 md:top-auto md:bottom-auto z-30 w-[85vw] max-w-[320px] sm:w-80 sm:min-w-[320px] bg-[#071026]/90 md:bg-white/[0.03] backdrop-blur-2xl border-r border-white/10 flex flex-col justify-between transition-transform duration-300 ease-in-out shadow-2xl md:shadow-none`}
         >
           {/* Sidebar Top: Course Navigation Headings */}
-          <div className="p-4 border-b border-[#E1E6EB] bg-white flex items-center justify-between">
+          <div className="p-4 border-b border-white/10 bg-white/[0.03] flex items-center justify-between">
             <div>
-              <h2 className="text-xs font-bold uppercase tracking-wider text-[#5E5E5E]">
+              <h2 className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                 Course Syllabus
               </h2>
-              <div className="text-sm font-bold text-[#1F1F1F] leading-tight">
+              <div className="text-sm font-bold text-white leading-tight">
                 {course.modules.length} Weeks Structured Track
               </div>
             </div>
-            <span className="text-[10px] font-bold text-[#0056D2] bg-[#EBF3FF] px-2 py-0.5 rounded">
+            <span className="text-[10px] font-bold text-sky-300 bg-sky-500/15 border border-sky-400/25 px-2.5 py-0.5 rounded-full">
               SikshaLive Core
             </span>
           </div>
 
           {/* Scrollable Module / Week List */}
-          <div className="flex-1 overflow-y-auto divide-y divide-[#E1E6EB]">
+          <div className="flex-1 overflow-y-auto divide-y divide-white/[0.08]">
             {course.modules.map((mod, modIdx) => (
-              <div key={mod.id} className="p-3 bg-white">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-[#5E5E5E] mb-2 flex items-center justify-between">
-                  <span>
+              <div key={mod.id} className="p-3">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2 flex items-center justify-between">
+                  <span className="truncate pr-2">
                     Week {modIdx + 1}: {mod.title}
                   </span>
-                  <span className="text-[10px] text-slate-400 font-normal">
+                  <span className="text-[10px] text-slate-500 font-normal shrink-0">
                     {mod.lessons.length} items
                   </span>
                 </div>
@@ -714,31 +723,31 @@ Verified by SikshaLive Academic Faculty Lead
                           setActiveLessonId(lesson.id);
                           if (window.innerWidth < 768) setSidebarOpen(false);
                         }}
-                        className={`w-full p-2.5 rounded-md flex items-center justify-between text-left text-xs transition ${
+                        className={`w-full p-2.5 rounded-xl flex items-center justify-between text-left text-xs transition ${
                           isActive
-                            ? "bg-[#EBF3FF] border-l-4 border-[#0056D2] text-[#0056D2] font-bold shadow-sm"
-                            : "text-[#1F1F1F] hover:bg-[#F5F7FA] font-normal"
+                            ? "bg-sky-500/15 border border-sky-400/40 text-sky-200 font-bold shadow-sm"
+                            : "text-slate-300 hover:bg-white/[0.06] hover:text-white font-normal border border-transparent"
                         }`}
                       >
                         <div className="flex items-center space-x-2.5 min-w-0 pr-2">
                           {isDone ? (
-                            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                           ) : (
-                            <Circle className="w-4 h-4 text-slate-300 shrink-0" />
+                            <Circle className="w-4 h-4 text-slate-500 shrink-0" />
                           )}
 
                           {lesson.type === "VIDEO" ? (
-                            <PlayCircle className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                            <PlayCircle className="w-3.5 h-3.5 text-sky-400 shrink-0" />
                           ) : lesson.type === "TEAMS_SESSION" ? (
-                            <Radio className="w-3.5 h-3.5 text-[#0056D2] shrink-0" />
+                            <Radio className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                           ) : (
-                            <FileText className="w-3.5 h-3.5 text-[#0056D2] shrink-0" />
+                            <FileText className="w-3.5 h-3.5 text-indigo-300 shrink-0" />
                           )}
 
                           <span className="truncate">{lesson.title}</span>
                         </div>
 
-                        <span className="text-[10px] text-[#5E5E5E] shrink-0">
+                        <span className="text-[10px] text-slate-400 shrink-0">
                           {lesson.type === "VIDEO"
                             ? "Video"
                             : lesson.type === "TEAMS_SESSION"
@@ -755,23 +764,23 @@ Verified by SikshaLive Academic Faculty Lead
 
           {/* Sidebar Bottom: Graded Assessment Button */}
           {course.quiz && (
-            <div className="p-3.5 border-t border-[#E1E6EB] bg-white">
+            <div className="p-3.5 border-t border-white/10 bg-white/[0.03]">
               {isQuizUnlocked ? (
                 <Link
                   href={`/learn/${course.id}/test`}
-                  className="w-full inline-flex items-center justify-center space-x-2 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs py-2.5 px-4 rounded-md shadow-sm transition"
+                  className="w-full inline-flex items-center justify-center space-x-2 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs py-2.5 px-4 rounded-xl shadow-lg shadow-blue-500/20 transition"
                 >
                   <Award className="w-4 h-4" />
                   <span>Take Final Graded Exam</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               ) : (
-                <div className="p-2.5 rounded-md bg-[#F5F7FA] border border-[#E1E6EB] text-center space-y-0.5">
-                  <div className="inline-flex items-center space-x-1 text-xs font-bold text-[#5E5E5E]">
-                    <Lock className="w-3.5 h-3.5 text-slate-500" />
+                <div className="p-3 rounded-xl glass-subtle text-center space-y-0.5">
+                  <div className="inline-flex items-center space-x-1 text-xs font-bold text-slate-300">
+                    <Lock className="w-3.5 h-3.5 text-slate-400" />
                     <span>Graded Exam Locked</span>
                   </div>
-                  <p className="text-[10px] text-slate-500">
+                  <p className="text-[10px] text-slate-400">
                     Complete at least {course.requiredCompletionPct}% of syllabus
                     to unlock (current: {progressPct}%)
                   </p>
@@ -782,17 +791,17 @@ Verified by SikshaLive Academic Faculty Lead
         </aside>
 
         {/* Main Lesson Stage */}
-        <main className="flex-1 flex flex-col overflow-y-auto bg-white">
+        <main className="flex-1 flex flex-col overflow-y-auto">
           {/* Active Teams Live Class Notification Strip */}
           {course.teamsSchedule && course.teamsSchedule.isActive && (
-            <div className="bg-[#002766] text-white px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-inner">
+            <div className="bg-gradient-to-r from-[#002766]/80 via-[#0056D2]/40 to-[#002766]/80 backdrop-blur-xl border-b border-sky-400/20 text-white px-4 sm:px-6 py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-0.5">
-                <div className="flex items-center space-x-2">
-                  <span className="inline-flex items-center space-x-1 text-[10px] font-bold text-red-700 bg-red-100 px-2 py-0.5 rounded">
-                    <Radio className="w-3 h-3 text-red-600" />
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center space-x-1 text-[10px] font-bold text-red-200 bg-red-500/25 border border-red-400/40 px-2.5 py-0.5 rounded-full">
+                    <Radio className="w-3 h-3 text-red-400 animate-pulse" />
                     <span>LIVE ON MICROSOFT TEAMS</span>
                   </span>
-                  <span className="text-xs text-blue-200 font-bold">
+                  <span className="text-xs text-sky-200 font-bold">
                     {course.teamsSchedule.sessionTitle}
                   </span>
                 </div>
@@ -805,7 +814,7 @@ Verified by SikshaLive Academic Faculty Lead
                 href={course.teamsSchedule.teamsMeetingUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center space-x-1.5 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs px-4 py-2 rounded-md shadow transition self-start sm:self-auto"
+                className="inline-flex items-center space-x-1.5 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-md transition self-start sm:self-auto shrink-0"
               >
                 <Video className="w-3.5 h-3.5" />
                 <span>Join on Microsoft Teams</span>
@@ -815,31 +824,31 @@ Verified by SikshaLive Academic Faculty Lead
           )}
 
           {/* Active Lesson Viewport */}
-          <div className="flex-1 p-6 sm:p-10 max-w-4xl w-full mx-auto space-y-6">
+          <div className="flex-1 p-4 sm:p-6 md:p-10 max-w-4xl w-full mx-auto space-y-6">
             {activeLesson ? (
               <div className="space-y-6">
                 {/* Lesson Header */}
-                <div className="space-y-1 pb-4 border-b border-[#E1E6EB]">
-                  <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-[#5E5E5E]">
+                <div className="space-y-1.5 pb-4 border-b border-white/10">
+                  <div className="flex items-center space-x-2 text-xs font-bold uppercase tracking-wider text-sky-400">
                     {activeLesson.type === "VIDEO" ? (
                       <>
-                        <PlayCircle className="w-4 h-4 text-[#0056D2]" />
+                        <PlayCircle className="w-4 h-4 text-sky-400" />
                         <span>Video Lecture • 45 min</span>
                       </>
                     ) : activeLesson.type === "TEAMS_SESSION" ? (
                       <>
-                        <Radio className="w-4 h-4 text-[#0056D2]" />
+                        <Radio className="w-4 h-4 text-emerald-400" />
                         <span>Interactive Live Classroom • Microsoft Teams</span>
                       </>
                     ) : (
                       <>
-                        <FileText className="w-4 h-4 text-[#0056D2]" />
+                        <FileText className="w-4 h-4 text-indigo-300" />
                         <span>Reading &amp; Study Notes • 15 min</span>
                       </>
                     )}
                   </div>
 
-                  <h1 className="text-2xl sm:text-3xl font-bold text-[#1F1F1F] tracking-tight">
+                  <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white tracking-tight">
                     {activeLesson.title}
                   </h1>
                 </div>
@@ -848,11 +857,11 @@ Verified by SikshaLive Academic Faculty Lead
                 {activeLesson.type === "VIDEO" && (
                   <div className="space-y-3">
                     {/* Video Container / Audio Saver Mode */}
-                    <div className="aspect-video bg-black rounded-lg overflow-hidden shadow-md flex items-center justify-center relative">
+                    <div className="aspect-video bg-[#020511] border border-white/15 rounded-2xl overflow-hidden shadow-2xl flex items-center justify-center relative">
                       {isAudioOnlyMode ? (
-                        <div className="p-8 text-center text-white space-y-3">
-                          <div className="w-16 h-16 rounded-full bg-[#0056D2]/30 border border-[#0056D2] flex items-center justify-center mx-auto">
-                            <Volume2 className="w-8 h-8 text-[#0056D2] animate-pulse" />
+                        <div className="p-6 sm:p-8 text-center text-white space-y-3">
+                          <div className="w-16 h-16 rounded-full bg-sky-500/20 border border-sky-400/50 flex items-center justify-center mx-auto">
+                            <Volume2 className="w-8 h-8 text-sky-400 animate-pulse" />
                           </div>
                           <div>
                             <h4 className="font-bold text-base">
@@ -871,8 +880,8 @@ Verified by SikshaLive Academic Faculty Lead
                           allowFullScreen
                         />
                       ) : (
-                        <div className="text-center p-8 space-y-2 text-white">
-                          <PlayCircle className="w-12 h-12 text-[#0056D2] mx-auto" />
+                        <div className="text-center p-6 sm:p-8 space-y-2 text-white">
+                          <PlayCircle className="w-12 h-12 text-sky-400 mx-auto" />
                           <h4 className="font-bold text-base">Cloudflare Stream Adaptive Video</h4>
                           <p className="text-xs text-slate-400 max-w-sm">
                             High-definition adaptive bitrate lecture ready with subtitle sync.
@@ -881,20 +890,20 @@ Verified by SikshaLive Academic Faculty Lead
                       )}
                     </div>
 
-                    {/* SikshaLive Player Control Bar */}
-                    <div className="p-3 bg-[#F5F7FA] border border-[#E1E6EB] rounded-lg flex flex-wrap items-center justify-between gap-3 text-xs">
+                    {/* SikshaLive Frosted Glass Player Control Bar */}
+                    <div className="p-3 glass-card rounded-2xl flex flex-wrap items-center justify-between gap-3 text-xs">
                       {/* Speed Controller */}
                       <div className="flex items-center space-x-2">
-                        <span className="font-bold text-[#5E5E5E]">Speed:</span>
-                        <div className="inline-flex rounded-md border border-[#E1E6EB] bg-white p-0.5">
+                        <span className="font-bold text-slate-300">Speed:</span>
+                        <div className="inline-flex rounded-xl border border-white/10 bg-white/[0.04] p-0.5">
                           {["0.75x", "1.0x", "1.25x", "1.5x", "2.0x"].map((speed) => (
                             <button
                               key={speed}
                               onClick={() => setPlaybackSpeed(speed)}
-                              className={`px-2 py-1 rounded text-[11px] font-bold transition ${
+                              className={`px-2 py-1 rounded-lg text-[11px] font-bold transition ${
                                 playbackSpeed === speed
-                                  ? "bg-[#0056D2] text-white"
-                                  : "text-[#5E5E5E] hover:text-[#1F1F1F]"
+                                  ? "bg-[#0056D2] text-white shadow-sm"
+                                  : "text-slate-300 hover:text-white"
                               }`}
                             >
                               {speed}
@@ -906,20 +915,20 @@ Verified by SikshaLive Academic Faculty Lead
                       {/* Bandwidth Saver / Audio-Only Toggle */}
                       <button
                         onClick={() => setIsAudioOnlyMode(!isAudioOnlyMode)}
-                        className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-md font-bold transition border ${
+                        className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-xl font-bold transition border ${
                           isAudioOnlyMode
-                            ? "bg-[#EBF3FF] text-[#0056D2] border-[#0056D2]/40"
-                            : "bg-white text-slate-700 border-[#E1E6EB] hover:bg-slate-50"
+                            ? "bg-sky-500/20 text-sky-300 border-sky-400/40"
+                            : "bg-white/[0.04] text-slate-200 border-white/15 hover:bg-white/10"
                         }`}
                       >
                         {isAudioOnlyMode ? (
                           <>
-                            <WifiOff className="w-3.5 h-3.5 text-[#0056D2]" />
+                            <WifiOff className="w-3.5 h-3.5 text-sky-400" />
                             <span>Audio Mode (Active)</span>
                           </>
                         ) : (
                           <>
-                            <Wifi className="w-3.5 h-3.5 text-slate-500" />
+                            <Wifi className="w-3.5 h-3.5 text-slate-400" />
                             <span>Bandwidth Saver (Audio Only)</span>
                           </>
                         )}
@@ -929,16 +938,16 @@ Verified by SikshaLive Academic Faculty Lead
                 )}
 
                 {activeLesson.type === "TEAMS_SESSION" && (
-                  <div className="bg-[#F5F7FA] border border-[#E1E6EB] rounded-lg p-6 space-y-4">
+                  <div className="glass-card rounded-2xl p-6 space-y-4">
                     <div className="flex items-center space-x-3">
-                      <div className="w-12 h-12 rounded-lg bg-[#0056D2] text-white flex items-center justify-center">
+                      <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#0056D2] to-sky-500 text-white flex items-center justify-center shrink-0">
                         <Users className="w-6 h-6" />
                       </div>
                       <div>
-                        <h3 className="font-bold text-base text-[#1F1F1F]">
+                        <h3 className="font-bold text-base text-white">
                           Microsoft Teams Cohort Session
                         </h3>
-                        <p className="text-xs text-[#5E5E5E]">
+                        <p className="text-xs text-slate-300">
                           Live interactive coaching session conducted inside verified classroom channel
                         </p>
                       </div>
@@ -948,7 +957,7 @@ Verified by SikshaLive Academic Faculty Lead
                       href={activeLesson.teamsJoinUrl || course.teamsSchedule?.teamsMeetingUrl || "#"}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center space-x-2 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs px-5 py-2.5 rounded-md shadow-sm transition"
+                      className="inline-flex items-center space-x-2 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition"
                     >
                       <Video className="w-4 h-4" />
                       <span>Launch Microsoft Teams Meeting</span>
@@ -958,19 +967,19 @@ Verified by SikshaLive Academic Faculty Lead
                 )}
 
                 {/* Live Comprehension Check Poll */}
-                <div className="p-4 bg-gradient-to-r from-blue-50/80 to-indigo-50/80 border border-blue-200/80 rounded-xl space-y-3">
-                  <div className="flex items-center justify-between">
+                <div className="p-4 sm:p-5 glass-card border-sky-400/25 rounded-2xl space-y-3">
+                  <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center space-x-2">
-                      <span className="w-2 h-2 rounded-full bg-[#0056D2] animate-pulse" />
-                      <span className="text-[11px] font-bold uppercase tracking-wider text-[#0056D2]">
+                      <span className="w-2 h-2 rounded-full bg-sky-400 animate-pulse" />
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
                         Live Cohort Concept Check
                       </span>
                     </div>
-                    <span className="text-[11px] text-slate-500 font-medium">
+                    <span className="text-[11px] text-slate-400 font-medium">
                       {pollSubmitted ? "Your vote is recorded" : "Vote to test your grasp"}
                     </span>
                   </div>
-                  <h4 className="text-xs font-bold text-[#1F1F1F]">
+                  <h4 className="text-xs font-bold text-white">
                     Quick Check: For this unit, what is the critical invariant that must be maintained under equilibrium constraints?
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -986,22 +995,22 @@ Verified by SikshaLive Academic Faculty Lead
                           key={idx}
                           disabled={pollSubmitted}
                           onClick={() => handleVotePoll(idx)}
-                          className={`p-2.5 rounded-lg border text-left text-xs transition relative overflow-hidden ${
+                          className={`p-3 rounded-xl border text-left text-xs transition relative overflow-hidden ${
                             pollSelected === idx
-                              ? "border-[#0056D2] bg-white text-[#0056D2] font-bold shadow-xs"
-                              : "border-slate-200 bg-white hover:bg-slate-50 text-slate-700"
+                              ? "border-sky-400/60 bg-sky-500/20 text-white font-bold"
+                              : "border-white/10 bg-white/[0.03] hover:bg-white/[0.08] text-slate-200"
                           } disabled:cursor-default`}
                         >
                           {pollSubmitted && (
                             <div
-                              className="absolute inset-y-0 left-0 bg-blue-100/60 -z-0 transition-all duration-500"
+                              className="absolute inset-y-0 left-0 bg-sky-500/20 -z-0 transition-all duration-500"
                               style={{ width: `${pct}%` }}
                             />
                           )}
-                          <div className="relative z-10 flex items-center justify-between">
-                            <span className="truncate pr-2">{opt}</span>
+                          <div className="relative z-10 flex items-center justify-between gap-2">
+                            <span className="line-clamp-2 sm:truncate pr-1">{opt}</span>
                             {pollSubmitted && (
-                              <span className="font-bold text-[11px] text-[#0056D2] shrink-0">
+                              <span className="font-bold text-[11px] text-sky-300 shrink-0">
                                 {pct}%
                               </span>
                             )}
@@ -1013,15 +1022,15 @@ Verified by SikshaLive Academic Faculty Lead
                 </div>
 
                 {/* SikshaLive 6-Tab Learning Suite */}
-                <div className="pt-4 border-t border-[#E1E6EB] space-y-4">
+                <div className="pt-4 border-t border-white/10 space-y-4">
                   {/* Tab Navigation */}
-                  <div className="flex space-x-2 sm:space-x-4 border-b border-[#E1E6EB] pb-2 text-xs font-bold overflow-x-auto">
+                  <div className="flex space-x-2 sm:space-x-3 border-b border-white/10 pb-2 text-xs font-bold overflow-x-auto no-scrollbar">
                     <button
                       onClick={() => setActiveStageTab("lecture")}
-                      className={`pb-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
+                      className={`pb-2 px-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
                         activeStageTab === "lecture"
-                          ? "border-[#0056D2] text-[#0056D2]"
-                          : "border-transparent text-[#5E5E5E] hover:text-[#1F1F1F]"
+                          ? "border-sky-400 text-sky-300"
+                          : "border-transparent text-slate-400 hover:text-white"
                       }`}
                     >
                       <BookOpen className="w-3.5 h-3.5" />
@@ -1030,46 +1039,46 @@ Verified by SikshaLive Academic Faculty Lead
 
                     <button
                       onClick={() => setActiveStageTab("copilot")}
-                      className={`pb-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
+                      className={`pb-2 px-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
                         activeStageTab === "copilot"
-                          ? "border-[#0056D2] text-[#0056D2]"
-                          : "border-transparent text-[#5E5E5E] hover:text-[#1F1F1F]"
+                          ? "border-sky-400 text-sky-300"
+                          : "border-transparent text-slate-400 hover:text-white"
                       }`}
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-[#0056D2]" />
+                      <Sparkles className="w-3.5 h-3.5 text-sky-400" />
                       <span>AI Study Copilot</span>
                     </button>
 
                     <button
                       onClick={() => setActiveStageTab("dpp")}
-                      className={`pb-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
+                      className={`pb-2 px-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
                         activeStageTab === "dpp"
-                          ? "border-[#0056D2] text-[#0056D2]"
-                          : "border-transparent text-[#5E5E5E] hover:text-[#1F1F1F]"
+                          ? "border-sky-400 text-sky-300"
+                          : "border-transparent text-slate-400 hover:text-white"
                       }`}
                     >
-                      <Zap className="w-3.5 h-3.5 text-[#0056D2]" />
+                      <Zap className="w-3.5 h-3.5 text-sky-400" />
                       <span>Daily Practice Problems (DPP)</span>
                     </button>
 
                     <button
                       onClick={() => setActiveStageTab("doubts")}
-                      className={`pb-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
+                      className={`pb-2 px-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
                         activeStageTab === "doubts"
-                          ? "border-[#0056D2] text-[#0056D2]"
-                          : "border-transparent text-[#5E5E5E] hover:text-[#1F1F1F]"
+                          ? "border-sky-400 text-sky-300"
+                          : "border-transparent text-slate-400 hover:text-white"
                       }`}
                     >
-                      <HelpCircle className="w-3.5 h-3.5 text-purple-600" />
+                      <HelpCircle className="w-3.5 h-3.5 text-purple-400" />
                       <span>24/7 Doubt Engine ({doubts.length})</span>
                     </button>
 
                     <button
                       onClick={() => setActiveStageTab("notes")}
-                      className={`pb-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
+                      className={`pb-2 px-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
                         activeStageTab === "notes"
-                          ? "border-[#0056D2] text-[#0056D2]"
-                          : "border-transparent text-[#5E5E5E] hover:text-[#1F1F1F]"
+                          ? "border-sky-400 text-sky-300"
+                          : "border-transparent text-slate-400 hover:text-white"
                       }`}
                     >
                       <FileText className="w-3.5 h-3.5" />
@@ -1078,10 +1087,10 @@ Verified by SikshaLive Academic Faculty Lead
 
                     <button
                       onClick={() => setActiveStageTab("discussion")}
-                      className={`pb-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
+                      className={`pb-2 px-2 border-b-2 whitespace-nowrap transition flex items-center space-x-1.5 ${
                         activeStageTab === "discussion"
-                          ? "border-[#0056D2] text-[#0056D2]"
-                          : "border-transparent text-[#5E5E5E] hover:text-[#1F1F1F]"
+                          ? "border-sky-400 text-sky-300"
+                          : "border-transparent text-slate-400 hover:text-white"
                       }`}
                     >
                       <MessageSquare className="w-3.5 h-3.5" />
@@ -1093,38 +1102,38 @@ Verified by SikshaLive Academic Faculty Lead
                   {activeStageTab === "lecture" && (
                     <div className="space-y-4">
                       {activeLesson.contentMarkdown ? (
-                        <div className="prose prose-slate max-w-none text-sm text-[#1F1F1F] leading-relaxed p-6 bg-[#F5F7FA] rounded-lg border border-[#E1E6EB]">
+                        <div className="prose prose-invert max-w-none text-sm text-slate-200 leading-relaxed p-5 sm:p-6 glass-card rounded-2xl">
                           {activeLesson.contentMarkdown}
                         </div>
                       ) : (
-                        <div className="p-6 bg-[#F5F7FA] rounded-lg border border-[#E1E6EB] space-y-3">
-                          <h4 className="font-bold text-sm text-[#1F1F1F]">
+                        <div className="p-5 sm:p-6 glass-card rounded-2xl space-y-3">
+                          <h4 className="font-bold text-sm text-white">
                             Key Theoretical Derivations &amp; Formulas:
                           </h4>
-                          <div className="p-3 bg-white rounded border border-[#E1E6EB] font-mono text-xs text-[#1F1F1F] space-y-1">
-                            <p className="text-[#0056D2] font-bold">{activeLesson.title} Core Foundation:</p>
+                          <div className="p-3.5 glass-subtle rounded-xl font-mono text-xs text-slate-200 space-y-1">
+                            <p className="text-sky-300 font-bold">{activeLesson.title} Core Foundation:</p>
                             <p>Primary Invariant: Conservation &amp; Equilibrium Constraints Satisfied</p>
-                            <p className="text-emerald-700 font-bold">
-                              Verified Standard: Tested under national examination conditions
+                            <p className="text-emerald-400 font-bold">
+                              Verified Standard: Tested under rigorous academic conditions
                             </p>
                           </div>
                         </div>
                       )}
 
                       {/* Comprehensive Digital Notes Card */}
-                      <div className="p-4 bg-gradient-to-r from-blue-50/70 to-indigo-50/70 border border-[#0056D2]/20 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="p-4 glass-card border-sky-400/25 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                         <div className="space-y-0.5">
-                          <div className="flex items-center space-x-1.5 text-xs font-bold text-[#0056D2]">
-                            <BookOpen className="w-4 h-4 text-[#0056D2]" />
+                          <div className="flex items-center space-x-1.5 text-xs font-bold text-sky-300">
+                            <BookOpen className="w-4 h-4 text-sky-400" />
                             <span>Comprehensive Study Notes &amp; Derivations</span>
                           </div>
-                          <p className="text-xs text-[#5E5E5E]">
+                          <p className="text-xs text-slate-300">
                             Complete lecture summary with solved derivations, exam tips &amp; formula sheet.
                           </p>
                         </div>
                         <button
                           onClick={handleDownloadNotes}
-                          className="inline-flex items-center space-x-1.5 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs px-4 py-2 rounded-md shadow-sm transition shrink-0"
+                          className="inline-flex items-center justify-center space-x-1.5 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs px-4 py-2 rounded-xl shadow-md transition shrink-0"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>Download Notes (TXT)</span>
@@ -1134,18 +1143,18 @@ Verified by SikshaLive Academic Faculty Lead
                       {/* Downloadable Materials */}
                       {activeLesson.materials && activeLesson.materials.length > 0 && (
                         <div className="space-y-2 pt-2">
-                          <h5 className="text-xs font-bold uppercase tracking-wider text-[#5E5E5E]">
+                          <h5 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                             Official Readings &amp; Syllabus Handouts
                           </h5>
                           {activeLesson.materials.map((m) => (
                             <div
                               key={m.id}
-                              className="flex items-center justify-between p-3.5 bg-white border border-[#E1E6EB] rounded-md shadow-sm text-xs"
+                              className="flex items-center justify-between p-3.5 glass-card rounded-xl text-xs"
                             >
                               <div className="flex items-center space-x-2.5 truncate pr-3">
-                                <FileText className="w-4 h-4 text-red-600 shrink-0" />
-                                <span className="font-bold text-[#1F1F1F] truncate">{m.fileName}</span>
-                                <span className="text-slate-400 text-[11px]">
+                                <FileText className="w-4 h-4 text-sky-400 shrink-0" />
+                                <span className="font-bold text-white truncate">{m.fileName}</span>
+                                <span className="text-slate-400 text-[11px] shrink-0">
                                   ({(m.fileSizeBytes / 1024 / 1024).toFixed(1)} MB)
                                 </span>
                               </div>
@@ -1153,10 +1162,10 @@ Verified by SikshaLive Academic Faculty Lead
                                 href={m.fileUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center space-x-1 text-[#0056D2] hover:underline font-bold shrink-0"
+                                className="inline-flex items-center space-x-1 text-sky-300 hover:text-sky-200 font-bold shrink-0"
                               >
                                 <Download className="w-3.5 h-3.5" />
-                                <span>Download PDF</span>
+                                <span>Download</span>
                               </a>
                             </div>
                           ))}
@@ -1168,32 +1177,32 @@ Verified by SikshaLive Academic Faculty Lead
                   {/* TAB 2: Daily Practice Problems (DPP) Arena */}
                   {activeStageTab === "dpp" && (
                     <div className="space-y-5">
-                      <div className="p-4 bg-[#EBF3FF] border border-[#0056D2]/30 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                      <div className="p-4 glass-card border-sky-400/25 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                         <div className="space-y-1">
-                          <div className="flex items-center space-x-2">
-                            <span className="text-xs font-bold uppercase tracking-wider text-[#0056D2] bg-white px-2 py-0.5 rounded shadow-xs">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 border border-sky-400/30 px-2.5 py-0.5 rounded-full">
                               SikshaLive Curated DPP
                             </span>
-                            <span className="text-xs font-bold text-[#1F1F1F]">
+                            <span className="text-xs font-bold text-white">
                               Daily Practice Problem Set #{activeIndex + 1}
                             </span>
                           </div>
-                          <p className="text-xs text-[#5E5E5E]">
+                          <p className="text-xs text-slate-300">
                             Solve 3 curated high-yield competitive problems immediately after lecture to lock in concept mastery.
                           </p>
                         </div>
 
-                        <div className="flex items-center gap-2">
+                        <div className="flex flex-wrap items-center gap-2">
                           <button
                             onClick={handleDownloadDPPSheet}
-                            className="inline-flex items-center space-x-1 bg-white hover:bg-slate-50 text-[#0056D2] font-bold text-xs px-3.5 py-2 rounded-md border border-[#0056D2]/40 shadow-xs transition"
+                            className="inline-flex items-center space-x-1 glass-subtle hover:bg-white/10 text-sky-300 font-bold text-xs px-3.5 py-2 rounded-xl transition"
                           >
                             <Download className="w-3.5 h-3.5" />
                             <span>DPP Sheet</span>
                           </button>
                           <button
                             onClick={handleDownloadDPPSolutions}
-                            className="inline-flex items-center space-x-1 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs px-3.5 py-2 rounded-md shadow-xs transition"
+                            className="inline-flex items-center space-x-1 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-md transition"
                           >
                             <FileText className="w-3.5 h-3.5" />
                             <span>Solution Handout</span>
@@ -1211,18 +1220,18 @@ Verified by SikshaLive Academic Faculty Lead
                           return (
                             <div
                               key={q.id}
-                              className="p-5 rounded-lg border border-[#E1E6EB] bg-white shadow-sm space-y-3"
+                              className="p-5 rounded-2xl glass-card space-y-3"
                             >
                               <div className="flex items-start justify-between gap-3">
-                                <span className="font-bold text-xs text-[#0056D2]">
+                                <span className="font-bold text-xs text-sky-400">
                                   Problem {idx + 1} of {dppQuestions.length}
                                 </span>
                                 {dppSubmitted && (
                                   <span
-                                    className={`text-[10px] font-bold px-2 py-0.5 rounded ${
+                                    className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
                                       isCorrect
-                                        ? "bg-emerald-100 text-emerald-800"
-                                        : "bg-red-100 text-red-800"
+                                        ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/30"
+                                        : "bg-red-500/20 text-red-300 border border-red-400/30"
                                     }`}
                                   >
                                     {isCorrect ? "Correct (+4)" : "Incorrect (-1)"}
@@ -1230,36 +1239,36 @@ Verified by SikshaLive Academic Faculty Lead
                                 )}
                               </div>
 
-                              <p className="text-sm font-semibold text-[#1F1F1F]">
+                              <p className="text-sm font-semibold text-white">
                                 {q.question}
                               </p>
 
                               <div className="space-y-2 pt-1">
                                 {q.options.map((opt, optIdx) => {
                                   let optionClass =
-                                    "p-3 rounded-md border text-xs text-left w-full transition flex items-center justify-between ";
+                                    "p-3 rounded-xl border text-xs text-left w-full transition flex items-center justify-between ";
 
                                   if (dppSubmitted) {
                                     if (optIdx === q.correctIndex) {
                                       optionClass +=
-                                        "bg-emerald-50 border-emerald-400 text-emerald-900 font-bold";
+                                        "bg-emerald-500/20 border-emerald-400/50 text-emerald-200 font-bold";
                                     } else if (
                                       selectedOption === optIdx &&
                                       selectedOption !== q.correctIndex
                                     ) {
                                       optionClass +=
-                                        "bg-red-50 border-red-400 text-red-900";
+                                        "bg-red-500/20 border-red-400/50 text-red-200";
                                     } else {
                                       optionClass +=
-                                        "bg-white border-[#E1E6EB] text-slate-500 opacity-60";
+                                        "bg-white/[0.02] border-white/10 text-slate-400 opacity-60";
                                     }
                                   } else {
                                     if (selectedOption === optIdx) {
                                       optionClass +=
-                                        "bg-[#EBF3FF] border-[#0056D2] text-[#0056D2] font-bold shadow-xs";
+                                        "bg-sky-500/20 border-sky-400/60 text-white font-bold";
                                     } else {
                                       optionClass +=
-                                        "bg-white border-[#E1E6EB] text-[#1F1F1F] hover:bg-[#F5F7FA]";
+                                        "bg-white/[0.03] border-white/10 text-slate-200 hover:bg-white/[0.08]";
                                     }
                                   }
 
@@ -1277,7 +1286,7 @@ Verified by SikshaLive Academic Faculty Lead
                                     >
                                       <span>{opt}</span>
                                       {dppSubmitted && optIdx === q.correctIndex && (
-                                        <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                                        <Check className="w-4 h-4 text-emerald-400 shrink-0" />
                                       )}
                                     </button>
                                   );
@@ -1285,11 +1294,11 @@ Verified by SikshaLive Academic Faculty Lead
                               </div>
 
                               {dppSubmitted && (
-                                <div className="p-3 bg-[#F5F7FA] border border-[#E1E6EB] rounded-md text-xs space-y-1">
-                                  <span className="font-bold text-[#0056D2] block">
+                                <div className="p-3 glass-subtle rounded-xl text-xs space-y-1">
+                                  <span className="font-bold text-sky-300 block">
                                     Detailed Faculty Derivation:
                                   </span>
-                                  <p className="text-[#1F1F1F]">{q.explanation}</p>
+                                  <p className="text-slate-200">{q.explanation}</p>
                                 </div>
                               )}
                             </div>
@@ -1297,23 +1306,23 @@ Verified by SikshaLive Academic Faculty Lead
                         })}
 
                         {/* Submit DPP / Score Bar */}
-                        <div className="p-4 bg-white border border-[#E1E6EB] rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+                        <div className="p-4 glass-card rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           {dppSubmitted ? (
-                            <div className="flex items-center space-x-3">
-                              <span className="text-xs text-[#5E5E5E]">
+                            <div className="flex flex-wrap items-center gap-3">
+                              <span className="text-xs text-slate-300">
                                 Score:{" "}
-                                <strong className="text-emerald-700 text-base">
+                                <strong className="text-emerald-400 text-base">
                                   {dppScore} / {dppQuestions.length}
                                 </strong>
                               </span>
-                              <span className="text-xs font-bold text-[#0056D2] bg-[#EBF3FF] px-2.5 py-1 rounded">
+                              <span className="text-xs font-bold text-sky-300 bg-sky-500/15 border border-sky-400/25 px-2.5 py-1 rounded-full">
                                 {dppScore === dppQuestions.length
-                                  ? "100% Concept Mastery 🔥"
+                                  ? "100% Concept Mastery"
                                   : "Review Derivations Above"}
                               </span>
                             </div>
                           ) : (
-                            <span className="text-xs text-[#5E5E5E]">
+                            <span className="text-xs text-slate-300">
                               {Object.keys(dppSelectedAnswers).length} of{" "}
                               {dppQuestions.length} questions attempted
                             </span>
@@ -1326,7 +1335,7 @@ Verified by SikshaLive Academic Faculty Lead
                                   setDppSubmitted(false);
                                   setDppSelectedAnswers({});
                                 }}
-                                className="px-4 py-2 bg-white border border-[#E1E6EB] hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-md transition"
+                                className="px-4 py-2 glass-subtle hover:bg-white/10 text-white font-bold text-xs rounded-xl transition"
                               >
                                 Retake DPP
                               </button>
@@ -1334,7 +1343,7 @@ Verified by SikshaLive Academic Faculty Lead
                               <button
                                 onClick={() => setDppSubmitted(true)}
                                 disabled={Object.keys(dppSelectedAnswers).length === 0}
-                                className="px-5 py-2 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs rounded-md shadow-sm transition disabled:opacity-40"
+                                className="px-5 py-2 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs rounded-xl shadow-md transition disabled:opacity-40"
                               >
                                 Submit DPP Answers
                               </button>
@@ -1349,13 +1358,13 @@ Verified by SikshaLive Academic Faculty Lead
                   {activeStageTab === "doubts" && (
                     <div className="space-y-4">
                       {/* Doubt Submission Form */}
-                      <div className="p-5 rounded-lg border border-[#E1E6EB] bg-[#F5F7FA] space-y-3">
+                      <div className="p-5 rounded-2xl glass-card space-y-3">
                         <div className="flex items-center justify-between">
-                          <h4 className="font-bold text-xs uppercase tracking-wider text-[#1F1F1F] flex items-center gap-1.5">
-                            <HelpCircle className="w-4 h-4 text-purple-600" />
+                          <h4 className="font-bold text-xs uppercase tracking-wider text-white flex items-center gap-1.5">
+                            <HelpCircle className="w-4 h-4 text-purple-400" />
                             <span>Ask a Doubt to Faculty &amp; TAs</span>
                           </h4>
-                          <span className="text-[10px] text-purple-700 bg-purple-100 font-bold px-2 py-0.5 rounded">
+                          <span className="text-[10px] text-purple-300 bg-purple-500/15 border border-purple-400/30 font-bold px-2.5 py-0.5 rounded-full">
                             24/7 Dedicated Cell
                           </span>
                         </div>
@@ -1363,13 +1372,13 @@ Verified by SikshaLive Academic Faculty Lead
                         <form onSubmit={handlePostDoubt} className="space-y-3">
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <div>
-                              <label className="text-[11px] font-bold text-[#5E5E5E] block mb-1">
+                              <label className="text-[11px] font-bold text-slate-300 block mb-1">
                                 Doubt Category
                               </label>
                               <select
                                 value={newDoubtCategory}
                                 onChange={(e) => setNewDoubtCategory(e.target.value)}
-                                className="w-full text-xs px-3 py-2 rounded-md border border-[#E1E6EB] bg-white focus:outline-none focus:border-[#0056D2]"
+                                className="w-full text-xs px-3 py-2 rounded-xl glass-input [&>option]:bg-[#071026]"
                               >
                                 <option value="Conceptual">Conceptual Doubt</option>
                                 <option value="Derivation">Formula Derivation</option>
@@ -1379,7 +1388,7 @@ Verified by SikshaLive Academic Faculty Lead
                             </div>
 
                             <div>
-                              <label className="text-[11px] font-bold text-[#5E5E5E] block mb-1">
+                              <label className="text-[11px] font-bold text-slate-300 block mb-1">
                                 Video Timestamp / Topic
                               </label>
                               <input
@@ -1387,7 +1396,7 @@ Verified by SikshaLive Academic Faculty Lead
                                 value={doubtTimestamp}
                                 onChange={(e) => setDoubtTimestamp(e.target.value)}
                                 placeholder="e.g. @ 14:22 in Lecture"
-                                className="w-full text-xs px-3 py-2 rounded-md border border-[#E1E6EB] bg-white focus:outline-none focus:border-[#0056D2]"
+                                className="w-full text-xs px-3 py-2 rounded-xl glass-input"
                               />
                             </div>
                           </div>
@@ -1397,14 +1406,14 @@ Verified by SikshaLive Academic Faculty Lead
                             value={newDoubtQuestion}
                             onChange={(e) => setNewDoubtQuestion(e.target.value)}
                             placeholder="Type your question or where you got stuck in this derivation..."
-                            className="w-full text-xs p-3 rounded-md border border-[#E1E6EB] bg-white focus:outline-none focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2]"
+                            className="w-full text-xs p-3 rounded-xl glass-input"
                           />
 
                           <div className="flex justify-end">
                             <button
                               type="submit"
                               disabled={!newDoubtQuestion.trim()}
-                              className="px-4 py-2 rounded-md bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs transition shadow-sm disabled:opacity-40"
+                              className="px-4 py-2 rounded-xl bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs transition shadow-md disabled:opacity-40"
                             >
                               Submit Doubt to Faculty
                             </button>
@@ -1414,66 +1423,66 @@ Verified by SikshaLive Academic Faculty Lead
 
                       {/* Filterable Doubt Stream */}
                       <div className="space-y-3">
-                        <div className="flex items-center justify-between text-xs font-bold text-[#5E5E5E]">
+                        <div className="flex items-center justify-between text-xs font-bold text-slate-300">
                           <span>Active Doubts in this Lecture ({doubts.length})</span>
-                          <span className="text-[#0056D2]">Verified Answers</span>
+                          <span className="text-sky-400">Verified Answers</span>
                         </div>
 
                         {doubts.length === 0 ? (
-                          <div className="p-8 text-center text-xs text-[#5E5E5E] bg-[#F5F7FA] rounded-md border border-[#E1E6EB]">
+                          <div className="p-8 text-center text-xs text-slate-400 glass-subtle rounded-2xl">
                             No doubts asked yet for this lecture. Submit your question above for 24/7 academic faculty resolution.
                           </div>
                         ) : (
                           doubts.map((d) => (
                             <div
                               key={d.id}
-                              className="p-4 rounded-lg border border-[#E1E6EB] bg-white shadow-xs space-y-3"
+                              className="p-4 rounded-2xl glass-card space-y-3"
                             >
-                              <div className="flex items-center justify-between text-xs">
+                              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                                 <div className="flex items-center space-x-2">
-                                  <span className="font-bold text-[#1F1F1F]">{d.user}</span>
-                                  <span className="text-[10px] text-[#5E5E5E] font-mono bg-slate-100 px-1.5 py-0.5 rounded">
+                                  <span className="font-bold text-white">{d.user}</span>
+                                  <span className="text-[10px] text-slate-300 font-mono bg-white/10 px-2 py-0.5 rounded-full">
                                     {d.timestamp}
                                   </span>
                                 </div>
-                                <span className="text-[10px] font-bold text-purple-700 bg-purple-50 px-2 py-0.5 rounded border border-purple-200">
+                                <span className="text-[10px] font-bold text-purple-300 bg-purple-500/15 px-2.5 py-0.5 rounded-full border border-purple-400/30">
                                   {d.category}
                                 </span>
                               </div>
 
-                              <p className="text-xs font-semibold text-[#1F1F1F]">
+                              <p className="text-xs font-semibold text-slate-100">
                                 {d.question}
                               </p>
 
                               {/* Faculty Answer Box */}
                               {d.facultyAnswer ? (
-                                <div className="p-3.5 bg-emerald-50/70 border border-emerald-200 rounded-md space-y-2">
-                                  <div className="flex items-center justify-between">
+                                <div className="p-3.5 bg-emerald-500/10 border border-emerald-400/30 rounded-xl space-y-2">
+                                  <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div className="flex items-center space-x-2">
-                                      <GraduationCap className="w-4 h-4 text-emerald-700" />
-                                      <span className="text-xs font-bold text-emerald-900">
+                                      <GraduationCap className="w-4 h-4 text-emerald-400" />
+                                      <span className="text-xs font-bold text-emerald-200">
                                         {d.facultyAnswer.facultyName}
                                       </span>
-                                      <span className="text-[10px] text-emerald-700 font-medium">
+                                      <span className="text-[10px] text-emerald-300/80 font-medium">
                                         ({d.facultyAnswer.credentials})
                                       </span>
                                     </div>
-                                    <span className="text-[10px] font-bold text-emerald-800 bg-emerald-200/60 px-2 py-0.5 rounded">
+                                    <span className="text-[10px] font-bold text-emerald-300 bg-emerald-500/20 px-2 py-0.5 rounded-full">
                                       RESOLVED BY FACULTY
                                     </span>
                                   </div>
-                                  <p className="text-xs text-emerald-950 leading-relaxed">
+                                  <p className="text-xs text-slate-200 leading-relaxed">
                                     {d.facultyAnswer.answer}
                                   </p>
                                 </div>
                               ) : (
-                                <div className="p-2.5 bg-blue-50/70 border border-blue-200 rounded-md text-[11px] text-[#0056D2] flex items-center justify-between">
+                                <div className="p-2.5 bg-sky-500/10 border border-sky-400/25 rounded-xl text-[11px] text-sky-300 flex items-center justify-between">
                                   <span>Submitted to Faculty Queue • Estimated resolution in 15 mins</span>
                                   <span className="font-bold">Pending Review</span>
                                 </div>
                               )}
 
-                              <div className="flex items-center space-x-3 pt-1 text-xs text-[#5E5E5E]">
+                              <div className="flex items-center space-x-3 pt-1 text-xs text-slate-400">
                                 <button
                                   onClick={() => {
                                     setDoubts(
@@ -1484,7 +1493,7 @@ Verified by SikshaLive Academic Faculty Lead
                                       )
                                     );
                                   }}
-                                  className="inline-flex items-center space-x-1 hover:text-[#0056D2] font-semibold transition"
+                                  className="inline-flex items-center space-x-1 hover:text-sky-300 font-semibold transition"
                                 >
                                   <ThumbsUp className="w-3.5 h-3.5" />
                                   <span>Helpful ({d.upvotes})</span>
@@ -1500,16 +1509,16 @@ Verified by SikshaLive Academic Faculty Lead
                   {/* TAB 4: Academic Notes Taker */}
                   {activeStageTab === "notes" && (
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between pb-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
                         <div>
-                          <h4 className="text-xs font-bold text-[#1F1F1F]">Course Study Notes</h4>
-                          <p className="text-[11px] text-[#5E5E5E]">Save timestamped lecture notes, formula sheets, and AI insights</p>
+                          <h4 className="text-xs font-bold text-white">Course Study Notes</h4>
+                          <p className="text-[11px] text-slate-400">Save timestamped lecture notes, formula sheets, and AI insights</p>
                         </div>
                         {savedNotes.length > 0 && (
                           <button
                             type="button"
                             onClick={handleExportNotes}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-[#0056D2] text-[#0056D2] bg-blue-50/50 hover:bg-blue-100/50 text-[11px] font-bold transition"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-sky-400/40 text-sky-300 bg-sky-500/15 hover:bg-sky-500/25 text-[11px] font-bold transition"
                           >
                             <Download className="w-3.5 h-3.5" />
                             <span>Export Notes (.md)</span>
@@ -1517,17 +1526,17 @@ Verified by SikshaLive Academic Faculty Lead
                         )}
                       </div>
 
-                      <form onSubmit={handleSaveNote} className="flex gap-2">
+                      <form onSubmit={handleSaveNote} className="flex flex-col sm:flex-row gap-2">
                         <input
                           type="text"
                           value={newNoteInput}
                           onChange={(e) => setNewNoteInput(e.target.value)}
                           placeholder="Save an inline note at this point in the lesson..."
-                          className="flex-1 px-3.5 py-2 text-xs rounded-md border border-[#E1E6EB] focus:outline-none focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2]"
+                          className="flex-1 px-3.5 py-2.5 text-xs rounded-xl glass-input"
                         />
                         <button
                           type="submit"
-                          className="px-4 py-2 rounded-md bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs transition"
+                          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs transition shrink-0"
                         >
                           Save Note
                         </button>
@@ -1535,19 +1544,19 @@ Verified by SikshaLive Academic Faculty Lead
 
                       <div className="space-y-2">
                         {savedNotes.length === 0 ? (
-                          <div className="p-8 text-center text-xs text-[#5E5E5E] bg-[#F5F7FA] rounded-md border border-[#E1E6EB]">
+                          <div className="p-8 text-center text-xs text-slate-400 glass-subtle rounded-2xl">
                             You haven&apos;t saved any notes for this lesson yet. Type above to record important points.
                           </div>
                         ) : (
                           savedNotes.map((note) => (
                             <div
                               key={note.id}
-                              className="p-3 bg-[#F5F7FA] border border-[#E1E6EB] rounded-md text-xs space-y-1"
+                              className="p-3.5 glass-card rounded-xl text-xs space-y-1"
                             >
-                              <span className="text-[10px] font-bold text-[#0056D2] uppercase">
+                              <span className="text-[10px] font-bold text-sky-300 uppercase">
                                 {note.timestamp}
                               </span>
-                              <p className="text-[#1F1F1F]">{note.text}</p>
+                              <p className="text-slate-100">{note.text}</p>
                             </div>
                           ))
                         )}
@@ -1558,17 +1567,17 @@ Verified by SikshaLive Academic Faculty Lead
                   {/* TAB 5: Scholar Discussion Forum */}
                   {activeStageTab === "discussion" && (
                     <div className="space-y-3">
-                      <form onSubmit={handlePostComment} className="flex gap-2">
+                      <form onSubmit={handlePostComment} className="flex flex-col sm:flex-row gap-2">
                         <input
                           type="text"
                           value={newCommentInput}
                           onChange={(e) => setNewCommentInput(e.target.value)}
                           placeholder="Discuss this lesson with course peers & TAs..."
-                          className="flex-1 px-3.5 py-2 text-xs rounded-md border border-[#E1E6EB] focus:outline-none focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2]"
+                          className="flex-1 px-3.5 py-2.5 text-xs rounded-xl glass-input"
                         />
                         <button
                           type="submit"
-                          className="px-4 py-2 rounded-md bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs transition"
+                          className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs transition shrink-0"
                         >
                           Post
                         </button>
@@ -1576,20 +1585,20 @@ Verified by SikshaLive Academic Faculty Lead
 
                       <div className="space-y-2">
                         {discussionComments.length === 0 ? (
-                          <div className="p-8 text-center text-xs text-[#5E5E5E] bg-[#F5F7FA] rounded-md border border-[#E1E6EB]">
+                          <div className="p-8 text-center text-xs text-slate-400 glass-subtle rounded-2xl">
                             No comments yet. Start a discussion with your peers and academic faculty!
                           </div>
                         ) : (
                           discussionComments.map((com) => (
                             <div
                               key={com.id}
-                              className="p-3 bg-[#F5F7FA] border border-[#E1E6EB] rounded-md text-xs space-y-1"
+                              className="p-3.5 glass-card rounded-xl text-xs space-y-1"
                             >
-                              <div className="flex items-center justify-between text-[11px] text-[#5E5E5E]">
-                                <span className="font-bold text-[#1F1F1F]">{com.user}</span>
+                              <div className="flex items-center justify-between text-[11px] text-slate-400">
+                                <span className="font-bold text-white">{com.user}</span>
                                 <span>{com.time}</span>
                               </div>
-                              <p className="text-[#1F1F1F]">{com.text}</p>
+                              <p className="text-slate-200">{com.text}</p>
                             </div>
                           ))
                         )}
@@ -1603,15 +1612,15 @@ Verified by SikshaLive Academic Faculty Lead
                       {/* Smart Quick-Action Prompts Bar */}
                       <div className="flex flex-wrap gap-2 text-xs">
                         {[
-                          { label: "📋 Summarize Key Takeaways", q: "Summarize this lesson into the top 3 key takeaways" },
-                          { label: "⚠️ Identify Exam Traps", q: "What are the common exam traps and mistakes in this topic?" },
-                          { label: "📐 Step-by-Step Derivation", q: "Derive the primary mathematical formula for this lesson step-by-step" },
-                          { label: "💡 Practical Physical Intuition", q: "Explain the underlying physical intuition behind this concept" },
+                          { label: "Summarize Key Takeaways", q: "Summarize this lesson into the top 3 key takeaways" },
+                          { label: "Identify Exam Traps", q: "What are the common exam traps and mistakes in this topic?" },
+                          { label: "Step-by-Step Derivation", q: "Derive the primary mathematical formula for this lesson step-by-step" },
+                          { label: "Practical Physical Intuition", q: "Explain the underlying physical intuition behind this concept" },
                         ].map((prompt, idx) => (
                           <button
                             key={idx}
                             onClick={() => handleAskCopilot(prompt.q)}
-                            className="px-3 py-1.5 rounded-full border border-blue-200 bg-blue-50/70 hover:bg-blue-100/70 text-[#0056D2] font-semibold text-[11px] transition"
+                            className="px-3 py-1.5 rounded-full border border-sky-400/30 bg-sky-500/15 hover:bg-sky-500/25 text-sky-200 font-semibold text-[11px] transition"
                           >
                             {prompt.label}
                           </button>
@@ -1619,7 +1628,7 @@ Verified by SikshaLive Academic Faculty Lead
                       </div>
 
                       {/* Chat Messages Log */}
-                      <div className="space-y-3 max-h-96 overflow-y-auto p-4 bg-[#F8F9FF] border border-[#E1E6EB] rounded-xl">
+                      <div className="space-y-3 max-h-96 overflow-y-auto p-4 glass-card rounded-2xl">
                         {copilotMessages.map((msg, idx) => (
                           <div
                             key={idx}
@@ -1631,20 +1640,20 @@ Verified by SikshaLive Academic Faculty Lead
                               className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 text-xs font-bold ${
                                 msg.sender === "user"
                                   ? "bg-[#0056D2] text-white"
-                                  : "bg-[#070235] text-white"
+                                  : "bg-sky-500/20 border border-sky-400/30 text-sky-300"
                               }`}
                             >
                               {msg.sender === "user" ? "You" : <Sparkles className="w-3.5 h-3.5" />}
                             </div>
 
                             <div
-                              className={`p-3.5 rounded-xl max-w-xl text-xs space-y-1.5 ${
+                              className={`p-3.5 rounded-2xl max-w-xl text-xs space-y-1.5 ${
                                 msg.sender === "user"
-                                  ? "bg-[#0056D2] text-white rounded-tr-none"
-                                  : "bg-white border border-[#E1E6EB] text-[#1F1F1F] shadow-xs rounded-tl-none"
+                                  ? "bg-gradient-to-r from-[#0056D2] to-sky-500 text-white rounded-tr-none"
+                                  : "glass-subtle text-slate-100 rounded-tl-none"
                               }`}
                             >
-                              <div className="flex items-center justify-between text-[10px] opacity-70">
+                              <div className="flex items-center justify-between gap-4 text-[10px] opacity-75">
                                 <span>{msg.sender === "user" ? currentUserFullName : "AI Study Copilot"}</span>
                                 <span>{msg.timestamp}</span>
                               </div>
@@ -1653,11 +1662,11 @@ Verified by SikshaLive Academic Faculty Lead
                               </div>
 
                               {msg.sender === "copilot" && (
-                                <div className="pt-2 border-t border-slate-100 flex items-center justify-end">
+                                <div className="pt-2 border-t border-white/10 flex items-center justify-end">
                                   <button
                                     type="button"
                                     onClick={() => handleSaveCopilotToNotes(msg.text)}
-                                    className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0056D2] hover:text-[#00419E] bg-blue-50 hover:bg-blue-100/70 px-2 py-0.5 rounded transition"
+                                    className="inline-flex items-center gap-1 text-[10px] font-bold text-sky-300 hover:text-sky-200 bg-sky-500/15 hover:bg-sky-500/25 px-2.5 py-1 rounded-lg transition"
                                   >
                                     <Bookmark className="w-3 h-3" />
                                     <span>Pin to My Notes</span>
@@ -1669,8 +1678,8 @@ Verified by SikshaLive Academic Faculty Lead
                         ))}
 
                         {isCopilotThinking && (
-                          <div className="flex items-center space-x-2 text-xs text-slate-500 italic p-2">
-                            <Sparkles className="w-3.5 h-3.5 text-[#0056D2] animate-spin" />
+                          <div className="flex items-center space-x-2 text-xs text-slate-400 italic p-2">
+                            <Sparkles className="w-3.5 h-3.5 text-sky-400 animate-spin" />
                             <span>AI Copilot is analyzing lesson curriculum...</span>
                           </div>
                         )}
@@ -1682,19 +1691,19 @@ Verified by SikshaLive Academic Faculty Lead
                           e.preventDefault();
                           handleAskCopilot(copilotInput);
                         }}
-                        className="flex gap-2"
+                        className="flex flex-col sm:flex-row gap-2"
                       >
                         <input
                           type="text"
                           value={copilotInput}
                           onChange={(e) => setCopilotInput(e.target.value)}
                           placeholder="Ask AI Copilot about formulas, concept traps, or problem steps..."
-                          className="flex-1 px-4 py-2.5 text-xs rounded-xl border border-[#E1E6EB] bg-white focus:outline-none focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2]"
+                          className="flex-1 px-4 py-2.5 text-xs rounded-xl glass-input"
                         />
                         <button
                           type="submit"
                           disabled={isCopilotThinking || !copilotInput.trim()}
-                          className="px-5 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs transition disabled:opacity-50 flex items-center space-x-1.5"
+                          className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs transition disabled:opacity-50 flex items-center justify-center space-x-1.5 shrink-0"
                         >
                           <Send className="w-3.5 h-3.5" />
                           <span>Ask Copilot</span>
@@ -1705,46 +1714,48 @@ Verified by SikshaLive Academic Faculty Lead
                 </div>
               </div>
             ) : (
-              <div className="text-center py-20 text-[#5E5E5E]">
+              <div className="text-center py-20 text-slate-400">
                 <p>No lesson selected or course is empty.</p>
               </div>
             )}
           </div>
 
-          {/* Bottom Action Bar */}
-          <footer className="bg-white border-t border-[#E1E6EB] px-6 py-3.5 flex items-center justify-between sticky bottom-0 z-20 shadow-sm">
+          {/* Bottom Frosted Glass Action Bar */}
+          <footer className="glass-nav border-t border-b-0 border-white/10 px-3 sm:px-6 py-3 flex items-center justify-between gap-2 sticky bottom-0 z-20">
             <button
               onClick={handlePrevious}
               disabled={activeIndex <= 0}
-              className="inline-flex items-center space-x-1.5 px-4 py-2 text-xs font-bold rounded-md border border-[#E1E6EB] text-[#1F1F1F] hover:bg-[#F5F7FA] disabled:opacity-40 transition"
+              className="inline-flex items-center space-x-1 px-3 sm:px-4 py-2 text-xs font-bold rounded-xl glass-subtle text-slate-200 hover:bg-white/10 disabled:opacity-40 transition"
             >
               <ChevronLeft className="w-4 h-4" />
-              <span>Previous Item</span>
+              <span className="hidden sm:inline">Previous Item</span>
+              <span className="sm:hidden">Prev</span>
             </button>
 
             <button
               onClick={handleToggleComplete}
               disabled={updatingComplete || !activeLessonId}
-              className={`inline-flex items-center space-x-2 px-5 py-2 text-xs font-bold rounded-md transition shadow-sm ${
+              className={`inline-flex items-center space-x-1.5 px-3.5 sm:px-5 py-2 text-xs font-bold rounded-xl transition shadow-sm ${
                 isCompleted
-                  ? "bg-emerald-100 text-emerald-800 border border-emerald-300 hover:bg-emerald-200"
-                  : "bg-[#0056D2] text-white hover:bg-[#00419E]"
+                  ? "bg-emerald-500/20 text-emerald-300 border border-emerald-400/40 hover:bg-emerald-500/30"
+                  : "bg-gradient-to-r from-[#0056D2] to-sky-500 text-white hover:brightness-110"
               }`}
             >
               <CheckCircle2
                 className={`w-4 h-4 ${
-                  isCompleted ? "text-emerald-600" : "text-white"
+                  isCompleted ? "text-emerald-400" : "text-white"
                 }`}
               />
-              <span>{isCompleted ? "Completed" : "Mark as Completed"}</span>
+              <span>{isCompleted ? "Completed" : "Mark Completed"}</span>
             </button>
 
             <button
               onClick={handleNext}
               disabled={activeIndex >= allLessons.length - 1}
-              className="inline-flex items-center space-x-1.5 px-4 py-2 text-xs font-bold rounded-md bg-[#0056D2] text-white hover:bg-[#00419E] disabled:opacity-40 transition"
+              className="inline-flex items-center space-x-1 px-3 sm:px-4 py-2 text-xs font-bold rounded-xl bg-gradient-to-r from-[#0056D2] to-sky-500 text-white hover:brightness-110 disabled:opacity-40 transition"
             >
-              <span>Next Item</span>
+              <span className="hidden sm:inline">Next Item</span>
+              <span className="sm:hidden">Next</span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </footer>

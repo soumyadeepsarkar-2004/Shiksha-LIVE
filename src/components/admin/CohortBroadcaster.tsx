@@ -2,13 +2,11 @@
 
 /**
  * @module src/components/admin/CohortBroadcaster.tsx
- * @description Faculty Cohort Announcement Broadcaster.
- * Empowers admins to push real-time alerts (Teams lecture link changes, DPP releases, AITS schedules)
- * directly to student dashboards and notification drawers.
+ * @description Faculty Cohort Announcement Broadcaster in frosted glass design.
  */
 
 import React, { useState } from "react";
-import { Radio, Send, CheckCircle2, AlertCircle, Bell, Sparkles, Loader2 } from "lucide-react";
+import { Radio, Send, CheckCircle2, Loader2 } from "lucide-react";
 
 interface CohortBroadcasterProps {
   courseId: string;
@@ -33,7 +31,6 @@ export default function CohortBroadcaster({
     setStatus("broadcasting");
 
     try {
-      // 1. Dispatch to server-side database broadcast endpoint
       await fetch("/api/notifications/broadcast", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -45,7 +42,6 @@ export default function CohortBroadcaster({
         }),
       });
 
-      // 2. Also record in local state for instantaneous studio preview
       const newAnnouncement = {
         id: `ann-${Date.now()}`,
         courseId,
@@ -84,29 +80,29 @@ export default function CohortBroadcaster({
   };
 
   return (
-    <div className="bg-white border border-slate-200/90 rounded-2xl p-6 shadow-sm space-y-5">
-      <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-        <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 rounded-lg bg-indigo-50 text-[#070235] flex items-center justify-center">
-            <Radio className="w-4 h-4 text-[#0056D2]" />
+    <div className="glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+        <div className="flex items-center space-x-3">
+          <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/25 text-sky-300 flex items-center justify-center shrink-0">
+            <Radio className="w-4 h-4 text-sky-400" />
           </div>
           <div>
-            <h3 className="font-bold text-sm text-[#070235]">
+            <h3 className="font-bold text-sm text-white">
               Live Cohort Announcement Broadcaster
             </h3>
-            <p className="text-[11px] text-slate-500">
-              Broadcast urgent notifications to all students enrolled in <strong>{batchTag}</strong>
+            <p className="text-[11px] text-slate-400">
+              Broadcast urgent notifications to all students enrolled in <strong className="text-sky-300">{batchTag}</strong>
             </p>
           </div>
         </div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-[#0056D2] bg-blue-50 px-2.5 py-1 rounded-full border border-blue-200">
+        <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 px-2.5 py-1 rounded-full border border-sky-400/25">
           Real-Time Sync
         </span>
       </div>
 
       {status === "sent" && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs flex items-center space-x-2 animate-in fade-in duration-200">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+        <div className="p-3 bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 rounded-2xl text-xs flex items-center space-x-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>
             Announcement successfully dispatched to all <strong>{batchTag}</strong> enrolled students!
           </span>
@@ -116,7 +112,7 @@ export default function CohortBroadcaster({
       <form onSubmit={handleBroadcast} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="sm:col-span-2">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
               Broadcast Title
             </label>
             <input
@@ -125,28 +121,28 @@ export default function CohortBroadcaster({
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Live Lecture starting in 15 mins • Teams Link refreshed"
-              className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 bg-slate-50/50 focus:outline-none focus:ring-2 focus:ring-[#0056D2] focus:bg-white transition"
+              className="w-full px-3.5 py-2 text-xs rounded-xl glass-input"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
               Urgency Tier
             </label>
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as any)}
-              className="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-slate-50/50 focus:outline-none focus:ring-2 focus:ring-[#0056D2] focus:bg-white transition"
+              className="w-full px-3 py-2 text-xs rounded-xl glass-input [&>option]:bg-[#071026]"
             >
-              <option value="urgent">🔴 Urgent Live Alert</option>
-              <option value="normal">🔵 Curriculum Update</option>
-              <option value="exam">🟣 AITS Exam Schedule</option>
+              <option value="urgent">Urgent Live Alert</option>
+              <option value="normal">Curriculum Update</option>
+              <option value="exam">CBT Exam Schedule</option>
             </select>
           </div>
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 mb-1">
+          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
             Announcement Message
           </label>
           <textarea
@@ -155,18 +151,18 @@ export default function CohortBroadcaster({
             value={message}
             onChange={(e) => setMessage(e.target.value)}
             placeholder="Enter the broadcast message for students to view in their notification drawer..."
-            className="w-full px-3.5 py-2 text-xs rounded-xl border border-slate-300 bg-slate-50/50 focus:outline-none focus:ring-2 focus:ring-[#0056D2] focus:bg-white transition"
+            className="w-full px-3.5 py-2 text-xs rounded-xl glass-input"
           />
         </div>
 
-        <div className="flex items-center justify-between pt-2">
+        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <span className="text-[11px] text-slate-400">
             Delivered immediately to student notifications and workspace
           </span>
           <button
             type="submit"
             disabled={status === "broadcasting" || !title.trim() || !message.trim()}
-            className="inline-flex items-center space-x-1.5 px-4 py-2 bg-[#070235] hover:bg-slate-900 text-white rounded-xl text-xs font-bold transition shadow-sm disabled:opacity-50"
+            className="inline-flex items-center space-x-1.5 px-4 py-2.5 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-blue-500/20 disabled:opacity-50"
           >
             {status === "broadcasting" ? (
               <>

@@ -28,12 +28,12 @@ export default async function StudentLayout({
   const session = await getCurrentSession();
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#050B1E] text-white selection:bg-[#0056D2] selection:text-white relative">
-      {/* Translucent Glass Navigation Header */}
-      <header className="sticky top-0 z-40 bg-[#050B1E]/85 backdrop-blur-xl border-b border-white/[0.08] text-white shadow-lg no-print">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+    <div className="min-h-screen flex flex-col text-white selection:bg-[#0056D2] selection:text-white relative">
+      {/* Frosted Glass Navigation Header */}
+      <header className="sticky top-0 z-40 glass-nav text-white no-print">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
           {/* Left Brand & Explore */}
-          <div className="flex items-center space-x-6 sm:space-x-8">
+          <div className="flex items-center space-x-3 sm:space-x-6 lg:space-x-8 min-w-0">
             <SikshaLogo variant="dark" size="md" subtitle="Student Portal" href="/dashboard" />
 
             {/* Explore Button */}
@@ -47,13 +47,13 @@ export default async function StudentLayout({
               </Link>
 
               {/* Search Bar */}
-              <form action="/courses" method="GET" className="relative w-64 lg:w-80">
+              <form action="/courses" method="GET" className="relative w-56 lg:w-80">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5 pointer-events-none" />
                 <input
                   type="text"
                   name="q"
                   placeholder="What do you want to learn?"
-                  className="w-full pl-9 pr-4 py-1.5 bg-white/[0.04] border border-white/10 rounded-full text-xs text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
+                  className="w-full pl-9 pr-4 py-1.5 glass-input rounded-full text-xs"
                 />
               </form>
             </div>
@@ -82,7 +82,7 @@ export default async function StudentLayout({
           </div>
 
           {/* Right User Actions */}
-          <div className="flex items-center space-x-3 sm:space-x-4 shrink-0">
+          <div className="flex items-center space-x-2 sm:space-x-4 shrink-0">
             {/* Gamified Live Streak Pill */}
             <div className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-sky-500/10 border border-sky-400/30 text-sky-300 font-bold text-[11px] shadow-[0_0_15px_rgba(56,189,248,0.2)]">
               <Sparkles className="w-3.5 h-3.5 text-sky-400" />
@@ -136,6 +136,37 @@ export default async function StudentLayout({
               </div>
             )}
           </div>
+        </div>
+
+        {/* Mobile Quick Navigation Strip */}
+        <div className="md:hidden border-t border-white/[0.08] px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px] font-semibold">
+          <Link
+            href="/dashboard"
+            className="px-3 py-1 rounded-full glass-subtle text-sky-300 whitespace-nowrap"
+          >
+            Dashboard
+          </Link>
+          <Link
+            href="/courses"
+            className="px-3 py-1 rounded-full glass-subtle text-slate-200 whitespace-nowrap"
+          >
+            Catalog
+          </Link>
+          <Link
+            href="/profile"
+            className="px-3 py-1 rounded-full glass-subtle text-slate-200 whitespace-nowrap"
+          >
+            Profile
+          </Link>
+          <form action="/courses" method="GET" className="relative flex-1 min-w-[140px]">
+            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1.5 pointer-events-none" />
+            <input
+              type="text"
+              name="q"
+              placeholder="Search cohorts..."
+              className="w-full pl-7 pr-3 py-1 glass-input rounded-full text-[11px]"
+            />
+          </form>
         </div>
       </header>
 

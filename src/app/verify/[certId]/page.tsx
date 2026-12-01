@@ -15,7 +15,7 @@ export default async function VerifyCertificatePage({
   const verifiedData = await verifyCertificate(params.certId);
 
   return (
-    <div className="min-h-screen bg-[#070235] text-white flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen text-white flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
       <div className="max-w-xl mx-auto w-full space-y-6">
         {/* Top Brand Link */}
         <div className="text-center space-y-2">
@@ -25,13 +25,13 @@ export default async function VerifyCertificatePage({
         </div>
 
         {verifiedData ? (
-          <div className="bg-[#0B1528] border-2 border-emerald-500/50 rounded-3xl p-8 shadow-2xl space-y-6">
-            <div className="flex items-center gap-3.5 pb-6 border-b border-slate-700/80">
-              <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+          <div className="glass-panel border-emerald-400/35 rounded-3xl p-8 space-y-6">
+            <div className="flex items-center gap-3.5 pb-6 border-b border-white/10">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center shrink-0">
                 <ShieldCheck className="w-7 h-7" />
               </div>
               <div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full">
+                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-300 bg-emerald-500/15 border border-emerald-400/25 px-2.5 py-0.5 rounded-full">
                   <CheckCircle2 className="w-3.5 h-3.5" />
                   <span>AUTHENTIC &amp; DIGITALLY SIGNED</span>
                 </span>
@@ -42,7 +42,7 @@ export default async function VerifyCertificatePage({
             </div>
 
             <div className="space-y-4 text-xs">
-              <div className="bg-[#070D1A] p-4 rounded-2xl border border-slate-800 space-y-1">
+              <div className="glass-subtle p-4 rounded-2xl space-y-1">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold">
                   Recipient
                 </span>
@@ -51,20 +51,20 @@ export default async function VerifyCertificatePage({
                 </span>
               </div>
 
-              <div className="bg-[#070D1A] p-4 rounded-2xl border border-slate-800 space-y-1">
+              <div className="glass-subtle p-4 rounded-2xl space-y-1">
                 <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold">
                   Completed Program
                 </span>
                 <span className="text-base font-headline font-bold text-white block">
                   {verifiedData.courseTitle}
                 </span>
-                <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-blue-400/20 text-blue-300 border border-blue-400/30 mt-1">
+                <span className="inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-sky-400/15 text-sky-300 border border-sky-400/25 mt-1">
                   Cohort: {verifiedData.batchTag}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
-                <div className="bg-[#070D1A] p-4 rounded-2xl border border-slate-800 space-y-1">
+                <div className="glass-subtle p-4 rounded-2xl space-y-1">
                   <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold">
                     Exam Score
                   </span>
@@ -73,7 +73,7 @@ export default async function VerifyCertificatePage({
                   </span>
                 </div>
 
-                <div className="bg-[#070D1A] p-4 rounded-2xl border border-slate-800 space-y-1">
+                <div className="glass-subtle p-4 rounded-2xl space-y-1">
                   <span className="text-[10px] text-slate-400 uppercase tracking-wider block font-semibold">
                     Issued Date
                   </span>
@@ -84,14 +84,14 @@ export default async function VerifyCertificatePage({
               </div>
 
               <div className="pt-2 text-center text-slate-400 font-mono text-xs">
-                Validation Hash: <strong>{verifiedData.certificateCode}</strong>
+                Validation Hash: <strong className="text-white">{verifiedData.certificateCode}</strong>
               </div>
             </div>
 
             <div className="pt-2 text-center">
               <Link
                 href="/courses"
-                className="inline-flex items-center gap-1.5 text-xs font-bold text-blue-400 hover:text-blue-300"
+                className="inline-flex items-center gap-1.5 text-xs font-bold text-sky-400 hover:text-sky-300"
               >
                 <span>Explore SikshaLive Course Catalog</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -99,7 +99,7 @@ export default async function VerifyCertificatePage({
             </div>
           </div>
         ) : (
-          <div className="bg-[#0B1528] border-2 border-red-500/50 rounded-3xl p-8 shadow-2xl text-center space-y-4">
+          <div className="glass-panel border-red-400/35 rounded-3xl p-8 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-red-500/20 text-red-400 flex items-center justify-center mx-auto">
               <ShieldAlert className="w-7 h-7" />
             </div>

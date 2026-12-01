@@ -1,6 +1,6 @@
 /**
  * @module src/components/admin/studio/LessonEditorDrawer.tsx
- * @description Slide-over drawer for creating and editing polymorphic lesson items.
+ * @description Frosted glass slide-over drawer for creating and editing polymorphic lesson items.
  */
 "use client";
 
@@ -80,56 +80,56 @@ export default function LessonEditorDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-slate-900/60 backdrop-blur-sm flex justify-end">
-      <div className="w-full max-w-xl bg-white h-full shadow-2xl flex flex-col overflow-y-auto">
+    <div className="fixed inset-0 z-50 overflow-hidden bg-[#040816]/75 backdrop-blur-md flex justify-end">
+      <div className="w-full max-w-xl bg-[#071026]/90 backdrop-blur-2xl border-l border-white/15 h-full shadow-2xl flex flex-col overflow-y-auto text-white">
         {/* Drawer Header */}
-        <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-          <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="px-5 sm:px-6 py-4 border-b border-white/10 flex items-center justify-between bg-white/[0.04]">
+          <div className="min-w-0 pr-3">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
               {isEditing ? "Edit Lesson Item" : "Create New Lesson"}
             </span>
-            <h3 className="font-bold text-base text-slate-900">
+            <h3 className="font-bold text-base text-white truncate">
               {isEditing ? initialLesson.title : "New Curriculum Component"}
             </h3>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 text-slate-400 hover:text-slate-700 rounded-lg hover:bg-slate-200 transition"
+            className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-white/10 transition shrink-0"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Drawer Form */}
-        <form onSubmit={handleSubmit} className="flex-1 p-6 space-y-5">
+        <form onSubmit={handleSubmit} className="flex-1 p-5 sm:p-6 space-y-5">
           {error && (
-            <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
+            <div className="p-3 bg-red-500/15 border border-red-400/30 rounded-xl text-xs text-red-200">
               {error}
             </div>
           )}
 
           <div>
-            <label className="block text-xs font-bold text-slate-700">Lesson Title</label>
+            <label className="block text-xs font-bold text-slate-200">Lesson Title</label>
             <input
               type="text"
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. Session 03: Conservation of Angular Momentum"
-              className="mt-1 block w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs font-semibold text-slate-900 focus:ring-2 focus:ring-indigo-600 focus:bg-white"
+              className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-xs font-semibold"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700">Item Type</label>
-            <div className="grid grid-cols-3 gap-2 mt-1">
+            <label className="block text-xs font-bold text-slate-200">Item Type</label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 mt-1.5">
               <button
                 type="button"
                 onClick={() => setType("TEAMS_SESSION")}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center space-x-1.5 transition ${
+                className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center space-x-1.5 transition ${
                   type === "TEAMS_SESSION"
-                    ? "bg-indigo-50 border-indigo-600 text-indigo-950"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    ? "bg-indigo-500/20 border-indigo-400/50 text-indigo-200"
+                    : "glass-subtle text-slate-300 hover:bg-white/10"
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
@@ -138,10 +138,10 @@ export default function LessonEditorDrawer({
               <button
                 type="button"
                 onClick={() => setType("VIDEO")}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center space-x-1.5 transition ${
+                className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center space-x-1.5 transition ${
                   type === "VIDEO"
-                    ? "bg-teal-50 border-teal-600 text-teal-950"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    ? "bg-teal-500/20 border-teal-400/50 text-teal-200"
+                    : "glass-subtle text-slate-300 hover:bg-white/10"
                 }`}
               >
                 <Video className="w-3.5 h-3.5" />
@@ -150,10 +150,10 @@ export default function LessonEditorDrawer({
               <button
                 type="button"
                 onClick={() => setType("STUDY_MATERIAL")}
-                className={`py-2 px-3 rounded-xl border text-xs font-bold flex items-center justify-center space-x-1.5 transition ${
+                className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center space-x-1.5 transition ${
                   type === "STUDY_MATERIAL"
-                    ? "bg-[#EBF3FF] border-[#0056D2] text-[#0056D2]"
-                    : "border-slate-200 text-slate-600 hover:bg-slate-50"
+                    ? "bg-sky-500/20 border-sky-400/50 text-sky-200"
+                    : "glass-subtle text-slate-300 hover:bg-white/10"
                 }`}
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -171,8 +171,8 @@ export default function LessonEditorDrawer({
           )}
 
           {type === "TEAMS_SESSION" && (
-            <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-2">
-              <label className="block text-xs font-bold text-slate-700">
+            <div className="glass-card rounded-2xl p-4 space-y-2">
+              <label className="block text-xs font-bold text-slate-200">
                 Teams Session URL Override (Optional)
               </label>
               <input
@@ -180,7 +180,7 @@ export default function LessonEditorDrawer({
                 value={teamsJoinUrl}
                 onChange={(e) => setTeamsJoinUrl(e.target.value)}
                 placeholder="Leave blank to use course-level default Teams schedule"
-                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs"
+                className="w-full px-3 py-2 glass-input rounded-xl text-xs"
               />
             </div>
           )}
@@ -193,7 +193,7 @@ export default function LessonEditorDrawer({
           )}
 
           <div>
-            <label className="block text-xs font-bold text-slate-700">
+            <label className="block text-xs font-bold text-slate-200">
               Session Notes / Markdown Guide
             </label>
             <textarea
@@ -201,22 +201,22 @@ export default function LessonEditorDrawer({
               value={contentMarkdown}
               onChange={(e) => setContentMarkdown(e.target.value)}
               placeholder="Session agenda, important formulas, and discussion guidelines..."
-              className="mt-1 block w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs text-slate-900"
+              className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-xs"
             />
           </div>
 
-          <div className="pt-4 border-t border-slate-200 flex justify-end space-x-2">
+          <div className="pt-4 border-t border-white/10 flex justify-end space-x-2">
             <button
               type="button"
               onClick={onClose}
-              className="px-4 py-2 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50"
+              className="px-4 py-2 glass-subtle hover:bg-white/10 rounded-xl text-xs font-bold text-slate-200"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center space-x-1.5 bg-indigo-950 hover:bg-indigo-900 text-white font-bold text-xs px-5 py-2 rounded-xl shadow transition"
+              className="inline-flex items-center space-x-1.5 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs px-5 py-2 rounded-xl shadow-lg shadow-blue-500/20 transition"
             >
               {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
               <span>{saving ? "Saving..." : "Save Lesson"}</span>

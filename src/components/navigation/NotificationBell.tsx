@@ -2,8 +2,7 @@
 
 /**
  * @module src/components/navigation/NotificationBell.tsx
- * @description Production-grade notification drawer connected to persistent database alerts,
- * supporting unread counters, mark as read, and batch cleanup.
+ * @description Frosted glass notification drawer connected to persistent database alerts.
  */
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
@@ -46,14 +45,12 @@ export default function NotificationBell() {
 
   useEffect(() => {
     fetchNotifications();
-    // Poll every 45s for live updates
     const interval = setInterval(fetchNotifications, 45000);
     return () => clearInterval(interval);
   }, [fetchNotifications]);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
 
-  // Close dropdown on outside click
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -122,27 +119,27 @@ export default function NotificationBell() {
         onClick={() => setIsOpen(!isOpen)}
         aria-label="View notifications"
         aria-expanded={isOpen}
-        className="relative p-2 text-slate-600 hover:text-[#0056D2] hover:bg-slate-100 rounded-full transition focus:outline-none focus:ring-2 focus:ring-[#0056D2]"
+        className="relative p-2 text-slate-300 hover:text-sky-300 bg-white/[0.04] hover:bg-white/[0.1] border border-white/10 rounded-full transition focus:outline-none focus:ring-2 focus:ring-sky-400/50"
       >
         <Bell className="w-4 h-4" />
         {unreadCount > 0 && (
-          <span className="absolute top-1 right-1 flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-[#0056D2] text-[9px] font-bold text-white shadow-sm">
+          <span className="absolute -top-0.5 -right-0.5 flex items-center justify-center min-w-[16px] h-4 px-1 rounded-full bg-gradient-to-r from-[#0056D2] to-sky-400 text-[9px] font-bold text-white shadow-sm">
             {unreadCount}
           </span>
         )}
       </button>
 
-      {/* Dropdown Menu */}
+      {/* Frosted Glass Dropdown Menu */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl shadow-2xl border border-slate-200 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
+        <div className="absolute right-0 mt-2.5 w-80 sm:w-96 bg-[#071026]/85 backdrop-blur-2xl rounded-2xl shadow-[0_24px_60px_-12px_rgba(2,8,32,0.9),inset_0_1px_0_rgba(255,255,255,0.16)] border border-white/15 z-50 overflow-hidden animate-in fade-in slide-in-from-top-2 duration-150">
           {/* Header */}
-          <div className="p-3.5 bg-slate-50/80 border-b border-slate-200 flex items-center justify-between">
+          <div className="p-3.5 bg-white/[0.04] border-b border-white/10 flex items-center justify-between">
             <div className="flex items-center space-x-2">
-              <span className="font-bold text-xs text-slate-900 tracking-wide uppercase">
+              <span className="font-bold text-xs text-white tracking-wide uppercase">
                 Notifications
               </span>
               {unreadCount > 0 && (
-                <span className="px-1.5 py-0.5 rounded-full bg-[#0056D2]/10 text-[#0056D2] text-[10px] font-bold">
+                <span className="px-2 py-0.5 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 text-[10px] font-bold">
                   {unreadCount} new
                 </span>
               )}
@@ -153,7 +150,7 @@ export default function NotificationBell() {
                 <button
                   onClick={markAllAsRead}
                   title="Mark all as read"
-                  className="p-1 text-slate-500 hover:text-[#0056D2] hover:bg-slate-200/50 rounded transition"
+                  className="p-1.5 text-slate-400 hover:text-sky-300 hover:bg-white/10 rounded-lg transition"
                 >
                   <CheckCheck className="w-3.5 h-3.5" />
                 </button>
@@ -162,14 +159,14 @@ export default function NotificationBell() {
                 <button
                   onClick={clearAll}
                   title="Clear all"
-                  className="p-1 text-slate-500 hover:text-red-600 hover:bg-red-50 rounded transition"
+                  className="p-1.5 text-slate-400 hover:text-red-300 hover:bg-red-500/15 rounded-lg transition"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                 </button>
               )}
               <button
                 onClick={() => setIsOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded transition"
+                className="p-1.5 text-slate-400 hover:text-white rounded-lg transition"
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -177,23 +174,23 @@ export default function NotificationBell() {
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center space-x-2 px-3.5 py-2 border-b border-slate-100 bg-white">
+          <div className="flex items-center space-x-2 px-3.5 py-2.5 border-b border-white/10 bg-white/[0.02]">
             <button
               onClick={() => setFilter("all")}
-              className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition ${
+              className={`px-3 py-0.5 rounded-full text-[11px] font-semibold transition ${
                 filter === "all"
-                  ? "bg-slate-900 text-white"
-                  : "text-slate-500 hover:bg-slate-100"
+                  ? "bg-white/15 text-white border border-white/20"
+                  : "text-slate-400 hover:bg-white/10 hover:text-slate-200"
               }`}
             >
               All ({notifications.length})
             </button>
             <button
               onClick={() => setFilter("unread")}
-              className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold transition ${
+              className={`px-3 py-0.5 rounded-full text-[11px] font-semibold transition ${
                 filter === "unread"
                   ? "bg-[#0056D2] text-white"
-                  : "text-slate-500 hover:bg-slate-100"
+                  : "text-slate-400 hover:bg-white/10 hover:text-slate-200"
               }`}
             >
               Unread ({unreadCount})
@@ -201,14 +198,16 @@ export default function NotificationBell() {
           </div>
 
           {/* Notifications List */}
-          <div className="max-h-[380px] overflow-y-auto divide-y divide-slate-100">
-            {filteredNotifications.length === 0 ? (
+          <div className="max-h-[380px] overflow-y-auto divide-y divide-white/[0.06]">
+            {loading && notifications.length === 0 ? (
+              <div className="p-8 text-center text-xs text-slate-400">Loading alerts...</div>
+            ) : filteredNotifications.length === 0 ? (
               <div className="p-8 text-center space-y-2">
-                <div className="w-10 h-10 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
-                  <Bell className="w-5 h-5 text-slate-400" />
+                <div className="w-10 h-10 rounded-full bg-white/[0.06] border border-white/10 text-slate-400 flex items-center justify-center mx-auto">
+                  <Bell className="w-5 h-5 text-sky-400/70" />
                 </div>
-                <p className="text-xs font-semibold text-slate-700">No notifications</p>
-                <p className="text-[11px] text-slate-500 max-w-[200px] mx-auto">
+                <p className="text-xs font-semibold text-white">No notifications</p>
+                <p className="text-[11px] text-slate-400 max-w-[220px] mx-auto">
                   {filter === "unread"
                     ? "You have no unread alerts at this time."
                     : "You are completely up to date with cohort masterclasses and announcements."}
@@ -220,25 +219,25 @@ export default function NotificationBell() {
                   key={notif.id}
                   onClick={() => markAsRead(notif.id)}
                   className={`p-3.5 transition flex items-start space-x-3 cursor-pointer ${
-                    notif.read ? "bg-white hover:bg-slate-50/70" : "bg-blue-50/40 hover:bg-blue-50/70"
+                    notif.read ? "hover:bg-white/[0.04]" : "bg-sky-500/[0.08] hover:bg-sky-500/[0.14]"
                   }`}
                 >
                   {/* Icon Indicator */}
                   <div className="mt-0.5 shrink-0">
                     {notif.type === "cohort" ? (
-                      <div className="w-7 h-7 rounded-full bg-blue-100 text-[#0056D2] flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-full bg-sky-500/20 border border-sky-400/30 text-sky-300 flex items-center justify-center">
                         <Radio className="w-3.5 h-3.5" />
                       </div>
                     ) : notif.type === "announcement" ? (
-                      <div className="w-7 h-7 rounded-full bg-purple-100 text-purple-700 flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 flex items-center justify-center">
                         <Sparkles className="w-3.5 h-3.5" />
                       </div>
                     ) : notif.type === "achievement" ? (
-                      <div className="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 flex items-center justify-center">
                         <Award className="w-3.5 h-3.5" />
                       </div>
                     ) : (
-                      <div className="w-7 h-7 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center">
+                      <div className="w-7 h-7 rounded-full bg-white/10 text-slate-300 flex items-center justify-center">
                         <Info className="w-3.5 h-3.5" />
                       </div>
                     )}
@@ -249,7 +248,7 @@ export default function NotificationBell() {
                     <div className="flex items-center justify-between gap-1">
                       <span
                         className={`text-xs font-bold truncate ${
-                          notif.read ? "text-slate-800" : "text-[#0056D2]"
+                          notif.read ? "text-slate-200" : "text-sky-300"
                         }`}
                       >
                         {notif.title}
@@ -259,14 +258,14 @@ export default function NotificationBell() {
                       </span>
                     </div>
 
-                    <p className="text-[11px] text-slate-600 leading-relaxed line-clamp-2">
+                    <p className="text-[11px] text-slate-300 leading-relaxed line-clamp-2">
                       {notif.message}
                     </p>
 
                     {notif.linkUrl && (
                       <Link
                         href={notif.linkUrl}
-                        className="inline-flex items-center gap-1 text-[10px] font-bold text-[#0056D2] hover:underline pt-0.5"
+                        className="inline-flex items-center gap-1 text-[10px] font-bold text-sky-400 hover:text-sky-300 pt-0.5"
                       >
                         <span>View details</span>
                         <ExternalLink className="w-2.5 h-2.5" />
@@ -276,7 +275,7 @@ export default function NotificationBell() {
 
                   {/* Unread dot */}
                   {!notif.read && (
-                    <div className="w-2 h-2 rounded-full bg-[#0056D2] mt-1.5 shrink-0" />
+                    <div className="w-2 h-2 rounded-full bg-sky-400 mt-1.5 shrink-0" />
                   )}
                 </div>
               ))
@@ -284,8 +283,8 @@ export default function NotificationBell() {
           </div>
 
           {/* Footer */}
-          <div className="p-2.5 bg-slate-50 border-t border-slate-100 text-center">
-            <span className="text-[10px] text-slate-500 font-medium">
+          <div className="p-2.5 bg-white/[0.03] border-t border-white/10 text-center">
+            <span className="text-[10px] text-slate-400 font-medium">
               SikshaLive Real-Time Cohort Dispatch
             </span>
           </div>

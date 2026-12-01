@@ -48,7 +48,7 @@ export default async function ProfilePage() {
   }
 
   return (
-    <div className="flex-1 w-full bg-gradient-to-b from-[#040816] via-[#06102B] to-[#040816] text-white py-10 px-4 sm:px-6 lg:px-8">
+    <div className="flex-1 w-full text-white py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
         <div className="flex items-center space-x-2 text-xs text-slate-400">

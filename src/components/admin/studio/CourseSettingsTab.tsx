@@ -1,6 +1,6 @@
 /**
  * @module src/components/admin/studio/CourseSettingsTab.tsx
- * @description Course metadata, passing threshold, and delivery mode editor.
+ * @description Course metadata, passing threshold, and delivery mode editor in frosted glass design.
  */
 "use client";
 
@@ -60,42 +60,42 @@ export default function CourseSettingsTab({ course }: CourseSettingsTabProps) {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-sm max-w-3xl">
-      <h2 className="text-lg font-bold text-slate-900 mb-1">Course Overview & Governance</h2>
-      <p className="text-xs text-slate-500 mb-6">
+    <div className="glass-panel rounded-3xl p-5 sm:p-8 max-w-3xl">
+      <h2 className="text-lg font-bold text-white mb-1">Course Overview &amp; Governance</h2>
+      <p className="text-xs text-slate-400 mb-6">
         Configure batch nomenclature, progression criteria, and delivery format
       </p>
 
       <form onSubmit={handleSave} className="space-y-5">
         <div>
-          <label className="block text-xs font-bold text-slate-700">Course Title</label>
+          <label className="block text-xs font-bold text-slate-200">Course Title</label>
           <input
             type="text"
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="mt-1 block w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm focus:ring-2 focus:ring-indigo-600 focus:bg-white transition"
+            className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-sm"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-700">Batch Tag</label>
+            <label className="block text-xs font-bold text-slate-200">Batch Tag</label>
             <input
               type="text"
               required
               value={batchTag}
               onChange={(e) => setBatchTag(e.target.value)}
-              className="mt-1 block w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm"
+              className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700">Delivery Mode</label>
+            <label className="block text-xs font-bold text-slate-200">Delivery Mode</label>
             <select
               value={deliveryMode}
               onChange={(e) => setDeliveryMode(e.target.value)}
-              className="mt-1 block w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm"
+              className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-sm [&>option]:bg-[#071026]"
             >
               <option value="TEAMS_ONLY">Teams Live Only (Zero Video Uploads)</option>
               <option value="RECORDED_AND_LIVE">Recorded + Live (Hybrid)</option>
@@ -104,45 +104,45 @@ export default function CourseSettingsTab({ course }: CourseSettingsTabProps) {
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-700">Description</label>
+          <label className="block text-xs font-bold text-slate-200">Description</label>
           <textarea
             rows={4}
             required
             value={description}
             onChange={(e) => setDescription(e.target.value)}
-            className="mt-1 block w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm"
+            className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-sm"
           />
         </div>
 
-        <div className="grid grid-cols-2 gap-4 pt-3 border-t border-slate-100">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-3 border-t border-white/10">
           <div>
-            <label className="block text-xs font-bold text-slate-700">Passing Score (%)</label>
+            <label className="block text-xs font-bold text-slate-200">Passing Score (%)</label>
             <input
               type="number"
               min={1}
               max={100}
               value={passingScorePct}
               onChange={(e) => setPassingScorePct(parseInt(e.target.value) || 70)}
-              className="mt-1 block w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm"
+              className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-sm"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700">Required Completion (%)</label>
+            <label className="block text-xs font-bold text-slate-200">Required Completion (%)</label>
             <input
               type="number"
               min={1}
               max={100}
               value={requiredCompletionPct}
               onChange={(e) => setRequiredCompletionPct(parseInt(e.target.value) || 100)}
-              className="mt-1 block w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm"
+              className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-sm"
             />
           </div>
         </div>
 
-        <div className="pt-4 flex items-center justify-between border-t border-slate-100">
+        <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10">
           {saved ? (
-            <span className="inline-flex items-center text-xs font-bold text-emerald-600">
+            <span className="inline-flex items-center text-xs font-bold text-emerald-400">
               <Check className="w-4 h-4 mr-1" /> Settings saved successfully
             </span>
           ) : (
@@ -152,7 +152,7 @@ export default function CourseSettingsTab({ course }: CourseSettingsTabProps) {
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center space-x-2 bg-indigo-950 hover:bg-indigo-900 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow transition"
+            className="inline-flex items-center space-x-2 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition"
           >
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             <span>{saving ? "Saving Changes..." : "Save Settings"}</span>

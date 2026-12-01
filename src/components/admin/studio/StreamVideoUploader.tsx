@@ -1,11 +1,11 @@
 /**
  * @module src/components/admin/studio/StreamVideoUploader.tsx
- * @description Cloudflare Stream video UID configuration and preview player test.
+ * @description Cloudflare Stream video UID configuration and preview player in frosted glass design.
  */
 "use client";
 
 import { useState } from "react";
-import { Video, Check, ExternalLink } from "lucide-react";
+import { Video, Check } from "lucide-react";
 
 interface StreamVideoUploaderProps {
   value: string;
@@ -23,44 +23,44 @@ export default function StreamVideoUploader({
   };
 
   return (
-    <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
-      <div className="flex items-center space-x-2 text-xs font-bold text-slate-800">
-        <Video className="w-4 h-4 text-teal-600" />
+    <div className="glass-card rounded-2xl p-4 space-y-3 text-white">
+      <div className="flex items-center space-x-2 text-xs font-bold text-white">
+        <Video className="w-4 h-4 text-teal-400" />
         <span>Cloudflare Stream Video Integration</span>
       </div>
 
       <div>
-        <label className="block text-[11px] font-semibold text-slate-600 mb-1">
+        <label className="block text-[11px] font-semibold text-slate-300 mb-1">
           Stream Video UID / Asset ID
         </label>
-        <div className="flex space-x-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <input
             type="text"
             value={streamUid}
             onChange={(e) => setStreamUid(e.target.value)}
             placeholder="e.g. ea95132c15732412d22c147645f27a3c"
-            className="flex-1 px-3 py-2 bg-white border border-slate-300 rounded-lg text-xs font-mono text-slate-900 focus:outline-none focus:ring-2 focus:ring-teal-600"
+            className="flex-1 px-3 py-2 glass-input rounded-xl text-xs font-mono"
           />
           <button
             type="button"
             onClick={handleApply}
-            className="px-3 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-lg text-xs font-bold transition flex items-center space-x-1"
+            className="px-3.5 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1 shrink-0"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Set UID</span>
           </button>
         </div>
-        <p className="text-[10px] text-slate-400 mt-1">
-          Enter direct Cloudflare Stream UID. Playback tokens are minted with 2-hour RS256 expiration.
+        <p className="text-[10px] text-slate-400 mt-1.5">
+          Playback tokens are automatically signed with 2-hour RS256 expiration when signing keys are configured.
         </p>
       </div>
 
       {streamUid && (
-        <div className="pt-2 border-t border-slate-200">
-          <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider block mb-1.5">
+        <div className="pt-2 border-t border-white/10">
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
             Player Preview Test
           </span>
-          <div className="aspect-video bg-black rounded-lg overflow-hidden">
+          <div className="aspect-video bg-black border border-white/10 rounded-xl overflow-hidden">
             <iframe
               src={`https://iframe.videodelivery.net/${streamUid}`}
               className="w-full h-full border-0"

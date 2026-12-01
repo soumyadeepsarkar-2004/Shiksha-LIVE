@@ -21,8 +21,8 @@ export default function LogoutPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-[#040816] via-[#071333] to-[#040816] text-white flex flex-col justify-center items-center px-4 py-12">
-      <div className="w-full max-w-md bg-white/[0.04] backdrop-blur-xl border border-white/10 rounded-3xl shadow-2xl p-8 text-center space-y-6">
+    <div className="min-h-screen text-white flex flex-col justify-center items-center px-4 py-12">
+      <div className="w-full max-w-md glass-panel rounded-3xl p-8 text-center space-y-6">
         <div className="flex justify-center">
           <SikshaLogo variant="dark" size="lg" />
         </div>

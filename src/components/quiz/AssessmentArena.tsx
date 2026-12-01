@@ -184,13 +184,13 @@ export default function AssessmentArena({
     const percentile = result.cohortStats?.percentile ?? "100.0";
 
     return (
-      <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-b from-[#040816] via-[#06102B] to-[#040816] text-white py-12 px-4">
+      <div className="min-h-[calc(100vh-4rem)] text-white py-8 sm:py-12 px-4">
         <div className="max-w-4xl mx-auto space-y-6">
           <div
-            className={`rounded-3xl p-8 border backdrop-blur-xl text-center space-y-6 shadow-2xl ${
+            className={`glass-panel rounded-3xl p-6 sm:p-8 text-center space-y-6 ${
               result.passed
-                ? "bg-white/[0.04] border-emerald-400/30"
-                : "bg-white/[0.04] border-red-400/30"
+                ? "border-emerald-400/35"
+                : "border-red-400/35"
             }`}
           >
             <div
@@ -425,9 +425,9 @@ export default function AssessmentArena({
     const isMarked = markedForReview.has(currentQ.id);
 
     return (
-      <div className="min-h-[calc(100vh-4rem)] flex flex-col bg-gradient-to-b from-[#040816] via-[#06102B] to-[#040816] text-white">
+      <div className="min-h-[calc(100vh-4rem)] flex flex-col text-white">
         {/* Top Sticky Assessment Bar */}
-        <header className="sticky top-0 z-30 bg-[#071026]/90 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 py-3 shadow-lg">
+        <header className="sticky top-0 z-30 glass-nav px-4 sm:px-6 py-3">
           <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
@@ -669,9 +669,9 @@ export default function AssessmentArena({
 
   // Pre-Exam Start Screen
   return (
-    <div className="min-h-[calc(100vh-4rem)] bg-gradient-to-b from-[#040816] via-[#06102B] to-[#040816] text-white py-12 px-4">
+    <div className="min-h-[calc(100vh-4rem)] text-white py-8 sm:py-12 px-4">
       <div className="max-w-3xl mx-auto space-y-6">
-        <div className="bg-white/[0.04] rounded-3xl border border-white/10 backdrop-blur-xl p-8 space-y-6 shadow-2xl">
+        <div className="glass-panel rounded-3xl p-6 sm:p-8 space-y-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 border border-sky-400/25 px-3 py-1 rounded-full">

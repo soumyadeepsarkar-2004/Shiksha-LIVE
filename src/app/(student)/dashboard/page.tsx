@@ -150,15 +150,14 @@ export default async function StudentDashboardPage() {
   });
 
   return (
-    <div className="flex-1 w-full bg-[#050B1E] text-white selection:bg-[#0056D2] selection:text-white relative min-h-screen">
-      {/* Ambient Gradient Mesh */}
-      <div className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 -z-10 w-[1100px] h-[500px] bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(56,189,248,0.22),rgba(0,86,210,0.28),transparent)] blur-3xl" />
+    <div className="flex-1 w-full text-white selection:bg-[#0056D2] selection:text-white relative min-h-screen">
+      {/* Subtle Matrix Grid */}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_70%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
 
       {/* Sub-Navigation Tabs */}
-      <div className="bg-[#07112C]/70 backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto flex items-center justify-between">
-          <nav className="flex space-x-6 text-xs sm:text-sm font-semibold">
+      <div className="bg-white/[0.025] backdrop-blur-xl border-b border-white/[0.08] px-4 sm:px-6 lg:px-8">
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-4">
+          <nav className="flex space-x-5 sm:space-x-6 text-xs sm:text-sm font-semibold overflow-x-auto no-scrollbar whitespace-nowrap">
             <span className="py-4 text-sky-400 border-b-2 border-sky-400 font-bold">
               In Progress ({enrollments.length})
             </span>

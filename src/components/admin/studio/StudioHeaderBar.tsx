@@ -1,12 +1,12 @@
 /**
  * @module src/components/admin/studio/StudioHeaderBar.tsx
- * @description Persistent top status bar with breadcrumbs, status pill, and student preview matching Stitch Screen 2.
+ * @description Persistent top status bar with breadcrumbs, publish toggle, and student preview.
  */
 "use client";
 
 import { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, ExternalLink, CheckCircle, Loader2, Sparkles, ChevronRight } from "lucide-react";
+import { ArrowLeft, ExternalLink, CheckCircle, Loader2, ChevronRight } from "lucide-react";
 
 interface StudioHeaderBarProps {
   courseId: string;
@@ -46,52 +46,52 @@ export default function StudioHeaderBar({
   };
 
   return (
-    <div className="bg-white border-b border-slate-200/80 px-6 py-3.5 flex items-center justify-between shadow-sm">
-      {/* Breadcrumb Navigation matching Stitch Screen 2 */}
-      <div className="flex items-center space-x-2 truncate pr-4 text-xs">
+    <div className="glass-nav px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      {/* Breadcrumb Navigation */}
+      <div className="flex items-center space-x-2 min-w-0 flex-1 text-xs">
         <Link
           href="/admin"
-          className="p-1.5 text-slate-500 hover:text-slate-900 rounded-xl hover:bg-slate-100 transition shrink-0"
+          className="p-1.5 text-slate-300 hover:text-white rounded-xl glass-subtle hover:bg-white/10 transition shrink-0"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
 
-        <Link href="/admin" className="text-slate-500 hover:text-slate-800 font-medium">
+        <Link href="/admin" className="hidden sm:inline text-slate-400 hover:text-white font-medium shrink-0">
           Courses
         </Link>
-        <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+        <ChevronRight className="hidden sm:inline w-3.5 h-3.5 text-slate-500 shrink-0" />
 
-        <span className="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-blue-100 text-[#0056D2] shrink-0">
+        <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/25 text-sky-300 shrink-0">
           {batchTag}
         </span>
 
-        <h1 className="font-headline font-bold text-[#070235] text-sm truncate pl-1">
+        <h1 className="font-headline font-bold text-white text-sm truncate pl-1">
           {title}
         </h1>
 
-        <span className="hidden md:inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EFF4FF] text-[#4B41E1] shrink-0">
+        <span className="hidden lg:inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-indigo-300 shrink-0">
           {deliveryMode === "TEAMS_ONLY" ? "Teams Live" : "Recorded + Live"}
         </span>
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center space-x-3 shrink-0">
+      <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
         <Link
           href={`/learn/${courseId}`}
           target="_blank"
-          className="hidden sm:inline-flex items-center space-x-1.5 text-xs font-bold text-slate-700 hover:text-slate-900 px-3.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 transition shadow-sm"
+          className="hidden sm:inline-flex items-center space-x-1.5 text-xs font-bold text-slate-200 hover:text-white px-3.5 py-2 rounded-xl glass-subtle hover:bg-white/10 transition"
         >
-          <span>Preview as Student</span>
+          <span>Preview</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </Link>
 
         <button
           onClick={togglePublish}
           disabled={updating}
-          className={`inline-flex items-center space-x-1.5 text-xs font-bold px-4 py-2 rounded-xl shadow-sm transition ${
+          className={`inline-flex items-center space-x-1.5 text-xs font-bold px-3.5 sm:px-4 py-2 rounded-xl transition border ${
             isPublished
-              ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-              : "bg-slate-200 hover:bg-slate-300 text-slate-700"
+              ? "bg-emerald-500/20 border-emerald-400/40 hover:bg-emerald-500/30 text-emerald-200"
+              : "glass-subtle hover:bg-white/10 text-slate-200"
           }`}
         >
           {updating ? (
@@ -99,7 +99,7 @@ export default function StudioHeaderBar({
           ) : (
             <CheckCircle className="w-3.5 h-3.5" />
           )}
-          <span>{isPublished ? "Published (Live)" : "Draft (Unpublished)"}</span>
+          <span>{isPublished ? "Published" : "Draft"}</span>
         </button>
       </div>
     </div>

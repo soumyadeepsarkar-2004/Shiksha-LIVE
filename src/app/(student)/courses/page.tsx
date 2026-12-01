@@ -35,13 +35,12 @@ export default async function CoursesCatalogPage({
   );
 
   return (
-    <div className="flex-1 w-full bg-[#050B1E] text-white selection:bg-[#0056D2] selection:text-white relative min-h-screen">
-      {/* Ambient Radial Gradient Mesh */}
-      <div className="pointer-events-none absolute -top-20 left-1/2 -translate-x-1/2 -z-10 w-[1000px] h-[450px] bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(56,189,248,0.2),rgba(0,86,210,0.25),transparent)] blur-3xl" />
+    <div className="flex-1 w-full text-white selection:bg-[#0056D2] selection:text-white relative min-h-screen">
+      {/* Subtle Matrix Grid */}
       <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_70%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
 
       {/* Catalog Header Banner */}
-      <div className="border-b border-white/[0.08] bg-[#07112C]/60 backdrop-blur-xl py-10 px-4 sm:px-6 lg:px-8">
+      <div className="border-b border-white/[0.08] bg-white/[0.025] backdrop-blur-xl py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-4">
           <div className="flex items-center space-x-2 text-xs text-slate-400">
             <Link href="/" className="hover:text-white transition">Home</Link>
@@ -54,7 +53,7 @@ export default async function CoursesCatalogPage({
               <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300 bg-sky-500/10 px-3 py-1 rounded-full border border-sky-400/20">
                 Academic &amp; Live Cohorts
               </span>
-              <h1 className="text-3xl sm:text-4xl font-black text-white tracking-tight mt-2">
+              <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight mt-2">
                 All Courses &amp; Live Programs
               </h1>
               <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
@@ -62,8 +61,8 @@ export default async function CoursesCatalogPage({
               </p>
             </div>
 
-            {/* Filter Pills */}
-            <div className="inline-flex p-1 bg-white/[0.04] rounded-full border border-white/10 space-x-1 text-xs self-start md:self-auto backdrop-blur-md">
+            {/* Responsive Filter Pills */}
+            <div className="flex flex-wrap sm:inline-flex p-1 glass-card rounded-2xl sm:rounded-full gap-1 text-xs self-start md:self-auto max-w-full">
               <Link
                 href="/courses"
                 className={`px-4 py-1.5 rounded-full transition font-semibold ${
