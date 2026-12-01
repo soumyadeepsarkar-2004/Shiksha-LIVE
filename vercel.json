@@ -1,7 +1,7 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "buildCommand": "node scripts/prisma-prepare.mjs && next build",
-  "regions": ["iad1", "bom1"],
+  "buildCommand": "node scripts/prisma-prepare.mjs && node scripts/bootstrap-prod.mjs && next build",
+  "regions": ["iad1"],
   "cleanUrls": true
 }
