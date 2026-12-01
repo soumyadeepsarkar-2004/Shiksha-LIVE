@@ -29,6 +29,10 @@ yarn-error.log*
 prisma/*.db
 prisma/*.db-journal
 
+# local uploads
+/public/uploads/*
+!/public/uploads/.gitkeep
+
 # system files
 .DS_Store
 Thumbs.db

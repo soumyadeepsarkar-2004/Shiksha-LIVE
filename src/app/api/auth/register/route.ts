@@ -8,13 +8,13 @@ import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { signToken, AUTH_COOKIE_NAME } from "@/lib/auth";
 import { registerSchema } from "@/validations/auth.schema";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
+import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limiter";
 
 export async function POST(req: Request) {
   try {
     const clientIp = getClientIp(req);
     // Limit to 5 registrations per 10 minutes per IP
-    const rateCheck = checkRateLimit(`register:${clientIp}`, 5, 600000);
+    const rateCheck = await checkRateLimitAsync(`register:${clientIp}`, 5, 600000);
     if (!rateCheck.allowed) {
       return NextResponse.json(
         {

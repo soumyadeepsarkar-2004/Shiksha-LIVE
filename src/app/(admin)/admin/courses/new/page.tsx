@@ -1,13 +1,13 @@
 /**
  * @module src/app/(admin)/admin/courses/new/page.tsx
- * @description Course creation wizard with automatic N-module scaffolding.
+ * @description Course creation wizard with automatic N-module scaffolding in dark sapphire glass styling.
  */
 "use client";
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { ArrowLeft, BookOpen, Sparkles, Loader2, ArrowRight } from "lucide-react";
+import { ArrowLeft, Loader2, ArrowRight } from "lucide-react";
 
 export default function NewCourseWizardPage() {
   const router = useRouter();
@@ -60,28 +60,28 @@ export default function NewCourseWizardPage() {
       <div className="flex items-center space-x-3">
         <Link
           href="/admin"
-          className="p-2 text-slate-500 hover:text-slate-900 bg-white border border-slate-200 rounded-xl transition"
+          className="p-2 text-slate-300 hover:text-white bg-white/[0.04] border border-white/10 rounded-xl transition"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">Course Creation Wizard</h1>
-          <p className="text-xs text-slate-500">
+          <h1 className="text-2xl font-black text-white tracking-tight">Course Creation Wizard</h1>
+          <p className="text-xs text-slate-400">
             Scaffold a multi-module batch with Microsoft Teams integration or hybrid video curriculum
           </p>
         </div>
       </div>
 
-      <div className="bg-white border border-slate-200 rounded-2xl p-6 sm:p-8 shadow-sm">
+      <div className="bg-white/[0.03] border border-white/10 rounded-3xl p-6 sm:p-8 backdrop-blur-md shadow-xl">
         {error && (
-          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700">
+          <div className="mb-6 p-4 bg-red-500/15 border border-red-400/30 rounded-2xl text-xs text-red-200">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
               Course Title
             </label>
             <input
@@ -90,13 +90,13 @@ export default function NewCourseWizardPage() {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="e.g. JEE Advanced Physics — Rotational Mechanics & Gravitation"
-              className="mt-1.5 block w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition"
+              className="mt-1.5 block w-full px-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
                 Batch Tag / Identifier
               </label>
               <input
@@ -105,18 +105,18 @@ export default function NewCourseWizardPage() {
                 value={batchTag}
                 onChange={(e) => setBatchTag(e.target.value)}
                 placeholder="e.g. LAKSHYA 2026"
-                className="mt-1.5 block w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition"
+                className="mt-1.5 block w-full px-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
+              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
                 Delivery Mode
               </label>
               <select
                 value={deliveryMode}
                 onChange={(e) => setDeliveryMode(e.target.value as any)}
-                className="mt-1.5 block w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition"
+                className="mt-1.5 block w-full px-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
               >
                 <option value="TEAMS_ONLY">Teams Live Only (Zero Video Uploads)</option>
                 <option value="RECORDED_AND_LIVE">Recorded + Live (Cloudflare + Teams)</option>
@@ -125,8 +125,8 @@ export default function NewCourseWizardPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider">
-              Course Overview & Description
+            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+              Course Overview &amp; Description
             </label>
             <textarea
               required
@@ -134,46 +134,48 @@ export default function NewCourseWizardPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe batch objectives, prerequisites, and live schedule format..."
-              className="mt-1.5 block w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-600 focus:bg-white transition"
+              className="mt-1.5 block w-full px-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-100">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-white/10">
             <div>
-              <label className="block text-xs font-bold text-slate-700">Initial Modules</label>
+              <label className="block text-xs font-bold text-slate-300">Initial Modules</label>
               <input
                 type="number"
                 min={1}
                 max={15}
                 value={moduleCount}
                 onChange={(e) => setModuleCount(parseInt(e.target.value) || 1)}
-                className="mt-1 block w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm"
+                className="mt-1 block w-full px-3.5 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white text-sm"
               />
               <span className="text-[10px] text-slate-400">Auto-scaffolded</span>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700">Passing Score (%)</label>
+              <label className="block text-xs font-bold text-slate-300">Passing Score (%)</label>
               <input
                 type="number"
                 min={1}
                 max={100}
                 value={passingScorePct}
                 onChange={(e) => setPassingScorePct(parseInt(e.target.value) || 70)}
-                className="mt-1 block w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm"
+                className="mt-1 block w-full px-3.5 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white text-sm"
               />
               <span className="text-[10px] text-slate-400">Exam requirement</span>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700">Required Completion (%)</label>
+              <label className="block text-xs font-bold text-slate-300">
+                Required Completion (%)
+              </label>
               <input
                 type="number"
                 min={1}
                 max={100}
                 value={requiredCompletionPct}
                 onChange={(e) => setRequiredCompletionPct(parseInt(e.target.value) || 100)}
-                className="mt-1 block w-full px-3.5 py-2 bg-slate-50 border border-slate-300 rounded-xl text-slate-900 text-sm"
+                className="mt-1 block w-full px-3.5 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white text-sm"
               />
               <span className="text-[10px] text-slate-400">Unlocks Final Test</span>
             </div>
@@ -182,14 +184,14 @@ export default function NewCourseWizardPage() {
           <div className="pt-4 flex justify-end space-x-3">
             <Link
               href="/admin"
-              className="px-5 py-2.5 border border-slate-200 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-50 transition"
+              className="px-5 py-2.5 border border-white/15 bg-white/[0.04] hover:bg-white/10 rounded-xl text-xs font-bold text-slate-200 transition"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center space-x-2 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow transition disabled:opacity-50"
+              className="inline-flex items-center space-x-2 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition disabled:opacity-50"
             >
               {loading ? (
                 <>
@@ -198,7 +200,7 @@ export default function NewCourseWizardPage() {
                 </>
               ) : (
                 <>
-                  <span>Create Course & Open Studio</span>
+                  <span>Create Course &amp; Open Studio</span>
                   <ArrowRight className="w-4 h-4" />
                 </>
               )}

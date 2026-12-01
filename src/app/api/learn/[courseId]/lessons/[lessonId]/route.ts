@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { getStreamEmbedUrl } from "@/lib/stream";
 
 export async function GET(
   _req: Request,
@@ -52,10 +53,17 @@ export async function GET(
       });
     }
 
+    const embedUrl = lesson.streamVideoUid
+      ? await getStreamEmbedUrl(lesson.streamVideoUid)
+      : null;
+
     return NextResponse.json({
       success: true,
       data: {
-        lesson,
+        lesson: {
+          ...lesson,
+          embedUrl,
+        },
       },
     });
   } catch (error: any) {

@@ -187,6 +187,48 @@ export async function submitQuizAttempt(
     },
   });
 
+  // Compute genuine cohort standing from persisted QuizAttempt records
+  const submittedAttempts = await prisma.quizAttempt.findMany({
+    where: {
+      quizId: attempt.quizId,
+      submittedAt: { not: null },
+      scorePct: { not: null },
+    },
+    select: {
+      userId: true,
+      scorePct: true,
+    },
+  });
+
+  const bestScoreByLearner = new Map<string, number>();
+  for (const row of submittedAttempts) {
+    const score = row.scorePct ?? 0;
+    const prev = bestScoreByLearner.get(row.userId);
+    if (prev === undefined || score > prev) {
+      bestScoreByLearner.set(row.userId, score);
+    }
+  }
+
+  const totalCandidates = Math.max(1, bestScoreByLearner.size);
+  const currentLearnerBest = Math.max(scorePct, bestScoreByLearner.get(userId) ?? scorePct);
+  let strictlyHigherCount = 0;
+  bestScoreByLearner.forEach((bestScore) => {
+    if (bestScore > currentLearnerBest) {
+      strictlyHigherCount++;
+    }
+  });
+  const rank = strictlyHigherCount + 1;
+  const percentile =
+    totalCandidates <= 1
+      ? "100.0"
+      : (((totalCandidates - rank) / (totalCandidates - 1)) * 100).toFixed(1);
+
+  const cohortStats = {
+    rank,
+    totalCandidates,
+    percentile,
+  };
+
   // If passed, atomically mint or retrieve Certificate
   let certificate = null;
   if (passed) {
@@ -230,5 +272,6 @@ export async function submitQuizAttempt(
     earnedPoints,
     breakdown,
     certificate,
+    cohortStats,
   };
 }

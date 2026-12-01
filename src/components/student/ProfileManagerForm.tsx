@@ -7,7 +7,7 @@
 
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
-import { CheckCircle2, AlertCircle, Loader2, Lock, User } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2, User } from "lucide-react";
 
 interface ProfileManagerFormProps {
   initialFullName: string;
@@ -72,22 +72,22 @@ export default function ProfileManagerForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {successMsg && (
-        <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs flex items-center space-x-2 animate-in fade-in duration-200">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+        <div className="p-3 bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 rounded-xl text-xs flex items-center space-x-2">
+          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-3 bg-red-50 border border-red-200 text-red-800 rounded-xl text-xs flex items-center space-x-2 animate-in fade-in duration-200">
-          <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+        <div className="p-3 bg-red-500/15 border border-red-400/30 text-red-200 rounded-xl text-xs flex items-center space-x-2">
+          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {/* Full Name Field */}
       <div>
-        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+        <label className="block text-xs font-bold text-slate-200 mb-1.5">
           Full Legal Name <span className="text-slate-400 font-normal">(Printed on Certificates)</span>
         </label>
         <div className="relative">
@@ -97,36 +97,36 @@ export default function ProfileManagerForm({
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 bg-white border border-[#E1E6EB] rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2] transition"
+            className="w-full pl-9 pr-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
           />
         </div>
       </div>
 
       {/* Email Readonly Field */}
       <div>
-        <label className="block text-xs font-bold text-slate-700 mb-1.5">
+        <label className="block text-xs font-bold text-slate-200 mb-1.5">
           Email Address <span className="text-slate-400 font-normal">(Account Identifier)</span>
         </label>
         <input
           type="email"
           disabled
           value={email}
-          className="w-full px-4 py-2.5 bg-slate-100 border border-[#E1E6EB] rounded-xl text-xs text-slate-500 cursor-not-allowed"
+          className="w-full px-4 py-2.5 bg-white/[0.04] border border-white/10 rounded-xl text-xs text-slate-400 cursor-not-allowed"
         />
       </div>
 
       {/* Change Password Section */}
-      <div className="pt-4 border-t border-slate-100 space-y-4">
+      <div className="pt-4 border-t border-white/10 space-y-4">
         <div>
-          <h3 className="text-xs font-bold text-slate-800">Change Password</h3>
-          <p className="text-[11px] text-slate-500">
+          <h3 className="text-xs font-bold text-white">Change Password</h3>
+          <p className="text-[11px] text-slate-400">
             Leave blank if you do not wish to change your password.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
               Current Password
             </label>
             <input
@@ -134,12 +134,12 @@ export default function ProfileManagerForm({
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3 py-2 bg-white border border-[#E1E6EB] rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2] transition"
+              className="w-full px-3 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
               New Password
             </label>
             <input
@@ -147,12 +147,12 @@ export default function ProfileManagerForm({
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3 py-2 bg-white border border-[#E1E6EB] rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2] transition"
+              className="w-full px-3 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
               Confirm New Password
             </label>
             <input
@@ -160,7 +160,7 @@ export default function ProfileManagerForm({
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3 py-2 bg-white border border-[#E1E6EB] rounded-xl text-xs text-slate-900 focus:outline-none focus:border-[#0056D2] focus:ring-1 focus:ring-[#0056D2] transition"
+              className="w-full px-3 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
             />
           </div>
         </div>
@@ -170,7 +170,7 @@ export default function ProfileManagerForm({
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs shadow-sm transition disabled:opacity-50"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs shadow-lg shadow-blue-500/20 transition disabled:opacity-50"
         >
           {loading ? (
             <>

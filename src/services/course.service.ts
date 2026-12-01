@@ -4,6 +4,7 @@
  * Security invariant: Private Teams URLs and Cloudflare Stream UIDs are never exposed to unenrolled users.
  */
 import prisma from "@/lib/prisma";
+import { getStreamEmbedUrl } from "@/lib/stream";
 
 export async function getCatalogCourses(
   userId?: string,
@@ -227,8 +228,26 @@ export async function getStudentCoursePlayer(courseId: string, userId: string) {
 
   const isQuizUnlocked = enrollment.progressPct >= course.requiredCompletionPct;
 
+  // Attach signed Cloudflare Stream embed URLs for enrolled student lessons
+  const modulesWithSignedStreams = await Promise.all(
+    course.modules.map(async (mod) => ({
+      ...mod,
+      lessons: await Promise.all(
+        mod.lessons.map(async (lesson) => ({
+          ...lesson,
+          embedUrl: lesson.streamVideoUid
+            ? await getStreamEmbedUrl(lesson.streamVideoUid)
+            : null,
+        }))
+      ),
+    }))
+  );
+
   return {
-    course,
+    course: {
+      ...course,
+      modules: modulesWithSignedStreams,
+    },
     enrollment,
     completedLessonIds: Array.from(completedSet),
     isQuizUnlocked,

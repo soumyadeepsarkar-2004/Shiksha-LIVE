@@ -7,18 +7,40 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
-const JWT_SECRET_BYTES = new TextEncoder().encode(
-  process.env.JWT_SECRET || "sikshalive-ultra-secure-jwt-secret-token-key-2026-production-ready"
-);
+function getJwtSecretBytes(): Uint8Array | null {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.trim().length < 16) {
+    return null;
+  }
+  return new TextEncoder().encode(secret);
+}
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  const secretBytes = getJwtSecretBytes();
+  if (!secretBytes) {
+    // Fail closed if JWT_SECRET is not configured in the environment
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "SERVER_MISCONFIGURED",
+            message: "Authentication secret is not configured.",
+          },
+        },
+        { status: 503 }
+      );
+    }
+    return new NextResponse("Server authentication configuration error.", { status: 503 });
+  }
+
   const token = req.cookies.get("siksha_session")?.value;
 
   let session: { sub: string; role: string; email: string; fullName: string } | null = null;
   if (token) {
     try {
-      const { payload } = await jwtVerify(token, JWT_SECRET_BYTES);
+      const { payload } = await jwtVerify(token, secretBytes);
       session = payload as any;
     } catch {
       session = null;

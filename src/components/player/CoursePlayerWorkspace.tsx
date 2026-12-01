@@ -65,6 +65,7 @@ interface LessonItem {
   orderIndex: number;
   contentMarkdown?: string | null;
   streamVideoUid?: string | null;
+  embedUrl?: string | null;
   videoDurationSec?: number | null;
   teamsJoinUrl?: string | null;
   teamsSessionAt?: string | null;
@@ -864,7 +865,7 @@ Verified by SikshaLive Academic Faculty Lead
                         </div>
                       ) : activeLesson.streamVideoUid ? (
                         <iframe
-                          src={`https://iframe.videodelivery.net/${activeLesson.streamVideoUid}`}
+                          src={activeLesson.embedUrl || `https://iframe.videodelivery.net/${activeLesson.streamVideoUid}`}
                           className="w-full h-full border-0"
                           allow="accelerometer; gyroscope; autoplay; encrypted-media; picture-in-picture;"
                           allowFullScreen

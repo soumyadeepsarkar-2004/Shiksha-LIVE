@@ -4,12 +4,31 @@
  */
 import { NextResponse } from "next/server";
 import { verifyCertificate } from "@/services/certificate.service";
+import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limiter";
 
 export async function GET(
-  _req: Request,
+  req: Request,
   { params }: { params: { certId: string } }
 ) {
   try {
+    const clientIp = getClientIp(req);
+    const rateCheck = await checkRateLimitAsync(`verify:${clientIp}`, 30, 60000);
+    if (!rateCheck.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "RATE_LIMITED",
+            message: `Too many verification lookups. Retry in ${rateCheck.retryAfterSeconds}s.`,
+          },
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rateCheck.retryAfterSeconds) },
+        }
+      );
+    }
+
     const verifiedData = await verifyCertificate(params.certId);
 
     if (!verifiedData) {

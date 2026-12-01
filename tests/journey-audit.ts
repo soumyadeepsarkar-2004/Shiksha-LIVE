@@ -2,7 +2,21 @@
  * @module tests/journey-audit.ts
  * @description Comprehensive automated simulation of Student and Admin journeys against live server.
  */
+import fs from "fs";
+import path from "path";
 import { signToken } from "../src/lib/auth";
+
+if (!process.env.JWT_SECRET) {
+  const envPath = path.resolve(process.cwd(), ".env");
+  if (fs.existsSync(envPath)) {
+    for (const line of fs.readFileSync(envPath, "utf8").split(/\r?\n/)) {
+      const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*"?(.*?)"?\s*$/);
+      if (match && !process.env[match[1]]) {
+        process.env[match[1]] = match[2];
+      }
+    }
+  }
+}
 
 async function runJourneyAudit() {
   console.log("==================================================");
@@ -124,6 +138,24 @@ async function runJourneyAudit() {
   const adminStudentsRes = await fetch(`${BASE_URL}/admin/students`, { headers: adminHeaders });
   if (!adminStudentsRes.ok) throw new Error(`Admin students ledger failed: ${adminStudentsRes.status}`);
   console.log("  ✓ Student Credential Ledger accessible (200 OK)");
+
+  const presignRes = await fetch(`${BASE_URL}/api/admin/media/s3-presign`, {
+    method: "POST",
+    headers: { ...adminHeaders, "Content-Type": "application/json" },
+    body: JSON.stringify({ fileName: "notes.pdf", contentType: "application/pdf", folder: "materials" }),
+  });
+  const presignJson = await presignRes.json();
+  if (!presignRes.ok || !presignJson.success || !presignJson.data?.uploadUrl) {
+    throw new Error(`Admin media presign failed: ${presignRes.status}`);
+  }
+  console.log(`  ✓ Media upload presign active (mode: ${presignJson.data.mode})`);
+
+  const healthRes = await fetch(`${BASE_URL}/api/health`);
+  const healthJson = await healthRes.json();
+  if (!healthRes.ok || healthJson.status !== "healthy") {
+    throw new Error(`Live health probe failed: ${healthRes.status}`);
+  }
+  console.log(`  ✓ Dynamic health check active (DB latency: ${healthJson.latencyMs}ms)`);
 
   // 5. Logout Flow Verification
   console.log("\n[STAGE 5] Testing Dedicated Sign-Out Confirmation...");

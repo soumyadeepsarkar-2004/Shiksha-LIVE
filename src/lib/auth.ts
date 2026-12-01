@@ -7,9 +7,16 @@ import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 
 const TOKEN_NAME = "siksha_session";
-const JWT_SECRET_BYTES = new TextEncoder().encode(
-  process.env.JWT_SECRET || "sikshalive-ultra-secure-jwt-secret-token-key-2026-production-ready"
-);
+
+function getJwtSecretBytes(): Uint8Array {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.trim().length < 16) {
+    throw new Error(
+      "FATAL: JWT_SECRET environment variable must be set and at least 16 characters long."
+    );
+  }
+  return new TextEncoder().encode(secret);
+}
 
 export interface SessionPayload {
   sub: string; // User ID
@@ -26,7 +33,7 @@ export async function signToken(payload: SessionPayload): Promise<string> {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
-    .sign(JWT_SECRET_BYTES);
+    .sign(getJwtSecretBytes());
 }
 
 /**
@@ -34,7 +41,7 @@ export async function signToken(payload: SessionPayload): Promise<string> {
  */
 export async function verifyToken(token: string): Promise<SessionPayload | null> {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET_BYTES);
+    const { payload } = await jwtVerify(token, getJwtSecretBytes());
     return payload as unknown as SessionPayload;
   } catch {
     return null;

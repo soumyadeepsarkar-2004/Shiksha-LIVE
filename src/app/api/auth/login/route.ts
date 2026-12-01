@@ -8,7 +8,7 @@ import bcrypt from "bcryptjs";
 import prisma from "@/lib/prisma";
 import { signToken, AUTH_COOKIE_NAME } from "@/lib/auth";
 import { loginSchema } from "@/validations/auth.schema";
-import { checkRateLimit, getClientIp } from "@/lib/rate-limiter";
+import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limiter";
 
 // Constant-time dummy hash to normalize CPU latency when user does not exist
 const DUMMY_HASH = "$2a$12$e8MrNpZt5s.5Xk5O4n4c7OKU3jXqL2eG7Z3P7r6kO8X9v1w2y3z4.";
@@ -17,7 +17,7 @@ export async function POST(req: Request) {
   try {
     const clientIp = getClientIp(req);
     // Enforce 10 login attempts per 60 seconds per IP
-    const rateCheck = checkRateLimit(`login:${clientIp}`, 10, 60000);
+    const rateCheck = await checkRateLimitAsync(`login:${clientIp}`, 10, 60000);
     if (!rateCheck.allowed) {
       return NextResponse.json(
         {

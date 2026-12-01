@@ -1,34 +1,83 @@
 /**
  * @module src/app/api/admin/media/s3-presign/route.ts
- * @description Generates presigned URL or direct upload metadata for S3/CloudFront assets.
+ * @description Generates real SigV4 presigned S3/R2 PUT URLs or local secure upload targets.
  */
 import { NextResponse } from "next/server";
+import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
+import { createPresignedPutUrl, isS3Configured } from "@/lib/s3";
+
+const ALLOWED_MIME_TYPES = new Set([
+  "application/pdf",
+  "image/png",
+  "image/jpeg",
+  "image/webp",
+  "text/plain",
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+]);
+
+const presignSchema = z.object({
+  fileName: z.string().min(1).max(180),
+  contentType: z.string().min(1).max(150).default("application/pdf"),
+  folder: z.enum(["materials", "thumbnails"]).default("materials"),
+});
 
 export async function POST(req: Request) {
   try {
     await requireAdmin();
     const body = await req.json();
-    const { fileName, contentType, folder } = body;
+    const parsed = presignSchema.safeParse(body);
 
-    const cleanFileName = fileName.replace(/[^a-zA-Z0-9.-]/g, "_");
-    const targetFolder = folder === "thumbnails" ? "thumbnails" : "materials";
-    const fileKey = `${targetFolder}/${Date.now()}-${cleanFileName}`;
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: { code: "VALIDATION_ERROR", message: parsed.error.errors[0].message },
+        },
+        { status: 400 }
+      );
+    }
 
-    // CloudFront / Public URL simulation (or configured S3 CDN)
-    const cdnUrl = process.env.NEXT_PUBLIC_CLOUDFRONT_URL || "";
+    const { fileName, contentType, folder } = parsed.data;
+    if (!ALLOWED_MIME_TYPES.has(contentType)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "UNSUPPORTED_MEDIA_TYPE",
+            message: `Unsupported file type: ${contentType}`,
+          },
+        },
+        { status: 400 }
+      );
+    }
+
+    const cleanFileName = fileName.replace(/[^a-zA-Z0-9._-]/g, "_");
+    const fileKey = `${folder}/${Date.now()}-${cleanFileName}`;
+
+    if (isS3Configured()) {
+      const presigned = createPresignedPutUrl(fileKey, contentType, 300);
+      return NextResponse.json({ success: true, data: presigned });
+    }
+
+    const cdnUrl = process.env.NEXT_PUBLIC_CLOUDFRONT_URL?.replace(/\/$/, "") || "";
     const publicUrl = cdnUrl ? `${cdnUrl}/${fileKey}` : `/uploads/${fileKey}`;
 
     return NextResponse.json({
       success: true,
       data: {
+        mode: "local",
+        method: "POST",
         uploadUrl: `/api/admin/media/upload?key=${encodeURIComponent(fileKey)}`,
         fileUrl: publicUrl,
         key: fileKey,
+        expiresInSeconds: 300,
       },
     });
   } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 401;
+    const status =
+      error.message === "FORBIDDEN" ? 403 : error.message === "UNAUTHORIZED" ? 401 : 500;
     return NextResponse.json(
       { success: false, error: { code: "UPLOAD_ERROR", message: error.message } },
       { status }

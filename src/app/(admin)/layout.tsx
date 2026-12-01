@@ -1,6 +1,6 @@
 /**
  * @module src/app/(admin)/layout.tsx
- * @description Admin Studio navigation layout with strict ADMIN session guard and Stitch tokens.
+ * @description Admin Studio navigation layout with strict ADMIN session guard and dark midnight sapphire glass system.
  */
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -8,15 +8,7 @@ import { getCurrentSession } from "@/lib/auth";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import LogoutButton from "@/components/navigation/LogoutButton";
 import NotificationBell from "@/components/navigation/NotificationBell";
-import {
-  Shield,
-  LayoutDashboard,
-  BookOpen,
-  Users,
-  ExternalLink,
-  Plus,
-  Sparkles,
-} from "lucide-react";
+import { LayoutDashboard, Users, ExternalLink, Plus } from "lucide-react";
 
 export default async function AdminLayout({
   children,
@@ -33,9 +25,9 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8F9FF]">
+    <div className="min-h-screen flex flex-col bg-gradient-to-b from-[#040816] via-[#06102B] to-[#040816] text-white">
       {/* Admin Studio Navigation Header */}
-      <header className="sticky top-0 z-40 bg-[#070235] border-b border-indigo-950 text-white shadow-md no-print">
+      <header className="sticky top-0 z-40 bg-[#050B1E]/85 backdrop-blur-xl border-b border-white/[0.08] text-white shadow-lg no-print">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center space-x-6 sm:space-x-8">
             <SikshaLogo
@@ -51,14 +43,14 @@ export default async function AdminLayout({
                 href="/admin"
                 className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white bg-white/10 transition"
               >
-                <LayoutDashboard className="w-4 h-4 text-blue-400" />
+                <LayoutDashboard className="w-4 h-4 text-sky-400" />
                 <span>Overview &amp; KPIs</span>
               </Link>
               <Link
                 href="/admin/courses/new"
                 className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition"
               >
-                <Plus className="w-4 h-4 text-[#4B41E1]" />
+                <Plus className="w-4 h-4 text-sky-400" />
                 <span>New Course</span>
               </Link>
               <Link
@@ -81,17 +73,21 @@ export default async function AdminLayout({
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
 
-            <div className="flex items-center space-x-3 border-l border-indigo-950 pl-3">
-              <span className="hidden sm:inline text-xs font-bold text-slate-200">
-                {session.fullName}
-              </span>
+            <div className="flex items-center space-x-3 pl-3 border-l border-white/15">
+              <NotificationBell />
+              <div className="hidden sm:block text-right">
+                <span className="text-xs font-bold block leading-none">{session.fullName}</span>
+                <span className="text-[10px] text-sky-300 uppercase tracking-wider font-semibold">
+                  Administrator
+                </span>
+              </div>
               <LogoutButton className="text-slate-400 hover:text-red-400 hover:bg-white/10" />
             </div>
           </div>
         </div>
       </header>
 
-      {/* Main Content Area */}
+      {/* Main Content */}
       <main className="flex-1 flex flex-col">{children}</main>
     </div>
   );
