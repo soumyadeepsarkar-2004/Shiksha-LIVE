@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { getAdminCourseDetails, updateCourse, deleteCourse } from "@/services/admin.service";
 import { updateCourseSchema } from "@/validations/course.schema";
+import { recordAuditLog } from "@/lib/audit";
 
 export async function GET(
   _req: Request,
@@ -37,7 +38,7 @@ export async function PATCH(
   { params }: { params: { courseId: string } }
 ) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
     const body = await req.json();
     const parsed = updateCourseSchema.safeParse(body);
 
@@ -50,6 +51,16 @@ export async function PATCH(
 
     const course = await updateCourse(params.courseId, parsed.data);
 
+    await recordAuditLog({
+      actorId: session.sub,
+      actorEmail: session.email,
+      action: "COURSE_UPDATE",
+      targetType: "COURSE",
+      targetId: params.courseId,
+      metadata: { isPublished: course.isPublished },
+      req,
+    });
+
     return NextResponse.json({ success: true, data: { course } });
   } catch (error: any) {
     const status = error.message === "FORBIDDEN" ? 403 : 500;
@@ -61,12 +72,21 @@ export async function PATCH(
 }
 
 export async function DELETE(
-  _req: Request,
+  req: Request,
   { params }: { params: { courseId: string } }
 ) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
     await deleteCourse(params.courseId);
+
+    await recordAuditLog({
+      actorId: session.sub,
+      actorEmail: session.email,
+      action: "COURSE_DELETE",
+      targetType: "COURSE",
+      targetId: params.courseId,
+      req,
+    });
 
     return NextResponse.json({ success: true });
   } catch (error: any) {

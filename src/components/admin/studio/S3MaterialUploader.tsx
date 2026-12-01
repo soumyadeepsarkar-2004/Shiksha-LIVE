@@ -56,6 +56,8 @@ export default function S3MaterialUploader({
 
       const { mode, method, uploadUrl, fileUrl: resolvedUrl } = presignJson.data;
 
+      let resolvedFileUrl = resolvedUrl;
+
       if (mode === "s3" || method === "PUT") {
         const putRes = await fetch(uploadUrl, {
           method: "PUT",
@@ -74,13 +76,16 @@ export default function S3MaterialUploader({
         });
         const postJson = await postRes.json();
         if (!postRes.ok || !postJson.success) {
-          throw new Error(postJson.error?.message || "Local media upload failed");
+          throw new Error(postJson.error?.message || "Media upload failed");
+        }
+        if (postJson.data?.fileUrl) {
+          resolvedFileUrl = postJson.data.fileUrl;
         }
       }
 
       const newItem: MaterialItem = {
         fileName: file.name,
-        fileUrl: resolvedUrl,
+        fileUrl: resolvedFileUrl,
         fileSizeBytes: file.size,
         mimeType: contentType,
       };

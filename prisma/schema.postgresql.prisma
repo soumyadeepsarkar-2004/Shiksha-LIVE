@@ -6,8 +6,9 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
 }
 
 enum Role {
@@ -43,6 +44,7 @@ model User {
   notes         LessonNote[]
   doubts        CourseDoubt[]
   comments      LessonComment[]
+  orders        PaymentOrder[]
 
   @@index([role])
 }
@@ -58,6 +60,7 @@ model Course {
   isPublished           Boolean         @default(false)
   passingScorePct       Int             @default(70)
   requiredCompletionPct Int             @default(100)
+  pricePaise            Int             @default(0)
   createdAt             DateTime        @default(now())
   updatedAt             DateTime        @updatedAt
 
@@ -69,6 +72,7 @@ model Course {
   notes                 LessonNote[]
   doubts                CourseDoubt[]
   comments              LessonComment[]
+  orders                PaymentOrder[]
 
   @@index([isPublished])
 }
@@ -287,4 +291,49 @@ model LessonComment {
   lessonItem   LessonItem @relation(fields: [lessonItemId], references: [id], onDelete: Cascade)
 
   @@index([courseId, lessonItemId])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  actorEmail String
+  action     String
+  targetType String
+  targetId   String
+  metadata   String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  @@index([actorId])
+  @@index([action, createdAt])
+  @@index([createdAt])
+}
+
+model PaymentOrder {
+  id             String    @id @default(cuid())
+  userId         String
+  courseId       String
+  amountPaise    Int
+  currency       String    @default("INR")
+  provider       String    @default("razorpay")
+  idempotencyKey String    @unique
+  externalRef    String?   @unique
+  status         String    @default("PENDING") // PENDING | PAID | FAILED
+  createdAt      DateTime  @default(now())
+  paidAt         DateTime?
+
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course         Course    @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@index([userId, courseId])
+  @@index([status])
+}
+
+model PaymentWebhookEvent {
+  id          String   @id @default(cuid())
+  eventId     String   @unique
+  provider    String
+  eventType   String
+  payloadHash String
+  processedAt DateTime @default(now())
 }

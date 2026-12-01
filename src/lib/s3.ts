@@ -1,6 +1,7 @@
 /**
  * @module src/lib/s3.ts
- * @description Zero-dependency AWS Signature V4 presigned PUT URL generator for AWS S3 and Cloudflare R2.
+ * @description Cloud storage helpers: zero-dependency AWS SigV4 presigned PUT/GET URLs (S3 / R2)
+ * plus Vercel Blob detection and serverless fail-closed guards.
  */
 import crypto from "crypto";
 
@@ -25,7 +26,7 @@ function encodeRfc3986Path(pathStr: string): string {
 }
 
 export interface PresignedUploadTarget {
-  mode: "s3" | "local";
+  mode: "s3" | "blob" | "local";
   method: "PUT" | "POST";
   uploadUrl: string;
   fileUrl: string;
@@ -45,49 +46,67 @@ export function isS3Configured(): boolean {
 }
 
 /**
- * Create a SigV4 presigned PUT URL for S3 or R2, valid for `expiresInSeconds`.
+ * Check whether Vercel Blob storage token is configured.
  */
-export function createPresignedPutUrl(
-  objectKey: string,
-  contentType: string,
-  expiresInSeconds: number = 300
-): PresignedUploadTarget {
+export function isVercelBlobConfigured(): boolean {
+  return Boolean(process.env.BLOB_READ_WRITE_TOKEN);
+}
+
+/**
+ * Detect read-only/ephemeral serverless hosting where local disk uploads must be rejected.
+ */
+export function isServerlessRuntime(): boolean {
+  return process.env.VERCEL === "1" || Boolean(process.env.AWS_LAMBDA_FUNCTION_NAME);
+}
+
+function resolveS3Endpoint(objectKey: string) {
   const bucket = process.env.AWS_S3_BUCKET_NAME!;
-  const accessKeyId = process.env.AWS_ACCESS_KEY_ID!;
-  const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY!;
   const region = process.env.AWS_REGION || "auto";
   const customEndpoint = process.env.AWS_S3_ENDPOINT?.replace(/\/$/, "");
   const cdnUrl = process.env.NEXT_PUBLIC_CLOUDFRONT_URL?.replace(/\/$/, "");
+
+  if (customEndpoint) {
+    const endpointUrl = new URL(customEndpoint);
+    const host = endpointUrl.host;
+    const canonicalUri = `/${encodeRfc3986Path(`${bucket}/${objectKey}`)}`;
+    const baseUrl = `${endpointUrl.protocol}//${host}${canonicalUri}`;
+    return { bucket, region, host, canonicalUri, baseUrl, cdnUrl };
+  }
+
+  const host = `${bucket}.s3.${region}.amazonaws.com`;
+  const canonicalUri = `/${encodeRfc3986Path(objectKey)}`;
+  const baseUrl = `https://${host}${canonicalUri}`;
+  return { bucket, region, host, canonicalUri, baseUrl, cdnUrl };
+}
+
+function signS3Request(
+  method: "PUT" | "GET",
+  objectKey: string,
+  expiresInSeconds: number,
+  contentType?: string
+) {
+  const accessKeyId = process.env.AWS_ACCESS_KEY_ID!;
+  const secretAccessKey = process.env.AWS_SECRET_ACCESS_KEY!;
+  const { region, host, canonicalUri, baseUrl, cdnUrl } = resolveS3Endpoint(objectKey);
 
   const now = new Date();
   const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, "");
   const dateStamp = amzDate.slice(0, 8);
   const credentialScope = `${dateStamp}/${region}/s3/aws4_request`;
 
-  let host: string;
-  let canonicalUri: string;
-  let baseUrl: string;
-
-  if (customEndpoint) {
-    const endpointUrl = new URL(customEndpoint);
-    host = endpointUrl.host;
-    canonicalUri = `/${encodeRfc3986Path(`${bucket}/${objectKey}`)}`;
-    baseUrl = `${endpointUrl.protocol}//${host}${canonicalUri}`;
-  } else {
-    host = `${bucket}.s3.${region}.amazonaws.com`;
-    canonicalUri = `/${encodeRfc3986Path(objectKey)}`;
-    baseUrl = `https://${host}${canonicalUri}`;
-  }
+  const signedHeaders = contentType ? "content-type;host" : "host";
+  const canonicalHeaders = contentType
+    ? `content-type:${contentType}\nhost:${host}\n`
+    : `host:${host}\n`;
 
   const queryParams = new URLSearchParams({
     "X-Amz-Algorithm": "AWS4-HMAC-SHA256",
     "X-Amz-Credential": `${accessKeyId}/${credentialScope}`,
     "X-Amz-Date": amzDate,
     "X-Amz-Expires": String(expiresInSeconds),
-    "X-Amz-SignedHeaders": "content-type;host",
+    "X-Amz-SignedHeaders": signedHeaders,
   });
 
-  // Canonical query string requires lexicographical sorting by key
   const sortedEntries = Array.from(queryParams.entries()).sort(([a], [b]) =>
     a.localeCompare(b)
   );
@@ -95,10 +114,8 @@ export function createPresignedPutUrl(
     .map(([k, v]) => `${encodeURIComponent(k)}=${encodeURIComponent(v)}`)
     .join("&");
 
-  const canonicalHeaders = `content-type:${contentType}\nhost:${host}\n`;
-  const signedHeaders = "content-type;host";
   const canonicalRequest = [
-    "PUT",
+    method,
     canonicalUri,
     canonicalQueryString,
     canonicalHeaders,
@@ -122,15 +139,64 @@ export function createPresignedPutUrl(
     .update(stringToSign, "utf8")
     .digest("hex");
 
-  const uploadUrl = `${baseUrl}?${canonicalQueryString}&X-Amz-Signature=${signature}`;
-  const fileUrl = cdnUrl ? `${cdnUrl}/${objectKey}` : baseUrl;
+  return {
+    signedUrl: `${baseUrl}?${canonicalQueryString}&X-Amz-Signature=${signature}`,
+    fileUrl: cdnUrl ? `${cdnUrl}/${objectKey}` : baseUrl,
+  };
+}
 
+/**
+ * Create a SigV4 presigned PUT URL for S3 or R2, valid for `expiresInSeconds`.
+ */
+export function createPresignedPutUrl(
+  objectKey: string,
+  contentType: string,
+  expiresInSeconds: number = 300
+): PresignedUploadTarget {
+  const { signedUrl, fileUrl } = signS3Request("PUT", objectKey, expiresInSeconds, contentType);
   return {
     mode: "s3",
     method: "PUT",
-    uploadUrl,
+    uploadUrl: signedUrl,
     fileUrl,
     key: objectKey,
     expiresInSeconds,
   };
+}
+
+/**
+ * Create a short-lived SigV4 presigned GET URL for private S3/R2 handouts.
+ */
+export function createPresignedGetUrl(
+  objectKey: string,
+  expiresInSeconds: number = 120
+): string {
+  return signS3Request("GET", objectKey, expiresInSeconds).signedUrl;
+}
+
+/**
+ * Extract managed S3 object key when a stored material URL points to the configured bucket/CDN.
+ */
+export function extractS3ObjectKey(fileUrl: string): string | null {
+  if (!isS3Configured() || !fileUrl.startsWith("http")) return null;
+  try {
+    const parsed = new URL(fileUrl);
+    const bucket = process.env.AWS_S3_BUCKET_NAME!;
+    const region = process.env.AWS_REGION || "auto";
+    const cdnUrl = process.env.NEXT_PUBLIC_CLOUDFRONT_URL?.replace(/\/$/, "");
+    const customEndpoint = process.env.AWS_S3_ENDPOINT?.replace(/\/$/, "");
+
+    if (cdnUrl && fileUrl.startsWith(`${cdnUrl}/`)) {
+      return decodeURIComponent(fileUrl.slice(cdnUrl.length + 1));
+    }
+    if (customEndpoint && fileUrl.startsWith(`${customEndpoint}/${bucket}/`)) {
+      return decodeURIComponent(fileUrl.slice(`${customEndpoint}/${bucket}/`.length));
+    }
+    if (parsed.hostname === `${bucket}.s3.${region}.amazonaws.com`) {
+      return decodeURIComponent(parsed.pathname.replace(/^\//, ""));
+    }
+  } catch {
+    return null;
+  }
+  return null;
 }

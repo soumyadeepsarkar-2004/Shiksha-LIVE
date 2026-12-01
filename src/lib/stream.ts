@@ -5,6 +5,13 @@
  */
 import { SignJWT, importJWK, type JWK } from "jose";
 
+export function isStreamSigningConfigured(): boolean {
+  return Boolean(
+    process.env.CLOUDFLARE_STREAM_SIGNING_KEY_ID &&
+      process.env.CLOUDFLARE_STREAM_SIGNING_JWK
+  );
+}
+
 /**
  * Mint an RS256 signed Cloudflare Stream playback token (valid for 2 hours).
  * Returns null if signing credentials are not configured.

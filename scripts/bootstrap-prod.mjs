@@ -20,7 +20,11 @@ async function main() {
   });
 
   if (!existingAdmin) {
-    const adminHash = await bcrypt.hash("admin123", 12);
+    const adminPassword = process.env.ADMIN_BOOTSTRAP_PASSWORD || "admin123";
+    if (!process.env.ADMIN_BOOTSTRAP_PASSWORD) {
+      console.warn("[bootstrap-prod] Warning: ADMIN_BOOTSTRAP_PASSWORD not set; using default password.");
+    }
+    const adminHash = await bcrypt.hash(adminPassword, 12);
     await prisma.user.create({
       data: {
         email: "admin@sikshalive.in",

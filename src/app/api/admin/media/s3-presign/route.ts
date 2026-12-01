@@ -5,7 +5,12 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
-import { createPresignedPutUrl, isS3Configured } from "@/lib/s3";
+import {
+  createPresignedPutUrl,
+  isS3Configured,
+  isServerlessRuntime,
+  isVercelBlobConfigured,
+} from "@/lib/s3";
 
 const ALLOWED_MIME_TYPES = new Set([
   "application/pdf",
@@ -59,6 +64,34 @@ export async function POST(req: Request) {
     if (isS3Configured()) {
       const presigned = createPresignedPutUrl(fileKey, contentType, 300);
       return NextResponse.json({ success: true, data: presigned });
+    }
+
+    if (isVercelBlobConfigured()) {
+      return NextResponse.json({
+        success: true,
+        data: {
+          mode: "blob",
+          method: "POST",
+          uploadUrl: `/api/admin/media/upload?key=${encodeURIComponent(fileKey)}`,
+          fileUrl: `/api/media/blob?key=${encodeURIComponent(fileKey)}`,
+          key: fileKey,
+          expiresInSeconds: 300,
+        },
+      });
+    }
+
+    if (isServerlessRuntime()) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "STORAGE_NOT_CONFIGURED",
+            message:
+              "Persistent object storage (Vercel Blob or S3/R2) is required in serverless production.",
+          },
+        },
+        { status: 503 }
+      );
     }
 
     const cdnUrl = process.env.NEXT_PUBLIC_CLOUDFRONT_URL?.replace(/\/$/, "") || "";

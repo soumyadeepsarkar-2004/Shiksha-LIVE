@@ -8,6 +8,10 @@ const dbUrl = process.env.DATABASE_URL || "";
 const isPostgres =
   dbUrl.startsWith("postgres://") || dbUrl.startsWith("postgresql://");
 
+if (isPostgres && !process.env.DATABASE_URL_UNPOOLED && dbUrl) {
+  process.env.DATABASE_URL_UNPOOLED = dbUrl;
+}
+
 const schemaPath = isPostgres
   ? "prisma/schema.postgresql.prisma"
   : "prisma/schema.prisma";

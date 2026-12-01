@@ -5,6 +5,18 @@
  */
 import prisma from "@/lib/prisma";
 import { getStreamEmbedUrl } from "@/lib/stream";
+import { extractS3ObjectKey } from "@/lib/s3";
+
+export function toProtectedMaterialUrl(courseId: string, materialId: string, rawUrl: string): string {
+  if (
+    rawUrl.startsWith("/api/media/blob?") ||
+    rawUrl.startsWith("/uploads/") ||
+    extractS3ObjectKey(rawUrl)
+  ) {
+    return `/api/learn/${courseId}/materials/${materialId}`;
+  }
+  return rawUrl;
+}
 
 export async function getCatalogCourses(
   userId?: string,
@@ -152,6 +164,20 @@ export async function enrollStudent(courseId: string, userId: string) {
     throw new Error("Course not found or not published");
   }
 
+  if (course.pricePaise > 0) {
+    const paidOrder = await prisma.paymentOrder.findFirst({
+      where: {
+        userId,
+        courseId,
+        status: "PAID",
+      },
+      select: { id: true },
+    });
+    if (!paidOrder) {
+      throw new Error("PAYMENT_REQUIRED");
+    }
+  }
+
   const initialLessonId = course.modules[0]?.lessons[0]?.id || null;
 
   const enrollment = await prisma.enrollment.upsert({
@@ -228,13 +254,17 @@ export async function getStudentCoursePlayer(courseId: string, userId: string) {
 
   const isQuizUnlocked = enrollment.progressPct >= course.requiredCompletionPct;
 
-  // Attach signed Cloudflare Stream embed URLs for enrolled student lessons
+  // Attach signed Cloudflare Stream embed URLs & enrollment-gated material URLs
   const modulesWithSignedStreams = await Promise.all(
     course.modules.map(async (mod) => ({
       ...mod,
       lessons: await Promise.all(
         mod.lessons.map(async (lesson) => ({
           ...lesson,
+          materials: lesson.materials.map((m) => ({
+            ...m,
+            fileUrl: toProtectedMaterialUrl(courseId, m.id, m.fileUrl),
+          })),
           embedUrl: lesson.streamVideoUid
             ? await getStreamEmbedUrl(lesson.streamVideoUid)
             : null,

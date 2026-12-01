@@ -4,9 +4,15 @@
  */
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { AUTH_COOKIE_NAME, getCurrentSession, signToken } from "@/lib/auth";
+import {
+  AUTH_COOKIE_NAME,
+  getCurrentSession,
+  invalidateUserSessionCache,
+  signToken,
+} from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { handleApiError } from "@/lib/api-error";
+import { recordAuditLog } from "@/lib/audit";
 
 export async function GET() {
   const session = await getCurrentSession();
@@ -126,6 +132,20 @@ export async function PATCH(req: Request) {
         tokenVersion: true,
       },
     });
+
+    await invalidateUserSessionCache(updatedUser.id);
+
+    if (newPassword) {
+      await recordAuditLog({
+        actorId: updatedUser.id,
+        actorEmail: updatedUser.email,
+        action: "PASSWORD_ROTATE",
+        targetType: "USER",
+        targetId: updatedUser.id,
+        metadata: { tokenVersion: updatedUser.tokenVersion },
+        req,
+      });
+    }
 
     // Refresh current caller's JWT cookie with updated fullName and tokenVersion
     const freshToken = await signToken({

@@ -26,6 +26,18 @@ export async function POST(
         { status: 404 }
       );
     }
+    if (error instanceof Error && error.message === "PAYMENT_REQUIRED") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "PAYMENT_REQUIRED",
+            message: "Paid cohort requires confirmed checkout before enrollment.",
+          },
+        },
+        { status: 402 }
+      );
+    }
     return handleApiError(error, "ENROLL_ERROR", "Unable to complete enrollment");
   }
 }

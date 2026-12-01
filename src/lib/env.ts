@@ -20,6 +20,8 @@ const envSchema = z.object({
   CLOUDFLARE_STREAM_SIGNING_JWK: z.string().optional(),
   UPSTASH_REDIS_REST_URL: z.string().optional(),
   UPSTASH_REDIS_REST_TOKEN: z.string().optional(),
+  BLOB_READ_WRITE_TOKEN: z.string().optional(),
+  PAYMENT_WEBHOOK_SECRET: z.string().optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;
@@ -48,6 +50,8 @@ export function getEnv(): AppEnv {
     CLOUDFLARE_STREAM_SIGNING_JWK: process.env.CLOUDFLARE_STREAM_SIGNING_JWK,
     UPSTASH_REDIS_REST_URL: process.env.UPSTASH_REDIS_REST_URL,
     UPSTASH_REDIS_REST_TOKEN: process.env.UPSTASH_REDIS_REST_TOKEN,
+    BLOB_READ_WRITE_TOKEN: process.env.BLOB_READ_WRITE_TOKEN,
+    PAYMENT_WEBHOOK_SECRET: process.env.PAYMENT_WEBHOOK_SECRET,
   });
   return cachedEnv;
 }

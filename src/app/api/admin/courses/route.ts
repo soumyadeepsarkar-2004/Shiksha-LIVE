@@ -6,10 +6,11 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { createCourseSchema } from "@/validations/course.schema";
 import { createCourseWithModules } from "@/services/admin.service";
+import { recordAuditLog } from "@/lib/audit";
 
 export async function POST(req: Request) {
   try {
-    await requireAdmin();
+    const session = await requireAdmin();
     const body = await req.json();
     const parsed = createCourseSchema.safeParse(body);
 
@@ -21,6 +22,16 @@ export async function POST(req: Request) {
     }
 
     const course = await createCourseWithModules(parsed.data);
+
+    await recordAuditLog({
+      actorId: session.sub,
+      actorEmail: session.email,
+      action: "COURSE_CREATE",
+      targetType: "COURSE",
+      targetId: course.id,
+      metadata: { title: course.title, slug: course.slug },
+      req,
+    });
 
     return NextResponse.json({ success: true, data: { course } }, { status: 201 });
   } catch (error: any) {

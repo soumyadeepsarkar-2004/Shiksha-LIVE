@@ -3,6 +3,7 @@
  * @description Distributed-ready sliding window rate limiter with Upstash Redis REST support
  * and bounded in-memory fallback. Protects auth, registration, and verification routes.
  */
+import { redisPipeline, isRedisConfigured } from "@/lib/redis";
 
 interface RateLimitRecord {
   timestamps: number[];
@@ -85,34 +86,23 @@ export async function checkRateLimitAsync(
   limit: number = 5,
   windowMs: number = 60000
 ): Promise<RateLimitResult> {
-  const redisUrl = process.env.UPSTASH_REDIS_REST_URL;
-  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN;
-
-  if (!redisUrl || !redisToken) {
+  if (!isRedisConfigured()) {
     return checkRateLimit(key, limit, windowMs);
   }
 
   try {
     const windowSec = Math.max(1, Math.ceil(windowMs / 1000));
     const bucketKey = `rl:${key}:${Math.floor(Date.now() / windowMs)}`;
-    const res = await fetch(`${redisUrl.replace(/\/$/, "")}/pipeline`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${redisToken}`,
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify([
-        ["INCR", bucketKey],
-        ["EXPIRE", bucketKey, windowSec, "NX"],
-        ["TTL", bucketKey],
-      ]),
-    });
+    const results = await redisPipeline([
+      ["INCR", bucketKey],
+      ["EXPIRE", bucketKey, windowSec, "NX"],
+      ["TTL", bucketKey],
+    ]);
 
-    if (!res.ok) {
+    if (!results) {
       return checkRateLimit(key, limit, windowMs);
     }
 
-    const results = (await res.json()) as Array<{ result?: number }>;
     const count = Number(results?.[0]?.result ?? 1);
     const ttl = Math.max(1, Number(results?.[2]?.result ?? windowSec));
 

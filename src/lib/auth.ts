@@ -1,12 +1,28 @@
 /**
  * @module src/lib/auth.ts
- * @description Stateless JWT-based authentication utility with database tokenVersion revocation check.
+ * @description Stateless JWT authentication utility with Redis + short-TTL revocation caching
+ * to offload repeated Postgres session lookups from the request hot path.
  */
 import { SignJWT, jwtVerify } from "jose";
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
+import { isRedisConfigured, redisDelete, redisGetJson, redisSetJson } from "@/lib/redis";
 
 const TOKEN_NAME = "siksha_session";
+const SESSION_CACHE_TTL_MS = 15_000;
+const SESSION_CACHE_TTL_SEC = 20;
+const MAX_LOCAL_CACHE = 2000;
+
+interface CachedUserAuth {
+  id: string;
+  email: string;
+  role: "STUDENT" | "ADMIN";
+  fullName: string;
+  tokenVersion: number;
+  expiresAt: number;
+}
+
+const localSessionCache = new Map<string, CachedUserAuth>();
 
 function getJwtSecretBytes(): Uint8Array {
   const secret = process.env.JWT_SECRET;
@@ -24,6 +40,71 @@ export interface SessionPayload {
   role: "STUDENT" | "ADMIN";
   fullName: string;
   tokenVersion?: number;
+}
+
+/**
+ * Invalidate local + distributed session revocation caches for a user (e.g. password change).
+ */
+export async function invalidateUserSessionCache(userId: string): Promise<void> {
+  localSessionCache.delete(userId);
+  if (isRedisConfigured()) {
+    await redisDelete(`auth:session:${userId}`);
+  }
+}
+
+async function resolveCachedUser(userId: string): Promise<Omit<CachedUserAuth, "expiresAt"> | null> {
+  const now = Date.now();
+  const localHit = localSessionCache.get(userId);
+  if (localHit && localHit.expiresAt > now) {
+    return localHit;
+  }
+
+  if (isRedisConfigured()) {
+    const redisHit = await redisGetJson<Omit<CachedUserAuth, "expiresAt">>(
+      `auth:session:${userId}`
+    );
+    if (redisHit) {
+      if (localSessionCache.size >= MAX_LOCAL_CACHE) {
+        const oldestKey = localSessionCache.keys().next().value;
+        if (oldestKey) localSessionCache.delete(oldestKey);
+      }
+      localSessionCache.set(userId, { ...redisHit, expiresAt: now + SESSION_CACHE_TTL_MS });
+      return redisHit;
+    }
+  }
+
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true,
+      role: true,
+      fullName: true,
+      tokenVersion: true,
+    },
+  });
+
+  if (!user) return null;
+
+  const normalized: Omit<CachedUserAuth, "expiresAt"> = {
+    id: user.id,
+    email: user.email,
+    role: user.role as "STUDENT" | "ADMIN",
+    fullName: user.fullName,
+    tokenVersion: user.tokenVersion,
+  };
+
+  if (localSessionCache.size >= MAX_LOCAL_CACHE) {
+    const oldestKey = localSessionCache.keys().next().value;
+    if (oldestKey) localSessionCache.delete(oldestKey);
+  }
+  localSessionCache.set(userId, { ...normalized, expiresAt: now + SESSION_CACHE_TTL_MS });
+
+  if (isRedisConfigured()) {
+    await redisSetJson(`auth:session:${userId}`, normalized, SESSION_CACHE_TTL_SEC);
+  }
+
+  return normalized;
 }
 
 /**
@@ -51,7 +132,7 @@ export async function verifyToken(token: string): Promise<SessionPayload | null>
 
 /**
  * Extract active session from request cookies and verify live account status & tokenVersion.
- * Automatically rejects revoked tokens (e.g., after password change) and reflects latest fullName/role.
+ * Uses short-TTL + Redis revocation cache to minimize redundant DB round-trips.
  */
 export async function getCurrentSession(): Promise<SessionPayload | null> {
   const cookieStore = cookies();
@@ -61,18 +142,9 @@ export async function getCurrentSession(): Promise<SessionPayload | null> {
   const decoded = await verifyToken(token);
   if (!decoded?.sub) return null;
 
-  const user = await prisma.user.findUnique({
-    where: { id: decoded.sub },
-    select: {
-      id: true,
-      email: true,
-      role: true,
-      fullName: true,
-      tokenVersion: true,
-    },
-  });
-
+  const user = await resolveCachedUser(decoded.sub);
   if (!user) return null;
+
   if (
     decoded.tokenVersion !== undefined &&
     user.tokenVersion !== decoded.tokenVersion
@@ -83,7 +155,7 @@ export async function getCurrentSession(): Promise<SessionPayload | null> {
   return {
     sub: user.id,
     email: user.email,
-    role: user.role as "STUDENT" | "ADMIN",
+    role: user.role,
     fullName: user.fullName,
     tokenVersion: user.tokenVersion,
   };

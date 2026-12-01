@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { getStreamEmbedUrl } from "@/lib/stream";
+import { toProtectedMaterialUrl } from "@/services/course.service";
 import { handleApiError } from "@/lib/api-error";
 
 export async function GET(
@@ -64,6 +65,10 @@ export async function GET(
       data: {
         lesson: {
           ...lesson,
+          materials: lesson.materials.map((m) => ({
+            ...m,
+            fileUrl: toProtectedMaterialUrl(params.courseId, m.id, m.fileUrl),
+          })),
           embedUrl,
         },
       },

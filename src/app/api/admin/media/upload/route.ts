@@ -6,7 +6,9 @@
 import { NextResponse } from "next/server";
 import { mkdir, writeFile } from "fs/promises";
 import path from "path";
+import { put } from "@vercel/blob";
 import { requireAdmin } from "@/lib/auth";
+import { isServerlessRuntime, isVercelBlobConfigured } from "@/lib/s3";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 const SAFE_KEY_REGEX = /^(materials|thumbnails)\/[a-zA-Z0-9._-]+$/;
@@ -75,6 +77,44 @@ export async function POST(req: Request) {
       );
     }
 
+    const mimeType = file.type || "application/octet-stream";
+    const bytes = Buffer.from(await file.arrayBuffer());
+
+    if (isVercelBlobConfigured()) {
+      const blob = await put(key, bytes, {
+        access: "private",
+        contentType: mimeType,
+        allowOverwrite: false,
+      });
+
+      return NextResponse.json(
+        {
+          success: true,
+          data: {
+            key: blob.pathname,
+            fileUrl: `/api/media/blob?key=${encodeURIComponent(blob.pathname)}`,
+            fileSizeBytes: file.size,
+            mimeType,
+          },
+        },
+        { status: 201 }
+      );
+    }
+
+    if (isServerlessRuntime()) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "STORAGE_NOT_CONFIGURED",
+            message:
+              "Ephemeral filesystem uploads are disabled on serverless production. Configure Vercel Blob or S3/R2.",
+          },
+        },
+        { status: 503 }
+      );
+    }
+
     const uploadsRoot = path.resolve(process.cwd(), "public", "uploads");
     const destPath = path.resolve(uploadsRoot, key);
     if (!destPath.startsWith(uploadsRoot + path.sep)) {
@@ -88,8 +128,7 @@ export async function POST(req: Request) {
     }
 
     await mkdir(path.dirname(destPath), { recursive: true });
-    const bytes = new Uint8Array(await file.arrayBuffer());
-    await writeFile(destPath, bytes);
+    await writeFile(destPath, new Uint8Array(bytes));
 
     return NextResponse.json(
       {
@@ -98,7 +137,7 @@ export async function POST(req: Request) {
           key,
           fileUrl: `/uploads/${key}`,
           fileSizeBytes: file.size,
-          mimeType: file.type || "application/octet-stream",
+          mimeType,
         },
       },
       { status: 201 }
