@@ -52,15 +52,27 @@ export default async function StudentLayout({
                 <ChevronDown className="w-3.5 h-3.5" />
               </Link>
 
-              {/* Search Bar */}
-              <form action="/courses" method="GET" className="relative w-44 xl:w-64">
-                <Search className="w-4 h-4 text-[#6D7D77] absolute left-3 top-2 pointer-events-none" />
+              {/* Compact Header Search Pill */}
+              <form
+                action="/courses"
+                method="GET"
+                className="relative flex items-center w-52 xl:w-64 bg-white border border-[#E6E8E0] focus-within:border-[#084036] focus-within:ring-2 focus-within:ring-[#8EF3B8]/40 rounded-full pl-3 pr-1 py-1 transition"
+              >
+                <Search className="w-3.5 h-3.5 text-[#6D7D77] shrink-0 mr-2 pointer-events-none" />
                 <input
                   type="text"
                   name="q"
-                  placeholder="What do you want to learn?"
-                  className="w-full pl-9 pr-3 py-1.5 glass-input rounded-full text-xs"
+                  placeholder="Search cohorts..."
+                  aria-label="Search cohorts"
+                  className="flex-1 min-w-0 bg-transparent text-xs text-[#084036] placeholder:text-[#6D7D77] focus:outline-none"
                 />
+                <button
+                  type="submit"
+                  aria-label="Submit course search"
+                  className="w-6 h-6 rounded-full bg-[#084036] text-[#8EF3B8] hover:bg-[#052E27] flex items-center justify-center shrink-0 transition"
+                >
+                  <Search className="w-3 h-3" />
+                </button>
               </form>
             </div>
 
@@ -176,14 +188,26 @@ export default async function StudentLayout({
               Profile
             </Link>
           </div>
-          <form action="/courses" method="GET" className="relative flex-1 min-w-[130px]">
-            <Search className="w-3.5 h-3.5 text-[#6D7D77] absolute left-2.5 top-1.5 pointer-events-none" />
+          <form
+            action="/courses"
+            method="GET"
+            className="flex items-center flex-1 min-w-[140px] bg-white border border-[#E6E8E0] focus-within:border-[#084036] rounded-full pl-2.5 pr-1 py-0.5 transition"
+          >
+            <Search className="w-3 h-3 text-[#6D7D77] shrink-0 mr-1.5 pointer-events-none" />
             <input
               type="text"
               name="q"
               placeholder="Search cohorts..."
-              className="w-full pl-7 pr-3 py-1 glass-input rounded-full text-[11px]"
+              aria-label="Search cohorts"
+              className="flex-1 min-w-0 bg-transparent text-[11px] text-[#084036] placeholder:text-[#6D7D77] focus:outline-none"
             />
+            <button
+              type="submit"
+              aria-label="Search"
+              className="w-5 h-5 rounded-full bg-[#084036] text-[#8EF3B8] flex items-center justify-center shrink-0"
+            >
+              <Search className="w-2.5 h-2.5" />
+            </button>
           </form>
         </div>
       </header>

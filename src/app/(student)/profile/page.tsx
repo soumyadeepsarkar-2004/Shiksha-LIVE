@@ -18,6 +18,7 @@ import {
   ArrowRight,
   Trophy,
   Sparkles,
+  IdCard,
 } from "lucide-react";
 
 export default async function ProfilePage() {
@@ -115,6 +116,13 @@ export default async function ProfilePage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <Link
+              href="/id-card"
+              className="btn-mint px-4 py-2 text-xs gap-1.5"
+            >
+              <IdCard className="w-3.5 h-3.5" />
+              <span>Official ID Card</span>
+            </Link>
             <CopyProfileLinkButton path={`/scholar/${user.id}`} />
             <Link
               href={`/scholar/${user.id}`}

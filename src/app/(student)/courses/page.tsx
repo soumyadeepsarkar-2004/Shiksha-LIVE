@@ -19,6 +19,8 @@ import {
   GraduationCap,
   Award,
   Layers,
+  Search,
+  X,
 } from "lucide-react";
 
 export default async function CoursesCatalogPage({
@@ -27,6 +29,8 @@ export default async function CoursesCatalogPage({
   searchParams: { mode?: string; batch?: string; q?: string };
 }) {
   const session = await getCurrentSession();
+  const activeQuery = searchParams.q?.trim() || "";
+  const activeMode = searchParams.mode || "";
   const courses = await getCatalogCourses(
     session?.sub,
     searchParams.mode,
@@ -34,18 +38,26 @@ export default async function CoursesCatalogPage({
     searchParams.q
   );
 
+  const buildFilterHref = (mode?: string) => {
+    const params = new URLSearchParams();
+    if (mode) params.set("mode", mode);
+    if (activeQuery) params.set("q", activeQuery);
+    const qs = params.toString();
+    return qs ? `/courses?${qs}` : "/courses";
+  };
+
   return (
     <div className="flex-1 w-full bg-[#FAFBF8] text-[#084036] relative min-h-screen">
       {/* Catalog Warm Sand Header Banner */}
       <div className="border-b border-[#E6E8E0] bg-[#F3F2E7] py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-7xl mx-auto space-y-4">
+        <div className="max-w-7xl mx-auto space-y-5">
           <div className="flex items-center space-x-2 text-xs text-[#4B5B56]">
             <Link href="/" className="hover:text-[#084036] transition">Home</Link>
             <ChevronRight className="w-3.5 h-3.5" />
             <span className="font-semibold text-[#084036]">Explore Course Catalog</span>
           </div>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
             <div>
               <span className="text-[11px] font-semibold uppercase tracking-wider text-[#084036] bg-[#8EF3B8] px-3 py-1 rounded-full inline-block">
                 Academic &amp; Live Cohorts
@@ -58,12 +70,12 @@ export default async function CoursesCatalogPage({
               </p>
             </div>
 
-            {/* Responsive Filter Pills */}
-            <div className="flex flex-wrap lg:inline-flex p-1 bg-white border border-[#E6E8E0] rounded-2xl lg:rounded-full gap-1 text-xs self-start md:self-auto shrink-0 shadow-sm">
+            {/* Responsive Mode Filter Pills (preserving active search query) */}
+            <div className="inline-flex flex-wrap p-1 bg-white border border-[#E6E8E0] rounded-2xl sm:rounded-full gap-1 text-xs self-start lg:self-auto shrink-0 shadow-sm">
               <Link
-                href="/courses"
+                href={buildFilterHref()}
                 className={`px-4 py-1.5 rounded-full transition font-medium whitespace-nowrap ${
-                  !searchParams.mode
+                  !activeMode
                     ? "bg-[#084036] text-white"
                     : "text-[#4B5B56] hover:text-[#084036]"
                 }`}
@@ -71,9 +83,9 @@ export default async function CoursesCatalogPage({
                 All Programs
               </Link>
               <Link
-                href="/courses?mode=TEAMS_ONLY"
+                href={buildFilterHref("TEAMS_ONLY")}
                 className={`px-4 py-1.5 rounded-full transition font-medium whitespace-nowrap ${
-                  searchParams.mode === "TEAMS_ONLY"
+                  activeMode === "TEAMS_ONLY"
                     ? "bg-[#084036] text-white"
                     : "text-[#4B5B56] hover:text-[#084036]"
                 }`}
@@ -81,15 +93,61 @@ export default async function CoursesCatalogPage({
                 Teams Live Only
               </Link>
               <Link
-                href="/courses?mode=RECORDED_AND_LIVE"
+                href={buildFilterHref("RECORDED_AND_LIVE")}
                 className={`px-4 py-1.5 rounded-full transition font-medium whitespace-nowrap ${
-                  searchParams.mode === "RECORDED_AND_LIVE"
+                  activeMode === "RECORDED_AND_LIVE"
                     ? "bg-[#084036] text-white"
                     : "text-[#4B5B56] hover:text-[#084036]"
                 }`}
               >
                 Recorded + Live
               </Link>
+            </div>
+          </div>
+
+          {/* Dedicated Editorial Catalog Search Bar */}
+          <div className="pt-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <form
+              action="/courses"
+              method="GET"
+              className="flex items-center w-full max-w-2xl bg-white border border-[#E6E8E0] focus-within:border-[#084036] focus-within:ring-2 focus-within:ring-[#8EF3B8]/50 rounded-full p-1.5 pl-4 shadow-sm transition"
+            >
+              {activeMode && <input type="hidden" name="mode" value={activeMode} />}
+              <Search className="w-4 h-4 text-[#6D7D77] shrink-0 mr-2.5" />
+              <input
+                type="text"
+                name="q"
+                defaultValue={activeQuery}
+                placeholder="Search by course title, topic, batch tag, or skill..."
+                aria-label="Search courses and live cohorts"
+                className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-[#084036] placeholder:text-[#6D7D77] focus:outline-none"
+              />
+              {activeQuery && (
+                <Link
+                  href={activeMode ? `/courses?mode=${activeMode}` : "/courses"}
+                  title="Clear search"
+                  aria-label="Clear search query"
+                  className="p-1.5 mr-1 rounded-full text-[#6D7D77] hover:text-[#084036] hover:bg-[#F3F2E7] transition shrink-0"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </Link>
+              )}
+              <button
+                type="submit"
+                className="btn-forest px-5 py-2 text-xs shrink-0"
+              >
+                Search
+              </button>
+            </form>
+
+            <div className="text-xs text-[#4B5B56] shrink-0 flex items-center gap-2">
+              <span className="font-semibold text-[#084036]">{courses.length}</span>
+              <span>{courses.length === 1 ? "cohort available" : "cohorts available"}</span>
+              {activeQuery && (
+                <span className="px-2.5 py-0.5 rounded-full bg-white border border-[#E6E8E0] text-[#084036] font-medium">
+                  for &ldquo;{activeQuery}&rdquo;
+                </span>
+              )}
             </div>
           </div>
         </div>

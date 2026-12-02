@@ -79,6 +79,9 @@ export function LandingMobileNav({ isAuthenticated }: { isAuthenticated: boolean
             <a href="#tracks" onClick={() => setOpen(false)} className="py-1.5 hover:text-[#147A65]">
               Tracks
             </a>
+            <Link href="/id-card" onClick={() => setOpen(false)} className="py-1.5 hover:text-[#147A65]">
+              Scholar ID Card
+            </Link>
             <a href="#why-siksha" onClick={() => setOpen(false)} className="py-1.5 hover:text-[#147A65]">
               Why SikshaLive
             </a>

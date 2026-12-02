@@ -7,6 +7,7 @@ import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import { getCatalogCourses } from "@/services/course.service";
 import SikshaLogo, { SikshaBrandMark } from "@/components/brand/SikshaLogo";
+import IdCardGenerator from "@/components/id-card/IdCardGenerator";
 import {
   LandingMobileNav,
   LandingTracksCarousel,
@@ -95,12 +96,12 @@ export default async function HomePage() {
             <a href="#tracks" className="hover:text-[#147A65] transition whitespace-nowrap">
               Tracks
             </a>
+            <Link href="/id-card" className="hover:text-[#147A65] transition whitespace-nowrap">
+              ID Card
+            </Link>
             <a href="#why-siksha" className="hover:text-[#147A65] transition whitespace-nowrap">
               About
             </a>
-            <Link href="/brand" className="hover:text-[#147A65] transition whitespace-nowrap">
-              Brand Kit
-            </Link>
             <a href="#faq" className="hover:text-[#147A65] transition whitespace-nowrap">
               Support
             </a>
@@ -150,7 +151,7 @@ export default async function HomePage() {
           <div className="max-w-4xl mx-auto space-y-5 relative z-10">
             <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#E6E8E0] text-[#084036] text-[11px] font-medium shadow-sm">
               <span className="w-2 h-2 rounded-full bg-[#147A65] animate-pulse" />
-              <span>2026 Live Cohorts &bull; YouTube Open Tracks &bull; Verified Credentials</span>
+              <span>2026 Live Cohorts &bull; Structured Learning &bull; Verified Credentials</span>
             </div>
 
             <h1 className="font-headline font-medium text-[32px] sm:text-5xl lg:text-[58px] tracking-[-0.03em] leading-[1.07] text-[#084036] max-w-3xl mx-auto">
@@ -507,6 +508,16 @@ export default async function HomePage() {
         </div>
       </section>
 
+      {/* 8.5 Interactive SikshaLive Learner ID Card & Badge Studio */}
+      <section id="id-card" className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12">
+        <IdCardGenerator
+          compact
+          initialName={session?.fullName || "Aarav Sharma"}
+          initialRole={session?.role === "ADMIN" ? "Faculty Mentor" : "Cohort Scholar"}
+          scholarId={session?.sub}
+        />
+      </section>
+
       {/* 9. Interactive FAQ Section */}
       <LandingFaqAccordion />
 
@@ -564,7 +575,7 @@ export default async function HomePage() {
               <ul className="space-y-2 text-xs text-[#C9E5DC]">
                 <li><a href="#why-siksha" className="hover:text-[#8EF3B8] transition">About SikshaLive</a></li>
                 <li><a href="#tracks" className="hover:text-[#8EF3B8] transition">Learning Tracks</a></li>
-                <li><Link href="/brand" className="hover:text-[#8EF3B8] transition">Brand &amp; YouTube Kit</Link></li>
+                <li><Link href="/id-card" className="hover:text-[#8EF3B8] transition">Scholar ID Card</Link></li>
                 <li><Link href="/register" className="hover:text-[#8EF3B8] transition">Create Account</Link></li>
                 <li><Link href="/login" className="hover:text-[#8EF3B8] transition">Student Sign In</Link></li>
               </ul>
