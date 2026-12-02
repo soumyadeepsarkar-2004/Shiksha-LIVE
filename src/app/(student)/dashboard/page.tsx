@@ -8,6 +8,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { computeStudyStreak } from "@/lib/streak";
 import {
   BookOpen,
   Video,
@@ -84,10 +85,12 @@ export default async function StudentDashboardPage() {
         )
       : 0;
 
-  // Fetch completed lessons count and quiz attempts
-  const completedLessonsCount = await prisma.lessonProgress.count({
+  // Fetch completed lessons with timestamps and quiz attempts for streak + KPI metrics
+  const completedLessons = await prisma.lessonProgress.findMany({
     where: { userId: session.sub, isCompleted: true },
+    select: { completedAt: true },
   });
+  const completedLessonsCount = completedLessons.length;
 
   const totalLessonsInEnrolledCourses = enrollments.reduce(
     (sum, e) => sum + e.course.modules.reduce((mSum, m) => mSum + m.lessons.length, 0),
@@ -98,6 +101,11 @@ export default async function StudentDashboardPage() {
     where: { userId: session.sub },
     orderBy: { startedAt: "desc" },
   });
+
+  const streak = computeStudyStreak([
+    ...completedLessons.map((l) => l.completedAt),
+    ...quizAttempts.map((q) => q.submittedAt ?? q.startedAt),
+  ]);
 
   const passedQuizzesCount = quizAttempts.filter((q) => q.passed).length;
   const bestQuizScore =
@@ -297,40 +305,55 @@ export default async function StudentDashboardPage() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* 7-Day Consistency Streak */}
+            {/* Real Calendar-Day Study Streak (Mon–Sun) */}
             <div className="p-5 bg-white rounded-2xl border border-[#E6E8E0] space-y-3">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6D7D77]">
-                  Study Streak
-                </span>
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="text-[10px] font-semibold uppercase tracking-wider text-[#6D7D77]">
+                    Study Streak
+                  </span>
+                  {streak.longestStreak > streak.currentStreak && (
+                    <span className="text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#F3F2E7] text-[#4B5B56]">
+                      Best: {streak.longestStreak}d
+                    </span>
+                  )}
+                </div>
                 <span className="text-xs font-semibold text-[#084036] flex items-center gap-1">
                   <Flame className="w-3.5 h-3.5 text-[#147A65]" />
-                  <span>{completedLessonsCount > 0 ? `${Math.min(7, completedLessonsCount)}-Day Streak` : "0-Day Streak"}</span>
+                  <span>{streak.currentStreak}-Day Streak</span>
                 </span>
               </div>
               <div className="flex justify-between items-center pt-1">
-                {["M", "T", "W", "T", "F", "S", "S"].map((day, idx) => {
-                  const isActive = idx < Math.min(7, completedLessonsCount);
-                  return (
-                    <div key={idx} className="flex flex-col items-center space-y-1">
-                      <div
-                        className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold ${
-                          isActive
-                            ? "bg-[#084036] text-[#8EF3B8]"
-                            : "bg-[#F3F2E7] text-[#6D7D77]"
-                        }`}
-                      >
-                        {isActive ? "✓" : "•"}
-                      </div>
-                      <span className="text-[10px] font-medium text-[#6D7D77]">{day}</span>
+                {streak.weekDays.map((day) => (
+                  <div key={day.dateKey} className="flex flex-col items-center space-y-1">
+                    <div
+                      title={day.dateKey}
+                      className={`w-7 h-7 rounded-full flex items-center justify-center text-[11px] font-bold transition ${
+                        day.isActive
+                          ? "bg-[#084036] text-[#8EF3B8]"
+                          : day.isFuture
+                          ? "bg-[#FAFBF8] text-[#9CA7A2] border border-[#E6E8E0]/60"
+                          : "bg-[#F3F2E7] text-[#6D7D77]"
+                      } ${day.isToday ? "ring-2 ring-[#8EF3B8] ring-offset-1" : ""}`}
+                    >
+                      {day.isActive ? "✓" : day.isFuture ? "" : "–"}
                     </div>
-                  );
-                })}
+                    <span
+                      className={`text-[10px] font-medium ${
+                        day.isToday ? "text-[#084036] font-bold" : "text-[#6D7D77]"
+                      }`}
+                    >
+                      {day.label}
+                    </span>
+                  </div>
+                ))}
               </div>
               <p className="text-[11px] text-[#4B5B56] text-center pt-1">
-                {completedLessonsCount > 0
-                  ? "Keep solving daily problem sets to maintain your consistency streak"
-                  : "Complete your first lecture lesson to start your study streak"}
+                {streak.activeToday
+                  ? "Activity logged today — come back tomorrow to keep your streak alive"
+                  : streak.currentStreak > 0
+                  ? `Complete a lesson or quiz today to extend your ${streak.currentStreak}-day streak`
+                  : "Complete a lesson or assessment today to start your daily study streak"}
               </p>
             </div>
 

@@ -323,16 +323,6 @@ export default function IdCardGenerator({
       ctx.lineWidth = 3;
       ctx.stroke();
 
-      // Subtle diagonal "SIKSHALIVE" woven motif on front ribbon
-      ctx.save();
-      ctx.translate(442, 66);
-      ctx.rotate(-0.68);
-      ctx.font = "700 13px Inter, system-ui, sans-serif";
-      ctx.fillStyle = "#8EF3B8";
-      ctx.textAlign = "center";
-      ctx.fillText("SIKSHALIVE", 0, 4);
-      ctx.restore();
-
       // Crimped lanyard sleeve / collar buckle
       drawRoundedRect(ctx, 344, 114, 72, 34, 8);
       ctx.fillStyle = "#0F5A4D";
