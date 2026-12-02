@@ -280,8 +280,11 @@ export default function IdCardGenerator({
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    const width = layout === "portrait" ? 760 : 1120;
-    const height = layout === "portrait" ? 1100 : 660;
+    const isPortrait = layout === "portrait";
+    const width = isPortrait ? 760 : 1120;
+    const cardTop = isPortrait ? 170 : 0;
+    const cardHeight = isPortrait ? 1100 : 660;
+    const height = cardTop + cardHeight;
     canvas.width = width;
     canvas.height = height;
 
@@ -289,16 +292,76 @@ export default function IdCardGenerator({
     const initials = getInitials(displayName);
     const isForest = theme === "forest";
 
-    // Outer solid card background
     ctx.clearRect(0, 0, width, height);
-    drawRoundedRect(ctx, 0, 0, width, height, 42);
+
+    if (isPortrait) {
+      // 1. Woven Dual-Strap Holding Lanyard / Collar Ribbon (Behind Card Clip)
+      // Left rear strap
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(228, 0);
+      ctx.lineTo(298, 0);
+      ctx.lineTo(412, 134);
+      ctx.lineTo(348, 134);
+      ctx.closePath();
+      ctx.fillStyle = "#052E27";
+      ctx.fill();
+      ctx.strokeStyle = "#5FD493";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Right front collar strap
+      ctx.beginPath();
+      ctx.moveTo(462, 0);
+      ctx.lineTo(532, 0);
+      ctx.lineTo(412, 136);
+      ctx.lineTo(348, 136);
+      ctx.closePath();
+      ctx.fillStyle = "#084036";
+      ctx.fill();
+      ctx.strokeStyle = "#8EF3B8";
+      ctx.lineWidth = 3;
+      ctx.stroke();
+
+      // Subtle diagonal "SIKSHALIVE" woven motif on front ribbon
+      ctx.save();
+      ctx.translate(442, 66);
+      ctx.rotate(-0.68);
+      ctx.font = "700 13px Inter, system-ui, sans-serif";
+      ctx.fillStyle = "#8EF3B8";
+      ctx.textAlign = "center";
+      ctx.fillText("SIKSHALIVE", 0, 4);
+      ctx.restore();
+
+      // Crimped lanyard sleeve / collar buckle
+      drawRoundedRect(ctx, 344, 114, 72, 34, 8);
+      ctx.fillStyle = "#0F5A4D";
+      ctx.fill();
+      ctx.strokeStyle = "#8EF3B8";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Metal split ring above card slot
+      ctx.beginPath();
+      ctx.arc(380, 158, 13, 0, Math.PI * 2);
+      ctx.strokeStyle = "#CBD5E1";
+      ctx.lineWidth = 5;
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // 2. Card Base Surface
+    ctx.save();
+    ctx.translate(0, cardTop);
+
+    drawRoundedRect(ctx, 0, 0, width, cardHeight, 42);
     ctx.fillStyle = t.bg;
     ctx.fill();
 
-    // Subtle organic wave ribbon across background
+    // Subtle organic wave ribbon across card background
     ctx.save();
     ctx.beginPath();
-    if (layout === "portrait") {
+    if (isPortrait) {
       ctx.moveTo(-40, 760);
       ctx.bezierCurveTo(180, 680, 420, 860, 800, 720);
     } else {
@@ -306,19 +369,19 @@ export default function IdCardGenerator({
       ctx.bezierCurveTo(280, 560, 640, 380, 1180, 480);
     }
     ctx.strokeStyle = isForest ? "rgba(142, 243, 184, 0.16)" : "rgba(8, 64, 54, 0.08)";
-    ctx.lineWidth = layout === "portrait" ? 44 : 38;
+    ctx.lineWidth = isPortrait ? 44 : 38;
     ctx.lineCap = "round";
     ctx.stroke();
     ctx.restore();
 
     // Outer border hairline
-    drawRoundedRect(ctx, 2, 2, width - 4, height - 4, 40);
+    drawRoundedRect(ctx, 2, 2, width - 4, cardHeight - 4, 40);
     ctx.strokeStyle = t.border;
     ctx.lineWidth = 4;
     ctx.stroke();
 
-    if (layout === "portrait") {
-      // Lanyard cutout pill at top
+    if (isPortrait) {
+      // Lanyard cutout punch slot at top of card
       drawRoundedRect(ctx, width / 2 - 58, 32, 116, 18, 9);
       ctx.fillStyle = isForest ? "#052E27" : "#DCE3D8";
       ctx.fill();
@@ -449,7 +512,7 @@ export default function IdCardGenerator({
       ctx.fillStyle = "#4B5B56";
       ctx.fillText("VERIFIED PASS", width - 139, 982);
     } else {
-      // LANDSCAPE COMMUNITY BADGE (1120x660)
+      // LANDSCAPE COMMUNITY BADGE (1120x660) — clean without lanyard
       drawCrest(
         ctx,
         64,
@@ -558,6 +621,29 @@ export default function IdCardGenerator({
 
       drawVerificationMatrix(ctx, width - 150, 526, 68, displayName + serialCode, "#084036");
     }
+
+    ctx.restore();
+
+    // 3. Draw Front Metallic Clip Clasping the Top Lanyard Slot (On Top of Card Edge)
+    if (isPortrait) {
+      ctx.save();
+      drawRoundedRect(ctx, 358, 160, 44, 58, 10);
+      ctx.fillStyle = "#E2E8F0";
+      ctx.fill();
+      ctx.strokeStyle = "#94A3B8";
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Inner dark forest latch rivet on clasp
+      drawRoundedRect(ctx, 368, 174, 24, 28, 6);
+      ctx.fillStyle = "#084036";
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(380, 188, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = "#8EF3B8";
+      ctx.fill();
+      ctx.restore();
+    }
   }, [displayName, displayRole, displayCohort, displayCity, theme, layout, photoImg, serialCode]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -580,7 +666,26 @@ export default function IdCardGenerator({
     const mime =
       format === "png" ? "image/png" : format === "jpeg" ? "image/jpeg" : "image/webp";
     const ext = format === "jpeg" ? "jpg" : format;
-    const dataUrl = canvas.toDataURL(mime, 0.96);
+
+    let dataUrl: string;
+    if (format === "jpeg") {
+      // Composite onto Warm Sand backdrop for JPEG (which does not support alpha transparency)
+      const tmp = document.createElement("canvas");
+      tmp.width = canvas.width;
+      tmp.height = canvas.height;
+      const tCtx = tmp.getContext("2d");
+      if (tCtx) {
+        tCtx.fillStyle = "#F3F2E7";
+        tCtx.fillRect(0, 0, tmp.width, tmp.height);
+        tCtx.drawImage(canvas, 0, 0);
+        dataUrl = tmp.toDataURL(mime, 0.96);
+      } else {
+        dataUrl = canvas.toDataURL(mime, 0.96);
+      }
+    } else {
+      dataUrl = canvas.toDataURL(mime, 0.96);
+    }
+
     const link = document.createElement("a");
     link.href = dataUrl;
     link.download = `sikshalive-id-${slugName}.${ext}`;
@@ -590,8 +695,10 @@ export default function IdCardGenerator({
   };
 
   const downloadSvg = () => {
-    const w = layout === "portrait" ? 760 : 1120;
-    const h = layout === "portrait" ? 1100 : 660;
+    const isPortrait = layout === "portrait";
+    const w = isPortrait ? 760 : 1120;
+    const cardTop = isPortrait ? 170 : 0;
+    const h = isPortrait ? 1270 : 660;
     const t = THEMES[theme];
     const isForest = theme === "forest";
     const initials = xmlEscape(getInitials(displayName));
@@ -602,45 +709,56 @@ export default function IdCardGenerator({
     const safeSerial = xmlEscape(serialCode);
 
     const avatarContent = photoDataUrl
-      ? `<image href="${photoDataUrl}" x="${layout === "portrait" ? 252 : 72}" y="${
-          layout === "portrait" ? 210 : 228
-        }" width="${layout === "portrait" ? 256 : 228}" height="${
-          layout === "portrait" ? 256 : 228
+      ? `<image href="${photoDataUrl}" x="${isPortrait ? 252 : 72}" y="${
+          isPortrait ? 210 + cardTop : 228
+        }" width="${isPortrait ? 256 : 228}" height="${
+          isPortrait ? 256 : 228
         }" preserveAspectRatio="xMidYMid slice" clip-path="url(#avatarClip)"/>`
-      : `<circle cx="${layout === "portrait" ? 380 : 186}" cy="${
-          layout === "portrait" ? 338 : 342
-        }" r="${layout === "portrait" ? 128 : 114}" fill="${isForest ? "#115C4E" : "#FFFFFF"}"/>
-         <text x="${layout === "portrait" ? 380 : 186}" y="${
-          layout === "portrait" ? 364 : 366
+      : `<circle cx="${isPortrait ? 380 : 186}" cy="${
+          isPortrait ? 338 + cardTop : 342
+        }" r="${isPortrait ? 128 : 114}" fill="${isForest ? "#115C4E" : "#FFFFFF"}"/>
+         <text x="${isPortrait ? 380 : 186}" y="${
+          isPortrait ? 364 + cardTop : 366
         }" text-anchor="middle" fill="${
           isForest ? "#8EF3B8" : "#084036"
         }" font-family="'Plus Jakarta Sans', Inter, sans-serif" font-size="${
-          layout === "portrait" ? 84 : 76
+          isPortrait ? 84 : 76
         }" font-weight="700">${initials}</text>`;
 
-    const bodySvg =
-      layout === "portrait"
-        ? `
-        <rect x="322" y="32" width="116" height="18" rx="9" fill="${isForest ? "#052E27" : "#DCE3D8"}"/>
-        <rect x="56" y="82" width="66" height="66" rx="16" fill="${isForest ? "#8EF3B8" : "#084036"}"/>
-        <path d="M89 93L112 104.5L89 116L66 104.5L89 93Z" fill="${isForest ? "#084036" : "#8EF3B8"}"/>
-        <text x="140" y="118" fill="${t.fg}" font-family="'Plus Jakarta Sans', Inter, sans-serif" font-size="36" font-weight="700">Siksha<tspan fill="${isForest ? "#8EF3B8" : "#147A65"}">Live</tspan></text>
-        <text x="140" y="144" fill="${t.muted}" font-family="Inter, sans-serif" font-size="16" font-weight="600">OFFICIAL LEARNER PASS</text>
-        <rect x="514" y="92" width="190" height="44" rx="22" fill="${t.accent}"/>
-        <text x="609" y="120" text-anchor="middle" fill="${t.accentText}" font-family="Inter, sans-serif" font-size="16" font-weight="700">${safeCohort}</text>
-        <clipPath id="avatarClip"><circle cx="380" cy="338" r="128"/></clipPath>
-        <circle cx="380" cy="338" r="134" stroke="${isForest ? "#8EF3B8" : "#084036"}" stroke-width="6" fill="none"/>
+    const bodySvg = isPortrait
+      ? `
+        <!-- Collar Lanyard Back & Front Ribbons -->
+        <polygon points="228,0 298,0 412,134 348,134" fill="#052E27" stroke="#5FD493" stroke-width="3"/>
+        <polygon points="462,0 532,0 412,136 348,136" fill="#084036" stroke="#8EF3B8" stroke-width="3"/>
+        <rect x="344" y="114" width="72" height="34" rx="8" fill="#0F5A4D" stroke="#8EF3B8" stroke-width="2.5"/>
+        <circle cx="380" cy="158" r="13" fill="none" stroke="#CBD5E1" stroke-width="5"/>
+        <!-- Main Card Surface Shifted Below Lanyard -->
+        <rect x="2" y="${cardTop + 2}" width="${w - 4}" height="1096" rx="40" fill="${t.bg}" stroke="${t.border}" stroke-width="4"/>
+        <rect x="322" y="${cardTop + 32}" width="116" height="18" rx="9" fill="${isForest ? "#052E27" : "#DCE3D8"}"/>
+        <rect x="56" y="${cardTop + 82}" width="66" height="66" rx="16" fill="${isForest ? "#8EF3B8" : "#084036"}"/>
+        <path d="M89 ${cardTop + 93}L112 ${cardTop + 104.5}L89 ${cardTop + 116}L66 ${cardTop + 104.5}L89 ${cardTop + 93}Z" fill="${isForest ? "#084036" : "#8EF3B8"}"/>
+        <text x="140" y="${cardTop + 118}" fill="${t.fg}" font-family="'Plus Jakarta Sans', Inter, sans-serif" font-size="36" font-weight="700">Siksha<tspan fill="${isForest ? "#8EF3B8" : "#147A65"}">Live</tspan></text>
+        <text x="140" y="${cardTop + 144}" fill="${t.muted}" font-family="Inter, sans-serif" font-size="16" font-weight="600">OFFICIAL LEARNER PASS</text>
+        <rect x="514" y="${cardTop + 92}" width="190" height="44" rx="22" fill="${t.accent}"/>
+        <text x="609" y="${cardTop + 120}" text-anchor="middle" fill="${t.accentText}" font-family="Inter, sans-serif" font-size="16" font-weight="700">${safeCohort}</text>
+        <clipPath id="avatarClip"><circle cx="380" cy="${cardTop + 338}" r="128"/></clipPath>
+        <circle cx="380" cy="${cardTop + 338}" r="134" stroke="${isForest ? "#8EF3B8" : "#084036"}" stroke-width="6" fill="none"/>
         ${avatarContent}
-        <text x="380" y="560" text-anchor="middle" fill="${t.fg}" font-family="'Plus Jakarta Sans', Inter, sans-serif" font-size="48" font-weight="700">${safeName}</text>
-        <rect x="210" y="590" width="340" height="48" rx="24" fill="${t.badgeBg}"/>
-        <text x="380" y="622" text-anchor="middle" fill="${isForest ? "#8EF3B8" : "#084036"}" font-family="Inter, sans-serif" font-size="21" font-weight="600">${safeRole}</text>
-        <text x="380" y="682" text-anchor="middle" fill="${t.muted}" font-family="Inter, sans-serif" font-size="21" font-weight="500">${safeCity}</text>
-        <rect x="48" y="804" width="664" height="240" rx="28" fill="${isForest ? "#FAFBF8" : "#FFFFFF"}"/>
-        <text x="82" y="856" fill="#147A65" font-family="Inter, sans-serif" font-size="16" font-weight="700">CREDENTIAL PASS ID</text>
-        <text x="82" y="898" fill="#084036" font-family="monospace" font-size="28" font-weight="700">${safeSerial}</text>
-        <text x="82" y="944" fill="#4B5B56" font-family="Inter, sans-serif" font-size="18" font-weight="500">Cohort Member &#8226; Live Workshops &amp; Skills</text>
-        <text x="82" y="1004" fill="#084036" font-family="Inter, sans-serif" font-size="17" font-weight="600">siksha-live.vercel.app</text>`
-        : `
+        <text x="380" y="${cardTop + 560}" text-anchor="middle" fill="${t.fg}" font-family="'Plus Jakarta Sans', Inter, sans-serif" font-size="48" font-weight="700">${safeName}</text>
+        <rect x="210" y="${cardTop + 590}" width="340" height="48" rx="24" fill="${t.badgeBg}"/>
+        <text x="380" y="${cardTop + 622}" text-anchor="middle" fill="${isForest ? "#8EF3B8" : "#084036"}" font-family="Inter, sans-serif" font-size="21" font-weight="600">${safeRole}</text>
+        <text x="380" y="${cardTop + 682}" text-anchor="middle" fill="${t.muted}" font-family="Inter, sans-serif" font-size="21" font-weight="500">${safeCity}</text>
+        <rect x="48" y="${cardTop + 804}" width="664" height="240" rx="28" fill="${isForest ? "#FAFBF8" : "#FFFFFF"}"/>
+        <text x="82" y="${cardTop + 856}" fill="#147A65" font-family="Inter, sans-serif" font-size="16" font-weight="700">CREDENTIAL PASS ID</text>
+        <text x="82" y="${cardTop + 898}" fill="#084036" font-family="monospace" font-size="28" font-weight="700">${safeSerial}</text>
+        <text x="82" y="${cardTop + 944}" fill="#4B5B56" font-family="Inter, sans-serif" font-size="18" font-weight="500">Cohort Member &#8226; Live Workshops &amp; Skills</text>
+        <text x="82" y="${cardTop + 1004}" fill="#084036" font-family="Inter, sans-serif" font-size="17" font-weight="600">siksha-live.vercel.app</text>
+        <!-- Front Clasp Gripping Slot -->
+        <rect x="358" y="160" width="44" height="58" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2.5"/>
+        <rect x="368" y="174" width="24" height="28" rx="6" fill="#084036"/>
+        <circle cx="380" cy="188" r="4.5" fill="#8EF3B8"/>`
+      : `
+        <rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="40" fill="${t.bg}" stroke="${t.border}" stroke-width="4"/>
         <rect x="64" y="56" width="74" height="74" rx="18" fill="${isForest ? "#8EF3B8" : "#084036"}"/>
         <path d="M101 69L127 82L101 95L75 82L101 69Z" fill="${isForest ? "#084036" : "#8EF3B8"}"/>
         <text x="156" y="98" fill="${t.fg}" font-family="'Plus Jakarta Sans', Inter, sans-serif" font-size="40" font-weight="700">Siksha<tspan fill="${isForest ? "#8EF3B8" : "#147A65"}">Live</tspan></text>
@@ -660,7 +778,6 @@ export default function IdCardGenerator({
         <text x="800" y="568" fill="#084036" font-family="Inter, sans-serif" font-size="18" font-weight="600">siksha-live.vercel.app</text>`;
 
     const svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="40" fill="${t.bg}" stroke="${t.border}" stroke-width="4"/>
       ${bodySvg}
     </svg>`;
 
@@ -931,7 +1048,11 @@ export default function IdCardGenerator({
         </div>
 
         {/* Right Live WYSIWYG Canvas Preview */}
-        <div className="lg:col-span-6 flex flex-col items-center justify-center rounded-3xl bg-[#F3F2E7] border border-[#E6E8E0] p-5 sm:p-8 relative overflow-hidden">
+        <div
+          className={`lg:col-span-6 flex flex-col items-center justify-center rounded-3xl bg-[#F3F2E7] border border-[#E6E8E0] ${
+            layout === "portrait" ? "px-5 sm:px-8 pt-0 pb-6" : "p-5 sm:p-8"
+          } relative overflow-hidden`}
+        >
           <div
             className="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-[#8EF3B8]/35 blur-[80px]"
             aria-hidden="true"
@@ -944,7 +1065,7 @@ export default function IdCardGenerator({
             <canvas
               ref={canvasRef}
               aria-label={`Live preview of SikshaLive ID Card for ${displayName}`}
-              className="w-full h-auto rounded-[28px] shadow-[0_24px_54px_-16px_rgba(8,64,54,0.3)] block"
+              className="w-full h-auto drop-shadow-[0_22px_36px_rgba(8,64,54,0.28)] block"
             />
           </div>
           <div className="relative z-10 pt-4 flex items-center justify-center gap-3 text-[11px] text-[#4B5B56]">

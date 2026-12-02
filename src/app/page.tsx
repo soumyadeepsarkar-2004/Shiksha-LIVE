@@ -7,7 +7,6 @@ import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import { getCatalogCourses } from "@/services/course.service";
 import SikshaLogo, { SikshaBrandMark } from "@/components/brand/SikshaLogo";
-import IdCardGenerator from "@/components/id-card/IdCardGenerator";
 import {
   LandingMobileNav,
   LandingTracksCarousel,
@@ -508,14 +507,65 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* 8.5 Interactive SikshaLive Learner ID Card & Badge Studio */}
-      <section id="id-card" className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-8 sm:pb-12">
-        <IdCardGenerator
-          compact
-          initialName={session?.fullName || "Aarav Sharma"}
-          initialRole={session?.role === "ADMIN" ? "Faculty Mentor" : "Cohort Scholar"}
-          scholarId={session?.sub}
-        />
+      {/* 8.5 Lightweight Learner ID Card Reference Banner (Links to /id-card) */}
+      <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-4">
+        <div className="rounded-3xl bg-[#F4F3E8] border border-[#E6E8E0] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8EF3B8] text-[#084036] text-[11px] font-semibold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Community &amp; Learner Pass</span>
+            </span>
+            <h2 className="font-headline font-medium text-2xl sm:text-3xl text-[#084036] tracking-[-0.02em] leading-snug">
+              Claim your official SikshaLive ID Card
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4B5B56] max-w-xl leading-relaxed">
+              Personalize your SikshaLive cohort pass or wide community badge with your name, track, and optional photo—ready for instant download in PNG, JPG, WebP, or SVG.
+            </p>
+            <div className="pt-1 flex flex-wrap items-center gap-3">
+              <Link href="/id-card" className="btn-forest px-6 py-3 text-xs sm:text-sm gap-2">
+                <span>Generate ID Card</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link href="/register" className="btn-outline-forest px-5 py-3 text-xs sm:text-sm bg-white/80">
+                Create Scholar Account
+              </Link>
+            </div>
+          </div>
+
+          {/* Minimal Miniature Lanyard Pass Teaser */}
+          <div className="lg:col-span-5 flex justify-center">
+            <Link
+              href="/id-card"
+              className="group relative flex flex-col items-center w-56 transition-transform duration-200 hover:-translate-y-1"
+            >
+              {/* Decorative Mini Collar Ribbon */}
+              <div className="w-8 h-9 bg-[#084036] border-x-2 border-[#8EF3B8]/80 rounded-t-sm relative flex items-end justify-center">
+                <div className="w-5 h-3 rounded-sm bg-[#CBD5E1] -mb-1.5 z-10 shadow-sm" />
+              </div>
+              <div className="w-full rounded-2xl bg-[#084036] text-white p-4 shadow-[0_18px_40px_-14px_rgba(8,64,54,0.4)] border border-[#1A6354] space-y-3 text-center">
+                <div className="w-10 h-1.5 rounded-full bg-[#052E27] mx-auto" />
+                <div className="flex items-center justify-between text-[10px]">
+                  <span className="font-semibold text-[#8EF3B8]">SikshaLive</span>
+                  <span className="px-2 py-0.5 rounded-full bg-[#8EF3B8] text-[#084036] font-bold">
+                    2026
+                  </span>
+                </div>
+                <div className="w-12 h-12 rounded-full bg-[#115C4E] border-2 border-[#8EF3B8] text-[#8EF3B8] flex items-center justify-center mx-auto font-headline font-bold text-base">
+                  SL
+                </div>
+                <div>
+                  <span className="font-headline font-semibold text-sm text-white block">
+                    Your Name Here
+                  </span>
+                  <span className="text-[10px] text-[#C9E5DC]">Cohort Scholar Pass</span>
+                </div>
+                <div className="rounded-xl bg-[#FAFBF8] text-[#084036] py-1.5 px-2.5 text-[10px] font-semibold group-hover:bg-[#8EF3B8] transition">
+                  Customize &amp; Download &rarr;
+                </div>
+              </div>
+            </Link>
+          </div>
+        </div>
       </section>
 
       {/* 9. Interactive FAQ Section */}
