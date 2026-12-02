@@ -80,29 +80,29 @@ export default function CohortBroadcaster({
   };
 
   return (
-    <div className="glass-panel rounded-3xl p-5 sm:p-6 space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-white/10">
+    <div className="bg-white border border-[#E6E8E0] shadow-sm rounded-3xl p-5 sm:p-6 space-y-5 text-[#084036]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#E6E8E0]">
         <div className="flex items-center space-x-3">
-          <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-400/25 text-sky-300 flex items-center justify-center shrink-0">
-            <Radio className="w-4 h-4 text-sky-400" />
+          <div className="w-9 h-9 rounded-xl bg-[#8EF3B8]/60 text-[#084036] flex items-center justify-center shrink-0">
+            <Radio className="w-4 h-4" />
           </div>
           <div>
-            <h3 className="font-bold text-sm text-white">
+            <h3 className="font-semibold text-sm text-[#084036]">
               Live Cohort Announcement Broadcaster
             </h3>
-            <p className="text-[11px] text-slate-400">
-              Broadcast urgent notifications to all students enrolled in <strong className="text-sky-300">{batchTag}</strong>
+            <p className="text-[11px] text-[#4B5B56]">
+              Broadcast urgent notifications to all students enrolled in <strong className="text-[#084036]">{batchTag}</strong>
             </p>
           </div>
         </div>
-        <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 px-2.5 py-1 rounded-full border border-sky-400/25">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#084036] bg-[#8EF3B8] px-2.5 py-1 rounded-full">
           Real-Time Sync
         </span>
       </div>
 
       {status === "sent" && (
-        <div className="p-3 bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 rounded-2xl text-xs flex items-center space-x-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="p-3 bg-[#E7FCEB] border border-[#A7EBC0] text-[#084036] rounded-2xl text-xs flex items-center space-x-2">
+          <CheckCircle2 className="w-4 h-4 text-[#147A65] shrink-0" />
           <span>
             Announcement successfully dispatched to all <strong>{batchTag}</strong> enrolled students!
           </span>
@@ -112,7 +112,7 @@ export default function CohortBroadcaster({
       <form onSubmit={handleBroadcast} className="space-y-4">
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div className="sm:col-span-2">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4B5B56] mb-1">
               Broadcast Title
             </label>
             <input
@@ -126,13 +126,13 @@ export default function CohortBroadcaster({
           </div>
 
           <div>
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4B5B56] mb-1">
               Urgency Tier
             </label>
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value as any)}
-              className="w-full px-3 py-2 text-xs rounded-xl glass-input [&>option]:bg-[#071026]"
+              className="w-full px-3 py-2 text-xs rounded-xl glass-input"
             >
               <option value="urgent">Urgent Live Alert</option>
               <option value="normal">Curriculum Update</option>
@@ -142,7 +142,7 @@ export default function CohortBroadcaster({
         </div>
 
         <div>
-          <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-300 mb-1">
+          <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4B5B56] mb-1">
             Announcement Message
           </label>
           <textarea
@@ -156,13 +156,13 @@ export default function CohortBroadcaster({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <span className="text-[11px] text-slate-400">
+          <span className="text-[11px] text-[#6D7D77]">
             Delivered immediately to student notifications and workspace
           </span>
           <button
             type="submit"
             disabled={status === "broadcasting" || !title.trim() || !message.trim()}
-            className="inline-flex items-center space-x-1.5 px-4 py-2.5 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white rounded-xl text-xs font-bold transition shadow-lg shadow-blue-500/20 disabled:opacity-50"
+            className="btn-forest space-x-1.5 px-5 py-2.5 text-xs disabled:opacity-50"
           >
             {status === "broadcasting" ? (
               <>

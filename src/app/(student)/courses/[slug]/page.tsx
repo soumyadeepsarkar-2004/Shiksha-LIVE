@@ -38,85 +38,87 @@ export default async function CourseDetailPage({
   );
 
   return (
-    <div className="flex-1 text-white">
-      {/* Deep Midnight Blue Glass Hero Banner */}
-      <div className="bg-white/[0.02] backdrop-blur-xl border-b border-white/10 text-white py-10 sm:py-12 px-4 sm:px-6 lg:px-8">
+    <div className="flex-1 bg-[#FAFBF8] text-[#084036]">
+      {/* Warm Sand Hero Banner */}
+      <div className="bg-[#F3F2E7] border-b border-[#E6E8E0] py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           <div className="lg:col-span-2 space-y-4">
             {/* Breadcrumb */}
-            <div className="flex items-center space-x-2 text-xs text-slate-400">
-              <Link href="/courses" className="hover:text-sky-300 transition">
+            <div className="flex items-center space-x-2 text-xs text-[#4B5B56]">
+              <Link href="/courses" className="hover:text-[#084036] transition">
                 Course Catalog
               </Link>
               <ChevronRight className="w-3.5 h-3.5" />
-              <span className="font-semibold text-sky-300">
+              <span className="font-semibold text-[#084036]">
                 {course.batchTag}
               </span>
               <ChevronRight className="w-3.5 h-3.5" />
-              <span className="text-white truncate max-w-xs">{course.title}</span>
+              <span className="text-[#084036] truncate max-w-xs">{course.title}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-bold uppercase tracking-wider text-sky-300 bg-sky-500/15 border border-sky-400/25 px-3 py-1 rounded-full">
+              <span className="text-xs font-semibold uppercase tracking-wider text-[#084036] bg-white border border-[#E6E8E0] px-3 py-1 rounded-full">
                 {course.batchTag} Cohort
               </span>
-              <span className="text-xs font-bold text-emerald-300 bg-emerald-500/15 px-3 py-1 rounded-full border border-emerald-400/25">
+              <span className="text-xs font-semibold text-[#084036] bg-[#8EF3B8] px-3 py-1 rounded-full">
                 {course.deliveryMode === "TEAMS_ONLY" ? "Live Interactive Teams Cohort" : "Comprehensive Hybrid Track"}
               </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight leading-tight bg-gradient-to-r from-white via-sky-100 to-blue-300 bg-clip-text text-transparent">
+            <h1 className="text-3xl sm:text-4xl lg:text-5xl font-headline font-medium tracking-[-0.025em] leading-[1.12] text-[#084036]">
               {course.title}
             </h1>
 
-            <p className="text-slate-300 text-sm leading-relaxed max-w-2xl font-normal">
+            <p className="text-[#4B5B56] text-sm leading-relaxed max-w-2xl font-normal">
               {course.description}
             </p>
 
             {/* Course Metadata */}
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-slate-300">
-              <div className="flex items-center space-x-1.5 font-bold text-sky-300">
-                <Sparkles className="w-4 h-4 text-sky-400" />
+            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#4B5B56]">
+              <div className="flex items-center space-x-1.5 font-semibold text-[#084036]">
+                <Sparkles className="w-4 h-4 text-[#147A65]" />
                 <span>Verified Curriculum</span>
               </div>
               <span>•</span>
               <div className="flex items-center space-x-1">
-                <BookOpen className="w-4 h-4 text-slate-400" />
+                <BookOpen className="w-4 h-4 text-[#6D7D77]" />
                 <span>{course.modules.length} Modular Syllabus Weeks</span>
               </div>
               <span>•</span>
               <div className="flex items-center space-x-1">
-                <Award className="w-4 h-4 text-slate-400" />
+                <Award className="w-4 h-4 text-[#6D7D77]" />
                 <span>Passing Grade: {course.passingScorePct}%</span>
               </div>
             </div>
 
             {/* Verification Strip */}
             <div className="flex items-center space-x-3 pt-3">
-              <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0056D2] to-sky-500 text-white flex items-center justify-center font-bold text-xs ring-2 ring-sky-400/30">
-                <GraduationCap className="w-5 h-5 text-white" />
+              <div className="w-10 h-10 rounded-2xl bg-[#084036] text-[#8EF3B8] flex items-center justify-center">
+                <GraduationCap className="w-5 h-5" />
               </div>
               <div className="text-xs">
-                <span className="text-slate-400 block">Accredited by:</span>
-                <span className="font-bold text-white text-sm">
+                <span className="text-[#6D7D77] block">Accredited by:</span>
+                <span className="font-semibold text-[#084036] text-sm">
                   SikshaLive Academic Curriculum Board
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Glass Action Card */}
-          <div className="bg-white/[0.04] backdrop-blur-xl text-white rounded-3xl border border-white/15 p-6 shadow-2xl space-y-4">
+          {/* Crisp White Enrollment Action Card */}
+          <div className="bg-white rounded-3xl border border-[#E6E8E0] p-6 shadow-[0_18px_40px_-14px_rgba(8,64,54,0.12)] space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="font-bold text-lg">Enroll in this Cohort</h3>
-              <span className="text-xs font-bold text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full border border-emerald-400/25">
+              <h3 className="font-headline font-semibold text-lg text-[#084036]">
+                Enroll in this cohort
+              </h3>
+              <span className="text-xs font-semibold text-[#084036] bg-[#8EF3B8] px-3 py-1 rounded-full">
                 {course.pricePaise > 0
                   ? `₹${(course.pricePaise / 100).toLocaleString("en-IN")}`
                   : "Free Access"}
               </span>
             </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">
+            <p className="text-xs text-[#4B5B56] leading-relaxed">
               Full access to modular lectures, live broadcast sessions, Daily Practice Problems (DPP), lecture notes, and verifiable digital certification upon completion.
             </p>
 
@@ -131,21 +133,21 @@ export default async function CourseDetailPage({
               />
             </div>
 
-            <div className="pt-3 border-t border-white/10 space-y-2.5 text-xs text-slate-300">
+            <div className="pt-3 border-t border-[#E6E8E0] space-y-2.5 text-xs text-[#4B5B56]">
               <div className="flex items-center space-x-2">
-                <Clock className="w-4 h-4 text-sky-400" />
+                <Clock className="w-4 h-4 text-[#084036]" />
                 <span>Structured self-paced and scheduled live milestones</span>
               </div>
               <div className="flex items-center space-x-2">
-                <Award className="w-4 h-4 text-sky-400" />
+                <Award className="w-4 h-4 text-[#084036]" />
                 <span>Verifiable Certificate upon passing ({course.passingScorePct}% required)</span>
               </div>
               <div className="flex items-center space-x-2">
-                <Radio className="w-4 h-4 text-sky-400" />
+                <Radio className="w-4 h-4 text-[#084036]" />
                 <span>Interactive Live Video &amp; Real-Time Doubt Cell</span>
               </div>
               <div className="flex items-center space-x-2">
-                <CheckCircle2 className="w-4 h-4 text-sky-400" />
+                <CheckCircle2 className="w-4 h-4 text-[#084036]" />
                 <span>100% Online • Mobile &amp; Desktop Compatible</span>
               </div>
             </div>
@@ -154,38 +156,38 @@ export default async function CourseDetailPage({
       </div>
 
       {/* Program Highlights Matrix */}
-      <div className="border-b border-white/10 py-6 px-4 sm:px-6 lg:px-8">
+      <div className="border-b border-[#E6E8E0] py-6 px-4 sm:px-6 lg:px-8 bg-[#FAFBF8]">
         <div className="max-w-7xl mx-auto grid grid-cols-2 sm:grid-cols-4 gap-4">
-          <div className="p-4 bg-white/[0.03] rounded-2xl border border-white/10 text-center space-y-1">
-            <span className="text-xs font-bold text-sky-400 uppercase tracking-wider block">
+          <div className="p-4 bg-white rounded-2xl border border-[#E6E8E0] text-center space-y-1 shadow-sm">
+            <span className="text-[11px] font-semibold text-[#147A65] uppercase tracking-wider block">
               Curriculum Modules
             </span>
-            <div className="text-xl font-black text-white">{course.modules.length} Weeks</div>
-            <span className="text-[11px] text-slate-400">Structured Progression</span>
+            <div className="text-xl font-headline font-semibold text-[#084036]">{course.modules.length} Weeks</div>
+            <span className="text-[11px] text-[#6D7D77]">Structured Progression</span>
           </div>
 
-          <div className="p-4 bg-white/[0.03] rounded-2xl border border-white/10 text-center space-y-1">
-            <span className="text-xs font-bold text-sky-400 uppercase tracking-wider block">
+          <div className="p-4 bg-white rounded-2xl border border-[#E6E8E0] text-center space-y-1 shadow-sm">
+            <span className="text-[11px] font-semibold text-[#147A65] uppercase tracking-wider block">
               Learning Units
             </span>
-            <div className="text-xl font-black text-white">{totalLessons} Items</div>
-            <span className="text-[11px] text-slate-400">Videos, Notes &amp; DPPs</span>
+            <div className="text-xl font-headline font-semibold text-[#084036]">{totalLessons} Items</div>
+            <span className="text-[11px] text-[#6D7D77]">Videos, Notes &amp; DPPs</span>
           </div>
 
-          <div className="p-4 bg-white/[0.03] rounded-2xl border border-white/10 text-center space-y-1">
-            <span className="text-xs font-bold text-purple-300 uppercase tracking-wider block">
+          <div className="p-4 bg-white rounded-2xl border border-[#E6E8E0] text-center space-y-1 shadow-sm">
+            <span className="text-[11px] font-semibold text-[#147A65] uppercase tracking-wider block">
               Doubt Support
             </span>
-            <div className="text-xl font-black text-white">Real-time Cell</div>
-            <span className="text-[11px] text-slate-400">Collaborative Q&amp;A</span>
+            <div className="text-xl font-headline font-semibold text-[#084036]">Real-time Cell</div>
+            <span className="text-[11px] text-[#6D7D77]">Collaborative Q&amp;A</span>
           </div>
 
-          <div className="p-4 bg-white/[0.03] rounded-2xl border border-white/10 text-center space-y-1">
-            <span className="text-xs font-bold text-emerald-300 uppercase tracking-wider block">
+          <div className="p-4 bg-white rounded-2xl border border-[#E6E8E0] text-center space-y-1 shadow-sm">
+            <span className="text-[11px] font-semibold text-[#147A65] uppercase tracking-wider block">
               Certification
             </span>
-            <div className="text-xl font-black text-white">Verifiable</div>
-            <span className="text-[11px] text-slate-400">Cryptographic ID</span>
+            <div className="text-xl font-headline font-semibold text-[#084036]">Verifiable</div>
+            <span className="text-[11px] text-[#6D7D77]">Cryptographic ID</span>
           </div>
         </div>
       </div>
@@ -195,29 +197,29 @@ export default async function CourseDetailPage({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           <div className="lg:col-span-2 space-y-8">
             {/* Outcome Overview Box */}
-            <div className="p-6 rounded-3xl border border-white/10 bg-white/[0.03] space-y-4">
-              <h2 className="text-xl font-bold text-white">
+            <div className="p-6 rounded-3xl border border-[#E6E8E0] bg-white space-y-4 shadow-sm">
+              <h2 className="text-xl font-headline font-medium text-[#084036]">
                 Program Overview &amp; Learning Outcomes
               </h2>
-              <p className="text-xs text-slate-300 leading-relaxed">
+              <p className="text-xs text-[#4B5B56] leading-relaxed">
                 {course.description}
               </p>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-200 pt-2">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-[#084036] pt-2">
                 <div className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#147A65] shrink-0 mt-0.5" />
                   <span>Modular week-by-week learning syllabus with prerequisite mastery</span>
                 </div>
                 <div className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#147A65] shrink-0 mt-0.5" />
                   <span>Integrated Daily Practice Problems (DPP) with instantaneous scoring</span>
                 </div>
                 <div className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#147A65] shrink-0 mt-0.5" />
                   <span>Real-time doubt clearing workspace with collaborative feedback</span>
                 </div>
                 <div className="flex items-start space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-[#147A65] shrink-0 mt-0.5" />
                   <span>Verifiable digital certificate upon meeting passing criteria</span>
                 </div>
               </div>
@@ -225,11 +227,11 @@ export default async function CourseDetailPage({
 
             {/* Modular Syllabus Section */}
             <div className="space-y-6">
-              <div className="border-b border-white/10 pb-3">
-                <h2 className="text-2xl font-bold text-white tracking-tight">
-                  Syllabus - Structured Curriculum
+              <div className="border-b border-[#E6E8E0] pb-3">
+                <h2 className="text-2xl font-headline font-medium text-[#084036] tracking-tight">
+                  Syllabus — Structured Curriculum
                 </h2>
-                <div className="text-xs text-slate-400 mt-1 flex items-center space-x-3">
+                <div className="text-xs text-[#6D7D77] mt-1 flex items-center space-x-3">
                   <span>{course.modules.length} Weeks</span>
                   <span>•</span>
                   <span>{totalLessons} learning items</span>
@@ -239,10 +241,10 @@ export default async function CourseDetailPage({
               </div>
 
               {course.modules.length === 0 ? (
-                <div className="p-8 rounded-3xl border border-white/10 bg-white/[0.03] text-center space-y-2">
-                  <BookOpen className="w-8 h-8 text-sky-400/60 mx-auto" />
-                  <p className="text-xs font-bold text-white">Curriculum in Preparation</p>
-                  <p className="text-[11px] text-slate-400">
+                <div className="p-8 rounded-3xl border border-[#E6E8E0] bg-white text-center space-y-2">
+                  <BookOpen className="w-8 h-8 text-[#147A65] mx-auto" />
+                  <p className="text-xs font-semibold text-[#084036]">Curriculum in Preparation</p>
+                  <p className="text-[11px] text-[#6D7D77]">
                     The course syllabus modules and learning materials are currently being scheduled.
                   </p>
                 </div>
@@ -251,41 +253,41 @@ export default async function CourseDetailPage({
                   {course.modules.map((mod, index) => (
                     <div
                       key={mod.id}
-                      className="rounded-3xl border border-white/10 p-5 space-y-3 bg-white/[0.03] backdrop-blur-md"
+                      className="rounded-2xl border border-[#E6E8E0] p-5 space-y-3 bg-white shadow-sm"
                     >
                       <div className="flex items-center justify-between">
                         <div>
-                          <span className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-[#147A65]">
                             Week {index + 1}
                           </span>
-                          <h3 className="font-bold text-base text-white mt-0.5">
+                          <h3 className="font-headline font-semibold text-base text-[#084036] mt-0.5">
                             {mod.title}
                           </h3>
                         </div>
-                        <span className="text-xs text-slate-400 font-medium">
+                        <span className="text-xs text-[#6D7D77] font-medium">
                           {mod.lessons.length} items
                         </span>
                       </div>
 
                       {mod.lessons.length > 0 && (
-                        <div className="divide-y divide-white/10 pt-2">
+                        <div className="divide-y divide-[#E6E8E0] pt-2">
                           {mod.lessons.map((lesson) => (
                             <div
                               key={lesson.id}
-                              className="py-2.5 flex items-center justify-between text-xs text-slate-200"
+                              className="py-2.5 flex items-center justify-between text-xs text-[#084036]"
                             >
                               <div className="flex items-center space-x-2.5">
                                 {lesson.type === "VIDEO" ? (
-                                  <PlayCircle className="w-4 h-4 text-sky-400" />
+                                  <PlayCircle className="w-4 h-4 text-[#084036]" />
                                 ) : lesson.type === "TEAMS_SESSION" ? (
-                                  <Radio className="w-4 h-4 text-emerald-400" />
+                                  <Radio className="w-4 h-4 text-[#147A65]" />
                                 ) : (
-                                  <FileText className="w-4 h-4 text-indigo-300" />
+                                  <FileText className="w-4 h-4 text-[#4B5B56]" />
                                 )}
                                 <span className="font-medium">{lesson.title}</span>
                               </div>
                               <div className="flex items-center space-x-2">
-                                <span className="text-[11px] text-slate-300 bg-white/[0.06] border border-white/10 px-2.5 py-0.5 rounded-full">
+                                <span className="text-[11px] text-[#4B5B56] bg-[#F3F2E7] border border-[#E6E8E0] px-2.5 py-0.5 rounded-full">
                                   {lesson.type.replace("_", " ")}
                                 </span>
                               </div>
@@ -302,37 +304,37 @@ export default async function CourseDetailPage({
 
           {/* Right Sidebar: Platform Accreditation & Policy */}
           <div className="space-y-6">
-            <div className="rounded-3xl border border-white/10 p-6 space-y-4 bg-white/[0.03] backdrop-blur-md">
-              <div className="flex items-center space-x-2 text-sky-400">
-                <GraduationCap className="w-5 h-5 text-sky-400" />
-                <span className="text-xs font-bold uppercase tracking-wider">
+            <div className="rounded-3xl border border-[#E6E8E0] p-6 space-y-4 bg-[#F4F3E8]">
+              <div className="flex items-center space-x-2 text-[#084036]">
+                <GraduationCap className="w-5 h-5" />
+                <span className="text-xs font-semibold uppercase tracking-wider">
                   Academic Accreditation
                 </span>
               </div>
 
               <div className="space-y-1">
-                <h4 className="font-bold text-sm text-white">
+                <h4 className="font-semibold text-sm text-[#084036]">
                   SikshaLive Verified Program
                 </h4>
-                <p className="text-xs text-slate-400 leading-relaxed">
+                <p className="text-xs text-[#4B5B56] leading-relaxed">
                   Upon fulfilling the {course.passingScorePct}% passing score threshold across module quizzes and assessments, you will be awarded an immutable, verifiable certificate of completion.
                 </p>
               </div>
 
-              <div className="pt-2 border-t border-white/10 text-xs text-slate-400 space-y-2">
+              <div className="pt-2 border-t border-[#E6E8E0] text-xs text-[#4B5B56] space-y-2">
                 <div className="flex items-center justify-between">
                   <span>Batch Tag:</span>
-                  <strong className="text-white font-mono">{course.batchTag}</strong>
+                  <strong className="text-[#084036] font-mono">{course.batchTag}</strong>
                 </div>
                 <div className="flex items-center justify-between">
                   <span>Delivery Mode:</span>
-                  <strong className="text-white">
+                  <strong className="text-[#084036]">
                     {course.deliveryMode === "TEAMS_ONLY" ? "Live Teams Cohort" : "Hybrid Recorded + Live"}
                   </strong>
                 </div>
                 <div className="flex items-center justify-between">
                   <span>Passing Score:</span>
-                  <strong className="text-sky-400">{course.passingScorePct}%</strong>
+                  <strong className="text-[#084036]">{course.passingScorePct}%</strong>
                 </div>
               </div>
             </div>

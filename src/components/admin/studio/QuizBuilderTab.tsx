@@ -76,20 +76,20 @@ export default function QuizBuilderTab({
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-4xl text-[#084036]">
       {/* Quiz Global Settings Card */}
-      <div className="glass-panel rounded-3xl p-5 sm:p-6 space-y-4">
+      <div className="bg-white border border-[#E6E8E0] shadow-sm rounded-3xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center space-x-2.5">
-            <Award className="w-5 h-5 text-sky-400" />
-            <h2 className="text-base font-bold text-white">Final Assessment Settings</h2>
+            <Award className="w-5 h-5 text-[#147A65]" />
+            <h2 className="text-base font-headline font-semibold text-[#084036]">Final Assessment Settings</h2>
           </div>
-          <label className="flex items-center space-x-2 cursor-pointer text-xs font-bold text-slate-200">
+          <label className="flex items-center space-x-2 cursor-pointer text-xs font-semibold text-[#084036]">
             <input
               type="checkbox"
               checked={isEnabled}
               onChange={(e) => setIsEnabled(e.target.checked)}
-              className="w-4 h-4 accent-sky-500 rounded"
+              className="w-4 h-4 accent-[#084036] rounded"
             />
             <span>Enable Assessment</span>
           </label>
@@ -97,17 +97,17 @@ export default function QuizBuilderTab({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-200">Assessment Title</label>
+            <label className="block text-xs font-semibold text-[#084036]">Assessment Title</label>
             <input
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="mt-1.5 block w-full px-3.5 py-2 glass-input rounded-xl text-xs font-semibold"
+              className="mt-1.5 block w-full px-3.5 py-2 glass-input rounded-xl text-xs font-medium"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-200">Time Limit (Minutes)</label>
+            <label className="block text-xs font-semibold text-[#084036]">Time Limit (Minutes)</label>
             <div className="flex flex-wrap items-center gap-2 mt-1.5">
               <input
                 type="number"
@@ -115,18 +115,18 @@ export default function QuizBuilderTab({
                 max={180}
                 value={timeLimitMinutes}
                 onChange={(e) => setTimeLimitMinutes(parseInt(e.target.value) || 20)}
-                className="w-24 px-3 py-2 glass-input rounded-xl text-xs font-semibold"
+                className="w-24 px-3 py-2 glass-input rounded-xl text-xs font-medium"
               />
               <button
                 onClick={handleSaveSettings}
                 disabled={savingSettings}
-                className="px-3.5 py-2 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white rounded-xl text-xs font-bold transition flex items-center space-x-1 shadow-md"
+                className="btn-forest px-4 py-2 text-xs space-x-1"
               >
                 <Save className="w-3.5 h-3.5" />
                 <span>Save Config</span>
               </button>
               {savedSettings && (
-                <span className="text-[11px] text-emerald-400 font-bold flex items-center">
+                <span className="text-[11px] text-[#147A65] font-semibold flex items-center">
                   <CheckCircle2 className="w-3.5 h-3.5 mr-0.5" /> Saved
                 </span>
               )}
@@ -134,13 +134,13 @@ export default function QuizBuilderTab({
           </div>
         </div>
 
-        <div className="flex items-center space-x-4 pt-2 text-xs text-slate-400">
+        <div className="flex items-center space-x-4 pt-2 text-xs text-[#6D7D77]">
           <span>
-            Total Questions: <strong className="text-white">{questions.length}</strong>
+            Total Questions: <strong className="text-[#084036]">{questions.length}</strong>
           </span>
           <span>•</span>
           <span>
-            Total Points: <strong className="text-white">{totalPoints}</strong>
+            Total Points: <strong className="text-[#084036]">{totalPoints}</strong>
           </span>
         </div>
       </div>
@@ -148,10 +148,10 @@ export default function QuizBuilderTab({
       {/* Questions Bank */}
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h3 className="font-bold text-sm text-white">Multiple-Choice Questions Bank</h3>
+          <h3 className="font-semibold text-sm text-[#084036]">Multiple-Choice Questions Bank</h3>
           <button
             onClick={handleAddQuestion}
-            className="inline-flex items-center space-x-1.5 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs px-3.5 py-2 rounded-xl shadow-md transition"
+            className="btn-mint space-x-1.5 text-xs px-4 py-2"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Add MCQ Question</span>
@@ -159,7 +159,7 @@ export default function QuizBuilderTab({
         </div>
 
         {questions.length === 0 ? (
-          <div className="text-center py-12 glass-card rounded-3xl p-6 text-xs text-slate-400">
+          <div className="text-center py-12 bg-[#F4F3E8] border border-[#E6E8E0] rounded-3xl p-6 text-xs text-[#4B5B56]">
             No questions added yet. Click &quot;Add MCQ Question&quot; to author examination problems.
           </div>
         ) : (

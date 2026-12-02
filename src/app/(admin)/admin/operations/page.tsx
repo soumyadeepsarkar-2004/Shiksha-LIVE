@@ -122,23 +122,23 @@ export default function AdminOperationsPage() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-white/10">
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 space-y-6 text-[#084036]">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#E6E8E0]">
         <div>
-          <span className="px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-400/25 text-indigo-300 font-bold text-[11px] uppercase tracking-wider">
+          <span className="px-3 py-1 rounded-full bg-[#8EF3B8] text-[#084036] font-semibold text-[11px] uppercase tracking-wider inline-block">
             Reliability &amp; Faculty Operations
           </span>
-          <h1 className="font-headline font-extrabold text-2xl sm:text-3xl text-white tracking-tight mt-2">
+          <h1 className="font-headline font-medium text-2xl sm:text-3xl text-[#084036] tracking-tight mt-2">
             Operations, Doubts &amp; Audit Ledger
           </h1>
-          <p className="text-xs text-slate-400 mt-1">
+          <p className="text-xs text-[#4B5B56] mt-1">
             Resolve scholar doubts, inspect immutable security audit logs, and monitor cloud backing infrastructure.
           </p>
         </div>
 
         <button
           onClick={loadData}
-          className="inline-flex items-center gap-2 glass-button px-4 py-2 rounded-xl text-xs font-bold text-slate-200 hover:text-white self-start sm:self-auto"
+          className="btn-outline-forest gap-2 px-4 py-2 text-xs self-start sm:self-auto"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
           <span>Refresh Telemetry</span>
@@ -147,62 +147,62 @@ export default function AdminOperationsPage() {
 
       {/* Infrastructure Telemetry Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="glass-card rounded-2xl p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="bg-white border border-[#E6E8E0] rounded-2xl p-4 space-y-1.5 shadow-sm">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#6D7D77]">
             <span>PostgreSQL</span>
-            <Database className="w-4 h-4 text-emerald-400" />
+            <Database className="w-4 h-4 text-[#147A65]" />
           </div>
-          <div className="text-sm font-headline font-bold text-white">
+          <div className="text-sm font-headline font-semibold text-[#084036]">
             {health?.database === "connected" ? `Connected (${health.latencyMs}ms)` : "Checking..."}
           </div>
         </div>
 
-        <div className="glass-card rounded-2xl p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="bg-white border border-[#E6E8E0] rounded-2xl p-4 space-y-1.5 shadow-sm">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#6D7D77]">
             <span>Object Storage</span>
-            <HardDrive className="w-4 h-4 text-sky-400" />
+            <HardDrive className="w-4 h-4 text-[#084036]" />
           </div>
-          <div className="text-sm font-headline font-bold text-white capitalize">
+          <div className="text-sm font-headline font-semibold text-[#084036] capitalize">
             {health?.services?.storage || "Checking..."}
           </div>
         </div>
 
-        <div className="glass-card rounded-2xl p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="bg-white border border-[#E6E8E0] rounded-2xl p-4 space-y-1.5 shadow-sm">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#6D7D77]">
             <span>Rate Limit &amp; Cache</span>
-            <Zap className="w-4 h-4 text-amber-400" />
+            <Zap className="w-4 h-4 text-[#147A65]" />
           </div>
-          <div className="text-sm font-headline font-bold text-white uppercase">
+          <div className="text-sm font-headline font-semibold text-[#084036] uppercase">
             {health?.services?.rateLimit || "Checking..."}
           </div>
         </div>
 
-        <div className="glass-card rounded-2xl p-4 space-y-1.5">
-          <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="bg-white border border-[#E6E8E0] rounded-2xl p-4 space-y-1.5 shadow-sm">
+          <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[#6D7D77]">
             <span>Stream DRM</span>
-            <Activity className="w-4 h-4 text-indigo-400" />
+            <Activity className="w-4 h-4 text-[#084036]" />
           </div>
-          <div className="text-sm font-headline font-bold text-white uppercase">
+          <div className="text-sm font-headline font-semibold text-[#084036] uppercase">
             {health?.services?.videoSigning || "Checking..."}
           </div>
         </div>
       </div>
 
       {banner && (
-        <div className="glass-subtle border border-emerald-400/30 text-emerald-200 px-4 py-3 rounded-2xl text-xs font-semibold">
+        <div className="bg-[#E7FCEB] border border-[#A7EBC0] text-[#084036] px-4 py-3 rounded-2xl text-xs font-semibold">
           {banner}
         </div>
       )}
 
       {/* Switcher Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex p-1 rounded-2xl glass-subtle border border-white/10">
+        <div className="inline-flex p-1 rounded-full bg-[#F3F2E7] border border-[#E6E8E0]">
           <button
             onClick={() => setActiveTab("doubts")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition ${
               activeTab === "doubts"
-                ? "bg-sky-500/20 text-sky-200 border border-sky-400/30"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#084036] text-white"
+                : "text-[#4B5B56] hover:text-[#084036]"
             }`}
           >
             <MessageSquareText className="w-3.5 h-3.5" />
@@ -210,10 +210,10 @@ export default function AdminOperationsPage() {
           </button>
           <button
             onClick={() => setActiveTab("audit")}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition ${
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition ${
               activeTab === "audit"
-                ? "bg-indigo-500/20 text-indigo-200 border border-indigo-400/30"
-                : "text-slate-400 hover:text-white"
+                ? "bg-[#084036] text-white"
+                : "text-[#4B5B56] hover:text-[#084036]"
             }`}
           >
             <ShieldCheck className="w-3.5 h-3.5" />
@@ -222,15 +222,15 @@ export default function AdminOperationsPage() {
         </div>
 
         {activeTab === "doubts" && (
-          <div className="flex items-center gap-1.5 text-[11px] font-bold">
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold">
             {(["open", "resolved", "all"] as const).map((status) => (
               <button
                 key={status}
                 onClick={() => setDoubtFilter(status)}
-                className={`px-3 py-1.5 rounded-xl capitalize transition ${
+                className={`px-3.5 py-1.5 rounded-full capitalize transition ${
                   doubtFilter === status
-                    ? "bg-white/15 text-white"
-                    : "glass-subtle text-slate-400 hover:text-white"
+                    ? "bg-[#084036] text-white"
+                    : "bg-[#F3F2E7] text-[#4B5B56] hover:text-[#084036]"
                 }`}
               >
                 {status}
@@ -244,45 +244,45 @@ export default function AdminOperationsPage() {
       {activeTab === "doubts" ? (
         <div className="space-y-4">
           {doubts.length === 0 ? (
-            <div className="glass-card rounded-3xl p-8 text-center text-sm text-slate-400">
+            <div className="bg-[#F4F3E8] border border-[#E6E8E0] rounded-3xl p-8 text-center text-sm text-[#4B5B56]">
               No {doubtFilter === "all" ? "" : doubtFilter} scholar doubts in the queue right now.
             </div>
           ) : (
             doubts.map((doubt) => (
-              <div key={doubt.id} className="glass-card rounded-3xl p-5 space-y-3">
+              <div key={doubt.id} className="bg-white border border-[#E6E8E0] rounded-3xl p-5 space-y-3 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="px-2.5 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-bold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-[#084036] font-semibold">
                       {doubt.course.batchTag}
                     </span>
-                    <span className="font-bold text-white">{doubt.course.title}</span>
-                    <span className="text-slate-400">• {doubt.lessonItem.title}</span>
+                    <span className="font-semibold text-[#084036]">{doubt.course.title}</span>
+                    <span className="text-[#6D7D77]">• {doubt.lessonItem.title}</span>
                   </div>
-                  <div className="flex items-center gap-1.5 text-[11px] text-slate-400">
+                  <div className="flex items-center gap-1.5 text-[11px]">
                     {doubt.facultyAnswer ? (
-                      <span className="inline-flex items-center gap-1 text-emerald-300 font-bold">
+                      <span className="inline-flex items-center gap-1 text-[#084036] bg-[#8EF3B8] px-2.5 py-0.5 rounded-full font-semibold">
                         <CheckCircle2 className="w-3.5 h-3.5" /> Resolved
                       </span>
                     ) : (
-                      <span className="inline-flex items-center gap-1 text-amber-300 font-bold">
+                      <span className="inline-flex items-center gap-1 text-[#7A5400] bg-[#FFF8E6] border border-[#F4DF9F] px-2.5 py-0.5 rounded-full font-semibold">
                         <Clock className="w-3.5 h-3.5" /> Awaiting Faculty
                       </span>
                     )}
                   </div>
                 </div>
 
-                <div className="text-xs text-slate-300">
-                  <span className="font-bold text-white">{doubt.user.fullName}</span> ({doubt.user.email}){" "}
-                  <span className="text-slate-500">[{doubt.category} {doubt.timestampLabel}]</span>
+                <div className="text-xs text-[#4B5B56]">
+                  <span className="font-semibold text-[#084036]">{doubt.user.fullName}</span> ({doubt.user.email}){" "}
+                  <span className="text-[#6D7D77]">[{doubt.category} {doubt.timestampLabel}]</span>
                 </div>
 
-                <p className="text-sm text-slate-100 bg-white/[0.03] border border-white/10 rounded-2xl p-3.5">
+                <p className="text-sm text-[#084036] bg-[#FAFBF8] border border-[#E6E8E0] rounded-2xl p-3.5">
                   {doubt.question}
                 </p>
 
                 {doubt.facultyAnswer && (
-                  <div className="bg-emerald-500/10 border border-emerald-400/20 rounded-2xl p-3.5 text-xs text-emerald-100 space-y-1">
-                    <div className="font-bold text-emerald-300">
+                  <div className="bg-[#E7FCEB] border border-[#A7EBC0] rounded-2xl p-3.5 text-xs text-[#084036] space-y-1">
+                    <div className="font-semibold text-[#084036]">
                       Answered by {doubt.facultyName || "Faculty"}
                     </div>
                     <p>{doubt.facultyAnswer}</p>
@@ -299,12 +299,12 @@ export default function AdminOperationsPage() {
                     placeholder={
                       doubt.facultyAnswer ? "Update faculty response..." : "Write a clear faculty response..."
                     }
-                    className="flex-1 glass-input px-3.5 py-2 rounded-xl text-xs text-white placeholder:text-slate-500"
+                    className="flex-1 glass-input px-3.5 py-2 rounded-xl text-xs"
                   />
                   <button
                     onClick={() => handleResolveDoubt(doubt.id)}
                     disabled={submittingId === doubt.id || !(replyDrafts[doubt.id] || "").trim()}
-                    className="inline-flex items-center justify-center gap-1.5 bg-gradient-to-r from-[#0056D2] to-sky-500 disabled:opacity-50 text-white font-bold text-xs px-4 py-2 rounded-xl transition"
+                    className="btn-forest gap-1.5 text-xs px-4 py-2 disabled:opacity-50"
                   >
                     <Send className="w-3.5 h-3.5" />
                     <span>{submittingId === doubt.id ? "Saving..." : "Resolve & Notify"}</span>
@@ -315,10 +315,10 @@ export default function AdminOperationsPage() {
           )}
         </div>
       ) : (
-        <div className="glass-card rounded-3xl overflow-hidden">
+        <div className="bg-white border border-[#E6E8E0] rounded-3xl overflow-hidden shadow-sm">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="bg-white/[0.04] text-slate-400 uppercase text-[10px] tracking-wider">
+              <thead className="bg-[#F3F2E7] border-b border-[#E6E8E0] text-[#4B5B56] uppercase text-[10px] tracking-wider font-semibold">
                 <tr>
                   <th className="px-4 py-3">Timestamp</th>
                   <th className="px-4 py-3">Actor</th>
@@ -327,29 +327,29 @@ export default function AdminOperationsPage() {
                   <th className="px-4 py-3">IP</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.06]">
+              <tbody className="divide-y divide-[#E6E8E0]">
                 {logs.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-slate-400">
+                    <td colSpan={5} className="px-4 py-8 text-center text-[#6D7D77]">
                       No audit events recorded yet. Admin actions and security events appear here automatically.
                     </td>
                   </tr>
                 ) : (
                   logs.map((entry) => (
-                    <tr key={entry.id} className="hover:bg-white/[0.02]">
-                      <td className="px-4 py-3 text-slate-400 whitespace-nowrap">
+                    <tr key={entry.id} className="hover:bg-[#FAFBF8]">
+                      <td className="px-4 py-3 text-[#6D7D77] whitespace-nowrap">
                         {new Date(entry.createdAt).toLocaleString()}
                       </td>
-                      <td className="px-4 py-3 font-semibold text-white">{entry.actorEmail}</td>
+                      <td className="px-4 py-3 font-semibold text-[#084036]">{entry.actorEmail}</td>
                       <td className="px-4 py-3">
-                        <span className="px-2 py-0.5 rounded-lg bg-indigo-500/15 border border-indigo-400/25 text-indigo-200 font-bold text-[10px]">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-[#084036] font-semibold text-[10px]">
                           {entry.action}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-slate-300">
-                        {entry.targetType} • <span className="text-slate-400">{entry.targetId}</span>
+                      <td className="px-4 py-3 text-[#4B5B56]">
+                        {entry.targetType} • <span className="text-[#6D7D77]">{entry.targetId}</span>
                       </td>
-                      <td className="px-4 py-3 text-slate-400 font-mono text-[11px]">
+                      <td className="px-4 py-3 text-[#6D7D77] font-mono text-[11px]">
                         {entry.ipAddress || "—"}
                       </td>
                     </tr>

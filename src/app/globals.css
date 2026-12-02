@@ -3,14 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 255, 255, 255;
-  --background-rgb: 5, 11, 30;
+  --foreground-rgb: 8, 64, 54;
+  --background-rgb: 250, 251, 248;
+  --forest: #084036;
+  --forest-dark: #052E27;
+  --mint: #8EF3B8;
+  --mint-hover: #74E9A5;
+  --sand: #F3F2E7;
+  --ivory: #FAFBF8;
+  --ink-muted: #4B5B56;
+  --border-cream: #E6E8E0;
 }
 
 body {
   color: rgb(var(--foreground-rgb));
-  background: #050B1E;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  background: #FAFBF8;
+  font-family: var(--font-jakarta), var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
   margin: 0;
@@ -129,28 +137,48 @@ body {
 }
 
 @layer components {
+  .surface-sand {
+    @apply bg-[#F3F2E7] border border-[#E6E8E0];
+  }
+
+  .card-editorial {
+    @apply bg-white rounded-2xl border border-[#E6E8E0]/80 shadow-[0_12px_32px_-12px_rgba(8,64,54,0.08)];
+  }
+
+  .btn-forest {
+    @apply inline-flex items-center justify-center rounded-full bg-[#084036] hover:bg-[#052E27] text-white font-medium transition-all duration-200 shadow-sm;
+  }
+
+  .btn-mint {
+    @apply inline-flex items-center justify-center rounded-full bg-[#8EF3B8] hover:bg-[#74E9A5] text-[#084036] font-semibold transition-all duration-200 shadow-sm;
+  }
+
+  .btn-outline-forest {
+    @apply inline-flex items-center justify-center rounded-full border border-[#084036]/25 hover:border-[#084036] bg-white hover:bg-[#F3F2E7] text-[#084036] font-medium transition-all duration-200;
+  }
+
   .glass-panel {
-    @apply bg-white/[0.045] backdrop-blur-2xl border border-white/[0.14] shadow-[0_20px_60px_-15px_rgba(2,8,32,0.75),inset_0_1px_0_rgba(255,255,255,0.16)];
+    @apply bg-white/95 backdrop-blur-xl border border-[#E6E8E0] text-[#084036] shadow-[0_16px_40px_-14px_rgba(8,64,54,0.08)];
   }
 
   .glass-card {
-    @apply bg-white/[0.035] backdrop-blur-xl border border-white/[0.11] shadow-[0_12px_36px_-12px_rgba(2,8,32,0.65),inset_0_1px_0_rgba(255,255,255,0.12)];
+    @apply bg-white border border-[#E6E8E0] text-[#084036] shadow-[0_10px_28px_-12px_rgba(8,64,54,0.06)];
   }
 
   .glass-card-hover {
-    @apply bg-white/[0.035] backdrop-blur-xl border border-white/[0.11] shadow-[0_12px_36px_-12px_rgba(2,8,32,0.65),inset_0_1px_0_rgba(255,255,255,0.12)] transition-all duration-200 hover:bg-white/[0.06] hover:border-sky-400/35;
+    @apply bg-white border border-[#E6E8E0] text-[#084036] shadow-[0_10px_28px_-12px_rgba(8,64,54,0.06)] transition-all duration-200 hover:border-[#084036]/30 hover:shadow-[0_16px_36px_-12px_rgba(8,64,54,0.12)];
   }
 
   .glass-nav {
-    @apply bg-[#050B1E]/65 backdrop-blur-2xl border-b border-white/[0.10] shadow-[0_8px_30px_rgba(2,6,23,0.45)];
+    @apply bg-[#FAFBF8]/90 backdrop-blur-xl border-b border-[#E6E8E0];
   }
 
   .glass-input {
-    @apply bg-white/[0.05] backdrop-blur-md border border-white/[0.14] text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-sky-400/50 focus:border-sky-400/60 transition;
+    @apply bg-white border border-[#D7DDD7] text-[#084036] placeholder-[#6D7D77] focus:outline-none focus:ring-2 focus:ring-[#8EF3B8] focus:border-[#084036] transition;
   }
 
   .glass-subtle {
-    @apply bg-white/[0.025] backdrop-blur-md border border-white/[0.08];
+    @apply bg-[#F3F2E7]/75 border border-[#E6E8E0] text-[#084036];
   }
 
   .no-scrollbar::-webkit-scrollbar {

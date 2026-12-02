@@ -25,9 +25,41 @@ const cinzel = Cinzel({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://siksha-live.vercel.app"),
   title: "SikshaLive — Premier Live Academic & Cohort Learning Infrastructure",
   description:
     "SikshaLive is the premier real-time academic infrastructure uniting structured cohort curricula with real-time masterclasses, diagnostic practice problems, and cryptographically verified digital credentials.",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/brand/sikshalive-mark-512x512.png", type: "image/png", sizes: "512x512" },
+    ],
+    shortcut: "/icon.svg",
+    apple: "/apple-icon.png",
+  },
+  openGraph: {
+    title: "SikshaLive — Master Real Skills Through Live Interactive Cohorts",
+    description:
+      "Structured online courses, synchronous masterclasses, Daily Practice Problems, and verifiable credentials.",
+    url: "https://siksha-live.vercel.app",
+    siteName: "SikshaLive",
+    images: [
+      {
+        url: "/brand/sikshalive-og-1200x630.png",
+        width: 1200,
+        height: 630,
+        alt: "SikshaLive Live Cohort Learning & Verified Credentials",
+      },
+    ],
+    type: "website",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SikshaLive — Live Interactive Cohorts & Verified Credentials",
+    description:
+      "Structured courses, faculty masterclasses, and SHA-verifiable certificates.",
+    images: ["/brand/sikshalive-og-1200x630.png"],
+  },
 };
 
 export default function RootLayout({
@@ -37,13 +69,11 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en" className={`${inter.variable} ${plusJakartaSans.variable} ${cinzel.variable}`}>
-      <body className="min-h-screen flex flex-col font-sans bg-[#040816] text-white selection:bg-[#0056D2] selection:text-white antialiased relative">
-        {/* Global Hardware-Accelerated Ambient Aurora Backdrop for Glassmorphism Refraction */}
+      <body className="min-h-screen flex flex-col font-sans bg-[#FAFBF8] text-[#084036] selection:bg-[#8EF3B8] selection:text-[#084036] antialiased relative">
+        {/* Global Soft Mint & Warm Cream Ambient Backdrop */}
         <div className="fixed inset-0 pointer-events-none overflow-hidden -z-10 no-print" aria-hidden="true">
-          <div className="absolute -top-40 -left-32 w-[560px] h-[560px] rounded-full bg-[#0056D2]/25 blur-[130px] animate-pulse-glow" />
-          <div className="absolute top-1/3 -right-40 w-[520px] h-[520px] rounded-full bg-sky-500/18 blur-[140px] animate-float-slow" />
-          <div className="absolute -bottom-48 left-1/3 w-[600px] h-[600px] rounded-full bg-indigo-600/20 blur-[150px]" />
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.06),transparent_60%)]" />
+          <div className="absolute -top-40 -left-24 w-[540px] h-[540px] rounded-full bg-[#8EF3B8]/20 blur-[130px]" />
+          <div className="absolute top-1/3 -right-32 w-[460px] h-[460px] rounded-full bg-[#F3F2E7] blur-[110px]" />
         </div>
         {children}
       </body>

@@ -128,17 +128,17 @@ export default function S3MaterialUploader({
   };
 
   return (
-    <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-4 space-y-3 text-white">
+    <div className="bg-[#FAFBF8] border border-[#E6E8E0] rounded-2xl p-4 space-y-3 text-[#084036]">
       <div className="flex items-center justify-between">
-        <div className="flex items-center space-x-2 text-xs font-bold text-white">
-          <FileText className="w-4 h-4 text-sky-400" />
+        <div className="flex items-center space-x-2 text-xs font-semibold text-[#084036]">
+          <FileText className="w-4 h-4 text-[#147A65]" />
           <span>Study Notes &amp; PDF Handouts</span>
         </div>
-        <span className="text-[10px] text-sky-300/80 font-mono">S3 / R2 &amp; Local Vault</span>
+        <span className="text-[10px] text-[#4B5B56] font-mono">Cloud Vault</span>
       </div>
 
       {uploadError && (
-        <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-300 text-[11px] flex items-center gap-2">
+        <div className="p-2.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-[11px] flex items-center gap-2">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
           <span>{uploadError}</span>
         </div>
@@ -149,19 +149,19 @@ export default function S3MaterialUploader({
           {materials.map((m, idx) => (
             <div
               key={idx}
-              className="flex items-center justify-between p-2.5 bg-[#050B1E]/80 border border-white/10 rounded-xl text-xs"
+              className="flex items-center justify-between p-2.5 bg-white border border-[#E6E8E0] rounded-xl text-xs"
             >
               <div className="flex items-center space-x-2 truncate pr-2">
-                <FileText className="w-3.5 h-3.5 text-sky-400 flex-shrink-0" />
-                <span className="font-semibold text-white truncate">{m.fileName}</span>
-                <span className="text-[10px] text-slate-400 shrink-0">
+                <FileText className="w-3.5 h-3.5 text-[#147A65] flex-shrink-0" />
+                <span className="font-semibold text-[#084036] truncate">{m.fileName}</span>
+                <span className="text-[10px] text-[#6D7D77] shrink-0">
                   ({(m.fileSizeBytes / 1024 / 1024).toFixed(2)} MB)
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => handleRemove(idx)}
-                className="text-red-400 hover:text-red-300 p-1 rounded"
+                className="text-red-600 hover:bg-red-50 p-1 rounded"
               >
                 <Trash2 className="w-3.5 h-3.5" />
               </button>
@@ -171,17 +171,17 @@ export default function S3MaterialUploader({
       )}
 
       {/* Direct Presigned File Upload */}
-      <label className="flex flex-col items-center justify-center p-4 border border-dashed border-sky-400/30 hover:border-sky-400/60 bg-sky-500/[0.04] rounded-xl cursor-pointer transition text-center space-y-1">
+      <label className="flex flex-col items-center justify-center p-4 border border-dashed border-[#084036]/30 hover:border-[#084036] bg-white rounded-xl cursor-pointer transition text-center space-y-1">
         {uploading ? (
           <>
-            <Loader2 className="w-5 h-5 text-sky-400 animate-spin" />
-            <span className="text-xs font-semibold text-sky-300">Uploading asset securely...</span>
+            <Loader2 className="w-5 h-5 text-[#147A65] animate-spin" />
+            <span className="text-xs font-semibold text-[#084036]">Uploading asset securely...</span>
           </>
         ) : (
           <>
-            <UploadCloud className="w-5 h-5 text-sky-400" />
-            <span className="text-xs font-semibold text-white">Click to upload PDF, slide deck, or worksheet</span>
-            <span className="text-[10px] text-slate-400">Up to 25 MB • Presigned S3/R2 or verified local storage</span>
+            <UploadCloud className="w-5 h-5 text-[#084036]" />
+            <span className="text-xs font-semibold text-[#084036]">Click to upload PDF, slide deck, or worksheet</span>
+            <span className="text-[10px] text-[#6D7D77]">Up to 25 MB • Secure presigned cloud storage</span>
           </>
         )}
         <input
@@ -194,39 +194,39 @@ export default function S3MaterialUploader({
       </label>
 
       {/* Optional External CDN Link Attachment */}
-      <div className="pt-2 border-t border-white/10 space-y-2">
-        <span className="text-[11px] font-bold text-slate-300 block">Or Attach External CDN Link</span>
+      <div className="pt-2 border-t border-[#E6E8E0] space-y-2">
+        <span className="text-[11px] font-semibold text-[#4B5B56] block">Or Attach External CDN Link</span>
         <div className="grid grid-cols-2 gap-2">
           <input
             type="text"
             value={fileName}
             onChange={(e) => setFileName(e.target.value)}
             placeholder="e.g. Module_01_Notes.pdf"
-            className="px-2.5 py-1.5 bg-[#050B1E] border border-white/15 rounded-lg text-xs text-white placeholder-slate-500"
+            className="px-2.5 py-1.5 glass-input rounded-lg text-xs"
           />
           <input
             type="url"
             value={fileUrl}
             onChange={(e) => setFileUrl(e.target.value)}
             placeholder="https://cdn.example.com/notes.pdf"
-            className="px-2.5 py-1.5 bg-[#050B1E] border border-white/15 rounded-lg text-xs text-white placeholder-slate-500"
+            className="px-2.5 py-1.5 glass-input rounded-lg text-xs"
           />
         </div>
         <div className="flex items-center justify-between pt-1">
           <div className="flex items-center space-x-2 text-xs">
-            <span className="text-slate-400 text-[11px]">Size (MB):</span>
+            <span className="text-[#6D7D77] text-[11px]">Size (MB):</span>
             <input
               type="number"
               step="0.1"
               value={fileSizeMb}
               onChange={(e) => setFileSizeMb(parseFloat(e.target.value) || 1)}
-              className="w-16 px-2 py-1 bg-[#050B1E] border border-white/15 rounded text-xs text-white"
+              className="w-16 px-2 py-1 glass-input rounded text-xs"
             />
           </div>
           <button
             type="button"
             onClick={handleAddManualMaterial}
-            className="inline-flex items-center space-x-1 px-3 py-1.5 bg-[#0056D2] hover:bg-[#00419E] text-white font-bold text-xs rounded-lg transition"
+            className="btn-forest space-x-1 px-3.5 py-1.5 text-xs"
           >
             <Plus className="w-3.5 h-3.5" />
             <span>Attach Link</span>

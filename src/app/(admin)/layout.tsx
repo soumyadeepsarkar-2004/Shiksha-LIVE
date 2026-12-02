@@ -25,13 +25,13 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen flex flex-col text-white">
-      {/* Admin Studio Frosted Glass Header */}
-      <header className="sticky top-0 z-40 glass-nav text-white no-print">
+    <div className="min-h-screen flex flex-col bg-[#FAFBF8] text-[#084036]">
+      {/* Admin Studio Header */}
+      <header className="sticky top-0 z-40 glass-nav text-[#084036] no-print">
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
           <div className="flex items-center space-x-6 sm:space-x-8">
             <SikshaLogo
-              variant="dark"
+              variant="light"
               size="md"
               badge="Studio"
               subtitle="Curriculum Architect"
@@ -41,37 +41,37 @@ export default async function AdminLayout({
             <nav className="hidden md:flex items-center space-x-1">
               <Link
                 href="/admin"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white bg-white/10 transition"
+                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-semibold text-[#084036] bg-[#F3F2E7] hover:bg-[#8EF3B8]/50 transition"
               >
-                <LayoutDashboard className="w-4 h-4 text-sky-400" />
+                <LayoutDashboard className="w-4 h-4 text-[#084036]" />
                 <span>Overview &amp; KPIs</span>
               </Link>
               <Link
                 href="/admin/courses/new"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition"
+                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#4B5B56] hover:text-[#084036] hover:bg-[#F3F2E7] transition"
               >
-                <Plus className="w-4 h-4 text-sky-400" />
+                <Plus className="w-4 h-4 text-[#147A65]" />
                 <span>New Course</span>
               </Link>
               <Link
                 href="/admin/students"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition"
+                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#4B5B56] hover:text-[#084036] hover:bg-[#F3F2E7] transition"
               >
-                <Users className="w-4 h-4 text-emerald-400" />
+                <Users className="w-4 h-4 text-[#147A65]" />
                 <span>Student Ledger</span>
               </Link>
               <Link
                 href="/admin/queries"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition"
+                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#4B5B56] hover:text-[#084036] hover:bg-[#F3F2E7] transition"
               >
-                <MessageSquareText className="w-4 h-4 text-sky-400" />
+                <MessageSquareText className="w-4 h-4 text-[#147A65]" />
                 <span>Query Panel</span>
               </Link>
               <Link
                 href="/admin/operations"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:text-white hover:bg-white/10 transition"
+                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#4B5B56] hover:text-[#084036] hover:bg-[#F3F2E7] transition"
               >
-                <ShieldCheck className="w-4 h-4 text-indigo-400" />
+                <ShieldCheck className="w-4 h-4 text-[#147A65]" />
                 <span>Operations</span>
               </Link>
             </nav>
@@ -81,61 +81,61 @@ export default async function AdminLayout({
             <Link
               href="/dashboard"
               target="_blank"
-              className="inline-flex items-center space-x-1.5 text-xs font-bold text-slate-200 hover:text-white bg-white/10 hover:bg-white/15 px-3.5 py-1.5 rounded-xl border border-white/10 transition"
+              className="hidden sm:inline-flex btn-outline-forest space-x-1.5 text-xs px-3.5 py-1.5"
             >
               <span>Student View</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </Link>
 
-            <div className="flex items-center space-x-3 pl-3 border-l border-white/15">
+            <div className="flex items-center space-x-3 pl-3 border-l border-[#E6E8E0]">
               <NotificationBell />
               <div className="hidden sm:block text-right">
-                <span className="text-xs font-bold block leading-none">{session.fullName}</span>
-                <span className="text-[10px] text-sky-300 uppercase tracking-wider font-semibold">
+                <span className="text-xs font-semibold block leading-none text-[#084036]">{session.fullName}</span>
+                <span className="text-[10px] text-[#147A65] uppercase tracking-wider font-semibold">
                   Administrator
                 </span>
               </div>
-              <LogoutButton className="text-slate-400 hover:text-red-400 hover:bg-white/10" />
+              <LogoutButton className="text-[#4B5B56] hover:text-red-600 hover:bg-red-50" />
             </div>
           </div>
         </div>
 
         {/* Mobile Admin Quick Navigation Strip */}
-        <div className="md:hidden border-t border-white/[0.08] px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px] font-semibold">
+        <div className="md:hidden border-t border-[#E6E8E0] bg-[#F3F2E7]/80 px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px] font-medium">
           <Link
             href="/admin"
-            className="px-3 py-1 rounded-full glass-subtle text-sky-300 whitespace-nowrap"
+            className="px-3 py-1 rounded-full bg-[#084036] text-white whitespace-nowrap"
           >
             Overview
           </Link>
           <Link
             href="/admin/courses/new"
-            className="px-3 py-1 rounded-full glass-subtle text-slate-200 whitespace-nowrap"
+            className="px-3 py-1 rounded-full bg-white border border-[#E6E8E0] text-[#084036] whitespace-nowrap"
           >
             New Course
           </Link>
           <Link
             href="/admin/students"
-            className="px-3 py-1 rounded-full glass-subtle text-emerald-300 whitespace-nowrap"
+            className="px-3 py-1 rounded-full bg-white border border-[#E6E8E0] text-[#084036] whitespace-nowrap"
           >
             Student Ledger
           </Link>
           <Link
             href="/admin/queries"
-            className="px-3 py-1 rounded-full glass-subtle text-sky-300 whitespace-nowrap"
+            className="px-3 py-1 rounded-full bg-white border border-[#E6E8E0] text-[#084036] whitespace-nowrap"
           >
             Query Panel
           </Link>
           <Link
             href="/admin/operations"
-            className="px-3 py-1 rounded-full glass-subtle text-indigo-300 whitespace-nowrap"
+            className="px-3 py-1 rounded-full bg-white border border-[#E6E8E0] text-[#084036] whitespace-nowrap"
           >
             Operations
           </Link>
           <Link
             href="/dashboard"
             target="_blank"
-            className="px-3 py-1 rounded-full glass-subtle text-slate-300 whitespace-nowrap"
+            className="px-3 py-1 rounded-full bg-white border border-[#E6E8E0] text-[#084036] whitespace-nowrap"
           >
             Student View
           </Link>

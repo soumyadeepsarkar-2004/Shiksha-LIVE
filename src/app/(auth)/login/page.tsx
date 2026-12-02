@@ -47,17 +47,17 @@ function LoginForm() {
   };
 
   return (
-    <div className="glass-panel py-8 px-6 rounded-3xl sm:px-10 space-y-6">
+    <div className="bg-white border border-[#E6E8E0] shadow-[0_18px_48px_-16px_rgba(8,64,54,0.12)] py-8 px-6 rounded-3xl sm:px-10 space-y-6">
       {error && (
-        <div className="p-3.5 bg-red-500/15 backdrop-blur-md border border-red-400/30 rounded-2xl flex items-center space-x-2.5 text-xs text-red-200">
-          <ShieldAlert className="w-4 h-4 text-red-400 shrink-0" />
+        <div className="p-3.5 bg-red-50 border border-red-200 rounded-2xl flex items-center space-x-2.5 text-xs text-red-700">
+          <ShieldAlert className="w-4 h-4 text-red-600 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
-          <label className="block text-xs font-semibold text-slate-200">Email Address</label>
+          <label className="block text-xs font-semibold text-[#084036]">Email Address</label>
           <input
             type="email"
             required
@@ -69,7 +69,7 @@ function LoginForm() {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-slate-200">Password</label>
+          <label className="block text-xs font-semibold text-[#084036]">Password</label>
           <input
             type="password"
             required
@@ -83,7 +83,7 @@ function LoginForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full mt-2 flex justify-center items-center py-3 px-4 rounded-2xl shadow-lg shadow-blue-500/25 text-xs font-headline font-bold text-white bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 focus:outline-none focus:ring-2 focus:ring-sky-400/50 disabled:opacity-50 transition"
+          className="w-full mt-2 flex justify-center items-center py-3 px-4 rounded-full text-xs font-headline font-semibold text-white bg-[#084036] hover:bg-[#052E27] focus:outline-none focus:ring-2 focus:ring-[#8EF3B8] disabled:opacity-50 transition shadow-sm"
         >
           {loading ? (
             <>
@@ -99,7 +99,7 @@ function LoginForm() {
         </button>
       </form>
 
-      <div className="pt-3 text-center text-[11px] text-slate-400 border-t border-white/10">
+      <div className="pt-3 text-center text-[11px] text-[#6D7D77] border-t border-[#E6E8E0]">
         <span>Protected by enterprise HS256 cryptographic session tokens</span>
       </div>
     </div>
@@ -108,24 +108,28 @@ function LoginForm() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen text-white flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2">
+    <div className="min-h-screen bg-[#F3F2E7] text-[#084036] flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
+      <div
+        className="pointer-events-none absolute -top-24 -left-24 w-[420px] h-[420px] rounded-full bg-[#8EF3B8]/30 blur-[110px]"
+        aria-hidden="true"
+      />
+      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center space-y-2 relative z-10">
         <div className="flex justify-center pb-2">
-          <SikshaLogo variant="dark" size="lg" subtitle="Unified Student & Faculty Portal" />
+          <SikshaLogo variant="light" size="lg" subtitle="Unified Student & Faculty Portal" />
         </div>
-        <h2 className="font-headline font-extrabold text-xl text-white tracking-tight">
-          Sign In to Your Account
+        <h2 className="font-headline font-medium text-2xl text-[#084036] tracking-tight">
+          Sign in to your account
         </h2>
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[#4B5B56]">
           Or{" "}
-          <Link href="/register" className="font-semibold text-blue-400 hover:text-blue-300">
+          <Link href="/register" className="font-semibold text-[#084036] underline decoration-[#8EF3B8] decoration-2 underline-offset-4 hover:text-[#147A65]">
             register for a new student cohort account
           </Link>
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <Suspense fallback={<div className="text-center text-xs text-slate-400 py-10">Loading sign in...</div>}>
+      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
+        <Suspense fallback={<div className="text-center text-xs text-[#6D7D77] py-10">Loading sign in...</div>}>
           <LoginForm />
         </Suspense>
       </div>

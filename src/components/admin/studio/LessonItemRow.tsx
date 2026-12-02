@@ -32,17 +32,17 @@ export default function LessonItemRow({
   onDelete,
 }: LessonItemRowProps) {
   return (
-    <div className="px-4 py-3 flex items-center justify-between text-xs hover:bg-white/[0.04] transition gap-2">
+    <div className="px-4 py-3 flex items-center justify-between text-xs hover:bg-[#FAFBF8] transition gap-2">
       <div className="flex items-center space-x-2.5 min-w-0 pr-2">
         {lesson.type === "VIDEO" ? (
-          <Video className="w-4 h-4 text-teal-400 flex-shrink-0" />
+          <Video className="w-4 h-4 text-[#084036] flex-shrink-0" />
         ) : lesson.type === "TEAMS_SESSION" ? (
-          <Users className="w-4 h-4 text-sky-400 flex-shrink-0" />
+          <Users className="w-4 h-4 text-[#147A65] flex-shrink-0" />
         ) : (
-          <FileText className="w-4 h-4 text-indigo-300 flex-shrink-0" />
+          <FileText className="w-4 h-4 text-[#4B5B56] flex-shrink-0" />
         )}
-        <span className="font-semibold text-slate-100 truncate">{lesson.title}</span>
-        <span className="hidden sm:inline-block text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/10 text-slate-300 flex-shrink-0">
+        <span className="font-semibold text-[#084036] truncate">{lesson.title}</span>
+        <span className="hidden sm:inline-block text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-[#4B5B56] flex-shrink-0">
           {lesson.type.replace("_", " ")}
         </span>
       </div>
@@ -51,7 +51,7 @@ export default function LessonItemRow({
         <button
           onClick={onMoveUp}
           disabled={isFirst}
-          className="p-1.5 text-slate-400 hover:text-white disabled:opacity-20 rounded-lg hover:bg-white/10"
+          className="p-1.5 text-[#4B5B56] hover:text-[#084036] disabled:opacity-25 rounded-lg hover:bg-[#F3F2E7]"
           title="Move Up"
         >
           <ArrowUp className="w-3.5 h-3.5" />
@@ -59,7 +59,7 @@ export default function LessonItemRow({
         <button
           onClick={onMoveDown}
           disabled={isLast}
-          className="p-1.5 text-slate-400 hover:text-white disabled:opacity-20 rounded-lg hover:bg-white/10"
+          className="p-1.5 text-[#4B5B56] hover:text-[#084036] disabled:opacity-25 rounded-lg hover:bg-[#F3F2E7]"
           title="Move Down"
         >
           <ArrowDown className="w-3.5 h-3.5" />
@@ -67,7 +67,7 @@ export default function LessonItemRow({
 
         <button
           onClick={onEdit}
-          className="p-1.5 text-sky-400 hover:text-sky-300 hover:bg-sky-500/15 rounded-lg"
+          className="p-1.5 text-[#084036] hover:bg-[#8EF3B8]/50 rounded-lg"
           title="Edit Lesson"
         >
           <Edit className="w-3.5 h-3.5" />
@@ -75,7 +75,7 @@ export default function LessonItemRow({
 
         <button
           onClick={onDelete}
-          className="p-1.5 text-red-400 hover:text-red-300 hover:bg-red-500/15 rounded-lg"
+          className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
           title="Delete Lesson"
         >
           <Trash2 className="w-3.5 h-3.5" />

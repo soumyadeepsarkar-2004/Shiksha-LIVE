@@ -1,0 +1,51 @@
+<svg width="2560" height="1440" viewBox="0 0 2560 1440" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Full TV Canvas (2560x1440) -->
+  <rect width="2560" height="1440" fill="#084036"/>
+  <defs>
+    <radialGradient id="topMintAura" cx="0.2" cy="0.2" r="0.6">
+      <stop offset="0%" stop-color="#8EF3B8" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#084036" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="bottomMintAura" cx="0.85" cy="0.8" r="0.5">
+      <stop offset="0%" stop-color="#8EF3B8" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#084036" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="2560" height="1440" fill="url(#topMintAura)"/>
+  <rect width="2560" height="1440" fill="url(#bottomMintAura)"/>
+
+  <!-- Sweeping Dribbble Mint Wave Ribbon Across Desktop & TV Viewport -->
+  <path d="M-80 860C280 1010 560 980 940 830C1320 680 1660 940 2020 820C2260 740 2450 640 2640 710" stroke="#8EF3B8" stroke-opacity="0.25" stroke-width="54" stroke-linecap="round"/>
+
+  <!-- Centered Mobile & Desktop Safe Area: 1546x423 (x: 507..2053, y: 508..931) -->
+  <!-- Emblem Card on Left of Safe Center -->
+  <rect x="615" y="616" width="208" height="208" rx="48" fill="#8EF3B8"/>
+  <path d="M719 661L798 700.5L719 740L640 700.5L719 661Z" fill="#084036"/>
+  <path d="M664.5 726.5V763C664.5 772.8 688.8 788.5 719 788.5C749.2 788.5 773.5 772.8 773.5 763V726.5L719 754L664.5 726.5Z" fill="#084036" fill-opacity="0.92"/>
+  <path d="M708.5 686L738.5 700.5L708.5 715V686Z" fill="#8EF3B8"/>
+  <circle cx="790" cy="758" r="11.5" fill="#084036"/>
+
+  <!-- Wordmark + Value Proposition Inside Safe Area -->
+  <text x="866" y="704" fill="#FFFFFF" font-family="'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif" font-size="112" font-weight="700" letter-spacing="-3">
+    Siksha<tspan fill="#8EF3B8">Live</tspan>
+  </text>
+  <text x="870" y="766" fill="#C9E5DC" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="34" font-weight="500" letter-spacing="0.2">
+    Live Interactive Cohorts &#8226; Free YouTube Lessons &amp; Verified Skills
+  </text>
+
+  <!-- Crisp Editorial Pill Badges Inside Safe Area -->
+  <rect x="870" y="794" width="272" height="48" rx="24" fill="#FFFFFF" fill-opacity="0.12" stroke="#8EF3B8" stroke-opacity="0.35" stroke-width="2"/>
+  <text x="1006" y="825" text-anchor="middle" fill="#8EF3B8" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">
+    Weekly Free Courses
+  </text>
+
+  <rect x="1162" y="794" width="304" height="48" rx="24" fill="#FFFFFF" fill-opacity="0.12" stroke="#8EF3B8" stroke-opacity="0.35" stroke-width="2"/>
+  <text x="1314" y="825" text-anchor="middle" fill="#FFFFFF" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="21" font-weight="600">
+    Daily Practice &amp; Live Q&amp;A
+  </text>
+
+  <rect x="1486" y="794" width="310" height="48" rx="24" fill="#8EF3B8"/>
+  <text x="1641" y="825" text-anchor="middle" fill="#084036" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="21" font-weight="700">
+    siksha-live.vercel.app
+  </text>
+</svg>

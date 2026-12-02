@@ -1,760 +1,610 @@
 /**
  * @module src/app/page.tsx
- * @description SikshaLive Premier Real-Time Academic & Cohort Learning Infrastructure.
- * Engineered with an elite deep sapphire and royal navy aesthetic,
- * mathematical typographic precision, high-craft glassmorphic architecture,
- * and zero third-party platform references.
+ * @description SikshaLive Landing Page crafted in the clean Forest Teal (#084036), Mint (#8EF3B8),
+ * and Warm Sand (#F3F2E7 / #FAFBF8) editorial SaaS EdTech aesthetic.
  */
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import { getCatalogCourses } from "@/services/course.service";
-import SikshaLogo from "@/components/brand/SikshaLogo";
+import SikshaLogo, { SikshaBrandMark } from "@/components/brand/SikshaLogo";
 import {
-  Video,
-  Users,
-  Award,
-  BookOpen,
-  ShieldCheck,
-  ArrowRight,
-  Sparkles,
-  GraduationCap,
-  Radio,
-  ChevronRight,
-  Zap,
-  HelpCircle,
-  Layers,
-  Activity,
-  CheckCircle2,
-  Lock,
-  Compass,
-  Flame,
+  LandingMobileNav,
+  LandingTracksCarousel,
+  LandingFaqAccordion,
+} from "@/components/landing/LandingInteractiveSections";
+import {
   Globe,
-  TrendingUp,
-  MessageSquare,
-  Check,
-  Cpu,
-  Terminal,
+  BookOpen,
+  Award,
+  Infinity as InfinityIcon,
+  Headphones,
+  ArrowRight,
+  Radio,
+  Star,
+  CheckCircle2,
+  GraduationCap,
+  ShieldCheck,
+  Sparkles,
 } from "lucide-react";
+
+const VALUE_PILLARS = [
+  {
+    icon: Globe,
+    text: "Cohort learners collaborating live across cities & campuses",
+  },
+  {
+    icon: BookOpen,
+    text: "Faculty-authored structured syllabus & Daily Practice Problems",
+  },
+  {
+    icon: Award,
+    text: "Cryptographically verified certificates & public Scholar Profiles",
+  },
+  {
+    icon: InfinityIcon,
+    text: "Self-paced recorded replays paired with interactive live masterclasses",
+  },
+  {
+    icon: Headphones,
+    text: "Readily available academic support from our 24/7 faculty Query Panel",
+  },
+];
+
+const REVIEWS = [
+  {
+    title: "Clear, practical, and well structured",
+    body: "The sequential modules and daily problem sets kept my preparation disciplined. Getting my verified credential right after passing the final test felt seamless.",
+    author: "Aarav Sharma",
+    date: "Cohort Alpha Scholar",
+  },
+  {
+    title: "Responsive faculty & interactive classes",
+    body: "Every doubt posted inside the lesson workspace got answered by instructors directly with step-by-step explanations. Best cohort experience so far.",
+    author: "Priya Patel",
+    date: "Full-Stack Systems Track",
+  },
+];
 
 export default async function HomePage() {
   const session = await getCurrentSession();
   const courses = await getCatalogCourses(session?.sub);
-
-  // Professional live academic milestone stream
-  const activeMilestones = [
-    {
-      initials: "AS",
-      name: "Aarav Sharma",
-      cohort: "Cohort Alpha",
-      subject: "Advanced Dynamics",
-      achievement: "Completed Problem Set #8 (100% Score)",
-      streak: "14-Day Streak",
-    },
-    {
-      initials: "PP",
-      name: "Priya Patel",
-      cohort: "Cohort Beta",
-      subject: "Full-Stack Systems",
-      achievement: "Minted Verifiable Credential #SL-2026",
-      streak: "21-Day Streak",
-    },
-    {
-      initials: "RM",
-      name: "Rohan Mehta",
-      cohort: "Cohort Gamma",
-      subject: "Chemical Engineering",
-      achievement: "Attending Live Masterclass Broadcast",
-      streak: "9-Day Streak",
-    },
-    {
-      initials: "SR",
-      name: "Sneha Rao",
-      cohort: "Cohort Delta",
-      subject: "Algorithms & Logic",
-      achievement: "Passed Proctored Assessment",
-      streak: "18-Day Streak",
-    },
-    {
-      initials: "VS",
-      name: "Vikram Singh",
-      cohort: "Cohort Alpha",
-      subject: "Applied Mathematics",
-      achievement: "Resolved Technical Query in Doubt Cell",
-      streak: "12-Day Streak",
-    },
-    {
-      initials: "AD",
-      name: "Ananya Das",
-      cohort: "Cohort Epsilon",
-      subject: "Integral Calculus",
-      achievement: "Unlocked Curriculum Milestone Gate #3",
-      streak: "30-Day Streak",
-    },
-  ];
+  const featuredCourses = courses.slice(0, 3);
 
   return (
-    <div className="min-h-screen flex flex-col text-white selection:bg-[#0056D2] selection:text-white relative overflow-x-clip font-sans">
-      {/* Global Frosted Glass Navigation Header (Flush Top & Sticky) */}
-      <header className="sticky top-0 z-50 glass-nav transition-all">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
-          <SikshaLogo variant="dark" size="md" subtitle="Academic Infrastructure" />
+    <div className="min-h-screen flex flex-col bg-[#FAFBF8] text-[#084036] overflow-x-clip">
+      {/* 1. Top Forest Teal Announcement Strip */}
+      <div className="bg-[#084036] text-white text-[11px] sm:text-xs font-medium py-2.5 px-4 text-center">
+        <span>
+          Admissions open for 2026 live cohorts —{" "}
+          <Link href="/courses" className="underline decoration-[#8EF3B8] underline-offset-4 hover:text-[#8EF3B8] transition">
+            explore programs &amp; verified certificates
+          </Link>
+        </span>
+      </div>
 
-          <nav className="flex items-center space-x-2 sm:space-x-6 lg:space-x-8 shrink-0">
-            <Link
-              href="/courses"
-              className="hidden md:flex text-xs font-semibold text-slate-300 hover:text-white transition items-center gap-1.5"
-            >
-              <span>Curriculum &amp; Programs</span>
-              <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+      {/* 2. Sticky Global Navigation Bar */}
+      <header className="sticky top-0 z-40 bg-[#F3F2E7]/90 backdrop-blur-md border-b border-[#E6E8E0]/60">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4 relative">
+          <SikshaLogo variant="light" size="md" />
+
+          {/* Desktop Centered Nav */}
+          <nav className="hidden md:flex items-center space-x-8 text-xs font-medium text-[#084036]">
+            <Link href="/courses" className="hover:text-[#147A65] transition whitespace-nowrap">
+              Courses
             </Link>
+            <a href="#tracks" className="hover:text-[#147A65] transition whitespace-nowrap">
+              Tracks
+            </a>
+            <a href="#why-siksha" className="hover:text-[#147A65] transition whitespace-nowrap">
+              About
+            </a>
+            <Link href="/brand" className="hover:text-[#147A65] transition whitespace-nowrap">
+              Brand Kit
+            </Link>
+            <a href="#faq" className="hover:text-[#147A65] transition whitespace-nowrap">
+              Support
+            </a>
+          </nav>
 
+          {/* Right Actions */}
+          <div className="hidden md:flex items-center space-x-3 shrink-0">
             {session ? (
-              <Link
-                href="/dashboard"
-                className="inline-flex items-center space-x-1.5 sm:space-x-2 text-xs font-bold bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-3.5 sm:px-5 py-2 rounded-full shadow-[0_0_25px_rgba(56,189,248,0.35)] transition"
-              >
-                <span className="hidden sm:inline">Learner Workspace</span>
-                <span className="sm:hidden">Workspace</span>
+              <Link href="/dashboard" className="btn-mint px-5 py-2 text-xs gap-1.5 whitespace-nowrap">
+                <span>Open Workspace</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             ) : (
-              <div className="flex items-center space-x-2 sm:space-x-3">
+              <>
                 <Link
                   href="/login"
-                  className="text-xs font-semibold text-slate-300 hover:text-white transition px-2 sm:px-3 py-1.5"
+                  className="text-xs font-medium text-[#084036] hover:text-[#147A65] px-3 py-2 transition whitespace-nowrap"
                 >
-                  Sign In
+                  Sign in
                 </Link>
-                <Link
-                  href="/register"
-                  className="inline-flex items-center text-xs font-bold bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-3.5 sm:px-5 py-2 rounded-full shadow-[0_0_20px_rgba(56,189,248,0.35)] transition whitespace-nowrap"
-                >
-                  <span>Get Started</span>
+                <Link href="/register" className="btn-mint px-5 py-2 text-xs whitespace-nowrap">
+                  Try for free
                 </Link>
-              </div>
+              </>
             )}
-          </nav>
+          </div>
+
+          {/* Mobile Nav Toggle */}
+          <LandingMobileNav isAuthenticated={!!session} />
         </div>
       </header>
 
-      {/* SECTION 1: PREMIER INSTITUTIONAL HERO */}
-      <div className="relative pb-24 overflow-x-clip">
-        {/* Ambient Radial Gradient Mesh Backdrops */}
-        <div className="pointer-events-none absolute -top-48 left-1/2 -translate-x-1/2 -z-10 w-[1280px] h-[700px] bg-[radial-gradient(ellipse_80%_60%_at_50%_0%,rgba(56,189,248,0.20),rgba(0,86,210,0.30),transparent)] blur-3xl animate-pulse-glow" />
-        <div className="pointer-events-none absolute top-[35%] -right-48 -z-10 w-[650px] h-[650px] bg-[radial-gradient(circle,rgba(79,70,229,0.16),transparent_70%)] blur-3xl" />
-        <div className="pointer-events-none absolute bottom-10 -left-48 -z-10 w-[750px] h-[750px] bg-[radial-gradient(circle,rgba(0,140,255,0.14),transparent_70%)] blur-3xl" />
+      {/* 3. Hero Canvas (Warm Sand Surface with Mint Ambient Glow) */}
+      <div className="relative bg-[#F3F2E7] border-b border-[#E6E8E0] overflow-x-clip">
+        {/* Top-left & Top-right Soft Mint Ambient Auras */}
+        <div
+          className="pointer-events-none absolute -top-28 -left-24 w-[540px] h-[540px] rounded-full bg-[#8EF3B8]/35 blur-[120px]"
+          aria-hidden="true"
+        />
+        <div
+          className="pointer-events-none absolute top-16 -right-24 w-[360px] h-[360px] rounded-full bg-[#8EF3B8]/20 blur-[100px]"
+          aria-hidden="true"
+        />
 
-        {/* Subtle Matrix Dot Grid */}
-        <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#ffffff06_1px,transparent_1px),linear-gradient(to_bottom,#ffffff06_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,#000_70%,transparent_100%)]" />
-
-        {/* Hero Section Content */}
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8 items-center">
-            {/* Left Headline & Institutional Positioning */}
-            <div className="lg:col-span-7 space-y-7">
-              {/* Institutional Pill Badge */}
-              <div className="inline-flex items-center space-x-2.5 text-xs font-semibold text-sky-200 bg-sky-500/10 px-4 py-1.5 rounded-full border border-sky-400/25 shadow-[0_0_25px_rgba(56,189,248,0.2)] backdrop-blur-md">
-                <Sparkles className="w-3.5 h-3.5 text-sky-400 animate-pulse" />
-                <span>Next-Generation Academic &amp; Cohort Learning Infrastructure</span>
-              </div>
-
-              {/* Master Display Headline */}
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.08] text-white">
-                Academic Rigor. <br />
-                <span className="text-transparent bg-clip-text bg-gradient-to-r from-white via-sky-200 to-blue-400 drop-shadow-[0_0_35px_rgba(56,189,248,0.35)]">
-                  Real-Time Velocity.
-                </span>
-              </h1>
-
-              {/* Paragraph */}
-              <p className="text-sm sm:text-base text-slate-300/90 max-w-xl font-normal leading-relaxed">
-                SikshaLive delivers an enterprise-grade learning architecture engineered for excellence: structured milestone curricula, synchronous low-latency masterclasses, diagnostic daily problem sets, and cryptographically verifiable digital credentials.
-              </p>
-
-              {/* Action Buttons */}
-              <div className="pt-2 flex flex-wrap items-center gap-4">
-                <Link
-                  href="/register"
-                  className="inline-flex items-center space-x-2.5 bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-8 py-3.5 rounded-full font-bold text-sm shadow-[0_0_35px_rgba(56,189,248,0.4)] hover:shadow-[0_0_45px_rgba(56,189,248,0.6)] transition-all transform hover:-translate-y-0.5"
-                >
-                  <span>Explore Open Cohorts</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-
-                <Link
-                  href="/courses"
-                  className="inline-flex items-center space-x-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/15 text-slate-200 hover:text-white px-7 py-3.5 rounded-full font-bold text-sm backdrop-blur-md transition-all"
-                >
-                  <Compass className="w-4 h-4 text-sky-400" />
-                  <span>Browse Curriculum</span>
-                </Link>
-              </div>
-
-              {/* Architectural Proof Strip */}
-              <div className="pt-4 flex flex-wrap items-center gap-6 sm:gap-8 text-xs text-slate-400">
-                <div className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Synchronous WebRTC Broadcast</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Diagnostic Problem Sets</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>SHA-256 Merkle Verification</span>
-                </div>
-              </div>
+        {/* Centered Editorial Hero */}
+        <section className="relative max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-16 sm:pb-24 text-center">
+          <div className="max-w-4xl mx-auto space-y-5 relative z-10">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 border border-[#E6E8E0] text-[#084036] text-[11px] font-medium shadow-sm">
+              <span className="w-2 h-2 rounded-full bg-[#147A65] animate-pulse" />
+              <span>2026 Live Cohorts &bull; YouTube Open Tracks &bull; Verified Credentials</span>
             </div>
 
-            {/* Right Live Operational Telemetry Showcase Console */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative rounded-3xl p-[1px] bg-gradient-to-b from-sky-400/40 via-blue-500/20 to-transparent shadow-[0_0_50px_rgba(56,189,248,0.25)]">
-                <div className="rounded-[23px] bg-[#07112E]/90 backdrop-blur-2xl p-6 sm:p-7 space-y-6">
-                  {/* Console Header */}
-                  <div className="flex items-center justify-between pb-3 border-b border-white/10">
-                    <div className="flex items-center space-x-2.5">
-                      <span className="relative flex h-2.5 w-2.5">
-                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                        <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+            <h1 className="font-headline font-medium text-[32px] sm:text-5xl lg:text-[58px] tracking-[-0.03em] leading-[1.07] text-[#084036] max-w-3xl mx-auto">
+              Master real skills through live interactive cohorts
+            </h1>
+
+            <p className="text-sm sm:text-[17px] text-[#4B5B56] max-w-xl mx-auto leading-[1.6]">
+              Structured online courses, synchronous faculty masterclasses, and Daily Practice Problems built to take learners from foundational concepts to verifiable credentials.
+            </p>
+
+            <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href={session ? "/dashboard" : "/register"}
+                className="btn-forest px-7 py-3.5 text-xs sm:text-sm gap-2"
+              >
+                <span>{session ? "Go to dashboard" : "Try for free"}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/courses"
+                className="btn-outline-forest px-6 py-3.5 text-xs sm:text-sm bg-white/75"
+              >
+                Explore courses
+              </Link>
+            </div>
+          </div>
+
+          {/* Flowing Mint Wave Ribbon Behind Showcase Visual */}
+          <div className="relative mt-10 sm:mt-14">
+            <svg
+              viewBox="0 0 1440 240"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              preserveAspectRatio="none"
+              className="pointer-events-none absolute -left-[16%] top-1/2 -translate-y-1/2 w-[132%] h-36 sm:h-52 text-[#8EF3B8] opacity-95"
+              aria-hidden="true"
+            >
+              <path
+                d="M-60 95C160 215 350 185 575 100C800 15 1010 175 1235 110C1360 74 1455 36 1530 78"
+                stroke="currentColor"
+                strokeWidth="30"
+                strokeLinecap="round"
+              />
+            </svg>
+
+            {/* Centered Hero Showcase Window */}
+            <div className="relative z-10 max-w-4xl mx-auto rounded-[28px] bg-white p-2.5 sm:p-4 shadow-[0_28px_70px_-18px_rgba(8,64,54,0.18)] border border-[#E6E8E0]">
+              {/* Minimal Window Top Bar */}
+              <div className="flex items-center justify-between gap-3 px-2.5 pb-2.5 sm:pb-3 text-[11px] text-[#6D7D77]">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="flex items-center gap-1.5 shrink-0" aria-hidden="true">
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#084036]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#8EF3B8]" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-[#E6E8E0]" />
+                  </div>
+                  <span className="truncate font-medium text-[#4B5B56]">
+                    SikshaLive Classroom &bull; Cohort Broadcast
+                  </span>
+                </div>
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#E7FCEB] text-[#084036] font-semibold text-[10px] shrink-0">
+                  <Radio className="w-3 h-3 text-[#147A65] animate-pulse" />
+                  <span>Live Ready</span>
+                </span>
+              </div>
+
+              {/* Dual-Tone Classroom Stage */}
+              <div className="rounded-2xl bg-[#084036] text-white p-5 sm:p-7 text-left grid grid-cols-1 md:grid-cols-12 gap-5 sm:gap-7 items-center">
+                <div className="md:col-span-7 space-y-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-xl bg-[#8EF3B8] flex items-center justify-center shrink-0 shadow-sm">
+                      <SikshaBrandMark variant="dark" className="w-6 h-6" />
+                    </div>
+                    <div>
+                      <span className="text-[11px] uppercase tracking-wider text-[#8EF3B8] font-semibold block">
+                        Interactive Live Masterclass
                       </span>
-                      <span className="text-xs font-bold uppercase tracking-wider text-slate-200">
-                        SikshaLive Platform Engine
+                      <span className="text-xs text-[#C9E5DC]">
+                        Synchronous Teams + On-Demand HD Replays
                       </span>
                     </div>
-                    <span className="text-[11px] font-mono text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-0.5 rounded-full font-bold">
-                      100% Operational
+                  </div>
+
+                  <h2 className="font-headline font-medium text-xl sm:text-[26px] leading-[1.2] text-white">
+                    Structured weekly syllabus, Daily Practice Problems &amp; instant faculty guidance.
+                  </h2>
+
+                  <div className="flex items-center gap-3 pt-0.5">
+                    <div className="inline-flex items-end gap-1 h-4 px-2.5 py-1 rounded-full bg-white/10">
+                      <span className="w-1 bg-[#8EF3B8] rounded-full h-2 animate-soundwave" />
+                      <span className="w-1 bg-[#8EF3B8] rounded-full h-3.5 animate-soundwave-slow" />
+                      <span className="w-1 bg-[#8EF3B8] rounded-full h-2.5 animate-soundwave" />
+                      <span className="w-1 bg-[#8EF3B8] rounded-full h-4 animate-soundwave-slow" />
+                    </div>
+                    <span className="text-[11px] text-[#C9E5DC]">
+                      Faculty Query Panel &bull; Active Support
                     </span>
                   </div>
 
-                  <div className="space-y-1">
-                    <h3 className="font-bold text-base text-white">
-                      Unified Institutional Architecture
-                    </h3>
-                    <p className="text-xs text-slate-400 leading-relaxed">
-                      High-availability infrastructure serving concurrent scholars with sub-second synchronization:
-                    </p>
+                  <div className="flex flex-wrap gap-2 text-[11px] text-[#FAFBF8]">
+                    <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/10 px-3 py-1 rounded-full">
+                      <CheckCircle2 className="w-3.5 h-3.5 text-[#8EF3B8]" />
+                      Teams Live Masterclasses
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 bg-white/10 border border-white/10 px-3 py-1 rounded-full">
+                      <ShieldCheck className="w-3.5 h-3.5 text-[#8EF3B8]" />
+                      SHA-Verifiable Credentials
+                    </span>
                   </div>
+                </div>
 
-                  {/* Engine Feature Rows */}
-                  <div className="space-y-3">
-                    <div className="p-3 bg-white/[0.03] hover:bg-white/[0.06] rounded-xl border border-white/10 flex items-center justify-between text-xs transition">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center">
-                          <Radio className="w-4 h-4" />
-                        </div>
-                        <span className="font-semibold text-slate-200">Synchronous Broadcast</span>
-                      </div>
-                      <span className="text-[11px] font-mono text-sky-300 bg-sky-500/10 px-2 py-0.5 rounded font-bold border border-sky-500/20">
-                        Low-Latency Video
+                {/* High-Contrast Light Card Inside Dark Stage */}
+                <div className="md:col-span-5 bg-[#FAFBF8] text-[#084036] rounded-2xl p-4 sm:p-5 border border-[#E6E8E0] space-y-3.5 shadow-md">
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span>Cohort Mastery</span>
+                    <span className="text-[#147A65]">94% Complete</span>
+                  </div>
+                  <div className="h-2 rounded-full bg-[#E6E8E0] overflow-hidden">
+                    <div className="h-full w-[94%] rounded-full bg-[#084036]" />
+                  </div>
+                  <div className="space-y-2 text-xs">
+                    <div className="flex items-center justify-between bg-white border border-[#E6E8E0] rounded-xl px-3 py-2">
+                      <span className="font-medium text-[#084036]">Module Quiz &amp; DPP</span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#E7FCEB] text-[#084036] font-semibold text-[10px]">
+                        18 / 20 Passed
                       </span>
                     </div>
-
-                    <div className="p-3 bg-white/[0.03] hover:bg-white/[0.06] rounded-xl border border-white/10 flex items-center justify-between text-xs transition">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 rounded-lg bg-purple-500/10 text-purple-400 flex items-center justify-center">
-                          <HelpCircle className="w-4 h-4" />
-                        </div>
-                        <span className="font-semibold text-slate-200">Academic Inquiry Desk</span>
-                      </div>
-                      <span className="text-[11px] font-mono text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded font-bold border border-purple-500/20">
-                        24/7 Verified
+                    <div className="flex items-center justify-between bg-white border border-[#E6E8E0] rounded-xl px-3 py-2">
+                      <span className="font-medium text-[#084036]">Scholar Profile</span>
+                      <span className="px-2 py-0.5 rounded-full bg-[#E7FCEB] text-[#084036] font-semibold text-[10px]">
+                        Badges Ready
                       </span>
                     </div>
-
-                    <div className="p-3 bg-white/[0.03] hover:bg-white/[0.06] rounded-xl border border-white/10 flex items-center justify-between text-xs transition">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center">
-                          <Zap className="w-4 h-4" />
-                        </div>
-                        <span className="font-semibold text-slate-200">Daily Diagnostic Problems</span>
-                      </div>
-                      <span className="text-[11px] font-mono text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded font-bold border border-amber-500/20">
-                        Automated Scoring
-                      </span>
-                    </div>
-
-                    <div className="p-3 bg-white/[0.03] hover:bg-white/[0.06] rounded-xl border border-white/10 flex items-center justify-between text-xs transition">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 rounded-lg bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
-                          <Award className="w-4 h-4" />
-                        </div>
-                        <span className="font-semibold text-slate-200">Verifiable Credentials</span>
-                      </div>
-                      <span className="text-[11px] font-mono text-emerald-300 bg-emerald-500/10 px-2 py-0.5 rounded font-bold border border-emerald-500/20">
-                        SHA-256 Proofs
+                    <div className="flex items-center justify-between bg-[#084036] text-white rounded-xl px-3 py-2">
+                      <span className="font-medium">Verified Certificate</span>
+                      <span className="text-[#8EF3B8] font-semibold text-[10px]">
+                        SHA-256 Sealed
                       </span>
                     </div>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
 
-                  {/* Card Bottom Strip */}
-                  <div className="pt-2 border-t border-white/10 flex items-center justify-between text-xs">
-                    <span className="text-slate-400 font-medium">Production Specification</span>
+      {/* 4. Value Proposition Split ("Why learn with SikshaLive?") */}
+      <section id="why-siksha" className="relative py-16 sm:py-24 overflow-hidden">
+        <div
+          className="pointer-events-none absolute -left-24 top-1/2 -translate-y-1/2 w-[420px] h-[420px] rounded-full bg-[#8EF3B8]/25 blur-[110px]"
+          aria-hidden="true"
+        />
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center relative z-10">
+          <div className="lg:col-span-5 space-y-6">
+            <h2 className="font-headline font-medium text-3xl sm:text-4xl text-[#084036] tracking-[-0.025em] leading-[1.15]">
+              Why learn with SikshaLive? More than just online courses
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4B5B56] leading-relaxed max-w-md">
+              Built for disciplined outcomes—combining live mentor sessions, problem sets, doubt resolution, and employer-verifiable credentials.
+            </p>
+            <div>
+              <Link href="/courses" className="btn-mint px-6 py-2.5 text-xs sm:text-sm">
+                Explore all courses
+              </Link>
+            </div>
+          </div>
+
+          <div className="lg:col-span-7 space-y-3">
+            {VALUE_PILLARS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.text}
+                  className="bg-white rounded-xl px-5 py-4 border border-[#E6E8E0] shadow-[0_6px_20px_-10px_rgba(8,64,54,0.06)] flex items-center gap-3.5 hover:border-[#084036]/25 transition"
+                >
+                  <div className="w-8 h-8 rounded-lg bg-[#F3F2E7] text-[#084036] flex items-center justify-center shrink-0">
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <span className="text-xs sm:text-sm font-medium text-[#084036]">
+                    {item.text}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      {/* 5. Popular Courses & Promo Mint Banner Inside Contained Warm Cream Block */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full py-4">
+        <div className="rounded-3xl bg-[#F4F3E8] border border-[#E6E8E0]/80 p-6 sm:p-10 lg:p-12 space-y-8">
+          <div className="text-center max-w-2xl mx-auto space-y-2.5">
+            <h2 className="font-headline font-medium text-2xl sm:text-4xl text-[#084036] tracking-[-0.025em]">
+              Our most popular courses
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4B5B56]">
+              Practical cohorts authored by instructors—designed to help learners build verified skills with confidence.
+            </p>
+          </div>
+
+          {featuredCourses.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {featuredCourses.map((course) => (
+                <div
+                  key={course.id}
+                  className="bg-white rounded-2xl border border-[#E6E8E0] overflow-hidden shadow-[0_10px_28px_-14px_rgba(8,64,54,0.08)] flex flex-col justify-between group hover:border-[#084036]/30 transition"
+                >
+                  <div>
+                    {/* Visual Thumbnail Area with Floating Top-Right White Tag */}
+                    <div className="h-44 bg-gradient-to-br from-[#E7EFEA] via-[#DCE9E2] to-[#C8DFD4] p-4 flex flex-col justify-between relative">
+                      <span className="self-end bg-white text-[#084036] text-[10px] font-semibold px-3 py-1 rounded-full shadow-sm">
+                        {course.batchTag}
+                      </span>
+                      <div className="w-10 h-10 rounded-xl bg-white/90 text-[#084036] flex items-center justify-center shadow-sm">
+                        <GraduationCap className="w-5 h-5" />
+                      </div>
+                    </div>
+
+                    <div className="p-5 space-y-2">
+                      <h3 className="font-headline font-medium text-base text-[#084036] line-clamp-2 group-hover:text-[#147A65] transition-colors">
+                        {course.title}
+                      </h3>
+                      <p className="font-headline font-semibold text-lg text-[#084036]">
+                        {course.pricePaise > 0
+                          ? `₹${(course.pricePaise / 100).toLocaleString("en-IN")}`
+                          : "Free Cohort"}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="px-5 pb-5">
                     <Link
-                      href="/courses"
-                      className="font-bold text-sky-400 hover:text-sky-300 flex items-center gap-1 transition"
+                      href={`/courses/${course.slug}`}
+                      className="inline-flex items-center justify-center px-4 py-2 rounded-full border border-[#084036]/25 text-xs font-medium text-[#084036] hover:bg-[#084036] hover:text-white transition"
                     >
-                      <span>Explore Catalog</span>
-                      <ChevronRight className="w-3.5 h-3.5" />
+                      {course.isEnrolled ? "Continue cohort" : "Try for free"}
                     </Link>
                   </div>
                 </div>
+              ))}
+            </div>
+          ) : (
+            <div className="bg-white rounded-2xl border border-[#E6E8E0] p-8 sm:p-10 text-center space-y-4">
+              <div className="w-12 h-12 rounded-2xl bg-[#8EF3B8]/40 text-[#084036] flex items-center justify-center mx-auto">
+                <Sparkles className="w-6 h-6" />
               </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* SECTION 2: INSTITUTIONAL REAL-TIME TELEMETRY STRIP */}
-      <section className="py-6 bg-[#030614] border-y border-white/[0.08] relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-y md:divide-y-0 md:divide-x divide-white/[0.08]">
-            <div className="space-y-1 pt-3 md:pt-0">
-              <span className="font-mono text-xl sm:text-2xl font-black text-white">99.98%</span>
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Edge Availability &amp; Uptime
-              </p>
-            </div>
-            <div className="space-y-1 pt-3 md:pt-0">
-              <span className="font-mono text-xl sm:text-2xl font-black text-sky-400">&lt; 200ms</span>
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Synchronous Video Latency
-              </p>
-            </div>
-            <div className="space-y-1 pt-3 md:pt-0">
-              <span className="font-mono text-xl sm:text-2xl font-black text-emerald-400">100%</span>
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Cryptographic Audit Integrity
-              </p>
-            </div>
-            <div className="space-y-1 pt-3 md:pt-0">
-              <span className="font-mono text-xl sm:text-2xl font-black text-purple-400">Zero-Leak</span>
-              <p className="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">
-                Role-Based Edge Isolation
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 3: SIKSHALIVE ARCHITECTURAL PILLARS (BENTO GRID) */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 relative bg-gradient-to-b from-[#040816] via-[#06102B] to-[#040816]">
-        <div className="max-w-7xl mx-auto space-y-14">
-          <div className="text-center max-w-2xl mx-auto space-y-3">
-            <span className="text-xs font-bold uppercase tracking-widest text-sky-400 bg-sky-500/10 px-3.5 py-1 rounded-full border border-sky-500/20">
-              Core Academic Architecture
-            </span>
-            <h2 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-              Built for Intellectual Mastery. <br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-sky-300 via-blue-200 to-indigo-300">
-                Validated in Production.
-              </span>
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-xl mx-auto">
-              Every engine inside SikshaLive is built to eliminate cognitive friction and ensure rigorous retention across the academic journey.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-            {/* Pillar 1: Modular Syllabus Progression */}
-            <div className="rounded-3xl p-8 bg-gradient-to-br from-[#08183A]/90 via-[#07122E]/80 to-[#040A1C]/90 border border-sky-400/25 shadow-[0_0_40px_rgba(56,189,248,0.15)] space-y-6 relative overflow-hidden group">
-              <div className="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-400 flex items-center justify-center border border-sky-400/20 shadow-[0_0_20px_rgba(56,189,248,0.3)]">
-                <BookOpen className="w-6 h-6 text-sky-400" />
-              </div>
-
-              <div>
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-sky-300">
-                  Pedagogical Pillar 01
-                </span>
-                <h3 className="text-2xl font-black text-white mt-1">
-                  Sequential Modular Curriculum
+              <div className="space-y-1.5 max-w-md mx-auto">
+                <h3 className="font-headline font-medium text-xl text-[#084036]">
+                  New 2026 cohorts opening soon
                 </h3>
-                <p className="text-xs text-slate-300 leading-relaxed mt-2">
-                  Structured week-by-week progressions prevent cognitive overload. Scholars advance through structured prerequisite milestone gates upon verifying fundamental comprehension.
+                <p className="text-xs sm:text-sm text-[#4B5B56]">
+                  Create your free student profile now to get notified the moment faculty publish new live batches.
                 </p>
               </div>
-
-              <div className="space-y-3 pt-2">
-                <div className="flex items-start space-x-3 text-xs text-slate-200">
-                  <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-                  <span><strong>Prerequisite Milestone Gates:</strong> Advanced modules remain locked until preceding lessons are completed.</span>
-                </div>
-                <div className="flex items-start space-x-3 text-xs text-slate-200">
-                  <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-                  <span><strong>Proctored Examination Engine:</strong> Anti-cheat assessment arena with secure server-side validation.</span>
-                </div>
-                <div className="flex items-start space-x-3 text-xs text-slate-200">
-                  <CheckCircle2 className="w-4 h-4 text-sky-400 shrink-0 mt-0.5" />
-                  <span><strong>Cryptographic Credentials:</strong> Verifiable SHA-256 certificates with public lookup registries.</span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-sky-950/40 border border-sky-400/20 text-xs text-sky-200 flex items-center justify-between">
-                <span className="font-mono">Security Standard: Server-Side Evaluated Assessments</span>
-                <Award className="w-5 h-5 text-sky-400" />
-              </div>
-            </div>
-
-            {/* Pillar 2: Synchronous Masterclass Delivery */}
-            <div className="rounded-3xl p-8 bg-gradient-to-br from-[#120F3E]/90 via-[#0C0B2A]/80 to-[#05041A]/90 border border-indigo-500/35 shadow-[0_0_40px_rgba(99,102,241,0.18)] space-y-6 relative overflow-hidden group">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-500/10 text-indigo-400 flex items-center justify-center border border-indigo-400/20 shadow-[0_0_20px_rgba(99,102,241,0.3)]">
-                <Video className="w-6 h-6 text-indigo-400" />
-              </div>
-
-              <div>
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-indigo-300">
-                  Pedagogical Pillar 02
-                </span>
-                <h3 className="text-2xl font-black text-white mt-1">
-                  Synchronous Masterclasses
-                </h3>
-                <p className="text-xs text-slate-300 leading-relaxed mt-2">
-                  High-engagement real-time lecture broadcasts integrated directly with enterprise single sign-on (SSO), attendance telemetry, and live interactive inquiry.
-                </p>
-              </div>
-
-              <div className="space-y-3 pt-2">
-                <div className="flex items-start space-x-3 text-xs text-slate-200">
-                  <CheckCircle2 className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
-                  <span><strong>Live Microsoft Teams Masterclasses:</strong> Low-latency broadcasts with instant SSO join and recording replays.</span>
-                </div>
-                <div className="flex items-start space-x-3 text-xs text-slate-200">
-                  <CheckCircle2 className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
-                  <span><strong>Daily Practice Problems (DPP):</strong> Automated post-lecture problem sets with instant video derivations.</span>
-                </div>
-                <div className="flex items-start space-x-3 text-xs text-slate-200">
-                  <CheckCircle2 className="w-4 h-4 text-indigo-400 shrink-0 mt-0.5" />
-                  <span><strong>24/7 Dedicated Doubt Cell:</strong> Upvoted student questions answered directly by subject faculty.</span>
-                </div>
-              </div>
-
-              <div className="p-4 rounded-2xl bg-indigo-950/40 border border-indigo-400/20 text-xs text-indigo-200 flex items-center justify-between">
-                <span className="font-mono">Real-Time Delivery: Sub-200ms WebRTC Stream</span>
-                <Radio className="w-5 h-5 text-indigo-400 animate-pulse" />
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* SECTION 4: LIVE SYNCHRONOUS MASTERCLASS BROADCAST COCKPIT */}
-      <section className="py-24 px-4 sm:px-6 lg:px-8 border-t border-white/[0.08] relative bg-[#020614]">
-        <div className="max-w-7xl mx-auto space-y-10">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-widest text-emerald-400 bg-emerald-500/10 px-3.5 py-1 rounded-full border border-emerald-500/20">
-                Live Broadcast Console
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-extrabold text-white tracking-tight mt-2">
-                Synchronous Lecture Experience
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-400 mt-1">
-                Zero-lag interactive lectures broadcast directly via Microsoft Teams with live academic inquiry.
-              </p>
-            </div>
-
-            <div className="flex items-center space-x-3">
-              <span className="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-3 py-1.5 rounded-full border border-emerald-500/30 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                <span>Active Lecture Room Synced</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Precision Broadcast Tile */}
-          <div className="rounded-3xl p-[1px] bg-gradient-to-r from-blue-600/30 via-indigo-600/20 to-sky-500/30 shadow-[0_0_50px_rgba(0,102,255,0.2)]">
-            <div className="rounded-[23px] bg-[#07122C] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-              {/* Broadcast Screen Simulator */}
-              <div className="lg:col-span-7 bg-[#020512] rounded-2xl border border-white/10 p-6 relative overflow-hidden space-y-4">
-                <div className="flex items-center justify-between text-xs pb-3 border-b border-white/10">
-                  <div className="flex items-center space-x-2">
-                    <span className="px-2 py-0.5 rounded bg-red-500 text-white font-bold text-[10px] animate-pulse">
-                      BROADCAST LIVE
-                    </span>
-                    <span className="font-semibold text-white">Cohort Alpha • Session #14</span>
-                  </div>
-                  <span className="text-slate-400 font-mono">184 Scholars Connected</span>
-                </div>
-
-                <div className="h-48 sm:h-56 bg-gradient-to-br from-[#081B4B] via-[#051130] to-[#020818] rounded-xl flex flex-col items-center justify-center p-6 text-center space-y-3 border border-white/5 relative">
-                  {/* Real-Time Audio Waveform Frequency Visualizer */}
-                  <div className="flex items-center gap-1.5 text-sky-400">
-                    <div className="w-1 bg-sky-400 rounded-full animate-soundwave-1"></div>
-                    <div className="w-1 bg-sky-400 rounded-full animate-soundwave-2"></div>
-                    <div className="w-1 bg-sky-400 rounded-full animate-soundwave-3"></div>
-                    <div className="w-1 bg-sky-400 rounded-full animate-soundwave-4"></div>
-                    <div className="w-1 bg-sky-400 rounded-full animate-soundwave-2"></div>
-                    <div className="w-1 bg-sky-400 rounded-full animate-soundwave-1"></div>
-                  </div>
-
-                  <div>
-                    <h4 className="font-bold text-white text-sm sm:text-base">
-                      Rotational Dynamics &amp; Moment of Inertia
-                    </h4>
-                    <p className="text-xs text-sky-300 font-medium">Faculty Chair of Applied Sciences</p>
-                  </div>
-
-                  <span className="text-[11px] font-mono text-slate-300 bg-white/10 px-3 py-1 rounded-full">
-                    Stream ID: SKL-LIVE-2026 • 1080p 60fps • 4.8 Mbps
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between text-xs text-slate-300 pt-2">
-                  <span className="flex items-center gap-1.5 text-emerald-400 font-semibold">
-                    <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>Real-Time Attendance Logged to Session Ledger</span>
-                  </span>
-                  <span className="text-slate-400 font-mono">Latency: 18ms</span>
-                </div>
-              </div>
-
-              {/* Real-Time Academic Inquiry Feed */}
-              <div className="lg:col-span-5 space-y-4">
-                <div className="flex items-center justify-between pb-2 border-b border-white/10">
-                  <div className="flex items-center space-x-2">
-                    <MessageSquare className="w-4 h-4 text-purple-400" />
-                    <h4 className="font-bold text-sm text-white">Live Academic Inquiry</h4>
-                  </div>
-                  <span className="text-[11px] font-mono text-purple-300 bg-purple-500/10 px-2 py-0.5 rounded">
-                    Faculty Moderated
-                  </span>
-                </div>
-
-                <div className="space-y-2.5 text-xs">
-                  <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-sky-300">Rohan M. (Mumbai)</span>
-                      <span className="text-[10px] text-slate-400 font-mono">10:42 AM</span>
-                    </div>
-                    <p className="text-slate-200 font-normal">
-                      Does moment of inertia scale with the square of the distance from the centroidal axis?
-                    </p>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-purple-300">Faculty Lead</span>
-                      <span className="text-[10px] text-purple-300 font-mono">Verified Derivation</span>
-                    </div>
-                    <p className="text-slate-200 font-normal">
-                      Correct Rohan. By Steiner&apos;s Theorem: <code className="text-sky-300">I = I_cm + Md²</code>. Review Problem Set #8, item 4.
-                    </p>
-                  </div>
-
-                  <div className="p-3 rounded-xl bg-white/[0.03] border border-white/5 space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-bold text-emerald-300">Sneha R. (Hyderabad)</span>
-                      <span className="text-[10px] text-slate-400 font-mono">10:44 AM</span>
-                    </div>
-                    <p className="text-slate-200 font-normal">
-                      Understood clearly. Problem set submitted and scored 100%.
-                    </p>
-                  </div>
-                </div>
-
-                <Link
-                  href="/register"
-                  className="w-full inline-flex items-center justify-center space-x-2 bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white text-xs font-bold py-3 rounded-xl shadow-md transition"
-                >
-                  <span>Access Live Masterclass Environment</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
+              <div className="flex flex-wrap justify-center gap-3 pt-1">
+                <Link href="/register" className="btn-forest px-6 py-2.5 text-xs">
+                  Register free
+                </Link>
+                <Link href="/courses" className="btn-outline-forest px-6 py-2.5 text-xs">
+                  Browse catalog
                 </Link>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
+          )}
 
-      {/* SECTION 5: CLEAN SLATE ACADEMIC COHORT LAUNCHPAD */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24 space-y-10 w-full">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-2xl font-bold text-white tracking-tight">
-              Published Academic Cohorts &amp; Programs
-            </h2>
-            <p className="text-xs text-slate-400 mt-1">
-              Curricula, cohorts, and diagnostic assessments published directly by academic faculty.
-            </p>
-          </div>
-
-          <Link
-            href="/courses"
-            className="text-xs font-bold text-sky-400 hover:text-sky-300 flex items-center gap-1 transition"
-          >
-            <span>View all programs</span>
-            <ChevronRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
-
-        {courses.length === 0 ? (
-          /* Clean State: Zero Mock Courses — High-Design Glassmorphism Launchpad */
-          <div className="relative rounded-3xl p-[1px] bg-gradient-to-b from-sky-400/30 via-white/5 to-transparent shadow-[0_0_40px_rgba(56,189,248,0.15)]">
-            <div className="rounded-[23px] bg-[#07112E]/80 backdrop-blur-2xl p-10 sm:p-14 text-center space-y-6">
-              <div className="w-16 h-16 rounded-2xl bg-sky-500/10 text-sky-400 flex items-center justify-center mx-auto border border-sky-400/20 shadow-[0_0_25px_rgba(56,189,248,0.25)]">
-                <GraduationCap className="w-8 h-8 text-sky-400" />
-              </div>
-
-              <div className="space-y-2 max-w-lg mx-auto">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300 bg-sky-500/10 px-3 py-1 rounded-full border border-sky-400/20">
-                  Curriculum Engine Active
-                </span>
-                <h3 className="text-xl sm:text-2xl font-black text-white">
-                  Curriculum Engine Initialized &amp; Ready
-                </h3>
-                <p className="text-xs text-slate-300 leading-relaxed font-normal">
-                  The SikshaLive platform infrastructure is operational. Academic cohorts, modular syllabi, Daily Practice Problems (DPP), and synchronous masterclass schedules are published directly by faculty.
-                </p>
-              </div>
-
-              <div className="pt-2 flex flex-wrap justify-center gap-3">
-                <Link
-                  href="/register"
-                  className="inline-flex items-center space-x-2 bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-6 py-3 rounded-full text-xs font-bold shadow-[0_0_20px_rgba(56,189,248,0.35)] transition"
-                >
-                  <span>Register as Student</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-                <Link
-                  href="/courses"
-                  className="inline-flex items-center space-x-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/15 text-slate-200 px-6 py-3 rounded-full text-xs font-bold transition"
-                >
-                  <span>Browse Catalog</span>
-                </Link>
-              </div>
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {courses.slice(0, 3).map((course) => (
-              <div
-                key={course.id}
-                className="bg-white/[0.03] rounded-2xl border border-white/10 overflow-hidden shadow-sm hover:border-sky-500/50 hover:shadow-[0_0_30px_rgba(56,189,248,0.2)] transition flex flex-col justify-between group"
+          {/* 6. Full-Width Bright Mint Promo Banner */}
+          <div className="rounded-2xl bg-[#8EF3B8] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+            <h3 className="font-headline font-medium text-xl sm:text-2xl text-[#084036] tracking-tight max-w-md">
+              All-access live cohorts, Daily Practice Problems &amp; verified certificates
+            </h3>
+            <div className="flex flex-wrap items-center gap-3 shrink-0">
+              <Link href="/courses" className="btn-forest px-6 py-2.5 text-xs sm:text-sm">
+                Browse now
+              </Link>
+              <Link
+                href="/register"
+                className="inline-flex items-center justify-center rounded-full border border-[#084036] text-[#084036] hover:bg-[#084036]/10 px-6 py-2.5 text-xs sm:text-sm font-medium transition"
               >
-                <div>
-                  <div className="h-36 bg-gradient-to-br from-[#0B1A48] to-[#050C24] p-5 flex flex-col justify-between text-white border-b border-white/10">
-                    <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/20 self-start">
-                      {course.batchTag}
-                    </span>
-                    <h3 className="font-bold text-white text-base line-clamp-2 group-hover:text-sky-300 transition-colors">
-                      {course.title}
-                    </h3>
-                  </div>
+                Learn more
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
 
-                  <div className="p-5 space-y-3">
-                    <p className="text-xs text-slate-400 line-clamp-2 leading-relaxed">
-                      {course.description}
-                    </p>
+      {/* 7. Interactive Career / Learning Tracks Carousel */}
+      <LandingTracksCarousel />
 
-                    <div className="pt-2 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
-                      <span>Structured Progression</span>
-                      <span className="font-semibold text-sky-400">Daily Problem Sets Included</span>
-                    </div>
-                  </div>
+      {/* 8. Social Proof & Outcomes Review Block */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 w-full space-y-10">
+        <div className="text-center max-w-lg mx-auto space-y-2.5">
+          <h2 className="font-headline font-medium text-3xl sm:text-4xl text-[#084036] tracking-[-0.025em]">
+            Rated excellent by cohort scholars
+          </h2>
+          <p className="text-xs sm:text-sm text-[#4B5B56]">
+            Praised for structured clarity, live mentorship responsiveness, and employer-verifiable credentials.
+          </p>
+        </div>
+
+        <div className="bg-white rounded-3xl border border-[#E6E8E0] shadow-[0_14px_40px_-14px_rgba(8,64,54,0.08)] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          {/* Left Mint Rating Box */}
+          <div className="lg:col-span-4 rounded-2xl bg-[#8EF3B8] p-6 text-center space-y-3">
+            <span className="font-headline font-semibold text-lg text-[#084036] block">
+              Excellent
+            </span>
+            <div className="flex items-center justify-center gap-1">
+              {[0, 1, 2, 3, 4].map((i) => (
+                <div
+                  key={i}
+                  className="w-7 h-7 rounded bg-[#084036] text-white flex items-center justify-center"
+                >
+                  <Star className="w-4 h-4 fill-current" />
                 </div>
+              ))}
+            </div>
+            <p className="text-xs text-[#084036] font-medium">
+              Verified Cohort Completion Outcomes
+            </p>
+          </div>
 
-                <div className="p-4 bg-white/[0.02] border-t border-white/10 flex items-center justify-between">
-                  <span className="text-xs font-semibold text-slate-300">Enrollment Open</span>
-                  <Link
-                    href={`/courses/${course.slug}`}
-                    className="inline-flex items-center gap-1 text-xs font-bold bg-[#0056D2] hover:bg-[#00419E] text-white px-3.5 py-1.5 rounded-full shadow-sm transition"
-                  >
-                    <span>View Cohort</span>
-                    <ArrowRight className="w-3 h-3" />
-                  </Link>
+          {/* Right 2 Review Columns */}
+          <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6 lg:pl-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E6E8E0]">
+            {REVIEWS.map((review, idx) => (
+              <div key={review.title} className={`space-y-2.5 ${idx === 1 ? "sm:pl-6 pt-5 sm:pt-0" : ""}`}>
+                <div className="flex items-center gap-1">
+                  {[0, 1, 2, 3, 4].map((i) => (
+                    <div
+                      key={i}
+                      className="w-4 h-4 rounded-sm bg-[#084036] text-white flex items-center justify-center"
+                    >
+                      <Star className="w-2.5 h-2.5 fill-current" />
+                    </div>
+                  ))}
+                </div>
+                <h3 className="font-headline font-semibold text-sm text-[#084036]">
+                  {review.title}
+                </h3>
+                <p className="text-xs text-[#4B5B56] leading-relaxed">
+                  {review.body}
+                </p>
+                <div className="pt-1">
+                  <span className="text-xs font-medium text-[#084036] block">{review.author}</span>
+                  <span className="text-[11px] text-[#6D7D77]">{review.date}</span>
                 </div>
               </div>
             ))}
           </div>
-        )}
+        </div>
+
+        <div className="text-center">
+          <Link href="/courses" className="btn-forest px-7 py-2.5 text-xs sm:text-sm">
+            Explore all cohorts
+          </Link>
+        </div>
       </section>
 
-      {/* SECTION 6: ENTERPRISE INSTITUTIONAL FOOTER */}
-      <footer className="border-t border-white/[0.08] bg-[#020510] text-white pt-16 pb-12 px-4 sm:px-6 lg:px-8 mt-auto relative">
-        <div className="max-w-7xl mx-auto space-y-12">
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12">
-            {/* Brand Column */}
+      {/* 9. Interactive FAQ Section */}
+      <LandingFaqAccordion />
+
+      {/* 10. Final Dark Forest CTA + Sweeping Mint Wave + 5-Column Footer */}
+      <footer className="bg-[#084036] text-white relative overflow-hidden mt-auto">
+        {/* Final CTA Block */}
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 sm:pt-20 pb-8 text-center space-y-5 relative z-10">
+          <h2 className="font-headline font-medium text-3xl sm:text-5xl tracking-[-0.025em] text-white">
+            Start your journey
+          </h2>
+          <p className="text-xs sm:text-sm text-[#C9E5DC] max-w-md mx-auto leading-relaxed">
+            Build skills that matter with flexible, mentor-led online cohorts and verified digital credentials.
+          </p>
+          <div className="pt-1">
+            <Link
+              href={session ? "/dashboard" : "/register"}
+              className="inline-flex items-center justify-center rounded-full bg-white text-[#084036] hover:bg-[#8EF3B8] font-semibold text-xs sm:text-sm px-7 py-3 transition shadow-sm"
+            >
+              {session ? "Go to Workspace" : "Try for free"}
+            </Link>
+          </div>
+        </div>
+
+        {/* Bold Sweeping Mint Wave Dividing CTA & Footer Links */}
+        <div className="w-full overflow-hidden leading-none py-2">
+          <svg
+            viewBox="0 0 1440 120"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            className="w-full h-14 sm:h-20 text-[#8EF3B8]"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <path
+              d="M-40 35C180 115 360 115 620 55C880 -5 1080 105 1480 45"
+              stroke="currentColor"
+              strokeWidth="22"
+              strokeLinecap="round"
+            />
+          </svg>
+        </div>
+
+        {/* 5-Column Structured Footer */}
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-12 space-y-10">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-10">
             <div className="lg:col-span-2 space-y-4">
-              <SikshaLogo variant="dark" size="md" subtitle="Academic Infrastructure" />
-              <p className="text-xs text-slate-400 leading-relaxed max-w-sm">
-                SikshaLive is the premier open-source live academic infrastructure uniting structured cohort tracks with synchronous masterclasses, diagnostic problem sets, and verifiable credentials.
+              <SikshaLogo variant="dark" size="md" subtitle="Academic Cohorts" />
+              <p className="text-xs text-[#C9E5DC] leading-relaxed max-w-xs">
+                SikshaLive delivers structured cohort education uniting live masterclasses, Daily Practice Problems, and verifiable credentials.
               </p>
-              <div className="pt-2 flex items-center space-x-2 text-[11px] text-emerald-400 font-mono">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span>All Global Systems Operational (Edge Latency: 18ms)</span>
-              </div>
             </div>
 
-            {/* Column 2: Academic Suite */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200">
-                Academic Suite
-              </h4>
-              <ul className="space-y-2 text-xs text-slate-400">
-                <li>
-                  <Link href="/courses" className="hover:text-white transition">Explore Programs</Link>
-                </li>
-                <li>
-                  <Link href="/dashboard" className="hover:text-white transition">Learner Workspace</Link>
-                </li>
-                <li>
-                  <Link href="/courses?mode=TEAMS_ONLY" className="hover:text-white transition">Synchronous Masterclasses</Link>
-                </li>
-                <li>
-                  <Link href="/courses?mode=RECORDED_AND_LIVE" className="hover:text-white transition">Hybrid Video &amp; Live</Link>
-                </li>
+              <h4 className="text-xs font-semibold text-white uppercase tracking-wider">Platform</h4>
+              <ul className="space-y-2 text-xs text-[#C9E5DC]">
+                <li><a href="#why-siksha" className="hover:text-[#8EF3B8] transition">About SikshaLive</a></li>
+                <li><a href="#tracks" className="hover:text-[#8EF3B8] transition">Learning Tracks</a></li>
+                <li><Link href="/brand" className="hover:text-[#8EF3B8] transition">Brand &amp; YouTube Kit</Link></li>
+                <li><Link href="/register" className="hover:text-[#8EF3B8] transition">Create Account</Link></li>
+                <li><Link href="/login" className="hover:text-[#8EF3B8] transition">Student Sign In</Link></li>
               </ul>
             </div>
 
-            {/* Column 3: Platform Architecture */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200">
-                Architecture
-              </h4>
-              <ul className="space-y-2 text-xs text-slate-400">
-                <li><span>Real-Time WebSockets</span></li>
-                <li><span>Microsoft Teams Integration</span></li>
-                <li><span>Automated Problem Engine</span></li>
-                <li><span>Anti-Cheat CBT Verification</span></li>
-                <li><span>SHA-256 Merkle Credentials</span></li>
+              <h4 className="text-xs font-semibold text-white uppercase tracking-wider">Courses</h4>
+              <ul className="space-y-2 text-xs text-[#C9E5DC]">
+                <li><Link href="/courses" className="hover:text-[#8EF3B8] transition">Browse Courses</Link></li>
+                <li><Link href="/courses?mode=TEAMS_ONLY" className="hover:text-[#8EF3B8] transition">Teams Live Cohorts</Link></li>
+                <li><Link href="/courses?mode=RECORDED_AND_LIVE" className="hover:text-[#8EF3B8] transition">Hybrid Programs</Link></li>
+                <li><Link href="/dashboard" className="hover:text-[#8EF3B8] transition">Learner Dashboard</Link></li>
               </ul>
             </div>
 
-            {/* Column 4: Security & DevOps */}
             <div className="space-y-3">
-              <h4 className="text-xs font-bold uppercase tracking-wider text-slate-200">
-                DevOps &amp; Security
-              </h4>
-              <ul className="space-y-2 text-xs text-slate-400">
-                <li><span>Open-Source Architecture</span></li>
-                <li><span>Strict Edge RBAC Gating</span></li>
-                <li><span>Docker Containerization</span></li>
-                <li><span>Vercel Global Edge Deploy</span></li>
-                <li><span>Zero-Leak Security Model</span></li>
+              <h4 className="text-xs font-semibold text-white uppercase tracking-wider">Trust &amp; Support</h4>
+              <ul className="space-y-2 text-xs text-[#C9E5DC]">
+                <li><a href="#faq" className="hover:text-[#8EF3B8] transition">Help &amp; FAQs</a></li>
+                <li><Link href="/courses" className="hover:text-[#8EF3B8] transition">Public Verification</Link></li>
+                <li>
+                  <a
+                    href="https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE.git"
+                    target="_blank"
+                    rel="noreferrer"
+                    className="hover:text-[#8EF3B8] transition"
+                  >
+                    Open Source Repo
+                  </a>
+                </li>
               </ul>
             </div>
           </div>
 
-          {/* Bottom Copyright & Security Strip */}
-          <div className="pt-8 border-t border-white/[0.08] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-            <div>
-              &copy; {new Date().getFullYear()} SikshaLive Academic Infrastructure. All rights reserved.
-            </div>
+          <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#C9E5DC]">
+            <span>&copy; SikshaLive {new Date().getFullYear()} • All rights reserved.</span>
 
-            <div className="flex items-center space-x-6 text-slate-400 text-xs">
-              <span className="flex items-center gap-1.5 text-slate-400">
-                <Lock className="w-3.5 h-3.5 text-sky-400" />
-                <span>HS256 Session Encrypted</span>
-              </span>
-              <span>•</span>
-              <a
-                href="https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE.git"
-                target="_blank"
-                rel="noreferrer"
-                className="hover:text-white transition flex items-center gap-1 font-semibold text-slate-300"
-              >
-                <span>GitHub Repository</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </a>
+            <div className="inline-flex items-center gap-2 bg-white text-[#084036] px-3.5 py-1.5 rounded-lg text-[11px] font-semibold shadow-sm">
+              <Award className="w-3.5 h-3.5 text-[#084036]" />
+              <span>Udyam MSME &amp; SHA-Verified Credentials</span>
             </div>
           </div>
         </div>

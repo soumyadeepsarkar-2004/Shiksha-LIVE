@@ -81,53 +81,53 @@ export default function ProfileManagerForm({
   return (
     <form onSubmit={handleSubmit} className="space-y-5">
       {successMsg && (
-        <div className="p-3 bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 rounded-xl text-xs flex items-center space-x-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+        <div className="p-3 bg-[#E7FCEB] border border-[#A7EBC0] text-[#084036] rounded-xl text-xs flex items-center space-x-2">
+          <CheckCircle2 className="w-4 h-4 text-[#147A65] shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
 
       {errorMsg && (
-        <div className="p-3 bg-red-500/15 border border-red-400/30 text-red-200 rounded-xl text-xs flex items-center space-x-2">
-          <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+        <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-xs flex items-center space-x-2">
+          <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
           <span>{errorMsg}</span>
         </div>
       )}
 
       {/* Full Name Field */}
       <div>
-        <label className="block text-xs font-bold text-slate-200 mb-1.5">
-          Full Legal Name <span className="text-slate-400 font-normal">(Printed on Certificates)</span>
+        <label className="block text-xs font-semibold text-[#084036] mb-1.5">
+          Full Legal Name <span className="text-[#6D7D77] font-normal">(Printed on Certificates)</span>
         </label>
         <div className="relative">
-          <User className="w-4 h-4 text-slate-400 absolute left-3 top-3 pointer-events-none" />
+          <User className="w-4 h-4 text-[#6D7D77] absolute left-3 top-3 pointer-events-none" />
           <input
             type="text"
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-xs text-white focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
+            className="w-full pl-9 pr-4 py-2.5 glass-input rounded-xl text-xs"
           />
         </div>
       </div>
 
       {/* Email Readonly Field */}
       <div>
-        <label className="block text-xs font-bold text-slate-200 mb-1.5">
-          Email Address <span className="text-slate-400 font-normal">(Account Identifier)</span>
+        <label className="block text-xs font-semibold text-[#084036] mb-1.5">
+          Email Address <span className="text-[#6D7D77] font-normal">(Account Identifier)</span>
         </label>
         <input
           type="email"
           disabled
           value={email}
-          className="w-full px-4 py-2.5 bg-white/[0.04] border border-white/10 rounded-xl text-xs text-slate-400 cursor-not-allowed"
+          className="w-full px-4 py-2.5 bg-[#F3F2E7] border border-[#E6E8E0] rounded-xl text-xs text-[#6D7D77] cursor-not-allowed"
         />
       </div>
 
       {/* Public Scholar Showcase Details */}
-      <div className="pt-4 border-t border-white/10 space-y-4">
+      <div className="pt-4 border-t border-[#E6E8E0] space-y-4">
         <div>
-          <label className="block text-xs font-bold text-slate-200 mb-1.5">
+          <label className="block text-xs font-semibold text-[#084036] mb-1.5">
             Academic Headline / Target Track
           </label>
           <input
@@ -135,14 +135,14 @@ export default function ProfileManagerForm({
             maxLength={120}
             value={headline}
             onChange={(e) => setHeadline(e.target.value)}
-            placeholder="e.g. Full-Stack Engineering & JEE 2026 Scholar"
-            className="w-full px-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
+            placeholder="e.g. Full-Stack Engineering & Cohort 2026 Scholar"
+            className="w-full px-4 py-2.5 glass-input rounded-xl text-xs"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-200 mb-1.5">
-            Public Bio <span className="text-slate-400 font-normal">(Shown on your shareable Scholar Profile)</span>
+          <label className="block text-xs font-semibold text-[#084036] mb-1.5">
+            Public Bio <span className="text-[#6D7D77] font-normal">(Shown on your shareable Scholar Profile)</span>
           </label>
           <textarea
             rows={3}
@@ -150,14 +150,14 @@ export default function ProfileManagerForm({
             value={bio}
             onChange={(e) => setBio(e.target.value)}
             placeholder="Share your learning goals, achievements, or subjects..."
-            className="w-full px-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
+            className="w-full px-4 py-2.5 glass-input rounded-xl text-xs"
           />
         </div>
 
-        <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-white/[0.03] border border-white/10 cursor-pointer">
+        <label className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-[#FAFBF8] border border-[#E6E8E0] cursor-pointer">
           <div>
-            <span className="text-xs font-bold text-white block">Enable Public Shareable Profile</span>
-            <span className="text-[11px] text-slate-400">
+            <span className="text-xs font-semibold text-[#084036] block">Enable Public Shareable Profile</span>
+            <span className="text-[11px] text-[#4B5B56]">
               Allow anyone with your link to view your earned badges, bio, and verified certificates (email stays private).
             </span>
           </div>
@@ -165,23 +165,23 @@ export default function ProfileManagerForm({
             type="checkbox"
             checked={isPublicProfile}
             onChange={(e) => setIsPublicProfile(e.target.checked)}
-            className="w-4 h-4 accent-sky-500 shrink-0"
+            className="w-4 h-4 accent-[#084036] shrink-0"
           />
         </label>
       </div>
 
       {/* Change Password Section */}
-      <div className="pt-4 border-t border-white/10 space-y-4">
+      <div className="pt-4 border-t border-[#E6E8E0] space-y-4">
         <div>
-          <h3 className="text-xs font-bold text-white">Change Password</h3>
-          <p className="text-[11px] text-slate-400">
+          <h3 className="text-xs font-semibold text-[#084036]">Change Password</h3>
+          <p className="text-[11px] text-[#6D7D77]">
             Leave blank if you do not wish to change your password.
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-[#4B5B56] mb-1">
               Current Password
             </label>
             <input
@@ -189,12 +189,12 @@ export default function ProfileManagerForm({
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
+              className="w-full px-3 py-2 glass-input rounded-xl text-xs"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-[#4B5B56] mb-1">
               New Password
             </label>
             <input
@@ -202,12 +202,12 @@ export default function ProfileManagerForm({
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
+              className="w-full px-3 py-2 glass-input rounded-xl text-xs"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-slate-300 mb-1">
+            <label className="block text-[11px] font-semibold text-[#4B5B56] mb-1">
               Confirm New Password
             </label>
             <input
@@ -215,7 +215,7 @@ export default function ProfileManagerForm({
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full px-3 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition"
+              className="w-full px-3 py-2 glass-input rounded-xl text-xs"
             />
           </div>
         </div>
@@ -225,7 +225,7 @@ export default function ProfileManagerForm({
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs shadow-lg shadow-blue-500/20 transition disabled:opacity-50"
+          className="btn-forest gap-2 px-6 py-2.5 text-xs disabled:opacity-50"
         >
           {loading ? (
             <>

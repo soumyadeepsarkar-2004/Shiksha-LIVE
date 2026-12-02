@@ -46,7 +46,7 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
       />
 
       {/* Responsive Scrollable Tab Navigation Bar */}
-      <div className="glass-nav border-t-0 px-3 sm:px-6">
+      <div className="bg-white border-b border-[#E6E8E0] px-3 sm:px-6">
         <div className="max-w-7xl mx-auto flex space-x-1 sm:space-x-2 pt-1 overflow-x-auto no-scrollbar">
           {tabs.map((tab) => {
             const Icon = tab.icon;
@@ -55,13 +55,13 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
               <button
                 key={tab.id}
                 onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center space-x-2 py-3 px-3.5 text-xs font-headline font-bold border-b-2 whitespace-nowrap transition ${
+                className={`inline-flex items-center space-x-2 py-3 px-3.5 text-xs font-headline font-semibold border-b-2 whitespace-nowrap transition ${
                   isActive
-                    ? "border-sky-400 text-sky-300"
-                    : "border-transparent text-slate-400 hover:text-white"
+                    ? "border-[#084036] text-[#084036]"
+                    : "border-transparent text-[#6D7D77] hover:text-[#084036]"
                 }`}
               >
-                <Icon className={`w-4 h-4 ${isActive ? "text-sky-400" : ""}`} />
+                <Icon className={`w-4 h-4 ${isActive ? "text-[#147A65]" : ""}`} />
                 <span>{tab.label}</span>
               </button>
             );

@@ -1,0 +1,8 @@
+<svg width="150" height="150" viewBox="0 0 150 150" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <!-- Transparent Background Corner Watermark for YouTube Videos -->
+  <rect x="9" y="9" width="132" height="132" rx="34" fill="#084036" fill-opacity="0.92" stroke="#8EF3B8" stroke-opacity="0.65" stroke-width="4"/>
+  <path d="M75 33L118 54.5L75 76L32 54.5L75 33Z" fill="#8EF3B8"/>
+  <path d="M45.5 68.5V88.5C45.5 93.8 58.8 102.5 75 102.5C91.2 102.5 104.5 93.8 104.5 88.5V68.5L75 83.2L45.5 68.5Z" fill="#8EF3B8" fill-opacity="0.92"/>
+  <path d="M69.2 46.5L85.8 54.5L69.2 62.5V46.5Z" fill="#084036"/>
+  <circle cx="114" cy="86" r="7" fill="#FFFFFF"/>
+</svg>

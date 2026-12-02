@@ -110,18 +110,18 @@ export default function CurriculumBuilderTab({
   };
 
   return (
-    <div className="space-y-6 max-w-4xl">
+    <div className="space-y-6 max-w-4xl text-[#084036]">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h2 className="text-lg font-bold text-white">Curriculum &amp; Module Hierarchy</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-lg font-headline font-semibold text-[#084036]">Curriculum &amp; Module Hierarchy</h2>
+          <p className="text-xs text-[#4B5B56]">
             Structure modules, add video/Teams/study material items, and reorder sequence
           </p>
         </div>
 
         <button
           onClick={() => setAddingModule(true)}
-          className="inline-flex items-center justify-center space-x-1.5 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs px-4 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition self-start sm:self-auto"
+          className="btn-forest space-x-1.5 text-xs px-4 py-2.5 self-start sm:self-auto"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>Add New Module</span>
@@ -132,7 +132,7 @@ export default function CurriculumBuilderTab({
       {addingModule && (
         <form
           onSubmit={handleCreateModule}
-          className="p-4 glass-panel border-sky-400/35 rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
+          className="p-4 bg-[#F3F2E7] border border-[#E6E8E0] rounded-2xl flex flex-col sm:flex-row items-stretch sm:items-center gap-3"
         >
           <input
             type="text"
@@ -140,20 +140,20 @@ export default function CurriculumBuilderTab({
             autoFocus
             value={newModuleTitle}
             onChange={(e) => setNewModuleTitle(e.target.value)}
-            placeholder="e.g. Module Title: Electromagnetism & Induction"
-            className="flex-1 px-3.5 py-2.5 glass-input rounded-xl text-xs font-semibold"
+            placeholder="e.g. Module Title: Core System Design"
+            className="flex-1 px-3.5 py-2.5 glass-input rounded-xl text-xs font-medium"
           />
           <div className="flex items-center gap-2 justify-end">
             <button
               type="submit"
-              className="px-4 py-2 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white text-xs font-bold rounded-xl shadow"
+              className="btn-forest px-4 py-2 text-xs"
             >
               Create
             </button>
             <button
               type="button"
               onClick={() => setAddingModule(false)}
-              className="px-3 py-2 glass-subtle hover:bg-white/10 text-slate-300 text-xs font-medium rounded-xl"
+              className="btn-outline-forest px-3.5 py-2 text-xs"
             >
               Cancel
             </button>

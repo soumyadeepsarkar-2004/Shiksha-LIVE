@@ -25,12 +25,12 @@ export default function CopyProfileLinkButton({ path }: { path: string }) {
     <button
       type="button"
       onClick={handleCopy}
-      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-sky-200 text-xs font-bold transition"
+      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#8EF3B8] hover:bg-[#74E9A5] text-[#084036] text-xs font-semibold transition shadow-sm"
     >
       {copied ? (
         <>
-          <Check className="w-3.5 h-3.5 text-emerald-400" />
-          <span className="text-emerald-300">Link Copied!</span>
+          <Check className="w-3.5 h-3.5 text-[#084036]" />
+          <span>Link Copied!</span>
         </>
       ) : (
         <>

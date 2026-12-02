@@ -35,60 +35,57 @@ export default async function CoursesCatalogPage({
   );
 
   return (
-    <div className="flex-1 w-full text-white selection:bg-[#0056D2] selection:text-white relative min-h-screen">
-      {/* Subtle Matrix Grid */}
-      <div className="pointer-events-none absolute inset-0 -z-10 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_70%_50%_at_50%_0%,#000_70%,transparent_100%)]" />
-
-      {/* Catalog Header Banner */}
-      <div className="border-b border-white/[0.08] bg-white/[0.025] backdrop-blur-xl py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
+    <div className="flex-1 w-full bg-[#FAFBF8] text-[#084036] relative min-h-screen">
+      {/* Catalog Warm Sand Header Banner */}
+      <div className="border-b border-[#E6E8E0] bg-[#F3F2E7] py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto space-y-4">
-          <div className="flex items-center space-x-2 text-xs text-slate-400">
-            <Link href="/" className="hover:text-white transition">Home</Link>
+          <div className="flex items-center space-x-2 text-xs text-[#4B5B56]">
+            <Link href="/" className="hover:text-[#084036] transition">Home</Link>
             <ChevronRight className="w-3.5 h-3.5" />
-            <span className="font-bold text-sky-300">Explore Course Catalog</span>
+            <span className="font-semibold text-[#084036]">Explore Course Catalog</span>
           </div>
 
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300 bg-sky-500/10 px-3 py-1 rounded-full border border-sky-400/20">
+              <span className="text-[11px] font-semibold uppercase tracking-wider text-[#084036] bg-[#8EF3B8] px-3 py-1 rounded-full inline-block">
                 Academic &amp; Live Cohorts
               </span>
-              <h1 className="text-2xl sm:text-4xl font-black text-white tracking-tight mt-2">
-                All Courses &amp; Live Programs
+              <h1 className="font-headline text-2xl sm:text-4xl font-medium text-[#084036] tracking-[-0.025em] mt-2">
+                All courses &amp; live programs
               </h1>
-              <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-xl">
+              <p className="text-xs sm:text-sm text-[#4B5B56] mt-1 max-w-xl">
                 Explore structured cohorts with live interactive masterclasses, Daily Practice Problems (DPP), and verified cryptographic credentials.
               </p>
             </div>
 
             {/* Responsive Filter Pills */}
-            <div className="flex flex-wrap sm:inline-flex p-1 glass-card rounded-2xl sm:rounded-full gap-1 text-xs self-start md:self-auto max-w-full">
+            <div className="flex flex-wrap lg:inline-flex p-1 bg-white border border-[#E6E8E0] rounded-2xl lg:rounded-full gap-1 text-xs self-start md:self-auto shrink-0 shadow-sm">
               <Link
                 href="/courses"
-                className={`px-4 py-1.5 rounded-full transition font-semibold ${
+                className={`px-4 py-1.5 rounded-full transition font-medium whitespace-nowrap ${
                   !searchParams.mode
-                    ? "bg-gradient-to-r from-sky-400 to-blue-600 text-white font-bold shadow-[0_0_15px_rgba(56,189,248,0.35)]"
-                    : "text-slate-300 hover:text-white"
+                    ? "bg-[#084036] text-white"
+                    : "text-[#4B5B56] hover:text-[#084036]"
                 }`}
               >
                 All Programs
               </Link>
               <Link
                 href="/courses?mode=TEAMS_ONLY"
-                className={`px-4 py-1.5 rounded-full transition font-semibold ${
+                className={`px-4 py-1.5 rounded-full transition font-medium whitespace-nowrap ${
                   searchParams.mode === "TEAMS_ONLY"
-                    ? "bg-gradient-to-r from-sky-400 to-blue-600 text-white font-bold shadow-[0_0_15px_rgba(56,189,248,0.35)]"
-                    : "text-slate-300 hover:text-white"
+                    ? "bg-[#084036] text-white"
+                    : "text-[#4B5B56] hover:text-[#084036]"
                 }`}
               >
                 Teams Live Only
               </Link>
               <Link
                 href="/courses?mode=RECORDED_AND_LIVE"
-                className={`px-4 py-1.5 rounded-full transition font-semibold ${
+                className={`px-4 py-1.5 rounded-full transition font-medium whitespace-nowrap ${
                   searchParams.mode === "RECORDED_AND_LIVE"
-                    ? "bg-gradient-to-r from-sky-400 to-blue-600 text-white font-bold shadow-[0_0_15px_rgba(56,189,248,0.35)]"
-                    : "text-slate-300 hover:text-white"
+                    ? "bg-[#084036] text-white"
+                    : "text-[#4B5B56] hover:text-[#084036]"
                 }`}
               >
                 Recorded + Live
@@ -101,40 +98,31 @@ export default async function CoursesCatalogPage({
       {/* Grid of Courses */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
         {courses.length === 0 ? (
-          /* Clean State: Zero Mock Courses — High-Design Glassmorphic Launchpad */
-          <div className="relative rounded-3xl p-[1px] bg-gradient-to-b from-sky-400/30 via-white/5 to-transparent shadow-[0_0_40px_rgba(56,189,248,0.15)] max-w-2xl mx-auto my-8">
-            <div className="rounded-[23px] bg-[#07112E]/90 backdrop-blur-2xl p-10 sm:p-14 text-center space-y-6">
-              <div className="w-16 h-16 rounded-2xl bg-sky-500/10 text-sky-400 flex items-center justify-center mx-auto border border-sky-400/20 shadow-[0_0_25px_rgba(56,189,248,0.25)] animate-float">
-                <GraduationCap className="w-8 h-8 text-sky-400" />
-              </div>
+          <div className="rounded-3xl bg-[#F4F3E8] border border-[#E6E8E0] p-10 sm:p-14 text-center space-y-6 max-w-2xl mx-auto my-8">
+            <div className="w-16 h-16 rounded-2xl bg-[#8EF3B8] text-[#084036] flex items-center justify-center mx-auto">
+              <GraduationCap className="w-8 h-8" />
+            </div>
 
-              <div className="space-y-2 max-w-md mx-auto">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-sky-300 bg-sky-500/10 px-3 py-1 rounded-full border border-sky-400/20">
-                  Curriculum Engine Ready
-                </span>
-                <h3 className="text-xl sm:text-2xl font-black text-white">
-                  No Cohorts Currently Published
-                </h3>
-                <p className="text-xs text-slate-300 leading-relaxed font-normal">
-                  The curriculum engine is active and awaiting faculty course publications. Once faculty author cohorts, they will appear dynamically in this catalog.
-                </p>
-              </div>
+            <div className="space-y-2 max-w-md mx-auto">
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#084036] bg-white px-3 py-1 rounded-full border border-[#E6E8E0]">
+                Curriculum Engine Ready
+              </span>
+              <h3 className="text-xl sm:text-2xl font-headline font-medium text-[#084036]">
+                No cohorts match your filters
+              </h3>
+              <p className="text-xs text-[#4B5B56] leading-relaxed">
+                The curriculum engine is active and awaiting faculty course publications. Reset filters or return home to explore other tracks.
+              </p>
+            </div>
 
-              <div className="pt-2 flex flex-wrap justify-center gap-3">
-                <Link
-                  href="/courses"
-                  className="inline-flex items-center space-x-2 bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-6 py-2.5 rounded-full text-xs font-bold shadow-[0_0_20px_rgba(56,189,248,0.35)] transition"
-                >
-                  <span>Reset All Filters</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
-                <Link
-                  href="/"
-                  className="inline-flex items-center space-x-2 bg-white/[0.04] hover:bg-white/[0.08] border border-white/15 text-slate-200 px-6 py-2.5 rounded-full text-xs font-bold transition"
-                >
-                  <span>Return Home</span>
-                </Link>
-              </div>
+            <div className="pt-2 flex flex-wrap justify-center gap-3">
+              <Link href="/courses" className="btn-forest px-6 py-2.5 text-xs gap-1.5">
+                <span>Reset All Filters</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+              <Link href="/" className="btn-outline-forest px-6 py-2.5 text-xs">
+                <span>Return Home</span>
+              </Link>
             </div>
           </div>
         ) : (
@@ -142,30 +130,30 @@ export default async function CoursesCatalogPage({
             {courses.map((course) => (
               <div
                 key={course.id}
-                className="bg-white/[0.03] rounded-2xl border border-white/10 overflow-hidden shadow-sm hover:border-sky-400/50 hover:shadow-[0_0_35px_rgba(56,189,248,0.2)] transition flex flex-col justify-between group"
+                className="bg-white rounded-2xl border border-[#E6E8E0] overflow-hidden shadow-[0_10px_28px_-14px_rgba(8,64,54,0.08)] hover:border-[#084036]/35 transition flex flex-col justify-between group"
               >
                 <div>
-                  {/* Card Top Banner */}
-                  <div className="h-40 bg-gradient-to-br from-[#0B1A48] to-[#050C24] p-5 flex flex-col justify-between relative text-white border-b border-white/10">
-                    <div className="flex items-center justify-between z-10">
-                      <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/20">
+                  {/* Card Visual Top */}
+                  <div className="h-40 bg-gradient-to-br from-[#E7EFEA] via-[#DCE9E2] to-[#C8DFD4] p-5 flex flex-col justify-between relative border-b border-[#E6E8E0]">
+                    <div className="flex items-center justify-between z-10 gap-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-[#084036] shadow-sm">
                         {course.batchTag}
                       </span>
                       {course.deliveryMode === "TEAMS_ONLY" ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-blue-600/30 text-sky-300 border border-sky-400/30">
-                          <Radio className="w-3 h-3 text-sky-400 animate-pulse" />
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#084036] text-[#8EF3B8]">
+                          <Radio className="w-3 h-3 animate-pulse" />
                           <span>Teams Live</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-600/30 text-emerald-300 border border-emerald-400/30">
-                          <Sparkles className="w-3 h-3 text-emerald-400" />
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#8EF3B8] text-[#084036]">
+                          <Sparkles className="w-3 h-3" />
                           <span>Recorded + Live</span>
                         </span>
                       )}
                     </div>
 
                     <div className="z-10">
-                      <h3 className="font-bold text-white text-base line-clamp-2 leading-snug group-hover:text-sky-300 transition-colors">
+                      <h3 className="font-headline font-semibold text-[#084036] text-base line-clamp-2 leading-snug group-hover:text-[#147A65] transition-colors">
                         {course.title}
                       </h3>
                     </div>
@@ -174,36 +162,36 @@ export default async function CoursesCatalogPage({
                   {/* Body Content */}
                   <div className="p-5 space-y-3">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="font-bold text-sky-400">
+                      <span className="font-semibold text-[#147A65]">
                         {course.deliveryMode === "TEAMS_ONLY" ? "Live Interactive Cohort" : "Comprehensive Track"}
                       </span>
-                      <span className="text-[10px] font-bold text-amber-300 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 flex items-center gap-1">
-                        <Zap className="w-3 h-3 text-amber-400" />
+                      <span className="text-[10px] font-semibold text-[#084036] bg-[#F3F2E7] px-2.5 py-0.5 rounded-full border border-[#E6E8E0] flex items-center gap-1">
+                        <Zap className="w-3 h-3" />
                         <span>Daily DPPs</span>
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-300 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#4B5B56] line-clamp-2 leading-relaxed">
                       {course.description}
                     </p>
 
-                    <div className="pt-2 border-t border-white/10 text-xs text-slate-400 flex items-center justify-between">
+                    <div className="pt-2 border-t border-[#E6E8E0] text-xs text-[#6D7D77] flex items-center justify-between">
                       <span>{course.moduleCount} Weeks Structured Track</span>
-                      <span className="font-semibold text-slate-200">{course.lessonCount} Items</span>
+                      <span className="font-semibold text-[#084036]">{course.lessonCount} Items</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Bottom CTA */}
-                <div className="p-4 bg-white/[0.02] border-t border-white/10 flex items-center justify-between">
+                <div className="p-4 bg-[#FAFBF8] border-t border-[#E6E8E0] flex items-center justify-between">
                   {course.isEnrolled ? (
                     <div className="flex items-center justify-between w-full">
-                      <span className="text-xs font-bold text-emerald-300 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded">
+                      <span className="text-xs font-semibold text-[#084036] bg-[#8EF3B8]/60 px-3 py-1 rounded-full">
                         Enrolled
                       </span>
                       <Link
                         href={`/learn/${course.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-sky-400 hover:text-sky-300 transition"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#084036] hover:text-[#147A65] transition"
                       >
                         <span>Resume Program</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -211,16 +199,16 @@ export default async function CoursesCatalogPage({
                     </div>
                   ) : (
                     <div className="flex items-center justify-between w-full">
-                      <span className="text-xs font-semibold text-slate-300">
+                      <span className="text-sm font-headline font-semibold text-[#084036]">
                         {course.pricePaise > 0
                           ? `₹${(course.pricePaise / 100).toLocaleString("en-IN")}`
-                          : "Free Enrollment"}
+                          : "Free Cohort"}
                       </span>
                       <Link
                         href={`/courses/${course.slug}`}
-                        className="inline-flex items-center gap-1 text-xs font-bold bg-gradient-to-r from-sky-400 via-blue-600 to-indigo-600 hover:from-sky-300 hover:to-blue-700 text-white px-4 py-1.5 rounded-full shadow-[0_0_15px_rgba(56,189,248,0.3)] transition"
+                        className="btn-forest px-4 py-1.5 text-xs gap-1"
                       >
-                        <span>{course.pricePaise > 0 ? "Unlock Cohort" : "Enroll Now"}</span>
+                        <span>{course.pricePaise > 0 ? "Unlock Cohort" : "Try for free"}</span>
                         <ArrowRight className="w-3 h-3" />
                       </Link>
                     </div>

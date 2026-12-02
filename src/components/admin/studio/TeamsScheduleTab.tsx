@@ -61,14 +61,14 @@ export default function TeamsScheduleTab({
   };
 
   return (
-    <div className="glass-panel rounded-3xl p-5 sm:p-8 max-w-3xl space-y-6">
+    <div className="bg-white border border-[#E6E8E0] shadow-sm rounded-3xl p-5 sm:p-8 max-w-3xl space-y-6 text-[#084036]">
       <div className="flex items-center space-x-3">
-        <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-[#0056D2] to-sky-500 text-white flex items-center justify-center font-bold shrink-0">
+        <div className="w-10 h-10 rounded-2xl bg-[#084036] text-[#8EF3B8] flex items-center justify-center font-bold shrink-0">
           <Users className="w-5 h-5" />
         </div>
         <div>
-          <h2 className="text-lg font-bold text-white">Microsoft Teams Live Classroom</h2>
-          <p className="text-xs text-slate-400">
+          <h2 className="text-lg font-headline font-semibold text-[#084036]">Microsoft Teams Live Classroom</h2>
+          <p className="text-xs text-[#4B5B56]">
             Configure live session topic, meeting URL, and active banner state for enrolled students
           </p>
         </div>
@@ -76,19 +76,19 @@ export default function TeamsScheduleTab({
 
       <form onSubmit={handleSave} className="space-y-5">
         <div>
-          <label className="block text-xs font-bold text-slate-200">Live Session Topic / Title</label>
+          <label className="block text-xs font-semibold text-[#084036]">Live Session Topic / Title</label>
           <input
             type="text"
             required
             value={sessionTitle}
             onChange={(e) => setSessionTitle(e.target.value)}
-            placeholder="e.g. Cohort Masterclass — Rotational Dynamics & Moment of Inertia"
+            placeholder="e.g. Cohort Masterclass — Architecture & Live Problem Solving"
             className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-sm"
           />
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-200">
+          <label className="block text-xs font-semibold text-[#084036]">
             Microsoft Teams Meeting URL (Protected)
           </label>
           <input
@@ -103,7 +103,7 @@ export default function TeamsScheduleTab({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-bold text-slate-200">Scheduled Date &amp; Time</label>
+            <label className="block text-xs font-semibold text-[#084036]">Scheduled Date &amp; Time</label>
             <input
               type="datetime-local"
               value={scheduledAt ? new Date(scheduledAt).toISOString().slice(0, 16) : ""}
@@ -118,9 +118,9 @@ export default function TeamsScheduleTab({
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setIsActive(e.target.checked)}
-                className="w-4 h-4 accent-sky-500 rounded"
+                className="w-4 h-4 accent-[#084036] rounded"
               />
-              <span className="text-xs font-bold text-slate-200">
+              <span className="text-xs font-semibold text-[#084036]">
                 Display Active Live Banner to Students
               </span>
             </label>
@@ -128,19 +128,19 @@ export default function TeamsScheduleTab({
         </div>
 
         <div>
-          <label className="block text-xs font-bold text-slate-200">Joining Notes / Agenda</label>
+          <label className="block text-xs font-semibold text-[#084036]">Joining Notes / Agenda</label>
           <textarea
             rows={3}
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
-            placeholder="Keep formula notebook ready. Q&A chat will be open throughout..."
+            placeholder="Keep notebook ready. Q&A chat will be open throughout..."
             className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-sm"
           />
         </div>
 
-        <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-white/10">
+        <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E8E0]">
           {saved ? (
-            <span className="inline-flex items-center text-xs font-bold text-emerald-400">
+            <span className="inline-flex items-center text-xs font-semibold text-[#147A65]">
               <Check className="w-4 h-4 mr-1" /> Teams schedule updated
             </span>
           ) : (
@@ -150,7 +150,7 @@ export default function TeamsScheduleTab({
           <button
             type="submit"
             disabled={saving}
-            className="inline-flex items-center space-x-2 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs px-5 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition"
+            className="btn-forest space-x-2 text-xs px-5 py-2.5"
           >
             {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
             <span>{saving ? "Saving..." : "Save Teams Schedule"}</span>

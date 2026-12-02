@@ -58,32 +58,32 @@ export default function NewCourseWizardPage() {
   };
 
   return (
-    <div className="max-w-3xl mx-auto py-8 px-4 w-full space-y-6">
+    <div className="max-w-3xl mx-auto py-8 px-4 w-full space-y-6 text-[#084036]">
       <div className="flex items-center space-x-3">
         <Link
           href="/admin"
-          className="p-2 text-slate-300 hover:text-white bg-white/[0.04] border border-white/10 rounded-xl transition"
+          className="p-2 text-[#084036] bg-white hover:bg-[#F3F2E7] border border-[#E6E8E0] rounded-full transition"
         >
           <ArrowLeft className="w-4 h-4" />
         </Link>
         <div>
-          <h1 className="text-2xl font-black text-white tracking-tight">Course Creation Wizard</h1>
-          <p className="text-xs text-slate-400">
+          <h1 className="text-2xl font-headline font-medium text-[#084036] tracking-tight">Course Creation Wizard</h1>
+          <p className="text-xs text-[#4B5B56]">
             Scaffold a multi-module batch with Microsoft Teams integration or hybrid video curriculum
           </p>
         </div>
       </div>
 
-      <div className="bg-white/[0.03] border border-white/10 rounded-3xl p-6 sm:p-8 backdrop-blur-md shadow-xl">
+      <div className="bg-white border border-[#E6E8E0] rounded-3xl p-6 sm:p-8 shadow-sm">
         {error && (
-          <div className="mb-6 p-4 bg-red-500/15 border border-red-400/30 rounded-2xl text-xs text-red-200">
+          <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-2xl text-xs text-red-700">
             {error}
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-6">
           <div>
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+            <label className="block text-xs font-semibold text-[#084036] uppercase tracking-wider">
               Course Title
             </label>
             <input
@@ -91,14 +91,14 @@ export default function NewCourseWizardPage() {
               required
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              placeholder="e.g. JEE Advanced Physics — Rotational Mechanics & Gravitation"
-              className="mt-1.5 block w-full px-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
+              placeholder="e.g. Full-Stack Systems Engineering — Cohort Alpha"
+              className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-xl text-sm"
             />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+              <label className="block text-xs font-semibold text-[#084036] uppercase tracking-wider">
                 Batch Tag / Identifier
               </label>
               <input
@@ -107,18 +107,18 @@ export default function NewCourseWizardPage() {
                 value={batchTag}
                 onChange={(e) => setBatchTag(e.target.value)}
                 placeholder="e.g. LAKSHYA 2026"
-                className="mt-1.5 block w-full px-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
+                className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-xl text-sm"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+              <label className="block text-xs font-semibold text-[#084036] uppercase tracking-wider">
                 Delivery Mode
               </label>
               <select
                 value={deliveryMode}
                 onChange={(e) => setDeliveryMode(e.target.value as any)}
-                className="mt-1.5 block w-full px-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
+                className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-xl text-sm"
               >
                 <option value="TEAMS_ONLY">Teams Live Only (Zero Video Uploads)</option>
                 <option value="RECORDED_AND_LIVE">Recorded + Live (Cloudflare + Teams)</option>
@@ -127,7 +127,7 @@ export default function NewCourseWizardPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-300 uppercase tracking-wider">
+            <label className="block text-xs font-semibold text-[#084036] uppercase tracking-wider">
               Course Overview &amp; Description
             </label>
             <textarea
@@ -136,52 +136,52 @@ export default function NewCourseWizardPage() {
               value={description}
               onChange={(e) => setDescription(e.target.value)}
               placeholder="Describe batch objectives, prerequisites, and live schedule format..."
-              className="mt-1.5 block w-full px-4 py-2.5 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-sky-500 transition"
+              className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-xl text-sm"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-white/10">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-[#E6E8E0]">
             <div>
-              <label className="block text-xs font-bold text-slate-300">Initial Modules</label>
+              <label className="block text-xs font-semibold text-[#084036]">Initial Modules</label>
               <input
                 type="number"
                 min={1}
                 max={15}
                 value={moduleCount}
                 onChange={(e) => setModuleCount(parseInt(e.target.value) || 1)}
-                className="mt-1 block w-full px-3.5 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white text-sm"
+                className="mt-1 block w-full px-3.5 py-2 glass-input rounded-xl text-sm"
               />
-              <span className="text-[10px] text-slate-400">Auto-scaffolded</span>
+              <span className="text-[10px] text-[#6D7D77]">Auto-scaffolded</span>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-300">Cohort Fee (₹ INR)</label>
+              <label className="block text-xs font-semibold text-[#084036]">Cohort Fee (₹ INR)</label>
               <input
                 type="number"
                 min={0}
                 max={500000}
                 value={priceInr}
                 onChange={(e) => setPriceInr(Math.max(0, parseInt(e.target.value) || 0))}
-                className="mt-1 block w-full px-3.5 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white text-sm"
+                className="mt-1 block w-full px-3.5 py-2 glass-input rounded-xl text-sm"
               />
-              <span className="text-[10px] text-slate-400">0 = Free Open Cohort</span>
+              <span className="text-[10px] text-[#6D7D77]">0 = Free Open Cohort</span>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-300">Passing Score (%)</label>
+              <label className="block text-xs font-semibold text-[#084036]">Passing Score (%)</label>
               <input
                 type="number"
                 min={1}
                 max={100}
                 value={passingScorePct}
                 onChange={(e) => setPassingScorePct(parseInt(e.target.value) || 70)}
-                className="mt-1 block w-full px-3.5 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white text-sm"
+                className="mt-1 block w-full px-3.5 py-2 glass-input rounded-xl text-sm"
               />
-              <span className="text-[10px] text-slate-400">Exam requirement</span>
+              <span className="text-[10px] text-[#6D7D77]">Exam requirement</span>
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-300">
+              <label className="block text-xs font-semibold text-[#084036]">
                 Required Completion (%)
               </label>
               <input
@@ -190,23 +190,23 @@ export default function NewCourseWizardPage() {
                 max={100}
                 value={requiredCompletionPct}
                 onChange={(e) => setRequiredCompletionPct(parseInt(e.target.value) || 100)}
-                className="mt-1 block w-full px-3.5 py-2 bg-[#050B1E]/80 border border-white/15 rounded-xl text-white text-sm"
+                className="mt-1 block w-full px-3.5 py-2 glass-input rounded-xl text-sm"
               />
-              <span className="text-[10px] text-slate-400">Unlocks Final Test</span>
+              <span className="text-[10px] text-[#6D7D77]">Unlocks Final Test</span>
             </div>
           </div>
 
           <div className="pt-4 flex justify-end space-x-3">
             <Link
               href="/admin"
-              className="px-5 py-2.5 border border-white/15 bg-white/[0.04] hover:bg-white/10 rounded-xl text-xs font-bold text-slate-200 transition"
+              className="btn-outline-forest px-5 py-2.5 text-xs"
             >
               Cancel
             </Link>
             <button
               type="submit"
               disabled={loading}
-              className="inline-flex items-center space-x-2 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold text-xs px-6 py-2.5 rounded-xl shadow-lg shadow-blue-500/20 transition disabled:opacity-50"
+              className="btn-forest space-x-2 text-xs px-6 py-2.5 disabled:opacity-50"
             >
               {loading ? (
                 <>

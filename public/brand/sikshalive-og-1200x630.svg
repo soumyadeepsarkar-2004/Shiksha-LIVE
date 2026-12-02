@@ -1,0 +1,52 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="630" fill="#F3F2E7"/>
+  <!-- Sweeping Mint Wave Ribbon -->
+  <path d="M-40 460C220 580 450 530 690 420C930 310 1090 460 1260 380" stroke="#8EF3B8" stroke-width="38" stroke-linecap="round"/>
+
+  <!-- Left Content -->
+  <rect x="84" y="88" width="96" height="96" rx="26" fill="#084036"/>
+  <path d="M132 108L165 124.5L132 141L99 124.5L132 108Z" fill="#8EF3B8"/>
+  <path d="M109 135.5V150.5C109 154.5 119 161 132 161C145 161 155 154.5 155 150.5V135.5L132 147L109 135.5Z" fill="#8EF3B8"/>
+  <path d="M127.6 118.4L140.2 124.5L127.6 130.6V118.4Z" fill="#084036"/>
+  <circle cx="162" cy="149" r="5.5" fill="#FFFFFF"/>
+
+  <text x="202" y="150" fill="#084036" font-family="'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif" font-size="56" font-weight="700" letter-spacing="-1.6">
+    Siksha<tspan fill="#147A65">Live</tspan>
+  </text>
+
+  <text x="84" y="268" fill="#084036" font-family="'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif" font-size="60" font-weight="600" letter-spacing="-1.8">
+    Master real skills through
+  </text>
+  <text x="84" y="340" fill="#084036" font-family="'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif" font-size="60" font-weight="600" letter-spacing="-1.8">
+    live interactive cohorts
+  </text>
+  <text x="84" y="404" fill="#4B5B56" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="21" font-weight="500">
+    Live Masterclasses &#8226; Daily Practice &#8226; Verified Credentials
+  </text>
+
+  <rect x="84" y="472" width="320" height="62" rx="31" fill="#084036"/>
+  <text x="244" y="512" text-anchor="middle" fill="#FFFFFF" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="22" font-weight="600">
+    siksha-live.vercel.app
+  </text>
+
+  <!-- Right Floating Card -->
+  <rect x="816" y="106" width="308" height="418" rx="28" fill="#084036"/>
+  <rect x="848" y="142" width="176" height="36" rx="18" fill="#8EF3B8" fill-opacity="0.18"/>
+  <text x="936" y="166" text-anchor="middle" fill="#8EF3B8" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="15" font-weight="700">
+    COHORT MASTERY
+  </text>
+  <text x="848" y="254" fill="#FFFFFF" font-family="'Plus Jakarta Sans', Inter, system-ui, -apple-system, sans-serif" font-size="64" font-weight="700">
+    94%
+  </text>
+  <text x="848" y="294" fill="#C9E5DC" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="18" font-weight="500">
+    Average Completion Rate
+  </text>
+  <rect x="848" y="346" width="244" height="58" rx="16" fill="#FAFBF8"/>
+  <text x="970" y="381" text-anchor="middle" fill="#084036" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">
+    YouTube + Web Unified
+  </text>
+  <rect x="848" y="422" width="244" height="58" rx="16" fill="#8EF3B8"/>
+  <text x="970" y="457" text-anchor="middle" fill="#084036" font-family="Inter, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700">
+    SHA-256 Verified Seal
+  </text>
+</svg>

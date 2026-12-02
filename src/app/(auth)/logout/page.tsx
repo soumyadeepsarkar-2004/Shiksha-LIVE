@@ -21,21 +21,21 @@ export default function LogoutPage() {
   }, []);
 
   return (
-    <div className="min-h-screen text-white flex flex-col justify-center items-center px-4 py-12">
-      <div className="w-full max-w-md glass-panel rounded-3xl p-8 text-center space-y-6">
+    <div className="min-h-screen bg-[#F3F2E7] text-[#084036] flex flex-col justify-center items-center px-4 py-12">
+      <div className="w-full max-w-md bg-white border border-[#E6E8E0] shadow-[0_18px_48px_-16px_rgba(8,64,54,0.12)] rounded-3xl p-8 text-center space-y-6">
         <div className="flex justify-center">
-          <SikshaLogo variant="dark" size="lg" />
+          <SikshaLogo variant="light" size="lg" />
         </div>
 
-        <div className="mx-auto w-14 h-14 rounded-2xl bg-sky-500/15 border border-sky-400/30 flex items-center justify-center text-sky-400">
+        <div className="mx-auto w-14 h-14 rounded-2xl bg-[#8EF3B8]/40 border border-[#084036]/10 flex items-center justify-center text-[#084036]">
           <CheckCircle2 className="w-8 h-8" />
         </div>
 
         <div className="space-y-2">
-          <h1 className="text-2xl font-extrabold text-white tracking-tight">
-            You Have Been Signed Out
+          <h1 className="text-2xl font-headline font-medium text-[#084036] tracking-tight">
+            You have been signed out
           </h1>
-          <p className="text-xs text-slate-300 leading-relaxed">
+          <p className="text-xs text-[#4B5B56] leading-relaxed">
             Your active session on SikshaLive has safely ended and your authentication cookie has been cleared.
           </p>
         </div>
@@ -43,22 +43,22 @@ export default function LogoutPage() {
         <div className="pt-2 flex flex-col sm:flex-row items-center gap-3 justify-center">
           <Link
             href="/login"
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white text-xs font-bold transition shadow-lg shadow-blue-500/20"
+            className="w-full sm:w-auto btn-forest px-6 py-2.5 text-xs space-x-2"
           >
             <LogIn className="w-4 h-4" />
             <span>Sign In Again</span>
           </Link>
           <Link
             href="/"
-            className="w-full sm:w-auto inline-flex items-center justify-center space-x-2 px-6 py-2.5 rounded-xl border border-white/15 bg-white/[0.04] hover:bg-white/10 text-white text-xs font-bold transition"
+            className="w-full sm:w-auto btn-outline-forest px-6 py-2.5 text-xs space-x-2"
           >
             <Home className="w-4 h-4" />
             <span>Back to Home</span>
           </Link>
         </div>
 
-        <div className="pt-4 border-t border-white/10">
-          <p className="text-[11px] text-slate-400">
+        <div className="pt-4 border-t border-[#E6E8E0]">
+          <p className="text-[11px] text-[#6D7D77]">
             SikshaLive Institutional Learning Infrastructure
           </p>
         </div>

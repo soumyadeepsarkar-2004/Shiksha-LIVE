@@ -98,14 +98,14 @@ export default function StreamVideoUploader({
     /\.(mp4|webm|mov)(\?.*)?$/i.test(videoRef);
 
   return (
-    <div className="glass-card rounded-2xl p-4 space-y-3 text-white">
+    <div className="bg-[#FAFBF8] border border-[#E6E8E0] rounded-2xl p-4 space-y-3 text-[#084036]">
       <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center space-x-2 text-xs font-bold text-white">
-          <Video className="w-4 h-4 text-teal-400" />
+        <div className="flex items-center space-x-2 text-xs font-semibold text-[#084036]">
+          <Video className="w-4 h-4 text-[#147A65]" />
           <span>Private Video Upload / Embed Source</span>
         </div>
 
-        <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-600/30 hover:bg-teal-600/45 border border-teal-400/30 text-[11px] font-bold text-teal-200 cursor-pointer transition">
+        <label className="btn-mint inline-flex items-center gap-1.5 px-3.5 py-1.5 text-[11px] cursor-pointer">
           {uploading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UploadCloud className="w-3.5 h-3.5" />}
           <span>{uploading ? `Uploading ${progressPct}%` : "Upload MP4/WebM"}</span>
           <input
@@ -119,15 +119,15 @@ export default function StreamVideoUploader({
       </div>
 
       {uploadError && (
-        <div className="flex items-center gap-2 text-[11px] text-red-300 bg-red-500/15 border border-red-400/25 px-3 py-2 rounded-xl">
+        <div className="flex items-center gap-2 text-[11px] text-red-700 bg-red-50 border border-red-200 px-3 py-2 rounded-xl">
           <AlertCircle className="w-3.5 h-3.5 shrink-0" />
           <span>{uploadError}</span>
         </div>
       )}
 
       <div>
-        <label className="block text-[11px] font-semibold text-slate-300 mb-1">
-          Private Blob Key, HTTPS Video URL, or Stream Asset ID
+        <label className="block text-[11px] font-semibold text-[#4B5B56] mb-1">
+          Private Blob/R2 Key, HTTPS Video URL, or Stream Asset ID
         </label>
         <div className="flex flex-col sm:flex-row gap-2">
           <input
@@ -140,23 +140,23 @@ export default function StreamVideoUploader({
           <button
             type="button"
             onClick={handleApply}
-            className="px-3.5 py-2 bg-teal-600 hover:bg-teal-500 text-white rounded-xl text-xs font-bold transition flex items-center justify-center space-x-1 shrink-0"
+            className="btn-forest px-4 py-2 text-xs space-x-1 shrink-0"
           >
             <Check className="w-3.5 h-3.5" />
             <span>Apply</span>
           </button>
         </div>
-        <p className="text-[10px] text-slate-400 mt-1.5">
-          Uploaded lecture videos go into Private Vercel Blob storage and stream only to enrolled learners.
+        <p className="text-[10px] text-[#6D7D77] mt-1.5">
+          Uploaded lecture videos stream securely only to enrolled learners.
         </p>
       </div>
 
       {videoRef && (
-        <div className="pt-2 border-t border-white/10">
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1.5">
+        <div className="pt-2 border-t border-[#E6E8E0]">
+          <span className="text-[10px] font-semibold text-[#6D7D77] uppercase tracking-wider block mb-1.5">
             Player Preview
           </span>
-          <div className="aspect-video bg-black border border-white/10 rounded-xl overflow-hidden">
+          <div className="aspect-video bg-[#061F1A] border border-[#E6E8E0] rounded-xl overflow-hidden">
             {isDirectVideo ? (
               <video
                 src={videoRef}

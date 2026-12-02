@@ -181,7 +181,7 @@ export default function EnrollButton({
     return (
       <button
         onClick={() => router.push(`/learn/${courseId}`)}
-        className="w-full inline-flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 px-6 rounded-xl shadow-md transition"
+        className="w-full btn-mint py-3.5 px-6 text-xs sm:text-sm space-x-2 shadow-sm"
       >
         <CheckCircle2 className="w-5 h-5" />
         <span>Continue Learning ({progressPct}%)</span>
@@ -195,7 +195,7 @@ export default function EnrollButton({
       <button
         onClick={handleEnroll}
         disabled={loading}
-        className="w-full inline-flex items-center justify-center space-x-2 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-blue-500/20 transition disabled:opacity-50"
+        className="w-full btn-forest py-3.5 px-6 text-xs sm:text-sm space-x-2 disabled:opacity-50"
       >
         {loading ? (
           <>
@@ -211,48 +211,48 @@ export default function EnrollButton({
         )}
       </button>
       {errorMsg && (
-        <p className="text-xs text-red-400 text-center font-medium">{errorMsg}</p>
+        <p className="text-xs text-red-600 text-center font-medium">{errorMsg}</p>
       )}
 
       {checkoutModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 backdrop-blur-sm p-4">
-          <div className="max-w-md w-full bg-[#07112E]/95 border border-white/15 rounded-3xl p-6 space-y-4 shadow-2xl text-white">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#084036]/50 backdrop-blur-sm p-4">
+          <div className="max-w-md w-full bg-white border border-[#E6E8E0] rounded-3xl p-6 space-y-4 shadow-2xl text-[#084036]">
             <div className="flex items-center justify-between">
-              <div className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-sky-300">
-                <ShieldCheck className="w-4 h-4 text-emerald-400" />
+              <div className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#147A65]">
+                <ShieldCheck className="w-4 h-4 text-[#084036]" />
                 <span>Idempotent Cohort Checkout</span>
               </div>
               <button
                 onClick={() => setCheckoutModal(null)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-white/10"
+                className="p-1.5 rounded-lg text-[#4B5B56] hover:text-[#084036] hover:bg-[#F3F2E7]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-1">
-              <h4 className="font-bold text-base text-white">{courseTitle}</h4>
-              <p className="text-2xl font-black text-sky-300">{formattedPrice} <span className="text-xs font-semibold text-slate-400">INR</span></p>
+              <h4 className="font-semibold text-base text-[#084036]">{courseTitle}</h4>
+              <p className="text-2xl font-headline font-semibold text-[#084036]">{formattedPrice} <span className="text-xs font-medium text-[#6D7D77]">INR</span></p>
             </div>
 
-            <div className="bg-white/[0.04] border border-white/10 rounded-2xl p-3.5 text-xs space-y-1.5 text-slate-300">
+            <div className="bg-[#FAFBF8] border border-[#E6E8E0] rounded-2xl p-3.5 text-xs space-y-1.5 text-[#4B5B56]">
               <div className="flex justify-between">
-                <span className="text-slate-400">Order ID</span>
-                <span className="font-mono text-white">{checkoutModal.orderId}</span>
+                <span className="text-[#6D7D77]">Order ID</span>
+                <span className="font-mono text-[#084036]">{checkoutModal.orderId}</span>
               </div>
               {checkoutModal.externalRef && (
                 <div className="flex justify-between">
-                  <span className="text-slate-400">Gateway Ref</span>
-                  <span className="font-mono text-slate-200">{checkoutModal.externalRef}</span>
+                  <span className="text-[#6D7D77]">Gateway Ref</span>
+                  <span className="font-mono text-[#084036]">{checkoutModal.externalRef}</span>
                 </div>
               )}
               <div className="flex justify-between">
-                <span className="text-slate-400">Verification</span>
-                <span className="text-emerald-300 font-semibold">HMAC Webhook Protected</span>
+                <span className="text-[#6D7D77]">Verification</span>
+                <span className="text-[#147A65] font-semibold">HMAC Webhook Protected</span>
               </div>
             </div>
 
-            <p className="text-[11px] text-amber-200/90 bg-amber-500/10 border border-amber-400/20 rounded-xl p-3">
+            <p className="text-[11px] text-[#7A5400] bg-[#FFF8E6] border border-[#F4DF9F] rounded-xl p-3">
               Your idempotent order is reserved. Add live <code>RAZORPAY_KEY_ID</code> / <code>STRIPE_SECRET_KEY</code> merchant keys in Vercel Environment Variables to accept live card/UPI payments.
             </p>
           </div>

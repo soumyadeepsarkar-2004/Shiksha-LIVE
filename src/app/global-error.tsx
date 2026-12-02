@@ -20,15 +20,15 @@ export default function GlobalError({
 
   return (
     <html lang="en">
-      <body className="min-h-screen bg-[#040816] text-white flex items-center justify-center p-6 font-sans">
-        <div className="max-w-md w-full bg-white/[0.04] border border-white/15 rounded-3xl p-8 text-center space-y-4 backdrop-blur-xl">
-          <h1 className="text-xl font-black text-white">Something went wrong</h1>
-          <p className="text-xs text-slate-300">
+      <body className="min-h-screen bg-[#F3F2E7] text-[#084036] flex items-center justify-center p-6 font-sans">
+        <div className="max-w-md w-full bg-white border border-[#E6E8E0] rounded-3xl p-8 text-center space-y-4 shadow-sm">
+          <h1 className="text-xl font-semibold text-[#084036]">Something went wrong</h1>
+          <p className="text-xs text-[#4B5B56]">
             An unexpected application error occurred and has been logged for investigation.
           </p>
           <button
             onClick={() => reset()}
-            className="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-gradient-to-r from-[#0056D2] to-sky-500 text-xs font-bold text-white"
+            className="btn-forest px-5 py-2.5 text-xs"
           >
             Reload Page
           </button>

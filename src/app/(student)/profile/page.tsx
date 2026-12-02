@@ -57,21 +57,21 @@ export default async function ProfilePage() {
   });
 
   return (
-    <div className="flex-1 w-full text-white py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
+    <div className="flex-1 w-full bg-[#FAFBF8] text-[#084036] py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
       <div className="max-w-5xl mx-auto space-y-8">
         {/* Breadcrumb */}
-        <div className="flex items-center space-x-2 text-xs text-slate-400">
-          <Link href="/dashboard" className="hover:text-sky-300 transition">
+        <div className="flex items-center space-x-2 text-xs text-[#4B5B56]">
+          <Link href="/dashboard" className="hover:text-[#084036] transition">
             Dashboard
           </Link>
           <ChevronRight className="w-3.5 h-3.5" />
-          <span className="font-bold text-white">Account Settings &amp; Profile</span>
+          <span className="font-semibold text-[#084036]">Account Settings &amp; Profile</span>
         </div>
 
         {/* Profile Header Card */}
-        <div className="bg-white/[0.04] rounded-3xl border border-white/10 backdrop-blur-md p-6 sm:p-8 shadow-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+        <div className="bg-[#084036] text-white rounded-3xl p-6 sm:p-8 shadow-[0_18px_40px_-15px_rgba(8,64,54,0.3)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="flex items-center space-x-5">
-            <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-[#0056D2] to-sky-500 text-white flex items-center justify-center font-bold text-xl ring-4 ring-sky-400/20 shadow-lg shrink-0">
+            <div className="w-16 h-16 rounded-2xl bg-[#8EF3B8] text-[#084036] flex items-center justify-center font-headline font-semibold text-xl shrink-0">
               {user.fullName
                 .split(" ")
                 .map((n) => n[0])
@@ -80,18 +80,18 @@ export default async function ProfilePage() {
                 .toUpperCase()}
             </div>
             <div className="space-y-1">
-              <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold text-white">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-xl sm:text-2xl font-headline font-medium text-white">
                   {user.fullName}
                 </h1>
-                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-400/25">
+                <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#8EF3B8]/20 text-[#8EF3B8] border border-[#8EF3B8]/30">
                   {user.role}
                 </span>
               </div>
-              <p className="text-xs text-slate-300">{user.email}</p>
-              <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-400 pt-1">
+              <p className="text-xs text-[#C9E5DC]">{user.email}</p>
+              <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#C9E5DC] pt-1">
                 <span className="flex items-center gap-1">
-                  <Calendar className="w-3.5 h-3.5 text-slate-400" />
+                  <Calendar className="w-3.5 h-3.5 text-[#8EF3B8]" />
                   <span>
                     Joined{" "}
                     {new Date(user.createdAt).toLocaleDateString([], {
@@ -102,12 +102,12 @@ export default async function ProfilePage() {
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
-                  <BookOpen className="w-3.5 h-3.5 text-sky-400" />
+                  <BookOpen className="w-3.5 h-3.5 text-[#8EF3B8]" />
                   <span>{user.enrollments.length} Enrolled Cohorts</span>
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
-                  <Award className="w-3.5 h-3.5 text-emerald-400" />
+                  <Award className="w-3.5 h-3.5 text-[#8EF3B8]" />
                   <span>{user.certificates.length} Verified Credentials</span>
                 </span>
               </div>
@@ -119,7 +119,7 @@ export default async function ProfilePage() {
             <Link
               href={`/scholar/${user.id}`}
               target="_blank"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-white/[0.06] hover:bg-white/15 border border-white/15 text-xs font-bold text-white transition"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-medium text-white transition"
             >
               <span>View Public Page</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -128,21 +128,21 @@ export default async function ProfilePage() {
         </div>
 
         {/* Earned Achievement Badges Showcase */}
-        <div className="bg-white/[0.03] rounded-3xl border border-white/10 backdrop-blur-md p-6 shadow-xl space-y-4">
-          <div className="flex items-center justify-between gap-2">
+        <div className="bg-[#F4F3E8] rounded-3xl border border-[#E6E8E0] p-6 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Trophy className="w-5 h-5 text-amber-400" />
-              <h2 className="text-sm font-bold text-white">
+              <Trophy className="w-5 h-5 text-[#084036]" />
+              <h2 className="text-sm font-headline font-semibold text-[#084036]">
                 Your Achievement Badges ({badges.length})
               </h2>
             </div>
-            <span className="text-[11px] text-slate-400">
-              Visible on <code className="text-sky-300">/scholar/{user.id}</code>
+            <span className="text-[11px] text-[#4B5B56]">
+              Visible on <code className="text-[#084036] font-mono bg-white px-2 py-0.5 rounded border border-[#E6E8E0]">/scholar/{user.id}</code>
             </span>
           </div>
 
           {badges.length === 0 ? (
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-[#4B5B56]">
               Enroll in a cohort and pass certification exams to unlock verified profile badges.
             </p>
           ) : (
@@ -150,13 +150,13 @@ export default async function ProfilePage() {
               {badges.map((badge) => (
                 <div
                   key={badge.id}
-                  className="p-3.5 rounded-2xl border border-amber-400/25 bg-amber-500/10 text-amber-100 space-y-1"
+                  className="p-4 rounded-2xl border border-[#E6E8E0] bg-white space-y-1 shadow-sm"
                 >
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-200">
-                    <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <div className="flex items-center gap-1.5 text-xs font-semibold text-[#084036]">
+                    <Sparkles className="w-3.5 h-3.5 text-[#147A65] shrink-0" />
                     <span>{badge.title}</span>
                   </div>
-                  <p className="text-[11px] text-slate-300">{badge.subtitle}</p>
+                  <p className="text-[11px] text-[#4B5B56]">{badge.subtitle}</p>
                 </div>
               ))}
             </div>
@@ -166,12 +166,12 @@ export default async function ProfilePage() {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* Left Column: Profile Update Form */}
           <div className="lg:col-span-2 space-y-6">
-            <div className="bg-white/[0.03] rounded-3xl border border-white/10 backdrop-blur-md p-6 shadow-xl">
-              <h2 className="text-sm font-bold text-white mb-1">
-                Personal Credentials &amp; Legal Name
+            <div className="bg-white rounded-3xl border border-[#E6E8E0] p-6 shadow-sm">
+              <h2 className="text-sm font-headline font-semibold text-[#084036] mb-1">
+                Personal Credentials &amp; Public Showcase
               </h2>
-              <p className="text-xs text-slate-400 mb-6">
-                Update your legal name as it should appear on your verified digital certificates.
+              <p className="text-xs text-[#4B5B56] mb-6">
+                Update your legal name (printed on certificates) and customize your public Scholar Profile.
               </p>
               <ProfileManagerForm
                 initialFullName={user.fullName}
@@ -183,21 +183,21 @@ export default async function ProfilePage() {
             </div>
 
             {/* Enrolled Cohorts Card */}
-            <div className="bg-white/[0.03] rounded-3xl border border-white/10 backdrop-blur-md p-6 shadow-xl space-y-4">
+            <div className="bg-white rounded-3xl border border-[#E6E8E0] p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between">
-                <h2 className="text-sm font-bold text-white">
+                <h2 className="text-sm font-headline font-semibold text-[#084036]">
                   Enrolled Cohorts ({user.enrollments.length})
                 </h2>
                 <Link
                   href="/courses"
-                  className="text-xs font-bold text-sky-400 hover:text-sky-300"
+                  className="text-xs font-semibold text-[#147A65] hover:underline"
                 >
                   Browse more programs
                 </Link>
               </div>
 
               {user.enrollments.length === 0 ? (
-                <p className="text-xs text-slate-400 py-4 text-center">
+                <p className="text-xs text-[#6D7D77] py-4 text-center">
                   You are not enrolled in any cohorts yet.
                 </p>
               ) : (
@@ -205,22 +205,22 @@ export default async function ProfilePage() {
                   {user.enrollments.map((enr) => (
                     <div
                       key={enr.id}
-                      className="p-4 rounded-2xl border border-white/10 bg-[#050B1E]/60 flex items-center justify-between gap-4"
+                      className="p-4 rounded-2xl border border-[#E6E8E0] bg-[#FAFBF8] flex items-center justify-between gap-4"
                     >
                       <div>
-                        <span className="text-[10px] font-bold text-sky-400 uppercase tracking-wider">
+                        <span className="text-[10px] font-semibold text-[#147A65] uppercase tracking-wider">
                           {enr.course.batchTag}
                         </span>
-                        <h3 className="text-xs font-bold text-white">
+                        <h3 className="text-xs font-semibold text-[#084036]">
                           {enr.course.title}
                         </h3>
-                        <span className="text-[11px] text-slate-400">
+                        <span className="text-[11px] text-[#6D7D77]">
                           Progress: {enr.progressPct}%
                         </span>
                       </div>
                       <Link
                         href={`/learn/${enr.course.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-bold text-sky-200 bg-sky-500/15 border border-sky-400/30 hover:bg-sky-500/25 px-3 py-1.5 rounded-xl transition shrink-0"
+                        className="btn-forest gap-1 text-xs px-4 py-1.5 shrink-0"
                       >
                         <span>Resume</span>
                         <ArrowRight className="w-3 h-3" />
@@ -234,21 +234,21 @@ export default async function ProfilePage() {
 
           {/* Right Column: Verified Certificates */}
           <div className="space-y-6">
-            <div className="bg-white/[0.03] rounded-3xl border border-white/10 backdrop-blur-md p-6 shadow-xl space-y-4">
+            <div className="bg-white rounded-3xl border border-[#E6E8E0] p-6 shadow-sm space-y-4">
               <div className="flex items-center space-x-2">
-                <Award className="w-5 h-5 text-emerald-400" />
-                <h2 className="text-sm font-bold text-white">
+                <Award className="w-5 h-5 text-[#084036]" />
+                <h2 className="text-sm font-headline font-semibold text-[#084036]">
                   Verified Certificates ({user.certificates.length})
                 </h2>
               </div>
 
               {user.certificates.length === 0 ? (
                 <div className="text-center py-6 space-y-2">
-                  <div className="w-10 h-10 rounded-full bg-white/[0.06] text-slate-400 flex items-center justify-center mx-auto">
-                    <Award className="w-5 h-5 text-slate-400" />
+                  <div className="w-10 h-10 rounded-full bg-[#F3F2E7] text-[#084036] flex items-center justify-center mx-auto">
+                    <Award className="w-5 h-5" />
                   </div>
-                  <p className="text-xs font-semibold text-slate-200">No credentials earned yet</p>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-xs font-semibold text-[#084036]">No credentials earned yet</p>
+                  <p className="text-[11px] text-[#4B5B56]">
                     Complete all weekly lessons and clear the final CBT assessment to unlock digital certificates.
                   </p>
                 </div>
@@ -257,21 +257,21 @@ export default async function ProfilePage() {
                   {user.certificates.map((cert) => (
                     <div
                       key={cert.id}
-                      className="p-4 rounded-2xl border border-emerald-400/25 bg-emerald-500/10 space-y-2"
+                      className="p-4 rounded-2xl border border-[#A7EBC0] bg-[#E7FCEB]/60 space-y-2"
                     >
-                      <div className="flex items-center justify-between text-[10px] font-bold">
-                        <span className="text-emerald-300 uppercase tracking-wider font-mono">
+                      <div className="flex items-center justify-between text-[10px] font-semibold">
+                        <span className="text-[#084036] uppercase tracking-wider font-mono">
                           {cert.certificateCode}
                         </span>
-                        <span className="text-emerald-200 bg-emerald-500/20 px-2 py-0.5 rounded-full">
+                        <span className="bg-[#084036] text-[#8EF3B8] px-2.5 py-0.5 rounded-full">
                           {cert.scorePct}% Score
                         </span>
                       </div>
-                      <h3 className="text-xs font-bold text-white line-clamp-2">
+                      <h3 className="text-xs font-semibold text-[#084036] line-clamp-2">
                         {cert.course.title}
                       </h3>
                       <div className="pt-1 flex items-center justify-between">
-                        <span className="text-[10px] text-slate-400">
+                        <span className="text-[10px] text-[#4B5B56]">
                           Issued{" "}
                           {new Date(cert.issuedAt).toLocaleDateString([], {
                             month: "short",
@@ -281,7 +281,7 @@ export default async function ProfilePage() {
                         </span>
                         <Link
                           href={`/certificates/${cert.id}`}
-                          className="inline-flex items-center gap-1 text-[11px] font-bold text-sky-300 hover:text-sky-200"
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#084036] hover:underline"
                         >
                           <span>View Official</span>
                           <ExternalLink className="w-3 h-3" />

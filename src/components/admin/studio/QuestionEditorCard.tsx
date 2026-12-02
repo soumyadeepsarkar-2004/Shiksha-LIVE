@@ -80,13 +80,13 @@ export default function QuestionEditorCard({
   };
 
   return (
-    <div className="glass-card rounded-3xl p-5 space-y-4">
+    <div className="bg-white border border-[#E6E8E0] rounded-3xl p-5 space-y-4 shadow-sm text-[#084036]">
       <div className="flex items-center justify-between">
-        <span className="text-[10px] font-bold uppercase tracking-wider text-sky-400">
+        <span className="text-[10px] font-semibold uppercase tracking-wider text-[#147A65]">
           Question {question.orderIndex + 1}
         </span>
         <div className="flex items-center space-x-2">
-          <div className="flex items-center space-x-1 text-xs text-slate-300">
+          <div className="flex items-center space-x-1 text-xs text-[#4B5B56]">
             <span>Points:</span>
             <input
               type="number"
@@ -98,7 +98,7 @@ export default function QuestionEditorCard({
           </div>
           <button
             onClick={handleDelete}
-            className="p-1.5 text-red-400 hover:text-red-300 hover:bg-red-500/15 rounded-lg"
+            className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg"
           >
             <Trash2 className="w-3.5 h-3.5" />
           </button>
@@ -110,12 +110,12 @@ export default function QuestionEditorCard({
         value={prompt}
         onChange={(e) => setPrompt(e.target.value)}
         placeholder="Enter question prompt..."
-        className="w-full px-3.5 py-2 glass-input rounded-xl text-xs font-semibold"
+        className="w-full px-3.5 py-2 glass-input rounded-xl text-xs font-medium"
       />
 
       {/* 4 Options with Radio Selector for Correct Answer */}
       <div className="space-y-2">
-        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+        <span className="text-[10px] font-semibold text-[#6D7D77] uppercase tracking-wider block">
           Options (Select the correct answer key):
         </span>
         {options.map((opt, optIdx) => (
@@ -125,7 +125,7 @@ export default function QuestionEditorCard({
               name={`correct-${question.id}`}
               checked={correctIndex === optIdx}
               onChange={() => setCorrectIndex(optIdx)}
-              className="w-4 h-4 accent-emerald-400 cursor-pointer shrink-0"
+              className="w-4 h-4 accent-[#084036] cursor-pointer shrink-0"
               title="Mark as correct answer"
             />
             <input
@@ -138,7 +138,7 @@ export default function QuestionEditorCard({
               }}
               className={`flex-1 px-3 py-2 border rounded-xl text-xs transition ${
                 correctIndex === optIdx
-                  ? "border-emerald-400/50 bg-emerald-500/15 font-semibold text-emerald-200"
+                  ? "border-[#147A65] bg-[#E7FCEB] font-semibold text-[#084036]"
                   : "glass-input"
               }`}
             />
@@ -146,9 +146,9 @@ export default function QuestionEditorCard({
         ))}
       </div>
 
-      <div className="flex items-center justify-between pt-2 border-t border-white/10">
+      <div className="flex items-center justify-between pt-2 border-t border-[#E6E8E0]">
         {saved ? (
-          <span className="inline-flex items-center text-[11px] font-bold text-emerald-400">
+          <span className="inline-flex items-center text-[11px] font-semibold text-[#147A65]">
             <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Saved
           </span>
         ) : (
@@ -157,7 +157,7 @@ export default function QuestionEditorCard({
         <button
           onClick={handleSave}
           disabled={saving}
-          className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 bg-gradient-to-r from-[#0056D2] to-sky-500 hover:brightness-110 text-white rounded-xl text-xs font-bold transition shadow-md"
+          className="btn-forest space-x-1.5 px-4 py-1.5 text-xs"
         >
           {saving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
           <span>{saving ? "Saving..." : "Save Question"}</span>
