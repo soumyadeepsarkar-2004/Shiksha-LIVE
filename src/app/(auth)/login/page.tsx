@@ -9,11 +9,25 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { LogIn, ShieldAlert, Loader2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
+
+const OAUTH_ERROR_MESSAGES: Record<string, string> = {
+  google_not_configured:
+    "Google Sign-In needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET set in your environment variables. You can still sign in with email and password.",
+  access_denied: "Google Sign-In was canceled.",
+  invalid_oauth_state: "Your Google Sign-In session expired. Please try again.",
+  unverified_email: "Your Google account must have a verified email address.",
+  rate_limited: "Too many sign-in attempts. Please wait a minute before retrying.",
+};
 
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const redirectTarget = searchParams.get("redirect") || "";
+  const oauthErrorKey = searchParams.get("oauth_error") || "";
+  const oauthErrorMessage = oauthErrorKey
+    ? OAUTH_ERROR_MESSAGES[oauthErrorKey] || "Google Sign-In could not be completed. Please try again."
+    : null;
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -47,13 +61,23 @@ function LoginForm() {
   };
 
   return (
-    <div className="bg-white border border-[#E6E8E0] shadow-[0_18px_48px_-16px_rgba(8,64,54,0.12)] py-8 px-6 rounded-3xl sm:px-10 space-y-6">
-      {error && (
+    <div className="bg-white border border-[#E6E8E0] shadow-[0_18px_48px_-16px_rgba(8,64,54,0.12)] py-8 px-6 rounded-3xl sm:px-10 space-y-5">
+      {(error || oauthErrorMessage) && (
         <div className="p-3.5 bg-red-50 border border-red-200 rounded-2xl flex items-center space-x-2.5 text-xs text-red-700">
           <ShieldAlert className="w-4 h-4 text-red-600 shrink-0" />
-          <span>{error}</span>
+          <span>{error || oauthErrorMessage}</span>
         </div>
       )}
+
+      <GoogleSignInButton redirectTo={redirectTarget} label="Continue with Google" />
+
+      <div className="relative flex items-center py-0.5">
+        <div className="flex-grow border-t border-[#E6E8E0]" />
+        <span className="shrink mx-3 text-[10px] font-semibold uppercase tracking-wider text-[#6D7D77]">
+          Or sign in with email
+        </span>
+        <div className="flex-grow border-t border-[#E6E8E0]" />
+      </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>

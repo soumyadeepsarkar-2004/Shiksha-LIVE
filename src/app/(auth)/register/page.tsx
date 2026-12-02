@@ -9,6 +9,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { UserPlus, ShieldAlert, CheckCircle2, Loader2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
+import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -63,13 +64,23 @@ export default function RegisterPage() {
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
-        <div className="bg-white border border-[#E6E8E0] shadow-[0_18px_48px_-16px_rgba(8,64,54,0.12)] py-8 px-6 rounded-3xl sm:px-10 space-y-6">
+        <div className="bg-white border border-[#E6E8E0] shadow-[0_18px_48px_-16px_rgba(8,64,54,0.12)] py-8 px-6 rounded-3xl sm:px-10 space-y-5">
           {error && (
             <div className="p-3.5 bg-red-50 border border-red-200 rounded-2xl flex items-center space-x-2.5 text-xs text-red-700">
               <ShieldAlert className="w-4 h-4 text-red-600 shrink-0" />
               <span>{error}</span>
             </div>
           )}
+
+          <GoogleSignInButton label="Sign up with Google" />
+
+          <div className="relative flex items-center py-0.5">
+            <div className="flex-grow border-t border-[#E6E8E0]" />
+            <span className="shrink mx-3 text-[10px] font-semibold uppercase tracking-wider text-[#6D7D77]">
+              Or register with email
+            </span>
+            <div className="flex-grow border-t border-[#E6E8E0]" />
+          </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>

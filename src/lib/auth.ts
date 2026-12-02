@@ -183,4 +183,63 @@ export async function requireAdmin(): Promise<SessionPayload> {
   return session;
 }
 
+export interface OAuthStatePayload {
+  state: string;
+  codeVerifier: string;
+  redirect: string;
+}
+
+/**
+ * Sign short-lived (10 min) OAuth PKCE/CSRF state cookie token using HS256 JWT_SECRET.
+ */
+export async function signOAuthStateToken(payload: OAuthStatePayload): Promise<string> {
+  return await new SignJWT({ ...payload })
+    .setProtectedHeader({ alg: "HS256" })
+    .setIssuedAt()
+    .setExpirationTime("10m")
+    .sign(getJwtSecretBytes());
+}
+
+/**
+ * Verify OAuth PKCE/CSRF state token from cookie.
+ */
+export async function verifyOAuthStateToken(token: string): Promise<OAuthStatePayload | null> {
+  try {
+    const { payload } = await jwtVerify(token, getJwtSecretBytes());
+    if (
+      typeof payload.state === "string" &&
+      typeof payload.codeVerifier === "string" &&
+      typeof payload.redirect === "string"
+    ) {
+      return {
+        state: payload.state,
+        codeVerifier: payload.codeVerifier,
+        redirect: payload.redirect,
+      };
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export const AUTH_COOKIE_NAME = TOKEN_NAME;
+export const GOOGLE_OAUTH_COOKIE = "siksha_google_oauth";
+
+export function resolveRequestOrigin(req: { headers: Headers; nextUrl: { origin: string } }): string {
+  const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+  if (host) {
+    const proto =
+      req.headers.get("x-forwarded-proto") ||
+      (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
+    return `${proto}://${host}`;
+  }
+  return process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "") || req.nextUrl.origin;
+}
+
+export function sanitizeRedirectPath(raw: string | null): string {
+  if (!raw || !raw.startsWith("/") || raw.startsWith("//")) {
+    return "";
+  }
+  return raw;
+}
