@@ -323,3 +323,17 @@ model PaymentWebhookEvent {
   payloadHash String
   processedAt DateTime @default(now())
 }
+
+model ContactFeedback {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  category  String   @default("feedback") // support | feedback | partnership | grievance
+  subject   String
+  message   String
+  status    String   @default("OPEN") // OPEN | REVIEWED
+  createdAt DateTime @default(now())
+
+  @@index([status, createdAt])
+  @@index([createdAt])
+}

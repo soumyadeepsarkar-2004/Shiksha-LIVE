@@ -1,0 +1,123 @@
+/**
+ * @module src/app/api/contact/route.ts
+ * @description Rate-limited public Contact & User Feedback API with PostgreSQL persistence and admin alerting.
+ */
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import prisma from "@/lib/prisma";
+import { getCurrentSession } from "@/lib/auth";
+import { checkRateLimitAsync } from "@/lib/rate-limiter";
+import { handleApiError } from "@/lib/api-error";
+
+const ContactSchema = z.object({
+  name: z.string().trim().min(2, "Please enter your name").max(80),
+  email: z.string().trim().email("Please enter a valid email address").max(120),
+  category: z.enum(["support", "feedback", "partnership", "grievance"]).default("feedback"),
+  subject: z.string().trim().min(3, "Subject must be at least 3 characters").max(140),
+  message: z.string().trim().min(10, "Message must be at least 10 characters").max(2000),
+});
+
+export async function POST(req: Request) {
+  try {
+    const ip =
+      req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+      req.headers.get("x-real-ip") ||
+      "anonymous";
+
+    const rl = await checkRateLimitAsync(`contact:${ip}`, 5, 60000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "RATE_LIMITED",
+            message: `Too many requests. Please wait ${rl.retryAfterSeconds}s before trying again.`,
+          },
+        },
+        { status: 429 }
+      );
+    }
+
+    const raw = await req.json();
+    const parsed = ContactSchema.safeParse(raw);
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "INVALID_INPUT",
+            message: parsed.error.issues[0]?.message || "Invalid contact submission",
+          },
+        },
+        { status: 400 }
+      );
+    }
+
+    const { name, email, category, subject, message } = parsed.data;
+
+    const submission = await prisma.contactFeedback.create({
+      data: { name, email, category, subject, message },
+    });
+
+    // Notify admin accounts in-app so support & feedback reaches the team promptly
+    try {
+      const admins = await prisma.user.findMany({
+        where: { role: "ADMIN" },
+        select: { id: true },
+      });
+      if (admins.length > 0) {
+        await prisma.notification.createMany({
+          data: admins.map((admin) => ({
+            userId: admin.id,
+            title: `New ${category.toUpperCase()} Message: ${subject.slice(0, 60)}`,
+            message: `From ${name} (${email}): ${message.slice(0, 140)}`,
+            type: "system",
+            linkUrl: "/admin/queries",
+          })),
+        });
+      }
+    } catch (notifErr) {
+      console.warn("Could not notify admins of contact submission:", notifErr);
+    }
+
+    return NextResponse.json(
+      {
+        success: true,
+        data: {
+          referenceId: submission.id.slice(-8).toUpperCase(),
+          createdAt: submission.createdAt,
+        },
+      },
+      { status: 201 }
+    );
+  } catch (error) {
+    return handleApiError(error, "CONTACT_SUBMIT_ERROR", "Unable to submit message right now");
+  }
+}
+
+export async function GET() {
+  try {
+    const session = await getCurrentSession();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: { code: "UNAUTHORIZED", message: "Sign in required" } },
+        { status: 401 }
+      );
+    }
+    if (session.role !== "ADMIN") {
+      return NextResponse.json(
+        { success: false, error: { code: "FORBIDDEN", message: "Admin access required" } },
+        { status: 403 }
+      );
+    }
+
+    const items = await prisma.contactFeedback.findMany({
+      orderBy: { createdAt: "desc" },
+      take: 50,
+    });
+
+    return NextResponse.json({ success: true, data: items });
+  } catch (error) {
+    return handleApiError(error, "CONTACT_LIST_ERROR", "Unable to fetch submissions");
+  }
+}

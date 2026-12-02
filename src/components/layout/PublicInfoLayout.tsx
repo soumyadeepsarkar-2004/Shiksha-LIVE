@@ -1,0 +1,82 @@
+/**
+ * @module src/components/layout/PublicInfoLayout.tsx
+ * @description Shared editorial chrome (sticky navbar + compact Forest Teal footer) for public Trust, Verify, Contact, and Policy pages.
+ */
+import Link from "next/link";
+import SikshaLogo from "@/components/brand/SikshaLogo";
+import { ArrowLeft, Award } from "lucide-react";
+
+interface PublicInfoLayoutProps {
+  subtitle: string;
+  children: React.ReactNode;
+}
+
+export default function PublicInfoLayout({ subtitle, children }: PublicInfoLayoutProps) {
+  return (
+    <div className="min-h-screen bg-[#FAFBF8] text-[#084036] flex flex-col">
+      <header className="sticky top-0 z-40 glass-nav">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <SikshaLogo variant="light" size="md" subtitle={subtitle} />
+          <div className="flex items-center gap-3 sm:gap-5">
+            <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-[#4B5B56]">
+              <Link href="/courses" className="hover:text-[#084036] transition">
+                Courses
+              </Link>
+              <Link href="/verify" className="hover:text-[#084036] transition">
+                Verify Certificate
+              </Link>
+              <Link href="/contact" className="hover:text-[#084036] transition">
+                Contact &amp; Feedback
+              </Link>
+            </nav>
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4B5B56] hover:text-[#084036] transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>Home</span>
+            </Link>
+            <Link href="/courses" className="btn-forest px-4 py-2 text-xs">
+              Explore Courses
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1">{children}</main>
+
+      <footer className="bg-[#084036] text-white border-t border-[#1A6354] mt-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#C9E5DC]">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
+            <span>&copy; SikshaLive {new Date().getFullYear()}</span>
+            <span className="text-white/25">&bull;</span>
+            <Link href="/verify" className="hover:text-[#8EF3B8] transition">
+              Verify Certificate
+            </Link>
+            <Link href="/contact" className="hover:text-[#8EF3B8] transition">
+              Contact &amp; Feedback
+            </Link>
+            <Link href="/privacy" className="hover:text-[#8EF3B8] transition">
+              Privacy Policy
+            </Link>
+            <Link href="/terms" className="hover:text-[#8EF3B8] transition">
+              Terms of Use
+            </Link>
+            <Link href="/refund-policy" className="hover:text-[#8EF3B8] transition">
+              Refund Policy
+            </Link>
+          </div>
+
+          <div className="inline-flex items-center gap-2 bg-white text-[#084036] px-3 py-1.5 rounded-lg text-[11px] font-semibold">
+            <Award className="w-3.5 h-3.5" />
+            <span>
+              {process.env.NEXT_PUBLIC_UDYAM_REG_NO
+                ? "Udyam MSME & SHA-Verified Credentials"
+                : "SHA-256 Verified Digital Credentials"}
+            </span>
+          </div>
+        </div>
+      </footer>
+    </div>
+  );
+}

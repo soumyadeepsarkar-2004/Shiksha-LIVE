@@ -644,8 +644,9 @@ export default async function HomePage() {
             <div className="space-y-3">
               <h4 className="text-xs font-semibold text-white uppercase tracking-wider">Trust &amp; Support</h4>
               <ul className="space-y-2 text-xs text-[#C9E5DC]">
+                <li><Link href="/verify" className="hover:text-[#8EF3B8] transition">Verify Certificate</Link></li>
+                <li><Link href="/contact" className="hover:text-[#8EF3B8] transition">Contact &amp; Feedback</Link></li>
                 <li><a href="#faq" className="hover:text-[#8EF3B8] transition">Help &amp; FAQs</a></li>
-                <li><Link href="/courses" className="hover:text-[#8EF3B8] transition">Public Verification</Link></li>
                 <li>
                   <a
                     href="https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE.git"
@@ -661,11 +662,21 @@ export default async function HomePage() {
           </div>
 
           <div className="pt-6 border-t border-white/15 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[#C9E5DC]">
-            <span>&copy; SikshaLive {new Date().getFullYear()} • All rights reserved.</span>
+            <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 sm:gap-4">
+              <span>&copy; SikshaLive {new Date().getFullYear()} • All rights reserved.</span>
+              <span className="text-white/25 hidden sm:inline">&bull;</span>
+              <Link href="/privacy" className="hover:text-[#8EF3B8] transition">Privacy Policy</Link>
+              <Link href="/terms" className="hover:text-[#8EF3B8] transition">Terms of Use</Link>
+              <Link href="/refund-policy" className="hover:text-[#8EF3B8] transition">Refund Policy</Link>
+            </div>
 
-            <div className="inline-flex items-center gap-2 bg-white text-[#084036] px-3.5 py-1.5 rounded-lg text-[11px] font-semibold shadow-sm">
+            <div className="inline-flex items-center gap-2 bg-white text-[#084036] px-3.5 py-1.5 rounded-lg text-[11px] font-semibold shadow-sm shrink-0">
               <Award className="w-3.5 h-3.5 text-[#084036]" />
-              <span>Udyam MSME &amp; SHA-Verified Credentials</span>
+              <span>
+                {process.env.NEXT_PUBLIC_UDYAM_REG_NO
+                  ? "Udyam MSME & SHA-Verified Credentials"
+                  : "SHA-256 Verified Digital Credentials"}
+              </span>
             </div>
           </div>
         </div>
