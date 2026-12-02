@@ -9,6 +9,7 @@ import prisma from "@/lib/prisma";
 import { signToken, AUTH_COOKIE_NAME } from "@/lib/auth";
 import { registerSchema } from "@/validations/auth.schema";
 import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limiter";
+import { handleApiError } from "@/lib/api-error";
 
 export async function POST(req: Request) {
   try {
@@ -103,10 +104,7 @@ export async function POST(req: Request) {
     });
 
     return response;
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: { code: "INTERNAL_ERROR", message: error.message || "Failed to register" } },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, "REGISTER_ERROR", "Unable to create account right now");
   }
 }

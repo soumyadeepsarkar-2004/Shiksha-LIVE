@@ -9,6 +9,7 @@ import path from "path";
 import { put } from "@vercel/blob";
 import { requireAdmin } from "@/lib/auth";
 import { isServerlessRuntime, isVercelBlobConfigured } from "@/lib/s3";
+import { validateMagicBytes } from "@/lib/security";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 const SAFE_KEY_REGEX = /^(materials|thumbnails|videos)\/[a-zA-Z0-9._-]+$/;
@@ -82,6 +83,19 @@ export async function POST(req: Request) {
 
     const mimeType = file.type || "application/octet-stream";
     const bytes = Buffer.from(await file.arrayBuffer());
+
+    if (!validateMagicBytes(bytes, ext)) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "INVALID_FILE_SIGNATURE",
+            message: `Uploaded file content does not match the ${ext} extension`,
+          },
+        },
+        { status: 400 }
+      );
+    }
 
     if (isVercelBlobConfigured()) {
       const blob = await put(key, bytes, {

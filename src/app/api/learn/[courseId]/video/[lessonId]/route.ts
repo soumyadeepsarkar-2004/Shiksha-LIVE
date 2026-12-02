@@ -12,6 +12,7 @@ import {
   isVercelBlobConfigured,
 } from "@/lib/s3";
 import { handleApiError } from "@/lib/api-error";
+import { isSafeExternalUrl } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -101,7 +102,7 @@ export async function GET(
       return NextResponse.redirect(createPresignedGetUrl(s3Key, 300), { status: 302 });
     }
 
-    if (src.startsWith("https://") || src.startsWith("http://")) {
+    if (isSafeExternalUrl(src)) {
       return NextResponse.redirect(src, { status: 302 });
     }
 

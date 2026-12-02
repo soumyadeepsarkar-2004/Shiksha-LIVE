@@ -7,6 +7,7 @@ import { z } from "zod";
 import { requireUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { handleApiError } from "@/lib/api-error";
+import { checkRateLimitAsync } from "@/lib/rate-limiter";
 
 const postWorkspaceSchema = z.discriminatedUnion("action", [
   z.object({
@@ -153,6 +154,13 @@ export async function POST(
 ) {
   try {
     const session = await requireUser();
+    const rl = await checkRateLimitAsync(`workspace:post:${session.sub}`, 20, 60000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: { code: "RATE_LIMIT_EXCEEDED", message: "Too many workspace actions. Please slow down." } },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
     await assertCourseAccess(params.courseId, session.sub, session.role);
 
     const body = await req.json();
@@ -226,6 +234,13 @@ export async function POST(
     }
 
     if (input.action === "upvote_doubt") {
+      const voteLimit = await checkRateLimitAsync(`doubt:upvote:${session.sub}:${input.doubtId}`, 1, 86400000);
+      if (!voteLimit.allowed) {
+        return NextResponse.json(
+          { success: false, error: { code: "ALREADY_UPVOTED", message: "You have already upvoted this doubt." } },
+          { status: 409 }
+        );
+      }
       const updated = await prisma.courseDoubt.updateMany({
         where: { id: input.doubtId, courseId: params.courseId },
         data: { upvotes: { increment: 1 } },

@@ -908,6 +908,23 @@ Verified by SikshaLive Academic Faculty Lead
                           const src =
                             activeLesson.embedUrl ||
                             `https://iframe.videodelivery.net/${activeLesson.streamVideoUid}`;
+                          const isAllowedSrc =
+                            src.startsWith("/api/learn/") ||
+                            src.startsWith("/uploads/") ||
+                            src.startsWith("https://");
+
+                          if (!isAllowedSrc) {
+                            return (
+                              <div className="text-center p-6 sm:p-8 space-y-2 text-white">
+                                <PlayCircle className="w-12 h-12 text-[#8EF3B8] mx-auto" />
+                                <h4 className="font-semibold text-base">Video Source Blocked</h4>
+                                <p className="text-xs text-white/70 max-w-sm mx-auto">
+                                  Only HTTPS, signed Stream, or private platform media URLs are permitted for playback.
+                                </p>
+                              </div>
+                            );
+                          }
+
                           const isNativeStream =
                             src.startsWith("/api/learn/") ||
                             src.startsWith("/uploads/") ||

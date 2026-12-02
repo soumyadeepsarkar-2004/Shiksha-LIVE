@@ -6,6 +6,7 @@
 import { NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/auth";
 import { getCourseBySlug } from "@/services/course.service";
+import { handleApiError } from "@/lib/api-error";
 
 export async function GET(
   _req: Request,
@@ -23,10 +24,7 @@ export async function GET(
     }
 
     return NextResponse.json({ success: true, data: { course } });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: { code: "FETCH_ERROR", message: error.message } },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, "FETCH_ERROR", "Unable to retrieve course details");
   }
 }

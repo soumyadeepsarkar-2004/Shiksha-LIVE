@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server";
 import { requireUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
+import { handleApiError } from "@/lib/api-error";
 
 export async function GET(
   _req: Request,
@@ -50,11 +51,7 @@ export async function GET(
         notes: schedule.notes,
       },
     });
-  } catch (error: any) {
-    const status = error.message === "UNAUTHORIZED" ? 401 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "TEAMS_LINK_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "TEAMS_LINK_ERROR", "Unable to load live session link");
   }
 }

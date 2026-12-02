@@ -6,6 +6,9 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
+import { isSameOriginRequest } from "@/lib/security";
+
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 
 function getJwtSecretBytes(): Uint8Array | null {
   const secret = process.env.JWT_SECRET;
@@ -17,6 +20,25 @@ function getJwtSecretBytes(): Uint8Array | null {
 
 export async function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
+  // 0. Edge CSRF Origin guard on mutating API calls (excluding cryptographically signed webhooks)
+  if (
+    pathname.startsWith("/api/") &&
+    !pathname.startsWith("/api/webhooks/") &&
+    MUTATING_METHODS.has(req.method.toUpperCase()) &&
+    !isSameOriginRequest(req.headers)
+  ) {
+    return NextResponse.json(
+      {
+        success: false,
+        error: {
+          code: "CSRF_ORIGIN_MISMATCH",
+          message: "Cross-origin state-changing request rejected.",
+        },
+      },
+      { status: 403 }
+    );
+  }
+
   const secretBytes = getJwtSecretBytes();
   if (!secretBytes) {
     // Fail closed if JWT_SECRET is not configured in the environment
@@ -124,7 +146,7 @@ export const config = {
   matcher: [
     "/admin",
     "/admin/:path*",
-    "/api/admin/:path*",
+    "/api/:path*",
     "/dashboard",
     "/dashboard/:path*",
     "/learn/:path*",

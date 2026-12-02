@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth";
 import { submitQuizAttempt } from "@/services/quiz.service";
 import { submitQuizSchema } from "@/validations/quiz.schema";
 import { handleApiError } from "@/lib/api-error";
+import { checkRateLimitAsync } from "@/lib/rate-limiter";
 
 export async function POST(
   req: Request,
@@ -15,6 +16,13 @@ export async function POST(
 ) {
   try {
     const session = await requireUser();
+    const rl = await checkRateLimitAsync(`quiz:submit:${session.sub}`, 15, 60000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: { code: "RATE_LIMIT_EXCEEDED", message: "Too many assessment submissions. Please wait a minute." } },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
     const body = await req.json();
     const parsed = submitQuizSchema.safeParse(body);
 

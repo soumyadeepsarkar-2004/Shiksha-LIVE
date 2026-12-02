@@ -16,8 +16,12 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
     "Google Sign-In needs GOOGLE_CLIENT_ID and GOOGLE_CLIENT_SECRET set in your environment variables. You can still sign in with email and password.",
   access_denied: "Google Sign-In was canceled.",
   invalid_oauth_state: "Your Google Sign-In session expired. Please try again.",
+  token_exchange_failed:
+    "Google authorization could not be completed. Confirm the Authorized Redirect URI in Google Cloud Console ends with /api/auth/google/callback.",
+  profile_fetch_failed: "Unable to read your Google profile information. Please try again.",
   unverified_email: "Your Google account must have a verified email address.",
   rate_limited: "Too many sign-in attempts. Please wait a minute before retrying.",
+  oauth_failed: "Google Sign-In encountered a temporary error. Please try again.",
 };
 
 function LoginForm() {

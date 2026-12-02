@@ -16,6 +16,7 @@ import {
   isVercelBlobConfigured,
 } from "@/lib/s3";
 import { handleApiError } from "@/lib/api-error";
+import { isSafeExternalUrl } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -134,8 +135,8 @@ export async function GET(
       });
     }
 
-    // 4. External HTTPS link
-    if (url.startsWith("https://") || url.startsWith("http://")) {
+    // 4. Verified external HTTPS link (blocks plain remote HTTP & SSRF targets)
+    if (isSafeExternalUrl(url)) {
       return NextResponse.redirect(url, { status: 302 });
     }
 

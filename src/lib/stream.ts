@@ -5,6 +5,7 @@
  */
 import { SignJWT, importJWK, type JWK } from "jose";
 import { extractS3ObjectKey } from "@/lib/s3";
+import { isSafeExternalUrl } from "@/lib/security";
 
 export function isStreamSigningConfigured(): boolean {
   return Boolean(
@@ -84,8 +85,13 @@ export async function getStreamEmbedUrl(
     return videoRef;
   }
 
-  if (videoRef.startsWith("https://") || videoRef.startsWith("http://") || videoRef.startsWith("/uploads/")) {
-    return normalizeExternalVideoUrl(videoRef);
+  if (videoRef.startsWith("/uploads/")) {
+    return videoRef;
+  }
+
+  if (videoRef.startsWith("https://") || videoRef.startsWith("http://")) {
+    const normalized = normalizeExternalVideoUrl(videoRef);
+    return isSafeExternalUrl(normalized) ? normalized : "";
   }
 
   const token = await createSignedStreamToken(videoRef);

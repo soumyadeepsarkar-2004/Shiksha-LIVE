@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { initializeGatewayCheckout, getPaymentGatewayMode } from "@/lib/payments";
 import { handleApiError } from "@/lib/api-error";
+import { checkRateLimitAsync } from "@/lib/rate-limiter";
 
 export async function POST(
   req: Request,
@@ -15,6 +16,13 @@ export async function POST(
 ) {
   try {
     const session = await requireUser();
+    const rl = await checkRateLimitAsync(`checkout:${session.sub}`, 10, 60000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { success: false, error: { code: "RATE_LIMIT_EXCEEDED", message: "Too many checkout attempts. Please wait a minute." } },
+        { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+      );
+    }
 
     const course = await prisma.course.findUnique({
       where: { id: params.courseId },
@@ -46,22 +54,40 @@ export async function POST(
     });
 
     if (existing) {
+      let targetOrder = existing;
+      if (existing.status !== "PAID" && existing.amountPaise !== course.pricePaise) {
+        targetOrder = await prisma.paymentOrder.update({
+          where: { id: existing.id },
+          data: {
+            amountPaise: course.pricePaise,
+            externalRef: `ord_${crypto.randomBytes(8).toString("hex")}`,
+          },
+        });
+      }
+
       const gateway =
-        existing.status === "PAID"
-          ? { provider: existing.provider, externalOrderId: existing.externalRef || undefined }
+        targetOrder.status === "PAID"
+          ? { provider: targetOrder.provider, externalOrderId: targetOrder.externalRef || undefined }
           : await initializeGatewayCheckout({
-              orderId: existing.id,
+              orderId: targetOrder.id,
               userId: session.sub,
               courseId: course.id,
               courseSlug: course.slug,
               courseTitle: course.title,
-              amountPaise: existing.amountPaise,
+              amountPaise: targetOrder.amountPaise,
               customerEmail: session.email,
             });
 
+      if (targetOrder.status !== "PAID" && gateway.externalOrderId && gateway.externalOrderId !== targetOrder.externalRef) {
+        targetOrder = await prisma.paymentOrder.update({
+          where: { id: targetOrder.id },
+          data: { externalRef: gateway.externalOrderId, provider: gateway.provider },
+        });
+      }
+
       return NextResponse.json({
         success: true,
-        data: { order: existing, gateway, idempotentHit: true },
+        data: { order: targetOrder, gateway, idempotentHit: true },
       });
     }
 

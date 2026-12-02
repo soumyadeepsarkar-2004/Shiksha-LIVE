@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server";
 import { verifyCertificate } from "@/services/certificate.service";
 import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limiter";
+import { handleApiError } from "@/lib/api-error";
 
 export async function GET(
   req: Request,
@@ -39,10 +40,7 @@ export async function GET(
     }
 
     return NextResponse.json({ success: true, data: verifiedData });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: { code: "VERIFICATION_ERROR", message: error.message } },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, "VERIFICATION_ERROR", "Unable to verify credential");
   }
 }

@@ -9,6 +9,7 @@ import prisma from "@/lib/prisma";
 import { signToken, AUTH_COOKIE_NAME } from "@/lib/auth";
 import { loginSchema } from "@/validations/auth.schema";
 import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limiter";
+import { handleApiError } from "@/lib/api-error";
 
 // Constant-time dummy hash to normalize CPU latency when user does not exist
 const DUMMY_HASH = "$2a$12$e8MrNpZt5s.5Xk5O4n4c7OKU3jXqL2eG7Z3P7r6kO8X9v1w2y3z4.";
@@ -98,10 +99,7 @@ export async function POST(req: Request) {
     });
 
     return response;
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: { code: "INTERNAL_ERROR", message: error.message || "Failed to login" } },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, "LOGIN_ERROR", "Unable to sign in right now");
   }
 }

@@ -48,7 +48,15 @@ export async function POST(req: Request) {
     let eventType = "";
     let orderId = "";
 
-    const bodyJson = JSON.parse(rawBody);
+    let bodyJson: any;
+    try {
+      bodyJson = JSON.parse(rawBody);
+    } catch {
+      return NextResponse.json(
+        { success: false, error: { code: "INVALID_JSON", message: "Invalid webhook JSON payload" } },
+        { status: 400 }
+      );
+    }
 
     if (stripeSig) {
       const secret = process.env.STRIPE_WEBHOOK_SECRET || process.env.PAYMENT_WEBHOOK_SECRET;
@@ -140,6 +148,26 @@ export async function POST(req: Request) {
       }
 
       if (eventType === "payment.captured") {
+        const rawCapturedAmount =
+          provider === "stripe"
+            ? bodyJson.data?.object?.amount_total
+            : (bodyJson.payload?.payment?.entity?.amount ?? bodyJson.amountPaise);
+        const rawCapturedCurrency =
+          provider === "stripe"
+            ? bodyJson.data?.object?.currency
+            : (bodyJson.payload?.payment?.entity?.currency ?? bodyJson.currency);
+
+        if (typeof rawCapturedAmount === "number" && Number.isFinite(rawCapturedAmount)) {
+          if (Math.round(rawCapturedAmount) < order.amountPaise) {
+            throw new Error("PAYMENT_AMOUNT_MISMATCH");
+          }
+        }
+        if (typeof rawCapturedCurrency === "string" && rawCapturedCurrency.trim()) {
+          if (rawCapturedCurrency.trim().toUpperCase() !== order.currency.toUpperCase()) {
+            throw new Error("PAYMENT_CURRENCY_MISMATCH");
+          }
+        }
+
         await tx.paymentOrder.update({
           where: { id: order.id },
           data: { status: "PAID", paidAt: new Date() },
@@ -187,6 +215,12 @@ export async function POST(req: Request) {
       return NextResponse.json(
         { success: false, error: { code: "NOT_FOUND", message: "Order not found" } },
         { status: 404 }
+      );
+    }
+    if (error?.message === "PAYMENT_AMOUNT_MISMATCH" || error?.message === "PAYMENT_CURRENCY_MISMATCH") {
+      return NextResponse.json(
+        { success: false, error: { code: error.message, message: "Captured payment amount or currency does not match order" } },
+        { status: 400 }
       );
     }
     return handleApiError(error, "WEBHOOK_ERROR", "Unable to process payment webhook");
