@@ -10,6 +10,7 @@ import Link from "next/link";
 import { LogIn, ShieldAlert, Loader2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
+import PasswordInput from "@/components/auth/PasswordInput";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_not_configured:
@@ -106,13 +107,12 @@ function LoginForm() {
               Forgot password?
             </Link>
           </div>
-          <input
-            type="password"
-            required
+          <PasswordInput
+            id="login-password"
+            autoComplete="current-password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-2xl text-xs"
           />
         </div>
 

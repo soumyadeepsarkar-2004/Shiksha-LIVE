@@ -9,6 +9,7 @@ import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { LockKeyhole, CheckCircle2, ShieldAlert, Loader2, ArrowRight } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
+import PasswordInput from "@/components/auth/PasswordInput";
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
@@ -106,27 +107,25 @@ function ResetPasswordForm() {
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
             <label className="block text-xs font-semibold text-[#084036]">New Password</label>
-            <input
-              type="password"
-              required
+            <PasswordInput
+              id="reset-password"
               minLength={8}
+              autoComplete="new-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="Minimum 8 characters"
-              className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-2xl text-xs"
             />
           </div>
 
           <div>
             <label className="block text-xs font-semibold text-[#084036]">Confirm New Password</label>
-            <input
-              type="password"
-              required
+            <PasswordInput
+              id="reset-confirm-password"
               minLength={8}
+              autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Re-enter password"
-              className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-2xl text-xs"
             />
           </div>
 

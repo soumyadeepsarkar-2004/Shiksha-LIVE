@@ -10,6 +10,7 @@ import Link from "next/link";
 import { UserPlus, ShieldAlert, CheckCircle2, Loader2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
+import PasswordInput from "@/components/auth/PasswordInput";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -111,13 +112,12 @@ export default function RegisterPage() {
 
             <div>
               <label className="block text-xs font-semibold text-[#084036]">Password</label>
-              <input
-                type="password"
-                required
+              <PasswordInput
+                id="register-password"
+                autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••"
-                className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-2xl text-xs"
+                placeholder="Minimum 8 characters"
               />
             </div>
 
