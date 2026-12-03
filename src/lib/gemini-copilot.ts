@@ -13,7 +13,7 @@ export const COPILOT_MAX_QUESTION_CHARS = 300;
 export const COPILOT_USER_DAILY_LIMIT = 10;
 export const COPILOT_GLOBAL_DAILY_LIMIT = 200;
 const COPILOT_CACHE_TTL_SEC = 6 * 3600; // 6 hours
-const COPILOT_MODEL = "gemini-2.5-flash-lite";
+const COPILOT_MODEL = "gemini-3.5-flash-lite";
 
 const INJECTION_PATTERNS: RegExp[] = [
   /ignore\s+(all\s+)?previous\s+instructions/i,
@@ -179,7 +179,7 @@ export async function generateCopilotStudyReply(params: {
           systemInstruction: { parts: [{ text: systemPrompt }] },
           contents: [{ role: "user", parts: [{ text: userPrompt }] }],
           generationConfig: {
-            maxOutputTokens: 320,
+            maxOutputTokens: 512,
             temperature: 0.3,
           },
         }),
@@ -205,11 +205,12 @@ export async function generateCopilotStudyReply(params: {
     }
 
     const geminiJson = (await geminiRes.json()) as {
-      candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      candidates?: Array<{ content?: { parts?: Array<{ text?: string; thought?: boolean }> } }>;
     };
     const replyText =
       geminiJson.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text || "")
+        ?.filter((p) => !p.thought)
+        .map((p) => p.text || "")
         .join("")
         .trim() || "";
 
