@@ -65,6 +65,7 @@ export async function createCourseWithModules(data: CreateCourseInput) {
         slug: uniqueSlug,
         title: data.title,
         batchTag: data.batchTag,
+        durationLabel: data.durationLabel?.trim() || null,
         deliveryMode: data.deliveryMode,
         description: data.description,
         thumbnailUrl: data.thumbnailUrl,
@@ -133,9 +134,16 @@ export async function getAdminCourseDetails(courseId: string) {
 }
 
 export async function updateCourse(courseId: string, data: UpdateCourseInput) {
+  const normalizedData: UpdateCourseInput = {
+    ...data,
+    ...(data.durationLabel !== undefined
+      ? { durationLabel: data.durationLabel?.trim() || null }
+      : {}),
+  };
+
   return await prisma.course.update({
     where: { id: courseId },
-    data,
+    data: normalizedData,
   });
 }
 

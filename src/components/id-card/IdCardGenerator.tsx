@@ -11,6 +11,8 @@ import {
   CheckCircle2,
   IdCard,
 } from "lucide-react";
+import SocialShareToolkit from "@/components/social/SocialShareToolkit";
+import { buildIdCardShareDefaults, SITE_ORIGIN } from "@/lib/social-share";
 
 type CardTheme = "forest" | "mint" | "sand";
 type CardLayout = "portrait" | "landscape";
@@ -249,6 +251,13 @@ export default function IdCardGenerator({
   const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
   const [photoImg, setPhotoImg] = useState<HTMLImageElement | null>(null);
   const [downloadedFmt, setDownloadedFmt] = useState<string | null>(null);
+  const [origin, setOrigin] = useState<string>(SITE_ORIGIN);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setOrigin(window.location.origin);
+    }
+  }, []);
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -260,6 +269,20 @@ export default function IdCardGenerator({
   const serialCode = useMemo(
     () => (scholarId ? `SL-${scholarId.slice(-8).toUpperCase()}` : hashSerial(displayName + displayCohort)),
     [scholarId, displayName, displayCohort]
+  );
+
+  const shareDefaults = useMemo(
+    () =>
+      buildIdCardShareDefaults({
+        fullName: displayName,
+        roleTitle: displayRole,
+        cohortTag: displayCohort,
+        cityLabel: displayCity,
+        serialCode,
+        scholarId,
+        origin,
+      }),
+    [displayName, displayRole, displayCohort, displayCity, serialCode, scholarId, origin]
   );
 
   // Load uploaded image element for Canvas drawing
@@ -649,6 +672,14 @@ export default function IdCardGenerator({
   };
 
   const slugName = displayName.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "scholar";
+
+  const getCanvasPngBlob = (): Promise<Blob | null> => {
+    const canvas = canvasRef.current;
+    if (!canvas) return Promise.resolve(null);
+    return new Promise((resolve) => {
+      canvas.toBlob((blob) => resolve(blob), "image/png", 0.96);
+    });
+  };
 
   const downloadRaster = (format: "png" | "jpeg" | "webp") => {
     const canvas = canvasRef.current;
@@ -1081,6 +1112,21 @@ export default function IdCardGenerator({
           </div>
         </div>
       </div>
+
+      {/* Pre-filled Social & Developer Profile Sharing Toolkit */}
+      <SocialShareToolkit
+        className="mt-8"
+        heading="Share Your Customized Pass & Open Ready-to-Post Intents"
+        subtext="Your message below updates automatically with your customized name, role, cohort, and pass ID. Click any platform to open a pre-filled composer or copy formatted snippets."
+        title={shareDefaults.title}
+        defaultCaption={shareDefaults.caption}
+        shareUrl={shareDefaults.shareUrl}
+        ogImageUrl={shareDefaults.ogImageUrl}
+        badgeLabel={shareDefaults.badgeLabel}
+        tags={shareDefaults.tags}
+        onGetPngBlob={getCanvasPngBlob}
+        downloadFileName={`sikshalive-id-${slugName}.png`}
+      />
     </div>
   );
 }

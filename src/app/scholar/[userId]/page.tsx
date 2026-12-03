@@ -2,12 +2,14 @@
  * @module src/app/scholar/[userId]/page.tsx
  * @description Public shareable SikshaLive Scholar Profile showcasing earned badges, completed cohorts, and verified credentials without exposing email PII.
  */
+import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import prisma from "@/lib/prisma";
 import { computeScholarBadges } from "@/lib/badges";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import CopyProfileLinkButton from "@/components/student/CopyProfileLinkButton";
+import { buildOgImagePath } from "@/lib/og-url";
 import {
   Award,
   BookOpen,
@@ -20,6 +22,62 @@ import {
 } from "lucide-react";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { userId: string };
+}): Promise<Metadata> {
+  const scholar = await prisma.user.findUnique({
+    where: { id: params.userId },
+    select: {
+      fullName: true,
+      headline: true,
+      isPublicProfile: true,
+      _count: { select: { certificates: true, enrollments: true } },
+    },
+  });
+
+  if (!scholar || !scholar.isPublicProfile) {
+    return {
+      title: "Scholar Profile | SikshaLive",
+      description: "Explore verified learner achievements on SikshaLive.",
+    };
+  }
+
+  const title = `${scholar.fullName} — SikshaLive Scholar Profile`;
+  const description =
+    scholar.headline ||
+    `View ${scholar.fullName}'s verified SikshaLive cohorts, badges, and certificates.`;
+  const ogImage = buildOgImagePath({
+    kicker: "VERIFIED SCHOLAR SHOWCASE",
+    headline: scholar.fullName,
+    subtitle: scholar.headline || "Active cohort builder & verified SikshaLive credential holder.",
+    pills: [
+      `${scholar._count.certificates} Verified Certificate${scholar._count.certificates === 1 ? "" : "s"}`,
+      `${scholar._count.enrollments} Enrolled Track${scholar._count.enrollments === 1 ? "" : "s"}`,
+    ],
+    footerLeft: "SikshaLive Public Scholar Directory",
+    footerRight: `siksha-live.vercel.app/scholar/${params.userId}`,
+  });
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+      type: "profile",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 const TIER_STYLES = {
   gold: "bg-[#FFF8E6] border-[#F4DF9F] text-[#7A5400]",

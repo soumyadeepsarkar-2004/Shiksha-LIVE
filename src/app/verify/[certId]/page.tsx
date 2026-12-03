@@ -2,10 +2,59 @@
  * @module src/app/verify/[certId]/page.tsx
  * @description Public credential authenticity lookup page for employers and universities.
  */
+import type { Metadata } from "next";
 import Link from "next/link";
 import { verifyCertificate } from "@/services/certificate.service";
 import { ShieldCheck, ShieldAlert, Award, ArrowRight, CheckCircle2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
+import { buildOgImagePath } from "@/lib/og-url";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { certId: string };
+}): Promise<Metadata> {
+  const verified = await verifyCertificate(params.certId);
+  if (!verified) {
+    return {
+      title: "Certificate Verification | SikshaLive",
+      description: "Verify the authenticity of any SikshaLive digital skill credential.",
+    };
+  }
+
+  const durationSuffix = verified.durationLabel ? ` (${verified.durationLabel})` : "";
+  const title = `${verified.recipientName} — ${verified.courseTitle}${durationSuffix} | SikshaLive Verified`;
+  const description = `Verified SikshaLive completion certificate awarded to ${verified.recipientName} with ${verified.scorePct}% in cohort ${verified.batchTag}.`;
+  const ogImage = buildOgImagePath({
+    kicker: "VERIFIED SKILL CERTIFICATE",
+    headline: verified.courseTitle,
+    subtitle: `Awarded to ${verified.recipientName} • ${verified.scorePct}% on proctored final exam`,
+    pills: [
+      `Cohort: ${verified.batchTag}`,
+      ...(verified.durationLabel ? [`Duration: ${verified.durationLabel}`] : []),
+      `ID: ${verified.certificateCode}`,
+    ],
+    footerLeft: "SikshaLive Cryptographic Credential Registry",
+    footerRight: `siksha-live.vercel.app/verify/${verified.certificateCode}`,
+  });
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: title }],
+      type: "article",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 export default async function VerifyCertificatePage({
   params,
@@ -60,9 +109,16 @@ export default async function VerifyCertificatePage({
                 <span className="text-base font-headline font-semibold text-[#084036] block">
                   {verifiedData.courseTitle}
                 </span>
-                <span className="inline-block text-[10px] font-semibold px-3 py-0.5 rounded-full bg-[#F3F2E7] text-[#084036] border border-[#E6E8E0] mt-1">
-                  Cohort: {verifiedData.batchTag}
-                </span>
+                <div className="flex flex-wrap items-center gap-2 mt-1">
+                  <span className="inline-block text-[10px] font-semibold px-3 py-0.5 rounded-full bg-[#F3F2E7] text-[#084036] border border-[#E6E8E0]">
+                    Cohort: {verifiedData.batchTag}
+                  </span>
+                  {verifiedData.durationLabel && (
+                    <span className="inline-block text-[10px] font-semibold px-3 py-0.5 rounded-full bg-[#E7FCEB] text-[#084036] border border-[#A7EBC0]">
+                      Duration: {verifiedData.durationLabel}
+                    </span>
+                  )}
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">

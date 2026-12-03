@@ -5,9 +5,12 @@
  */
 "use client";
 
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Printer, ArrowLeft, ShieldCheck, ExternalLink, Share2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
+import SocialShareToolkit from "@/components/social/SocialShareToolkit";
+import { buildCertificateShareDefaults, SITE_ORIGIN } from "@/lib/social-share";
 
 interface CertificateViewProps {
   certificate: {
@@ -23,12 +26,21 @@ interface CertificateViewProps {
       id: string;
       title: string;
       batchTag: string;
+      durationLabel?: string | null;
       slug: string;
     };
   };
 }
 
 export default function CertificatePrintView({ certificate }: CertificateViewProps) {
+  const [origin, setOrigin] = useState<string>(SITE_ORIGIN);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setOrigin(window.location.origin);
+    }
+  }, []);
+
   const formattedDate = new Date(certificate.issuedAt).toLocaleDateString("en-US", {
     year: "numeric",
     month: "long",
@@ -37,6 +49,21 @@ export default function CertificatePrintView({ certificate }: CertificateViewPro
 
   const verifyUrl = `/verify/${certificate.certificateCode}`;
   const udyamNumber = process.env.NEXT_PUBLIC_UDYAM_REG_NO;
+
+  const shareDefaults = useMemo(
+    () =>
+      buildCertificateShareDefaults({
+        recipientName: certificate.user.fullName,
+        courseTitle: certificate.course.title,
+        batchTag: certificate.course.batchTag,
+        durationLabel: certificate.course.durationLabel,
+        scorePct: certificate.scorePct,
+        certificateCode: certificate.certificateCode,
+        issuedAt: certificate.issuedAt,
+        origin,
+      }),
+    [certificate, origin]
+  );
 
   return (
     <div className="min-h-screen bg-[#F3F2E7] py-8 px-4 sm:px-6 flex flex-col items-center justify-center print:bg-white print:p-0">
@@ -61,18 +88,13 @@ export default function CertificatePrintView({ certificate }: CertificateViewPro
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
 
-          <button
-            onClick={() => {
-              const url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(
-                `https://siksha-live.vercel.app${verifyUrl}`
-              )}`;
-              window.open(url, "_blank");
-            }}
+          <a
+            href="#share-credential"
             className="btn-outline-forest space-x-1.5 text-xs px-3.5 py-2"
           >
             <Share2 className="w-3.5 h-3.5" />
-            <span>Share on LinkedIn</span>
-          </button>
+            <span>Share Credential</span>
+          </a>
 
           <button
             onClick={() => window.print()}
@@ -127,6 +149,13 @@ export default function CertificatePrintView({ certificate }: CertificateViewPro
               <div className="text-lg sm:text-2xl font-headline font-semibold text-[#084036] pt-1">
                 {certificate.course.title}
               </div>
+              {certificate.course.durationLabel && (
+                <div className="pt-0.5">
+                  <span className="inline-flex items-center text-[11px] font-semibold px-3 py-0.5 rounded-full bg-[#E7FCEB] text-[#084036] border border-[#A7EBC0]">
+                    Program Duration: {certificate.course.durationLabel}
+                  </span>
+                </div>
+              )}
               <p className="text-xs text-[#6D7D77] italic">
                 a structured skill &amp; cohort training program evaluated by the SikshaLive Academic Council.
               </p>
@@ -145,7 +174,8 @@ export default function CertificatePrintView({ certificate }: CertificateViewPro
                 Office of Academic Assessment
               </span>
               <span className="text-[10px] text-[#6D7D77] block">
-                Cohort Batch: {certificate.course.batchTag} • Verified Assessment Ledger
+                Cohort Batch: {certificate.course.batchTag}
+                {certificate.course.durationLabel ? ` • ${certificate.course.durationLabel}` : ""} • Verified Assessment Ledger
               </span>
             </div>
 
@@ -164,6 +194,21 @@ export default function CertificatePrintView({ certificate }: CertificateViewPro
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Pre-filled Social & Developer Credential Sharing Toolkit */}
+      <div id="share-credential" className="w-full max-w-4xl mt-6 no-print">
+        <SocialShareToolkit
+          heading="Publish Your Verified Certificate Across Platforms"
+          subtext="Links below include dynamic Open Graph preview cards plus pre-filled achievement captions, LinkedIn Licenses & Certifications autofill, and developer portfolio snippets."
+          title={shareDefaults.title}
+          defaultCaption={shareDefaults.caption}
+          shareUrl={shareDefaults.shareUrl}
+          ogImageUrl={shareDefaults.ogImageUrl}
+          badgeLabel={shareDefaults.badgeLabel}
+          tags={shareDefaults.tags}
+          linkedinCert={shareDefaults.linkedinCert}
+        />
       </div>
     </div>
   );

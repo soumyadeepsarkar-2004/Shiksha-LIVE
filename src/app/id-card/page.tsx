@@ -2,11 +2,38 @@
  * @module src/app/id-card/page.tsx
  * @description Interactive SikshaLive Learner ID Card & Community Badge Generator Studio.
  */
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import IdCardGenerator from "@/components/id-card/IdCardGenerator";
 import { ArrowLeft, Award, ShieldCheck } from "lucide-react";
+
+export const metadata: Metadata = {
+  title: "Member ID Card & Cohort Badge Studio | SikshaLive",
+  description:
+    "Customize and download your official SikshaLive digital learner ID card in PNG, JPG, WebP, or SVG and share across LinkedIn, X, DEV.to, Hashnode, GitHub, and Notion.",
+  openGraph: {
+    title: "SikshaLive Official Digital Member Pass Studio",
+    description:
+      "Design your cohort ID pass, export crisp cards, and share across social and developer platforms.",
+    images: [
+      {
+        url: "/api/og?type=idcard",
+        width: 1200,
+        height: 630,
+        alt: "SikshaLive Digital Member Pass Studio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "SikshaLive Official Digital Member Pass Studio",
+    description:
+      "Design your cohort ID pass and share across LinkedIn, X, DEV.to, Hashnode, GitHub, and Notion.",
+    images: ["/api/og?type=idcard"],
+  },
+};
 
 export default async function IdCardStudioPage() {
   const session = await getCurrentSession();

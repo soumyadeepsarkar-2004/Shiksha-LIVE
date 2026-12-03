@@ -7,6 +7,7 @@ import { z } from "zod";
 export const createCourseSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters").max(150),
   batchTag: z.string().min(2, "Batch tag is required (e.g. LAKSHYA 2026)").max(50),
+  durationLabel: z.string().trim().max(60, "Duration label must be 60 characters or fewer").optional().nullable(),
   deliveryMode: z.enum(["TEAMS_ONLY", "RECORDED_AND_LIVE"]),
   description: z.string().min(10, "Description must be at least 10 characters"),
   thumbnailUrl: z.string().optional().nullable(),
@@ -19,6 +20,7 @@ export const createCourseSchema = z.object({
 export const updateCourseSchema = z.object({
   title: z.string().min(3).max(150).optional(),
   batchTag: z.string().min(2).max(50).optional(),
+  durationLabel: z.string().trim().max(60, "Duration label must be 60 characters or fewer").optional().nullable(),
   deliveryMode: z.enum(["TEAMS_ONLY", "RECORDED_AND_LIVE"]).optional(),
   description: z.string().min(10).optional(),
   thumbnailUrl: z.string().optional().nullable(),

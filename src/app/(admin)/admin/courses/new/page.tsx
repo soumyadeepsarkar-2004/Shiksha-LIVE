@@ -14,6 +14,7 @@ export default function NewCourseWizardPage() {
 
   const [title, setTitle] = useState("");
   const [batchTag, setBatchTag] = useState("LAKSHYA 2026");
+  const [durationLabel, setDurationLabel] = useState("");
   const [deliveryMode, setDeliveryMode] = useState<"TEAMS_ONLY" | "RECORDED_AND_LIVE">("TEAMS_ONLY");
   const [description, setDescription] = useState("");
   const [moduleCount, setModuleCount] = useState(3);
@@ -35,6 +36,7 @@ export default function NewCourseWizardPage() {
         body: JSON.stringify({
           title,
           batchTag,
+          durationLabel: durationLabel.trim() || null,
           deliveryMode,
           description,
           moduleCount,
@@ -124,6 +126,41 @@ export default function NewCourseWizardPage() {
                 <option value="RECORDED_AND_LIVE">Recorded + Live (Cloudflare + Teams)</option>
               </select>
             </div>
+          </div>
+
+          <div>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="block text-xs font-semibold text-[#084036] uppercase tracking-wider">
+                Program / Internship Duration (Optional)
+              </label>
+              <div className="flex flex-wrap gap-1.5">
+                {["2 Months", "3 Months", "4 Months", "6 Months"].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setDurationLabel(preset)}
+                    className={`px-2.5 py-0.5 rounded-full text-[11px] font-medium border transition ${
+                      durationLabel === preset
+                        ? "bg-[#084036] text-white border-[#084036]"
+                        : "bg-[#FAFBF8] text-[#4B5B56] border-[#E6E8E0] hover:border-[#084036]/40"
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <input
+              type="text"
+              maxLength={60}
+              value={durationLabel}
+              onChange={(e) => setDurationLabel(e.target.value)}
+              placeholder="e.g. 3 Months Internship or 8 Weeks"
+              className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-xl text-sm"
+            />
+            <span className="text-[10px] text-[#6D7D77]">
+              Displayed on the course catalog card and printed on student certificates when provided.
+            </span>
           </div>
 
           <div>

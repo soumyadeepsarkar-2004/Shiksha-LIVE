@@ -47,6 +47,7 @@ model Course {
   slug                  String          @unique
   title                 String
   batchTag              String
+  durationLabel         String?
   description           String
   thumbnailUrl          String?
   deliveryMode          String          @default("RECORDED_AND_LIVE") // TEAMS_ONLY | RECORDED_AND_LIVE

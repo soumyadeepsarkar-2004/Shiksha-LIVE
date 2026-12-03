@@ -21,6 +21,7 @@ export async function getCertificate(certIdOrCode: string) {
           id: true,
           title: true,
           batchTag: true,
+          durationLabel: true,
           slug: true,
         },
       },
@@ -43,6 +44,7 @@ export async function verifyCertificate(certificateCode: string) {
         select: {
           title: true,
           batchTag: true,
+          durationLabel: true,
         },
       },
     },
@@ -56,6 +58,7 @@ export async function verifyCertificate(certificateCode: string) {
     recipientName: cert.user.fullName,
     courseTitle: cert.course.title,
     batchTag: cert.course.batchTag,
+    durationLabel: cert.course.durationLabel,
     scorePct: cert.scorePct,
     issuedAt: cert.issuedAt,
   };

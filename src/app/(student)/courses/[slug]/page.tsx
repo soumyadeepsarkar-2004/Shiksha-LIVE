@@ -2,6 +2,7 @@
  * @module src/app/(student)/courses/[slug]/page.tsx
  * @description SikshaLive Academic Course Landing & Syllabus Detail Page in dark midnight sapphire glass design.
  */
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
@@ -22,6 +23,60 @@ import {
   Sparkles,
   Star,
 } from "lucide-react";
+import { buildOgImagePath } from "@/lib/og-url";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: { slug: string };
+}): Promise<Metadata> {
+  const course = await getCourseBySlug(params.slug);
+  if (!course) {
+    return {
+      title: "Course Program | SikshaLive",
+    };
+  }
+
+  const durationSuffix = course.durationLabel ? ` (${course.durationLabel})` : "";
+  const title = `${course.title}${durationSuffix} — ${course.batchTag} | SikshaLive`;
+  const description = course.description.slice(0, 160);
+  const feeLabel =
+    course.pricePaise > 0
+      ? `INR ${Math.round(course.pricePaise / 100).toLocaleString("en-IN")}`
+      : "Free Open Cohort";
+  const ogImage = buildOgImagePath({
+    kicker:
+      course.deliveryMode === "TEAMS_ONLY"
+        ? "LIVE INTERACTIVE COHORT"
+        : "HYBRID VIDEO + LIVE TRACK",
+    headline: course.title,
+    subtitle: course.description,
+    pills: [
+      course.batchTag,
+      ...(course.durationLabel ? [course.durationLabel] : []),
+      feeLabel,
+    ],
+    footerLeft: "SikshaLive Academic Infrastructure",
+    footerRight: `siksha-live.vercel.app/courses/${course.slug}`,
+  });
+
+  return {
+    title,
+    description,
+    openGraph: {
+      title,
+      description,
+      images: [{ url: ogImage, width: 1200, height: 630, alt: course.title }],
+      type: "website",
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: [ogImage],
+    },
+  };
+}
 
 export default async function CourseDetailPage({
   params,
@@ -68,6 +123,12 @@ export default async function CourseDetailPage({
               <span className="text-xs font-semibold text-[#084036] bg-[#8EF3B8] px-3 py-1 rounded-full">
                 {course.deliveryMode === "TEAMS_ONLY" ? "Live Interactive Teams Cohort" : "Comprehensive Hybrid Track"}
               </span>
+              {course.durationLabel && (
+                <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#084036] bg-white border border-[#E6E8E0] px-3 py-1 rounded-full">
+                  <Clock className="w-3.5 h-3.5 text-[#147A65]" />
+                  <span>{course.durationLabel}</span>
+                </span>
+              )}
             </div>
 
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-headline font-medium tracking-[-0.025em] leading-[1.12] text-[#084036]">
