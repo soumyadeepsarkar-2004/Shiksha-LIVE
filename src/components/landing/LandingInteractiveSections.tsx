@@ -5,9 +5,9 @@
  * @description Interactive sections for the SikshaLive landing page matching the Forest & Mint editorial aesthetic:
  * mobile menu toggle, interactive learning tracks carousel, and expandable FAQ accordion.
  */
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, ArrowRight, Menu, X } from "lucide-react";
+import { ChevronDown, ChevronUp, ArrowRight, Menu, X, Pause, Play } from "lucide-react";
 
 const TRACKS = [
   {
@@ -126,11 +126,71 @@ export function LandingMobileNav({ isAuthenticated }: { isAuthenticated: boolean
 }
 
 export function LandingTracksCarousel() {
-  const [activeIndex, setActiveIndex] = useState(2);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+
+  useEffect(() => {
+    if (paused) return;
+    if (
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
+    ) {
+      return;
+    }
+
+    const timer = window.setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % TRACKS.length);
+    }, 2400);
+
+    return () => window.clearInterval(timer);
+  }, [paused]);
+
+  const cardThemeSlots = [
+    // Slot 0: Spotlight Forest Teal
+    {
+      container:
+        "bg-[#084036] text-white border-[#147A65] shadow-[0_24px_48px_-14px_rgba(8,64,54,0.48)] -translate-y-2 scale-[1.02]",
+      title: "text-white",
+      desc: "text-[#C9E5DC]",
+      primaryBtn: "bg-[#8EF3B8] text-[#084036] hover:bg-white",
+      secondaryBtn: "border-white/40 text-white hover:bg-white/10",
+    },
+    // Slot 1: Fresh Mint Wave Trail
+    {
+      container:
+        "bg-[#E7FCEB] text-[#084036] border-[#8EF3B8] shadow-[0_14px_32px_-12px_rgba(20,122,101,0.18)] -translate-y-1",
+      title: "text-[#084036]",
+      desc: "text-[#145345]",
+      primaryBtn: "bg-[#084036] text-white hover:bg-[#052E27]",
+      secondaryBtn: "border-[#084036]/30 text-[#084036] hover:bg-white",
+    },
+    // Slot 2: Pure Ivory Editorial
+    {
+      container:
+        "bg-white text-[#084036] border-[#E6E8E0] shadow-[0_10px_24px_-12px_rgba(8,64,54,0.08)] translate-y-0",
+      title: "text-[#084036]",
+      desc: "text-[#4B5B56]",
+      primaryBtn: "bg-[#084036] text-white hover:bg-[#052E27]",
+      secondaryBtn: "border-[#084036]/25 text-[#084036] hover:border-[#084036]",
+    },
+    // Slot 3: Warm Cream Balance
+    {
+      container:
+        "bg-[#FAFBF8] text-[#084036] border-[#D7DDD7] shadow-[0_10px_24px_-12px_rgba(8,64,54,0.06)] translate-y-0.5",
+      title: "text-[#084036]",
+      desc: "text-[#4B5B56]",
+      primaryBtn: "bg-[#084036] text-white hover:bg-[#052E27]",
+      secondaryBtn: "border-[#084036]/25 text-[#084036] hover:border-[#084036]",
+    },
+  ];
 
   return (
     <section id="tracks" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      <div className="relative rounded-3xl bg-[#F4F3E8] border border-[#E6E8E0]/80 p-6 sm:p-10 lg:p-12 overflow-hidden">
+      <div
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        className="relative rounded-3xl bg-[#F4F3E8] border border-[#E6E8E0]/80 p-6 sm:p-10 lg:p-12 overflow-hidden"
+      >
         {/* Soft mint ambient wash at bottom */}
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-[radial-gradient(ellipse_at_bottom,rgba(142,243,184,0.35),transparent_72%)]"
@@ -143,92 +203,106 @@ export function LandingTracksCarousel() {
               Advance your learning fast
             </h2>
             <p className="text-xs sm:text-sm text-[#4B5B56] max-w-sm">
-              Select a learning pillar to inspect how our platform accelerates cohort outcomes.
+              Select any learning pillar or watch our track cards cycle smoothly through each cohort capability.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 pt-2">
             {TRACKS.map((track, idx) => {
-              const isActive = idx === activeIndex;
+              const slotIndex = (idx - activeIndex + TRACKS.length) % TRACKS.length;
+              const slot = cardThemeSlots[slotIndex];
+              const isActive = slotIndex === 0;
+
               return (
                 <div
                   key={track.id}
-                  onClick={() => setActiveIndex(idx)}
-                  role="button"
-                  tabIndex={0}
-                  onKeyDown={(e) => {
-                    if (e.key === "Enter" || e.key === " ") {
-                      e.preventDefault();
-                      setActiveIndex(idx);
-                    }
-                  }}
-                  className={`cursor-pointer rounded-2xl p-6 flex flex-col justify-between min-h-[230px] transition-all duration-200 ${
-                    isActive
-                      ? "bg-[#084036] text-white shadow-[0_20px_40px_-15px_rgba(8,64,54,0.45)] -translate-y-0.5"
-                      : "bg-white text-[#084036] border border-[#E6E8E0] shadow-[0_8px_24px_-12px_rgba(8,64,54,0.06)] hover:border-[#084036]/30"
-                  }`}
+                  style={{ animationDelay: `${idx * 220}ms` }}
+                  className="animate-track-wave"
                 >
-                  <div className="space-y-2.5 text-center">
-                    <h3
-                      className={`font-headline font-medium text-lg leading-snug ${
-                        isActive ? "text-white" : "text-[#084036]"
-                      }`}
-                    >
-                      {track.title}
-                    </h3>
-                    <p
-                      className={`text-xs leading-relaxed ${
-                        isActive ? "text-[#C9E5DC]" : "text-[#4B5B56]"
-                      }`}
-                    >
-                      {track.desc}
-                    </p>
-                  </div>
+                  <div
+                    onClick={() => setActiveIndex(idx)}
+                    role="button"
+                    tabIndex={0}
+                    style={{ transitionDelay: `${idx * 95}ms` }}
+                    onKeyDown={(e) => {
+                      if (e.key === "Enter" || e.key === " ") {
+                        e.preventDefault();
+                        setActiveIndex(idx);
+                      }
+                    }}
+                    className={`cursor-pointer rounded-2xl border p-6 flex flex-col justify-between min-h-[240px] h-full transition-all duration-500 ease-out will-change-transform ${slot.container}`}
+                  >
+                    <div className="space-y-2.5 text-center">
+                      <span
+                        className={`inline-block text-[10px] font-semibold uppercase tracking-widest px-2.5 py-0.5 rounded-full transition-colors duration-500 ${
+                          isActive
+                            ? "bg-[#8EF3B8]/20 text-[#8EF3B8]"
+                            : "bg-[#084036]/8 text-[#147A65]"
+                        }`}
+                      >
+                        Pillar 0{idx + 1}
+                      </span>
+                      <h3
+                        className={`font-headline font-medium text-lg leading-snug transition-colors duration-500 ${slot.title}`}
+                      >
+                        {track.title}
+                      </h3>
+                      <p
+                        className={`text-xs leading-relaxed transition-colors duration-500 ${slot.desc}`}
+                      >
+                        {track.desc}
+                      </p>
+                    </div>
 
-                  <div className="pt-6 flex flex-col items-center gap-2.5">
-                    <Link
-                      href="/register"
-                      onClick={(e) => e.stopPropagation()}
-                      className={`w-full max-w-[145px] py-2 px-4 rounded-full text-xs font-medium text-center transition ${
-                        isActive
-                          ? "bg-white text-[#084036] hover:bg-[#8EF3B8]"
-                          : "bg-[#084036] text-white hover:bg-[#052E27]"
-                      }`}
-                    >
-                      Try for free
-                    </Link>
-                    <Link
-                      href={track.href}
-                      onClick={(e) => e.stopPropagation()}
-                      className={`w-full max-w-[145px] py-2 px-4 rounded-full text-xs font-medium text-center border transition ${
-                        isActive
-                          ? "border-white/40 text-white hover:bg-white/10"
-                          : "border-[#084036]/25 text-[#084036] hover:border-[#084036]"
-                      }`}
-                    >
-                      Learn more
-                    </Link>
+                    <div className="pt-6 flex flex-col items-center gap-2.5">
+                      <Link
+                        href="/register"
+                        onClick={(e) => e.stopPropagation()}
+                        className={`w-full max-w-[145px] py-2 px-4 rounded-full text-xs font-medium text-center transition-colors duration-500 ${slot.primaryBtn}`}
+                      >
+                        Try for free
+                      </Link>
+                      <Link
+                        href={track.href}
+                        onClick={(e) => e.stopPropagation()}
+                        className={`w-full max-w-[145px] py-2 px-4 rounded-full text-xs font-medium text-center border transition-colors duration-500 ${slot.secondaryBtn}`}
+                      >
+                        Learn more
+                      </Link>
+                    </div>
                   </div>
                 </div>
               );
             })}
           </div>
 
-          {/* Interactive Pagination Dots */}
-          <div className="flex items-center justify-center gap-2 pt-1">
-            {TRACKS.map((track, idx) => (
-              <button
-                key={track.id}
-                type="button"
-                aria-label={`Highlight ${track.title}`}
-                onClick={() => setActiveIndex(idx)}
-                className={`h-2 rounded-full transition-all duration-200 ${
-                  idx === activeIndex
-                    ? "w-7 bg-[#084036]"
-                    : "w-2 bg-[#084036]/20 hover:bg-[#084036]/40"
-                }`}
-              />
-            ))}
+          {/* Interactive Pagination Dots + Wave Play/Pause Toggle */}
+          <div className="flex items-center justify-center gap-3 pt-1">
+            <div className="flex items-center gap-2">
+              {TRACKS.map((track, idx) => (
+                <button
+                  key={track.id}
+                  type="button"
+                  aria-label={`Highlight ${track.title}`}
+                  onClick={() => setActiveIndex(idx)}
+                  className={`h-2 rounded-full transition-all duration-300 ${
+                    idx === activeIndex
+                      ? "w-7 bg-[#084036]"
+                      : "w-2 bg-[#084036]/20 hover:bg-[#084036]/40"
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? "Resume wave animation" : "Pause wave animation"}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 border border-[#E6E8E0] text-[10px] font-semibold text-[#084036] hover:bg-white transition"
+            >
+              {paused ? <Play className="w-2.5 h-2.5" /> : <Pause className="w-2.5 h-2.5" />}
+              <span>{paused ? "Play Wave" : "Wave Live"}</span>
+            </button>
           </div>
         </div>
       </div>

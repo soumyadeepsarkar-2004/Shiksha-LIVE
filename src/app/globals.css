@@ -99,6 +99,15 @@ body {
   }
 }
 
+@keyframes trackWave {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
 /* Lazy off-screen layout/paint deferral for smoother low-end & mobile scrolling */
 .lazy-section {
   content-visibility: auto;
@@ -113,6 +122,7 @@ body {
   .animate-pulse-glow,
   .animate-shimmer,
   .animate-route-slide,
+  .animate-track-wave,
   .animate-soundwave-1,
   .animate-soundwave-2,
   .animate-soundwave-3,
@@ -169,6 +179,10 @@ body {
 
 .animate-route-slide {
   animation: routeSlide 1.15s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.animate-track-wave {
+  animation: trackWave 3.2s ease-in-out infinite;
 }
 
 @layer components {
