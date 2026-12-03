@@ -7,7 +7,7 @@
  */
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, ChevronUp, ArrowRight, Menu, X, Pause, Play } from "lucide-react";
+import { ChevronDown, ChevronUp, ArrowRight, Menu, X } from "lucide-react";
 
 const TRACKS = [
   {
@@ -127,10 +127,8 @@ export function LandingMobileNav({ isAuthenticated }: { isAuthenticated: boolean
 
 export function LandingTracksCarousel() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
-    if (paused) return;
     if (
       typeof window !== "undefined" &&
       window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches
@@ -143,7 +141,7 @@ export function LandingTracksCarousel() {
     }, 2400);
 
     return () => window.clearInterval(timer);
-  }, [paused]);
+  }, []);
 
   const cardThemeSlots = [
     // Slot 0: Spotlight Forest Teal
@@ -186,11 +184,7 @@ export function LandingTracksCarousel() {
 
   return (
     <section id="tracks" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
-      <div
-        onMouseEnter={() => setPaused(true)}
-        onMouseLeave={() => setPaused(false)}
-        className="relative rounded-3xl bg-[#F4F3E8] border border-[#E6E8E0]/80 p-6 sm:p-10 lg:p-12 overflow-hidden"
-      >
+      <div className="relative rounded-3xl bg-[#F4F3E8] border border-[#E6E8E0]/80 p-6 sm:p-10 lg:p-12 overflow-hidden">
         {/* Soft mint ambient wash at bottom */}
         <div
           className="pointer-events-none absolute inset-x-0 bottom-0 h-44 bg-[radial-gradient(ellipse_at_bottom,rgba(142,243,184,0.35),transparent_72%)]"
@@ -276,33 +270,21 @@ export function LandingTracksCarousel() {
             })}
           </div>
 
-          {/* Interactive Pagination Dots + Wave Play/Pause Toggle */}
-          <div className="flex items-center justify-center gap-3 pt-1">
-            <div className="flex items-center gap-2">
-              {TRACKS.map((track, idx) => (
-                <button
-                  key={track.id}
-                  type="button"
-                  aria-label={`Highlight ${track.title}`}
-                  onClick={() => setActiveIndex(idx)}
-                  className={`h-2 rounded-full transition-all duration-300 ${
-                    idx === activeIndex
-                      ? "w-7 bg-[#084036]"
-                      : "w-2 bg-[#084036]/20 hover:bg-[#084036]/40"
-                  }`}
-                />
-              ))}
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={paused ? "Resume wave animation" : "Pause wave animation"}
-              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/80 border border-[#E6E8E0] text-[10px] font-semibold text-[#084036] hover:bg-white transition"
-            >
-              {paused ? <Play className="w-2.5 h-2.5" /> : <Pause className="w-2.5 h-2.5" />}
-              <span>{paused ? "Play Wave" : "Wave Live"}</span>
-            </button>
+          {/* Interactive Pagination Dots */}
+          <div className="flex items-center justify-center gap-2 pt-1">
+            {TRACKS.map((track, idx) => (
+              <button
+                key={track.id}
+                type="button"
+                aria-label={`Highlight ${track.title}`}
+                onClick={() => setActiveIndex(idx)}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  idx === activeIndex
+                    ? "w-7 bg-[#084036]"
+                    : "w-2 bg-[#084036]/20 hover:bg-[#084036]/40"
+                }`}
+              />
+            ))}
           </div>
         </div>
       </div>
