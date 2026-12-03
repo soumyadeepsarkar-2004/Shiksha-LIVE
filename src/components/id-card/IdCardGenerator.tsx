@@ -10,9 +10,16 @@ import {
   X,
   CheckCircle2,
   IdCard,
+  ShieldCheck,
+  Lock,
 } from "lucide-react";
+import Link from "next/link";
 import SocialShareToolkit from "@/components/social/SocialShareToolkit";
 import { buildIdCardShareDefaults, SITE_ORIGIN } from "@/lib/social-share";
+import {
+  computeScholarSerial,
+  resolveScholarTier,
+} from "@/lib/id-card-meta";
 
 type CardTheme = "forest" | "mint" | "sand";
 type CardLayout = "portrait" | "landscape";
@@ -22,6 +29,10 @@ interface IdCardGeneratorProps {
   initialRole?: string;
   initialCohort?: string;
   scholarId?: string;
+  userRole?: string;
+  enrollmentCount?: number;
+  certificateCount?: number;
+  isRegistered?: boolean;
   compact?: boolean;
 }
 
@@ -235,11 +246,59 @@ function drawVerificationMatrix(
   ctx.restore();
 }
 
+function drawVerifiedScholarSeal(
+  ctx: CanvasRenderingContext2D,
+  cx: number,
+  cy: number,
+  radius: number
+) {
+  ctx.save();
+  // Starburst outer medal points
+  const spikes = 14;
+  ctx.beginPath();
+  for (let i = 0; i < spikes * 2; i++) {
+    const r = i % 2 === 0 ? radius : radius * 0.84;
+    const angle = (i * Math.PI) / spikes - Math.PI / 2;
+    const px = cx + Math.cos(angle) * r;
+    const py = cy + Math.sin(angle) * r;
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.closePath();
+  ctx.fillStyle = "#F5C451";
+  ctx.fill();
+  ctx.strokeStyle = "#084036";
+  ctx.lineWidth = 3;
+  ctx.stroke();
+
+  // Inner Fresh Mint disc
+  ctx.beginPath();
+  ctx.arc(cx, cy, radius * 0.64, 0, Math.PI * 2);
+  ctx.fillStyle = "#084036";
+  ctx.fill();
+
+  // Crisp Mint checkmark
+  ctx.beginPath();
+  ctx.moveTo(cx - radius * 0.28, cy + radius * 0.02);
+  ctx.lineTo(cx - radius * 0.05, cy + radius * 0.24);
+  ctx.lineTo(cx + radius * 0.32, cy - radius * 0.2);
+  ctx.strokeStyle = "#8EF3B8";
+  ctx.lineWidth = Math.max(3, radius * 0.14);
+  ctx.lineCap = "round";
+  ctx.lineJoin = "round";
+  ctx.stroke();
+  ctx.restore();
+}
+
 export default function IdCardGenerator({
   initialName = "",
   initialRole = "Cohort Scholar",
   initialCohort = "COHORT 2026",
   scholarId,
+  userRole,
+  enrollmentCount = 0,
+  certificateCount = 0,
+  isRegistered = false,
   compact = false,
 }: IdCardGeneratorProps) {
   const [fullName, setFullName] = useState(initialName || "Aarav Sharma");
@@ -252,6 +311,11 @@ export default function IdCardGenerator({
   const [photoImg, setPhotoImg] = useState<HTMLImageElement | null>(null);
   const [downloadedFmt, setDownloadedFmt] = useState<string | null>(null);
   const [origin, setOrigin] = useState<string>(SITE_ORIGIN);
+  const [signedShareState, setSignedShareState] = useState<{
+    key: string;
+    passUrl: string;
+    ogImageUrl: string;
+  } | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined") {
@@ -266,10 +330,83 @@ export default function IdCardGenerator({
   const displayRole = roleTitle.trim() || "Cohort Scholar";
   const displayCohort = cohortTag.trim().toUpperCase() || "COHORT 2026";
   const displayCity = cityLabel.trim() || "Verified Digital Member";
-  const serialCode = useMemo(
-    () => (scholarId ? `SL-${scholarId.slice(-8).toUpperCase()}` : hashSerial(displayName + displayCohort)),
-    [scholarId, displayName, displayCohort]
+  const tierInfo = useMemo(
+    () =>
+      resolveScholarTier({
+        role: userRole,
+        enrollmentCount,
+        certificateCount,
+      }),
+    [userRole, enrollmentCount, certificateCount]
   );
+
+  const serialCode = useMemo(
+    () =>
+      isRegistered && scholarId
+        ? computeScholarSerial(scholarId)
+        : `PRV-${hashSerial(displayName + displayCohort).slice(-8)}`,
+    [isRegistered, scholarId, displayName, displayCohort]
+  );
+
+  const currentPassKey = `${displayName}|${displayRole}|${displayCohort}|${displayCity}|${theme}|${layout}`;
+
+  const mintSignedPassLink = async (): Promise<{
+    shareUrl: string;
+    ogImageUrl: string;
+    title: string;
+  } | null> => {
+    if (!isRegistered) return null;
+    if (signedShareState && signedShareState.key === currentPassKey) {
+      return {
+        shareUrl: signedShareState.passUrl,
+        ogImageUrl: signedShareState.ogImageUrl,
+        title: `${displayName} — ${displayRole} (${displayCohort}) | SikshaLive Verified Pass`,
+      };
+    }
+
+    try {
+      const res = await fetch("/api/id-card/share-token", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fullName: displayName,
+          roleTitle: displayRole,
+          cohortTag: displayCohort,
+          cityLabel: displayCity,
+          theme,
+          layout,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.success && json.data?.passUrl) {
+        const nextState = {
+          key: currentPassKey,
+          passUrl: json.data.passUrl as string,
+          ogImageUrl: json.data.ogImageUrl as string,
+        };
+        setSignedShareState(nextState);
+        return {
+          shareUrl: nextState.passUrl,
+          ogImageUrl: nextState.ogImageUrl,
+          title: `${displayName} — ${displayRole} (${displayCohort}) | SikshaLive Verified Pass`,
+        };
+      }
+    } catch {
+      // Fallback gracefully below
+    }
+    return null;
+  };
+
+  // Keep a debounced signed /pass/[token] ready for live social link preview when registered
+  useEffect(() => {
+    if (!isRegistered) return;
+    if (signedShareState?.key === currentPassKey) return;
+    const timer = window.setTimeout(() => {
+      void mintSignedPassLink();
+    }, 350);
+    return () => window.clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isRegistered, currentPassKey]);
 
   const shareDefaults = useMemo(
     () =>
@@ -280,9 +417,29 @@ export default function IdCardGenerator({
         cityLabel: displayCity,
         serialCode,
         scholarId,
+        verifiedPassUrl:
+          isRegistered && signedShareState?.key === currentPassKey
+            ? signedShareState.passUrl
+            : undefined,
+        tierLabel: isRegistered ? tierInfo.tierLabel : undefined,
+        theme,
+        isRegistered,
         origin,
       }),
-    [displayName, displayRole, displayCohort, displayCity, serialCode, scholarId, origin]
+    [
+      displayName,
+      displayRole,
+      displayCohort,
+      displayCity,
+      serialCode,
+      scholarId,
+      isRegistered,
+      signedShareState,
+      currentPassKey,
+      tierInfo.tierLabel,
+      theme,
+      origin,
+    ]
   );
 
   // Load uploaded image element for Canvas drawing
@@ -387,10 +544,10 @@ export default function IdCardGenerator({
     ctx.stroke();
     ctx.restore();
 
-    // Outer border hairline
+    // Outer border hairline (exclusive Gold-accent rim for Verified Registered accounts)
     drawRoundedRect(ctx, 2, 2, width - 4, cardHeight - 4, 40);
-    ctx.strokeStyle = t.border;
-    ctx.lineWidth = 4;
+    ctx.strokeStyle = isRegistered ? "#F5C451" : t.border;
+    ctx.lineWidth = isRegistered ? 5 : 4;
     ctx.stroke();
 
     if (isPortrait) {
@@ -418,9 +575,13 @@ export default function IdCardGenerator({
       ctx.fillStyle = isForest ? "#8EF3B8" : "#147A65";
       ctx.fillText("Live", 140 + sikshaW, 118);
 
-      ctx.font = "600 16px Inter, system-ui, sans-serif";
-      ctx.fillStyle = t.muted;
-      ctx.fillText("OFFICIAL LEARNER PASS", 140, 144);
+      ctx.font = "600 15px Inter, system-ui, sans-serif";
+      ctx.fillStyle = isRegistered ? "#F5C451" : t.muted;
+      ctx.fillText(
+        isRegistered ? tierInfo.headerSubtitle : "COMMUNITY PREVIEW PASS",
+        140,
+        144
+      );
 
       // Cohort Badge top-right
       ctx.font = "700 17px Inter, system-ui, sans-serif";
@@ -441,8 +602,8 @@ export default function IdCardGenerator({
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius + 8, 0, Math.PI * 2);
-      ctx.strokeStyle = isForest ? "#8EF3B8" : "#084036";
-      ctx.lineWidth = 6;
+      ctx.strokeStyle = isRegistered ? "#F5C451" : isForest ? "#8EF3B8" : "#084036";
+      ctx.lineWidth = isRegistered ? 7 : 6;
       ctx.stroke();
 
       ctx.beginPath();
@@ -465,6 +626,10 @@ export default function IdCardGenerator({
         ctx.fillText(initials, cx, cy + 4);
       }
       ctx.restore();
+
+      if (isRegistered) {
+        drawVerifiedScholarSeal(ctx, cx + 92, cy + 92, 34);
+      }
 
       // Member Name & Role centered
       ctx.textAlign = "center";
@@ -500,7 +665,7 @@ export default function IdCardGenerator({
       ctx.textAlign = "left";
       ctx.font = "700 16px Inter, system-ui, sans-serif";
       ctx.fillStyle = "#147A65";
-      ctx.fillText("CREDENTIAL PASS ID", 82, 856);
+      ctx.fillText(isRegistered ? "VERIFIED CREDENTIAL PASS ID" : "COMMUNITY PREVIEW SERIAL", 82, 856);
 
       ctx.font = "700 28px monospace";
       ctx.fillStyle = "#084036";
@@ -508,7 +673,13 @@ export default function IdCardGenerator({
 
       ctx.font = "500 18px Inter, system-ui, sans-serif";
       ctx.fillStyle = "#4B5B56";
-      ctx.fillText("Cohort Member • Live Workshops & Skills", 82, 944);
+      ctx.fillText(
+        isRegistered
+          ? `${tierInfo.tierLabel} • Tamper-Proof Identity`
+          : "Free Community Studio • Register for Verified Seal",
+        82,
+        944
+      );
 
       ctx.font = "600 17px Inter, system-ui, sans-serif";
       ctx.fillStyle = "#084036";
@@ -521,9 +692,9 @@ export default function IdCardGenerator({
       drawVerificationMatrix(ctx, width - 184, 856, 90, displayName + serialCode, "#084036");
 
       ctx.textAlign = "center";
-      ctx.font = "600 12px Inter, system-ui, sans-serif";
-      ctx.fillStyle = "#4B5B56";
-      ctx.fillText("VERIFIED PASS", width - 139, 982);
+      ctx.font = "700 12px Inter, system-ui, sans-serif";
+      ctx.fillStyle = isRegistered ? "#084036" : "#6D7D77";
+      ctx.fillText(isRegistered ? "VERIFIED ID" : "PREVIEW ONLY", width - 139, 982);
     } else {
       // LANDSCAPE COMMUNITY BADGE (1120x660) — clean without lanyard
       drawCrest(
@@ -544,9 +715,13 @@ export default function IdCardGenerator({
       ctx.fillStyle = isForest ? "#8EF3B8" : "#147A65";
       ctx.fillText("Live", 156 + sikshaW, 98);
 
-      ctx.font = "600 16px Inter, system-ui, sans-serif";
-      ctx.fillStyle = t.muted;
-      ctx.fillText("VERIFIED COMMUNITY & COHORT BADGE", 156, 126);
+      ctx.font = "600 15px Inter, system-ui, sans-serif";
+      ctx.fillStyle = isRegistered ? "#F5C451" : t.muted;
+      ctx.fillText(
+        isRegistered ? tierInfo.headerSubtitle : "COMMUNITY PREVIEW BADGE",
+        156,
+        126
+      );
 
       // Top-right cohort tag
       ctx.font = "700 18px Inter, system-ui, sans-serif";
@@ -567,8 +742,8 @@ export default function IdCardGenerator({
       ctx.save();
       ctx.beginPath();
       ctx.arc(cx, cy, radius + 7, 0, Math.PI * 2);
-      ctx.strokeStyle = isForest ? "#8EF3B8" : "#084036";
-      ctx.lineWidth = 6;
+      ctx.strokeStyle = isRegistered ? "#F5C451" : isForest ? "#8EF3B8" : "#084036";
+      ctx.lineWidth = isRegistered ? 7 : 6;
       ctx.stroke();
 
       ctx.beginPath();
@@ -591,6 +766,10 @@ export default function IdCardGenerator({
         ctx.fillText(initials, cx, cy + 4);
       }
       ctx.restore();
+
+      if (isRegistered) {
+        drawVerifiedScholarSeal(ctx, cx + 82, cy + 82, 30);
+      }
 
       // Right Text Content
       ctx.textAlign = "left";
@@ -623,7 +802,7 @@ export default function IdCardGenerator({
 
       ctx.font = "700 14px Inter, system-ui, sans-serif";
       ctx.fillStyle = "#147A65";
-      ctx.fillText("PASS SERIAL ID", 96, 550);
+      ctx.fillText(isRegistered ? "VERIFIED PASS SERIAL ID" : "COMMUNITY PREVIEW SERIAL", 96, 550);
       ctx.font = "700 24px monospace";
       ctx.fillStyle = "#084036";
       ctx.fillText(serialCode, 96, 582);
@@ -657,7 +836,19 @@ export default function IdCardGenerator({
       ctx.fill();
       ctx.restore();
     }
-  }, [displayName, displayRole, displayCohort, displayCity, theme, layout, photoImg, serialCode]);
+  }, [
+    displayName,
+    displayRole,
+    displayCohort,
+    displayCity,
+    theme,
+    layout,
+    photoImg,
+    serialCode,
+    isRegistered,
+    tierInfo.headerSubtitle,
+    tierInfo.tierLabel,
+  ]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -746,6 +937,19 @@ export default function IdCardGenerator({
           isPortrait ? 84 : 76
         }" font-weight="700">${initials}</text>`;
 
+    const sealSvg = (cxPos: number, cyPos: number, r: number) =>
+      isRegistered
+        ? `<g>
+            <circle cx="${cxPos}" cy="${cyPos}" r="${r}" fill="#F5C451" stroke="#084036" stroke-width="3"/>
+            <circle cx="${cxPos}" cy="${cyPos}" r="${Math.round(r * 0.65)}" fill="#084036"/>
+            <path d="M${cxPos - r * 0.28} ${cyPos + 1}L${cxPos - r * 0.05} ${cyPos + r * 0.24}L${cxPos + r * 0.32} ${cyPos - r * 0.2}" stroke="#8EF3B8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+           </g>`
+        : "";
+    const safeSubLabel = xmlEscape(
+      isRegistered ? tierInfo.headerSubtitle : isPortrait ? "COMMUNITY PREVIEW PASS" : "COMMUNITY PREVIEW BADGE"
+    );
+    const ringStroke = isRegistered ? "#F5C451" : isForest ? "#8EF3B8" : "#084036";
+
     const bodySvg = isPortrait
       ? `
         <!-- Collar Lanyard Back & Front Ribbons -->
@@ -754,47 +958,49 @@ export default function IdCardGenerator({
         <rect x="344" y="114" width="72" height="34" rx="8" fill="#0F5A4D" stroke="#8EF3B8" stroke-width="2.5"/>
         <circle cx="380" cy="158" r="13" fill="none" stroke="#CBD5E1" stroke-width="5"/>
         <!-- Main Card Surface Shifted Below Lanyard -->
-        <rect x="2" y="${cardTop + 2}" width="${w - 4}" height="1096" rx="40" fill="${t.bg}" stroke="${t.border}" stroke-width="4"/>
+        <rect x="2" y="${cardTop + 2}" width="${w - 4}" height="1096" rx="40" fill="${t.bg}" stroke="${isRegistered ? "#F5C451" : t.border}" stroke-width="4"/>
         <rect x="322" y="${cardTop + 32}" width="116" height="18" rx="9" fill="${isForest ? "#052E27" : "#DCE3D8"}"/>
         <rect x="56" y="${cardTop + 82}" width="66" height="66" rx="16" fill="${isForest ? "#8EF3B8" : "#084036"}"/>
         <path d="M89 ${cardTop + 93}L112 ${cardTop + 104.5}L89 ${cardTop + 116}L66 ${cardTop + 104.5}L89 ${cardTop + 93}Z" fill="${isForest ? "#084036" : "#8EF3B8"}"/>
         <text x="140" y="${cardTop + 118}" fill="${t.fg}" font-family="'Plus Jakarta Sans', Inter, sans-serif" font-size="36" font-weight="700">Siksha<tspan fill="${isForest ? "#8EF3B8" : "#147A65"}">Live</tspan></text>
-        <text x="140" y="${cardTop + 144}" fill="${t.muted}" font-family="Inter, sans-serif" font-size="16" font-weight="600">OFFICIAL LEARNER PASS</text>
+        <text x="140" y="${cardTop + 144}" fill="${isRegistered ? "#F5C451" : t.muted}" font-family="Inter, sans-serif" font-size="15" font-weight="600">${safeSubLabel}</text>
         <rect x="514" y="${cardTop + 92}" width="190" height="44" rx="22" fill="${t.accent}"/>
         <text x="609" y="${cardTop + 120}" text-anchor="middle" fill="${t.accentText}" font-family="Inter, sans-serif" font-size="16" font-weight="700">${safeCohort}</text>
         <clipPath id="avatarClip"><circle cx="380" cy="${cardTop + 338}" r="128"/></clipPath>
-        <circle cx="380" cy="${cardTop + 338}" r="134" stroke="${isForest ? "#8EF3B8" : "#084036"}" stroke-width="6" fill="none"/>
+        <circle cx="380" cy="${cardTop + 338}" r="134" stroke="${ringStroke}" stroke-width="6" fill="none"/>
         ${avatarContent}
+        ${sealSvg(472, cardTop + 430, 32)}
         <text x="380" y="${cardTop + 560}" text-anchor="middle" fill="${t.fg}" font-family="'Plus Jakarta Sans', Inter, sans-serif" font-size="48" font-weight="700">${safeName}</text>
         <rect x="210" y="${cardTop + 590}" width="340" height="48" rx="24" fill="${t.badgeBg}"/>
         <text x="380" y="${cardTop + 622}" text-anchor="middle" fill="${isForest ? "#8EF3B8" : "#084036"}" font-family="Inter, sans-serif" font-size="21" font-weight="600">${safeRole}</text>
         <text x="380" y="${cardTop + 682}" text-anchor="middle" fill="${t.muted}" font-family="Inter, sans-serif" font-size="21" font-weight="500">${safeCity}</text>
         <rect x="48" y="${cardTop + 804}" width="664" height="240" rx="28" fill="${isForest ? "#FAFBF8" : "#FFFFFF"}"/>
-        <text x="82" y="${cardTop + 856}" fill="#147A65" font-family="Inter, sans-serif" font-size="16" font-weight="700">CREDENTIAL PASS ID</text>
+        <text x="82" y="${cardTop + 856}" fill="#147A65" font-family="Inter, sans-serif" font-size="16" font-weight="700">${isRegistered ? "VERIFIED CREDENTIAL PASS ID" : "COMMUNITY PREVIEW SERIAL"}</text>
         <text x="82" y="${cardTop + 898}" fill="#084036" font-family="monospace" font-size="28" font-weight="700">${safeSerial}</text>
-        <text x="82" y="${cardTop + 944}" fill="#4B5B56" font-family="Inter, sans-serif" font-size="18" font-weight="500">Cohort Member &#8226; Live Workshops &amp; Skills</text>
+        <text x="82" y="${cardTop + 944}" fill="#4B5B56" font-family="Inter, sans-serif" font-size="18" font-weight="500">${isRegistered ? xmlEscape(`${tierInfo.tierLabel} • Tamper-Proof Identity`) : "Free Community Studio • Register for Verified Seal"}</text>
         <text x="82" y="${cardTop + 1004}" fill="#084036" font-family="Inter, sans-serif" font-size="17" font-weight="600">siksha-live.vercel.app</text>
         <!-- Front Clasp Gripping Slot -->
         <rect x="358" y="160" width="44" height="58" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2.5"/>
         <rect x="368" y="174" width="24" height="28" rx="6" fill="#084036"/>
         <circle cx="380" cy="188" r="4.5" fill="#8EF3B8"/>`
       : `
-        <rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="40" fill="${t.bg}" stroke="${t.border}" stroke-width="4"/>
+        <rect x="2" y="2" width="${w - 4}" height="${h - 4}" rx="40" fill="${t.bg}" stroke="${isRegistered ? "#F5C451" : t.border}" stroke-width="4"/>
         <rect x="64" y="56" width="74" height="74" rx="18" fill="${isForest ? "#8EF3B8" : "#084036"}"/>
         <path d="M101 69L127 82L101 95L75 82L101 69Z" fill="${isForest ? "#084036" : "#8EF3B8"}"/>
         <text x="156" y="98" fill="${t.fg}" font-family="'Plus Jakarta Sans', Inter, sans-serif" font-size="40" font-weight="700">Siksha<tspan fill="${isForest ? "#8EF3B8" : "#147A65"}">Live</tspan></text>
-        <text x="156" y="126" fill="${t.muted}" font-family="Inter, sans-serif" font-size="16" font-weight="600">VERIFIED COMMUNITY &amp; COHORT BADGE</text>
+        <text x="156" y="126" fill="${isRegistered ? "#F5C451" : t.muted}" font-family="Inter, sans-serif" font-size="15" font-weight="600">${safeSubLabel}</text>
         <rect x="836" y="66" width="220" height="48" rx="24" fill="${t.accent}"/>
         <text x="946" y="96" text-anchor="middle" fill="${t.accentText}" font-family="Inter, sans-serif" font-size="17" font-weight="700">${safeCohort}</text>
         <clipPath id="avatarClip"><circle cx="186" cy="342" r="114"/></clipPath>
-        <circle cx="186" cy="342" r="120" stroke="${isForest ? "#8EF3B8" : "#084036"}" stroke-width="6" fill="none"/>
+        <circle cx="186" cy="342" r="120" stroke="${ringStroke}" stroke-width="6" fill="none"/>
         ${avatarContent}
+        ${sealSvg(268, 424, 28)}
         <text x="354" y="294" fill="${t.fg}" font-family="'Plus Jakarta Sans', Inter, sans-serif" font-size="50" font-weight="700">${safeName}</text>
         <rect x="354" y="322" width="360" height="46" rx="23" fill="${t.badgeBg}"/>
         <text x="534" y="352" text-anchor="middle" fill="${isForest ? "#8EF3B8" : "#084036"}" font-family="Inter, sans-serif" font-size="21" font-weight="600">${safeRole}</text>
         <text x="354" y="412" fill="${t.muted}" font-family="Inter, sans-serif" font-size="22" font-weight="500">${safeCity}</text>
         <rect x="64" y="514" width="992" height="92" rx="24" fill="${isForest ? "#FAFBF8" : "#FFFFFF"}"/>
-        <text x="96" y="550" fill="#147A65" font-family="Inter, sans-serif" font-size="14" font-weight="700">PASS SERIAL ID</text>
+        <text x="96" y="550" fill="#147A65" font-family="Inter, sans-serif" font-size="14" font-weight="700">${isRegistered ? "VERIFIED PASS SERIAL ID" : "COMMUNITY PREVIEW SERIAL"}</text>
         <text x="96" y="582" fill="#084036" font-family="monospace" font-size="24" font-weight="700">${safeSerial}</text>
         <text x="800" y="568" fill="#084036" font-family="Inter, sans-serif" font-size="18" font-weight="600">siksha-live.vercel.app</text>`;
 
@@ -1113,20 +1319,56 @@ export default function IdCardGenerator({
         </div>
       </div>
 
-      {/* Pre-filled Social & Developer Profile Sharing Toolkit */}
-      <SocialShareToolkit
-        className="mt-8"
-        heading="Share Your Customized Pass & Open Ready-to-Post Intents"
-        subtext="Your message below updates automatically with your customized name, role, cohort, and pass ID. Click any platform to open a pre-filled composer or copy formatted snippets."
-        title={shareDefaults.title}
-        defaultCaption={shareDefaults.caption}
-        shareUrl={shareDefaults.shareUrl}
-        ogImageUrl={shareDefaults.ogImageUrl}
-        badgeLabel={shareDefaults.badgeLabel}
-        tags={shareDefaults.tags}
-        onGetPngBlob={getCanvasPngBlob}
-        downloadFileName={`sikshalive-id-${slugName}.png`}
-      />
+      {/* Exclusive Social Meta-Card Sharing (Registered Users Only) */}
+      {isRegistered ? (
+        <SocialShareToolkit
+          className="mt-8"
+          heading={`Share Your ${tierInfo.tierLabel} Pass & Verified Meta-Card`}
+          subtext="Every platform link points to your tamper-proof verification pass page (/pass/...) featuring your customized visual ID Card Open Graph preview image."
+          title={shareDefaults.title}
+          defaultCaption={shareDefaults.caption}
+          shareUrl={shareDefaults.shareUrl}
+          ogImageUrl={shareDefaults.ogImageUrl}
+          badgeLabel={shareDefaults.badgeLabel}
+          tags={shareDefaults.tags}
+          onGetPngBlob={getCanvasPngBlob}
+          onResolveShareContext={mintSignedPassLink}
+          showOgPreview
+          downloadFileName={`sikshalive-id-${slugName}.png`}
+        />
+      ) : (
+        <div className="mt-8 rounded-2xl bg-[#F3F2E7] border border-[#E6E8E0] p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-[#084036] text-[#F5C451] flex items-center justify-center shrink-0">
+              <Lock className="w-5 h-5" />
+            </div>
+            <div className="space-y-1">
+              <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-wider text-[#147A65]">
+                <ShieldCheck className="w-3.5 h-3.5" />
+                <span>Registered User Exclusive Feature</span>
+              </span>
+              <h3 className="font-headline font-semibold text-sm text-[#084036]">
+                Unlock Verified Scholar Seal &amp; One-Click Social Meta-Card Sharing
+              </h3>
+              <p className="text-xs text-[#4B5B56] leading-relaxed max-w-2xl">
+                Guest visitors can customize and download Community Preview passes freely. Create a free SikshaLive account or sign in to earn your gold Verified Scholar crest, tamper-proof verification link, and personalized LinkedIn / X / GitHub / DEV.to / Hashnode / Notion sharing card.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <Link
+              href="/login?redirect=/id-card"
+              className="btn-outline-forest px-4 py-2 text-xs bg-white"
+            >
+              Sign In to Unlock
+            </Link>
+            <Link href="/register" className="btn-forest px-4 py-2 text-xs">
+              Create Free Account
+            </Link>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

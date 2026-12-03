@@ -4,6 +4,7 @@
  */
 import type { Metadata } from "next";
 import Link from "next/link";
+import prisma from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import IdCardGenerator from "@/components/id-card/IdCardGenerator";
@@ -37,6 +38,25 @@ export const metadata: Metadata = {
 
 export default async function IdCardStudioPage() {
   const session = await getCurrentSession();
+  const userProfile = session
+    ? await prisma.user.findUnique({
+        where: { id: session.sub },
+        select: {
+          id: true,
+          fullName: true,
+          role: true,
+          headline: true,
+          _count: {
+            select: {
+              enrollments: true,
+              certificates: true,
+            },
+          },
+        },
+      })
+    : null;
+
+  const isRegistered = Boolean(userProfile);
 
   return (
     <div className="min-h-screen bg-[#FAFBF8] text-[#084036] flex flex-col">
@@ -60,9 +80,16 @@ export default async function IdCardStudioPage() {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
         <IdCardGenerator
-          initialName={session?.fullName || "Aarav Sharma"}
-          initialRole={session?.role === "ADMIN" ? "Faculty Mentor" : "Cohort Scholar"}
-          scholarId={session?.sub}
+          initialName={userProfile?.fullName || session?.fullName || "Aarav Sharma"}
+          initialRole={
+            userProfile?.headline ||
+            (session?.role === "ADMIN" ? "Faculty Mentor" : "Cohort Scholar")
+          }
+          scholarId={userProfile?.id || session?.sub}
+          userRole={userProfile?.role || session?.role}
+          enrollmentCount={userProfile?._count.enrollments ?? 0}
+          certificateCount={userProfile?._count.certificates ?? 0}
+          isRegistered={isRegistered}
         />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">

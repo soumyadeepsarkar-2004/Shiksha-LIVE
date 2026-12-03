@@ -41,6 +41,16 @@ interface SocialShareToolkitProps {
    * directly via navigator.share({ files }).
    */
   onGetPngBlob?: () => Promise<Blob | null> | Blob | null;
+  /**
+   * Optional lazy resolver invoked right before opening a platform composer so signed
+   * verification links (/pass/[token]) and dynamic visual OG card URLs stay 100% synced.
+   */
+  onResolveShareContext?: () => Promise<{
+    shareUrl: string;
+    ogImageUrl: string;
+    title?: string;
+  } | null>;
+  showOgPreview?: boolean;
   downloadFileName?: string;
   heading?: string;
   subtext?: string;
@@ -56,6 +66,8 @@ export default function SocialShareToolkit({
   tags,
   linkedinCert,
   onGetPngBlob,
+  onResolveShareContext,
+  showOgPreview = false,
   downloadFileName = "sikshalive-credential.png",
   heading = "Share Across Social & Developer Profiles",
   subtext = "Customize your announcement caption below, then click any platform to pre-fill or copy a ready-to-post snippet.",
@@ -121,16 +133,40 @@ export default function SocialShareToolkit({
     URL.revokeObjectURL(objectUrl);
   };
 
-  const handlePlatformClick = async (platform: SocialPlatformId) => {
-    const action = buildPlatformShareAction(platform, {
-      title,
-      caption,
-      shareUrl,
-      ogImageUrl,
+  const resolveActiveSharePayload = async () => {
+    let activeShareUrl = shareUrl;
+    let activeOgImageUrl = ogImageUrl;
+    let activeTitle = title;
+    let activeCaption = caption;
+
+    if (onResolveShareContext) {
+      const resolved = await onResolveShareContext();
+      if (resolved) {
+        if (resolved.shareUrl && resolved.shareUrl !== activeShareUrl) {
+          if (activeShareUrl && activeCaption.includes(activeShareUrl)) {
+            activeCaption = activeCaption.split(activeShareUrl).join(resolved.shareUrl);
+          }
+          activeShareUrl = resolved.shareUrl;
+        }
+        if (resolved.ogImageUrl) activeOgImageUrl = resolved.ogImageUrl;
+        if (resolved.title) activeTitle = resolved.title;
+      }
+    }
+
+    return {
+      title: activeTitle,
+      caption: activeCaption,
+      shareUrl: activeShareUrl,
+      ogImageUrl: activeOgImageUrl,
       badgeLabel,
       tags,
       linkedinCert,
-    });
+    };
+  };
+
+  const handlePlatformClick = async (platform: SocialPlatformId) => {
+    const resolvedPayload = await resolveActiveSharePayload();
+    const action = buildPlatformShareAction(platform, resolvedPayload);
 
     await copyToClipboard(action.copyText);
 
@@ -148,19 +184,24 @@ export default function SocialShareToolkit({
   const handleDeviceFileShare = async () => {
     if (!onGetPngBlob || typeof navigator === "undefined" || !navigator.share) return;
     try {
+      const resolvedPayload = await resolveActiveSharePayload();
       const blob = await onGetPngBlob();
       if (!blob) return;
       const file = new File([blob], downloadFileName, { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
         await navigator.share({
-          title,
-          text: caption,
-          url: shareUrl,
+          title: resolvedPayload.title,
+          text: resolvedPayload.caption,
+          url: resolvedPayload.shareUrl,
           files: [file],
         });
         showToast("Shared customized pass image via device share sheet!");
       } else {
-        await navigator.share({ title, text: caption, url: shareUrl });
+        await navigator.share({
+          title: resolvedPayload.title,
+          text: resolvedPayload.caption,
+          url: resolvedPayload.shareUrl,
+        });
         showToast("Opened device share sheet!");
       }
     } catch {
@@ -169,20 +210,14 @@ export default function SocialShareToolkit({
   };
 
   const handleCopyCaption = async () => {
-    const ok = await copyToClipboard(caption);
-    showToast(ok ? "Custom caption copied to clipboard!" : "Select and copy the caption above.");
+    const resolvedPayload = await resolveActiveSharePayload();
+    const ok = await copyToClipboard(resolvedPayload.caption);
+    showToast(ok ? "Custom caption & link copied to clipboard!" : "Select and copy the caption above.");
   };
 
   const handleCopyGitHub = async () => {
-    const snippet = buildGitHubReadmeSnippet({
-      title,
-      caption,
-      shareUrl,
-      ogImageUrl,
-      badgeLabel,
-      tags,
-      linkedinCert,
-    });
+    const resolvedPayload = await resolveActiveSharePayload();
+    const snippet = buildGitHubReadmeSnippet(resolvedPayload);
     const ok = await copyToClipboard(snippet);
     showToast(ok ? "GitHub README badge Markdown copied!" : "Unable to access clipboard.");
   };
@@ -372,6 +407,29 @@ export default function SocialShareToolkit({
           </button>
         ))}
       </div>
+
+      {showOgPreview && ogImageUrl && (
+        <div className="pt-2 border-t border-[#E6E8E0] grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+          <div className="sm:col-span-4 rounded-xl overflow-hidden border border-[#E6E8E0] bg-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={ogImageUrl}
+              alt={title}
+              className="w-full h-auto aspect-[1200/630] object-cover block"
+            />
+          </div>
+          <div className="sm:col-span-8 space-y-1 min-w-0">
+            <span className="inline-block text-[10px] font-semibold uppercase tracking-wider text-[#147A65]">
+              Social Link Meta-Image Preview
+            </span>
+            <p className="text-xs font-semibold text-[#084036] truncate">{title}</p>
+            <p className="text-[11px] text-[#4B5B56] truncate">{shareUrl}</p>
+            <p className="text-[10px] text-[#6D7D77]">
+              LinkedIn, X, DEV.to, Slack &amp; WhatsApp render this custom visual ID Card preview automatically when you share your link.
+            </p>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

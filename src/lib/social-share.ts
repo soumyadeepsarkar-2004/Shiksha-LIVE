@@ -5,6 +5,10 @@
  */
 
 import { buildOgImagePath } from "@/lib/og-url";
+import {
+  buildVerifiedIdCardOgPath,
+  type IdCardTheme,
+} from "@/lib/id-card-meta";
 
 export const SITE_ORIGIN =
   typeof process !== "undefined" && process.env.NEXT_PUBLIC_APP_URL
@@ -45,33 +49,46 @@ export function buildIdCardShareDefaults(input: {
   cityLabel: string;
   serialCode: string;
   scholarId?: string;
+  verifiedPassUrl?: string;
+  tierLabel?: string;
+  theme?: IdCardTheme;
+  isRegistered?: boolean;
   origin?: string;
 }) {
   const origin = (input.origin || SITE_ORIGIN).replace(/\/+$/, "");
   const name = input.fullName.trim() || "Siksha Scholar";
   const role = input.roleTitle.trim() || "Cohort Scholar";
   const cohort = input.cohortTag.trim() || "COHORT 2026";
-  const shareUrl = input.scholarId
-    ? `${origin}/scholar/${encodeURIComponent(input.scholarId)}`
-    : `${origin}/id-card`;
+  const shareUrl =
+    input.verifiedPassUrl ||
+    (input.scholarId
+      ? `${origin}/scholar/${encodeURIComponent(input.scholarId)}`
+      : `${origin}/id-card`);
 
-  const ogParams = new URLSearchParams({
-    type: "idcard",
-    name: name.slice(0, 48),
-    role: role.slice(0, 40),
-    cohort: cohort.slice(0, 28),
-    serial: input.serialCode.slice(0, 28),
+  const ogPath = buildVerifiedIdCardOgPath({
+    name,
+    role,
+    cohort,
+    city: input.cityLabel,
+    serial: input.serialCode,
+    theme: input.theme || "forest",
+    tierLabel: input.tierLabel || (input.isRegistered ? "VERIFIED SCHOLAR" : "COMMUNITY PREVIEW"),
+    verified: Boolean(input.isRegistered),
+    passPath: input.verifiedPassUrl
+      ? `siksha-live.vercel.app/pass/${input.serialCode.toLowerCase()}`
+      : "siksha-live.vercel.app/id-card",
   });
-  const ogImageUrl = `${origin}/api/og?${ogParams.toString()}`;
+  const ogImageUrl = `${origin}${ogPath}`;
 
+  const tierDesc = input.tierLabel ? ` [${input.tierLabel}]` : "";
   const caption =
-    `Excited to share my SikshaLive ${cohort} Learner Pass as a ${role}!\n` +
+    `Excited to share my verified SikshaLive ${cohort} Scholar ID Card${tierDesc} — ${role}!\n` +
     `Serial ID: ${input.serialCode} (${input.cityLabel})\n` +
-    `Verify & view profile: ${shareUrl}\n\n` +
-    `#SikshaLive #BuildInPublic #LifelongLearning`;
+    `Verify my official pass: ${shareUrl}\n\n` +
+    `#SikshaLive #VerifiedScholar #BuildInPublic #LifelongLearning`;
 
   return {
-    title: `${name} — ${role} (${cohort}) | SikshaLive`,
+    title: `${name} — ${role} (${cohort}) | SikshaLive Verified Pass`,
     caption,
     shareUrl,
     ogImageUrl,
