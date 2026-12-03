@@ -9,6 +9,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { computeStudyStreak } from "@/lib/streak";
+import { recordDailyStudyCheckIn } from "@/lib/study-activity";
 import {
   BookOpen,
   Video,
@@ -38,6 +39,8 @@ export default async function StudentDashboardPage() {
   if (!session) {
     redirect("/login?redirect=/dashboard");
   }
+
+  await recordDailyStudyCheckIn(session.sub, "DASHBOARD");
 
   // Fetch enrolled courses with modules, lessons, and live Teams schedule
   const enrollments = await prisma.enrollment.findMany({
@@ -102,7 +105,25 @@ export default async function StudentDashboardPage() {
     orderBy: { startedAt: "desc" },
   });
 
+  const [studyCheckIns, liveAttendances, userAccount] = await Promise.all([
+    prisma.studyCheckIn.findMany({
+      where: { userId: session.sub },
+      select: { createdAt: true },
+    }),
+    prisma.liveAttendance.findMany({
+      where: { userId: session.sub },
+      select: { joinedAt: true },
+    }),
+    prisma.user.findUnique({
+      where: { id: session.sub },
+      select: { createdAt: true },
+    }),
+  ]);
+
   const streak = computeStudyStreak([
+    userAccount?.createdAt,
+    ...studyCheckIns.map((c) => c.createdAt),
+    ...liveAttendances.map((a) => a.joinedAt),
     ...completedLessons.map((l) => l.completedAt),
     ...quizAttempts.map((q) => q.submittedAt ?? q.startedAt),
   ]);

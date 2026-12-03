@@ -37,9 +37,10 @@ model User {
   headline        String?
   bio             String?
   isPublicProfile Boolean          @default(true)
-  emailVerified   Boolean          @default(false)
-  emailVerifiedAt DateTime?
-  createdAt       DateTime         @default(now())
+  emailVerified    Boolean           @default(false)
+  emailVerifiedAt  DateTime?
+  onboardingSeenAt DateTime?
+  createdAt        DateTime          @default(now())
 
   enrollments   Enrollment[]
   progress      LessonProgress[]
@@ -52,6 +53,8 @@ model User {
   orders        PaymentOrder[]
   authTokens    AuthToken[]
   reviews       CourseReview[]
+  studyCheckIns StudyCheckIn[]
+  liveAttendances LiveAttendance[]
 
   @@index([role])
 }
@@ -82,6 +85,7 @@ model Course {
   orders                PaymentOrder[]
   coupons               Coupon[]
   reviews               CourseReview[]
+  liveAttendances       LiveAttendance[]
 
   @@index([isPublished])
 }
@@ -432,4 +436,32 @@ model CourseReview {
 
   @@unique([userId, courseId])
   @@index([courseId, createdAt])
+}
+
+model StudyCheckIn {
+  id        String   @id @default(cuid())
+  userId    String
+  dateKey   String
+  source    String   @default("DASHBOARD")
+  createdAt DateTime @default(now())
+
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, dateKey])
+  @@index([userId, createdAt])
+}
+
+model LiveAttendance {
+  id           String   @id @default(cuid())
+  userId       String
+  courseId     String
+  sessionTitle String
+  sessionDate  String
+  joinedAt     DateTime @default(now())
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course       Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId, sessionDate])
+  @@index([courseId, joinedAt])
 }

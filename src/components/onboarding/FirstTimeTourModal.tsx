@@ -13,7 +13,8 @@ import {
   X,
 } from "lucide-react";
 
-const ONBOARDING_TOUR_KEY = "siksha_onboarding_tour_v1";
+const GUEST_TOUR_KEY = "siksha_onboarding_tour_v2_guest";
+const USER_TOUR_PREFIX = "siksha_onboarding_tour_v2_";
 
 const TOUR_STEPS = [
   {
@@ -57,18 +58,53 @@ const TOUR_STEPS = [
 export default function FirstTimeTourModal() {
   const [open, setOpen] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
-    try {
-      const seen = localStorage.getItem(ONBOARDING_TOUR_KEY);
-      if (!seen) {
-        // Persist immediately so refreshing the page never re-triggers the tour
-        localStorage.setItem(ONBOARDING_TOUR_KEY, new Date().toISOString());
-        setOpen(true);
+    let cancelled = false;
+
+    const triggerGuestTourIfUnseen = () => {
+      try {
+        if (!localStorage.getItem(GUEST_TOUR_KEY)) {
+          localStorage.setItem(GUEST_TOUR_KEY, new Date().toISOString());
+          if (!cancelled) setOpen(true);
+        }
+      } catch {
+        // Ignore storage errors
       }
-    } catch {
-      // Ignore storage access errors in restricted privacy contexts
-    }
+    };
+
+    fetch("/api/auth/onboarding", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (cancelled) return;
+        const data = json?.data;
+        if (data?.authenticated && data.userId) {
+          setIsAuthenticated(true);
+          if (data.showTour) {
+            try {
+              const userKey = `${USER_TOUR_PREFIX}${data.userId}`;
+              if (!localStorage.getItem(userKey)) {
+                localStorage.setItem(userKey, new Date().toISOString());
+                fetch("/api/auth/onboarding", { method: "POST" }).catch(() => {});
+                setOpen(true);
+              }
+            } catch {
+              fetch("/api/auth/onboarding", { method: "POST" }).catch(() => {});
+              setOpen(true);
+            }
+          }
+        } else {
+          triggerGuestTourIfUnseen();
+        }
+      })
+      .catch(() => {
+        if (!cancelled) triggerGuestTourIfUnseen();
+      });
+
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   useEffect(() => {
@@ -187,7 +223,7 @@ export default function FirstTimeTourModal() {
                 </button>
               ) : (
                 <Link
-                  href={current.ctaHref}
+                  href={isAuthenticated && current.ctaHref === "/login" ? "/profile" : current.ctaHref}
                   onClick={() => setOpen(false)}
                   className="btn-forest px-5 py-2 text-xs gap-1.5"
                 >

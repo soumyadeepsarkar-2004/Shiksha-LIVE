@@ -15,6 +15,7 @@ import {
   dispatchVerificationEmail,
   resolveAppOriginFromRequest,
 } from "@/lib/auth-tokens";
+import { recordDailyStudyCheckIn } from "@/lib/study-activity";
 
 export async function POST(req: Request) {
   try {
@@ -80,6 +81,8 @@ export async function POST(req: Request) {
     } catch (notifErr) {
       console.warn("Could not dispatch welcome notification:", notifErr);
     }
+
+    await recordDailyStudyCheckIn(user.id, "REGISTER");
 
     try {
       await dispatchVerificationEmail({

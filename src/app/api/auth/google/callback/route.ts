@@ -16,6 +16,7 @@ import {
 } from "@/lib/auth";
 import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limiter";
 import { sendWelcomeNotifications } from "@/services/notification.service";
+import { recordDailyStudyCheckIn } from "@/lib/study-activity";
 
 function redirectWithError(origin: string, code: string) {
   const res = NextResponse.redirect(new URL(`/login?oauth_error=${encodeURIComponent(code)}`, origin));
@@ -137,6 +138,8 @@ export async function GET(req: NextRequest) {
       fullName: user.fullName,
       tokenVersion: user.tokenVersion,
     });
+
+    await recordDailyStudyCheckIn(user.id, "LOGIN");
 
     const safeRedirect = sanitizeRedirectPath(verifiedState.redirect);
     const destination = safeRedirect || (user.role === "ADMIN" ? "/admin" : "/dashboard");
