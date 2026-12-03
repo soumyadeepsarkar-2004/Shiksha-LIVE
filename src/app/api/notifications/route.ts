@@ -9,6 +9,7 @@ import {
   markNotificationRead,
   deleteNotification,
 } from "@/services/notification.service";
+import { handleApiError } from "@/lib/api-error";
 
 export async function GET() {
   const session = await getCurrentSession();
@@ -38,11 +39,8 @@ export async function PATCH(req: Request) {
 
     await markNotificationRead(session.sub, id, Boolean(all));
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return NextResponse.json(
-      { success: false, error: { code: "UPDATE_ERROR", message: err.message } },
-      { status: 400 }
-    );
+  } catch (err) {
+    return handleApiError(err, "UPDATE_ERROR", "Unable to update notification status");
   }
 }
 
@@ -62,10 +60,7 @@ export async function DELETE(req: Request) {
 
     await deleteNotification(session.sub, id, all);
     return NextResponse.json({ success: true });
-  } catch (err: any) {
-    return NextResponse.json(
-      { success: false, error: { code: "DELETE_ERROR", message: err.message } },
-      { status: 400 }
-    );
+  } catch (err) {
+    return handleApiError(err, "DELETE_ERROR", "Unable to clear notifications");
   }
 }

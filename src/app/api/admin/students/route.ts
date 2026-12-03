@@ -7,6 +7,8 @@ import { requireAdmin } from "@/lib/auth";
 import { getStudentsLedger } from "@/services/admin.service";
 import { handleApiError } from "@/lib/api-error";
 
+export const dynamic = "force-dynamic";
+
 export async function GET() {
   try {
     await requireAdmin();

@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { updateLessonSchema } from "@/validations/lesson.schema";
 import { updateLesson, deleteLesson } from "@/services/admin.service";
+import { handleApiError } from "@/lib/api-error";
 
 export async function PATCH(
   req: Request,
@@ -26,12 +27,8 @@ export async function PATCH(
     const updated = await updateLesson(params.lessonId, parsed.data);
 
     return NextResponse.json({ success: true, data: { lesson: updated } });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "LESSON_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "LESSON_ERROR", "Unable to modify lesson");
   }
 }
 
@@ -44,11 +41,7 @@ export async function DELETE(
     await deleteLesson(params.lessonId);
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "LESSON_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "LESSON_ERROR", "Unable to modify lesson");
   }
 }

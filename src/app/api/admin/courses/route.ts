@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { createCourseSchema } from "@/validations/course.schema";
 import { createCourseWithModules } from "@/services/admin.service";
 import { recordAuditLog } from "@/lib/audit";
+import { handleApiError } from "@/lib/api-error";
 
 export async function POST(req: Request) {
   try {
@@ -34,11 +35,7 @@ export async function POST(req: Request) {
     });
 
     return NextResponse.json({ success: true, data: { course } }, { status: 201 });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : error.message === "UNAUTHORIZED" ? 401 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "COURSE_CREATE_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "COURSE_CREATE_ERROR", "Unable to create course");
   }
 }

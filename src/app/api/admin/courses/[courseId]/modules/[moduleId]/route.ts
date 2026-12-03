@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { updateModuleSchema } from "@/validations/lesson.schema";
 import { updateModule, deleteModule } from "@/services/admin.service";
+import { handleApiError } from "@/lib/api-error";
 
 export async function PATCH(
   req: Request,
@@ -26,12 +27,8 @@ export async function PATCH(
     const updated = await updateModule(params.moduleId, parsed.data.title, parsed.data.description);
 
     return NextResponse.json({ success: true, data: { module: updated } });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "MODULE_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "MODULE_ERROR", "Unable to modify module");
   }
 }
 
@@ -44,11 +41,7 @@ export async function DELETE(
     await deleteModule(params.moduleId);
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "MODULE_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "MODULE_ERROR", "Unable to modify module");
   }
 }

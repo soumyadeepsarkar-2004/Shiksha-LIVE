@@ -54,6 +54,14 @@ export function handleApiError(
   fallbackCode: string = "INTERNAL_ERROR",
   fallbackMessage: string = "An unexpected error occurred"
 ) {
+  if (
+    typeof error === "object" &&
+    error !== null &&
+    "digest" in error &&
+    (error as { digest?: unknown }).digest === "DYNAMIC_SERVER_USAGE"
+  ) {
+    throw error;
+  }
   const msg = error instanceof Error ? error.message : String(error || "");
   const mapped = KNOWN_ERROR_MAP[msg];
   if (mapped) {

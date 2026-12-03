@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { createQuestionSchema } from "@/validations/quiz.schema";
 import { addQuestion } from "@/services/admin.service";
+import { handleApiError } from "@/lib/api-error";
 
 export async function POST(
   req: Request,
@@ -42,11 +43,7 @@ export async function POST(
     const question = await addQuestion(quiz.id, parsed.data);
 
     return NextResponse.json({ success: true, data: { question } }, { status: 201 });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "QUESTION_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "QUESTION_ERROR", "Unable to add assessment question");
   }
 }

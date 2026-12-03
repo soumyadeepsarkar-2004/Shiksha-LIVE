@@ -5,6 +5,9 @@
 import { NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/auth";
 import { getCatalogCourses } from "@/services/course.service";
+import { handleApiError } from "@/lib/api-error";
+
+export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   try {
@@ -16,10 +19,7 @@ export async function GET(req: Request) {
     const courses = await getCatalogCourses(session?.sub, mode, batchTag);
 
     return NextResponse.json({ success: true, data: { courses } });
-  } catch (error: any) {
-    return NextResponse.json(
-      { success: false, error: { code: "FETCH_ERROR", message: error.message } },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, "FETCH_ERROR", "Unable to retrieve course catalog");
   }
 }

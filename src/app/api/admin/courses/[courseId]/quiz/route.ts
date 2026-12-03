@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { upsertQuizSettingsSchema } from "@/validations/quiz.schema";
 import { upsertQuizSettings } from "@/services/admin.service";
+import { handleApiError } from "@/lib/api-error";
 
 export async function PUT(
   req: Request,
@@ -26,11 +27,7 @@ export async function PUT(
     const quiz = await upsertQuizSettings(params.courseId, parsed.data);
 
     return NextResponse.json({ success: true, data: { quiz } });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "QUIZ_SETTINGS_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "QUIZ_SETTINGS_ERROR", "Unable to update assessment settings");
   }
 }

@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { createLessonSchema } from "@/validations/lesson.schema";
 import { addLesson } from "@/services/admin.service";
+import { handleApiError } from "@/lib/api-error";
 
 export async function POST(
   req: Request,
@@ -26,11 +27,7 @@ export async function POST(
     const lesson = await addLesson(params.moduleId, parsed.data);
 
     return NextResponse.json({ success: true, data: { lesson } }, { status: 201 });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "LESSON_CREATE_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "LESSON_CREATE_ERROR", "Unable to create lesson");
   }
 }

@@ -10,6 +10,7 @@ import { put } from "@vercel/blob";
 import { requireAdmin } from "@/lib/auth";
 import { isServerlessRuntime, isVercelBlobConfigured } from "@/lib/s3";
 import { validateMagicBytes } from "@/lib/security";
+import { handleApiError } from "@/lib/api-error";
 
 const MAX_FILE_BYTES = 25 * 1024 * 1024; // 25 MB
 const SAFE_KEY_REGEX = /^(materials|thumbnails|videos)\/[a-zA-Z0-9._-]+$/;
@@ -159,12 +160,7 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
-  } catch (error: any) {
-    const status =
-      error.message === "FORBIDDEN" ? 403 : error.message === "UNAUTHORIZED" ? 401 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "UPLOAD_FAILED", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "UPLOAD_FAILED", "Unable to upload media file");
   }
 }

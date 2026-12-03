@@ -6,6 +6,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { reorderLessonsSchema } from "@/validations/lesson.schema";
 import { reorderLessons } from "@/services/admin.service";
+import { handleApiError } from "@/lib/api-error";
 
 export async function PATCH(req: Request) {
   try {
@@ -23,11 +24,7 @@ export async function PATCH(req: Request) {
     await reorderLessons(parsed.data.targetModuleId, parsed.data.orderedLessonIds);
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "REORDER_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "REORDER_ERROR", "Unable to reorder lessons");
   }
 }

@@ -13,6 +13,7 @@ import {
   isServerlessRuntime,
   isVercelBlobConfigured,
 } from "@/lib/s3";
+import { handleApiError } from "@/lib/api-error";
 
 const ALLOWED_MIME_TYPES = new Set([
   "application/pdf",
@@ -121,12 +122,7 @@ export async function POST(req: Request) {
         expiresInSeconds: 300,
       },
     });
-  } catch (error: any) {
-    const status =
-      error.message === "FORBIDDEN" ? 403 : error.message === "UNAUTHORIZED" ? 401 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "UPLOAD_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "UPLOAD_ERROR", "Unable to initialize media upload");
   }
 }

@@ -7,6 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getAdminCourseDetails, updateCourse, deleteCourse } from "@/services/admin.service";
 import { updateCourseSchema } from "@/validations/course.schema";
 import { recordAuditLog } from "@/lib/audit";
+import { handleApiError } from "@/lib/api-error";
 
 export async function GET(
   _req: Request,
@@ -24,12 +25,8 @@ export async function GET(
     }
 
     return NextResponse.json({ success: true, data: { course } });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 401;
-    return NextResponse.json(
-      { success: false, error: { code: "ADMIN_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "ADMIN_ERROR", "Unable to load course details");
   }
 }
 
@@ -62,12 +59,8 @@ export async function PATCH(
     });
 
     return NextResponse.json({ success: true, data: { course } });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "ADMIN_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "ADMIN_ERROR", "Unable to update or delete course");
   }
 }
 
@@ -89,11 +82,7 @@ export async function DELETE(
     });
 
     return NextResponse.json({ success: true });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 500;
-    return NextResponse.json(
-      { success: false, error: { code: "ADMIN_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "ADMIN_ERROR", "Unable to update or delete course");
   }
 }

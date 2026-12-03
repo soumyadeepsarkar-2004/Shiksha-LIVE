@@ -5,6 +5,9 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { getAdminStats } from "@/services/admin.service";
+import { handleApiError } from "@/lib/api-error";
+
+export const dynamic = "force-dynamic";
 
 export async function GET() {
   try {
@@ -12,11 +15,7 @@ export async function GET() {
     const stats = await getAdminStats();
 
     return NextResponse.json({ success: true, data: stats });
-  } catch (error: any) {
-    const status = error.message === "FORBIDDEN" ? 403 : 401;
-    return NextResponse.json(
-      { success: false, error: { code: "ADMIN_AUTH_ERROR", message: error.message } },
-      { status }
-    );
+  } catch (error) {
+    return handleApiError(error, "ADMIN_AUTH_ERROR", "Unable to retrieve admin telemetry");
   }
 }
