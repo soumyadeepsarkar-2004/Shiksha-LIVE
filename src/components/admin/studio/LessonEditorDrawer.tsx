@@ -24,8 +24,6 @@ export default function LessonEditorDrawer({
   initialLesson,
   onSaved,
 }: LessonEditorDrawerProps) {
-  if (!isOpen) return null;
-
   const isEditing = !!initialLesson;
 
   const [title, setTitle] = useState(initialLesson?.title || "");
@@ -38,6 +36,8 @@ export default function LessonEditorDrawer({
   const [materials, setMaterials] = useState<any[]>(initialLesson?.materials || []);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

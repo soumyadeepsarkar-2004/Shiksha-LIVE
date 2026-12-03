@@ -1,0 +1,25 @@
+name: Feature Request
+description: Propose a new feature, accessibility improvement, or developer enhancement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: Describe the feature you would like to add or improve.
+    validations:
+      required: true
+  - type: textarea
+    id: rationale
+    attributes:
+      label: Why does this help learners or contributors?
+      description: Explain the use case and expected impact.
+    validations:
+      required: true
+  - type: checkboxes
+    id: contribution
+    attributes:
+      label: Willing to contribute?
+      options:
+        - label: I would like to submit a Pull Request for this feature

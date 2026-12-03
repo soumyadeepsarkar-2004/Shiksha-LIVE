@@ -42,6 +42,7 @@ export async function GET(req: Request) {
           user: { select: { id: true, fullName: true, email: true } },
           course: { select: { id: true, title: true, batchTag: true } },
           lessonItem: { select: { id: true, title: true } },
+          messages: { orderBy: { createdAt: "asc" } },
         },
       }),
       prisma.courseDoubt.count({ where: { facultyAnswer: null } }),

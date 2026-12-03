@@ -10,6 +10,7 @@ import { signToken, AUTH_COOKIE_NAME } from "@/lib/auth";
 import { registerSchema } from "@/validations/auth.schema";
 import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limiter";
 import { handleApiError } from "@/lib/api-error";
+import { sendWelcomeNotifications } from "@/services/notification.service";
 
 export async function POST(req: Request) {
   try {
@@ -69,6 +70,12 @@ export async function POST(req: Request) {
         role: "STUDENT",
       },
     });
+
+    try {
+      await sendWelcomeNotifications(user.id, user.fullName);
+    } catch (notifErr) {
+      console.warn("Could not dispatch welcome notification:", notifErr);
+    }
 
     // Mint session JWT
     const token = await signToken({

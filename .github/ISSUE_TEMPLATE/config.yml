@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a Security Vulnerability (Private)
+    url: https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE/security/advisories/new
+    about: Please report security flaws privately here rather than opening a public issue.
+  - name: Platform Support & Feedback
+    url: https://siksha-live.vercel.app/contact
+    about: Learner questions, certificate inquiries, or general platform feedback.

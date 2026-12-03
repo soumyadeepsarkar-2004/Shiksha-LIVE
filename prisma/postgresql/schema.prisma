@@ -275,9 +275,24 @@ model CourseDoubt {
   user           User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   course         Course     @relation(fields: [courseId], references: [id], onDelete: Cascade)
   lessonItem     LessonItem @relation(fields: [lessonItemId], references: [id], onDelete: Cascade)
+  messages       CourseDoubtMessage[]
 
   @@index([courseId, lessonItemId])
   @@index([userId])
+}
+
+model CourseDoubtMessage {
+  id         String      @id @default(cuid())
+  doubtId    String
+  senderId   String
+  senderName String
+  senderRole String      @default("STUDENT")
+  message    String
+  createdAt  DateTime    @default(now())
+
+  doubt      CourseDoubt @relation(fields: [doubtId], references: [id], onDelete: Cascade)
+
+  @@index([doubtId, createdAt])
 }
 
 model LessonComment {

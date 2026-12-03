@@ -1,0 +1,10 @@
+# Require maintainer approval for security-critical, auth, payment, schema, and CI changes
+* @soumyadeepsarkar-2004
+
+/src/middleware.ts @soumyadeepsarkar-2004
+/src/lib/auth.ts @soumyadeepsarkar-2004
+/src/lib/security.ts @soumyadeepsarkar-2004
+/src/lib/payments.ts @soumyadeepsarkar-2004
+/src/app/api/webhooks/ @soumyadeepsarkar-2004
+/prisma/ @soumyadeepsarkar-2004
+/.github/ @soumyadeepsarkar-2004

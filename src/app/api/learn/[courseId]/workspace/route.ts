@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { handleApiError } from "@/lib/api-error";
 import { checkRateLimitAsync } from "@/lib/rate-limiter";
+import { createNotification, notifyAdmins } from "@/services/notification.service";
 
 const postWorkspaceSchema = z.discriminatedUnion("action", [
   z.object({
@@ -22,6 +23,11 @@ const postWorkspaceSchema = z.discriminatedUnion("action", [
     category: z.string().min(1).max(60).default("Conceptual"),
     timestampLabel: z.string().max(60).default("@ 00:00"),
     question: z.string().min(3).max(4000),
+  }),
+  z.object({
+    action: z.literal("reply_doubt"),
+    doubtId: z.string().min(1),
+    message: z.string().trim().min(2).max(4000),
   }),
   z.object({
     action: z.literal("upvote_doubt"),
@@ -86,7 +92,10 @@ export async function GET(
           courseId: params.courseId,
           ...(lessonId ? { lessonItemId: lessonId } : {}),
         },
-        include: { user: { select: { fullName: true } } },
+        include: {
+          user: { select: { fullName: true } },
+          messages: { orderBy: { createdAt: "asc" } },
+        },
         orderBy: { createdAt: "desc" },
         take: 50,
       }),
@@ -114,11 +123,19 @@ export async function GET(
         doubts: doubts.map((d) => ({
           id: d.id,
           lessonItemId: d.lessonItemId,
+          isOwner: d.userId === session.sub,
           user: d.user.fullName,
           category: d.category,
           timestamp: d.timestampLabel,
           question: d.question,
           upvotes: d.upvotes,
+          messages: d.messages.map((m) => ({
+            id: m.id,
+            senderName: m.senderName,
+            senderRole: m.senderRole,
+            message: m.message,
+            createdAt: m.createdAt,
+          })),
           facultyAnswer: d.facultyAnswer
             ? {
                 facultyName: d.facultyName || "SikshaLive Faculty",
@@ -214,19 +231,121 @@ export async function POST(
           question: input.question.trim(),
           upvotes: 1,
         },
+        include: {
+          course: { select: { title: true } },
+          lessonItem: { select: { title: true } },
+        },
       });
+
+      try {
+        await notifyAdmins({
+          title: `New Query: ${created.course.title}`,
+          message: `${session.fullName} (${created.lessonItem.title}): ${created.question.slice(0, 120)}`,
+          type: "doubt",
+          linkUrl: "/admin/queries",
+        });
+      } catch (notifErr) {
+        console.warn("Could not notify admins of new query:", notifErr);
+      }
+
       return NextResponse.json(
         {
           success: true,
           data: {
             id: created.id,
             lessonItemId: created.lessonItemId,
+            isOwner: true,
             user: session.fullName,
             category: created.category,
             timestamp: created.timestampLabel,
             question: created.question,
             upvotes: created.upvotes,
+            messages: [],
             facultyAnswer: null,
+          },
+        },
+        { status: 201 }
+      );
+    }
+
+    if (input.action === "reply_doubt") {
+      const doubt = await prisma.courseDoubt.findFirst({
+        where: { id: input.doubtId, courseId: params.courseId },
+        include: { course: { select: { title: true } } },
+      });
+      if (!doubt) {
+        return NextResponse.json(
+          { success: false, error: { code: "NOT_FOUND", message: "Query thread not found" } },
+          { status: 404 }
+        );
+      }
+      if (doubt.userId !== session.sub && session.role !== "ADMIN") {
+        throw new Error("FORBIDDEN");
+      }
+
+      const msg = await prisma.$transaction(async (tx) => {
+        const createdMsg = await tx.courseDoubtMessage.create({
+          data: {
+            doubtId: doubt.id,
+            senderId: session.sub,
+            senderName: session.fullName,
+            senderRole: session.role === "ADMIN" ? "ADMIN" : "STUDENT",
+            message: input.message,
+          },
+        });
+
+        if (session.role === "ADMIN") {
+          await tx.courseDoubt.update({
+            where: { id: doubt.id },
+            data: {
+              facultyAnswer: input.message,
+              facultyName: session.fullName,
+              answeredAt: new Date(),
+            },
+          });
+        } else {
+          // Re-open thread into Admin Queue when student sends a follow-up chat message
+          await tx.courseDoubt.update({
+            where: { id: doubt.id },
+            data: {
+              facultyAnswer: null,
+              answeredAt: null,
+            },
+          });
+        }
+
+        return createdMsg;
+      });
+
+      try {
+        if (session.role === "ADMIN") {
+          await createNotification(doubt.userId, {
+            title: `Instructor Replied in ${doubt.course.title}`,
+            message: input.message.slice(0, 140),
+            type: "doubt",
+            linkUrl: `/learn/${params.courseId}`,
+          });
+        } else {
+          await notifyAdmins({
+            title: `Student Chat Reply: ${doubt.course.title}`,
+            message: `${session.fullName} replied: ${input.message.slice(0, 120)}`,
+            type: "doubt",
+            linkUrl: "/admin/queries",
+          });
+        }
+      } catch (notifErr) {
+        console.warn("Could not dispatch doubt chat notification:", notifErr);
+      }
+
+      return NextResponse.json(
+        {
+          success: true,
+          data: {
+            id: msg.id,
+            senderName: msg.senderName,
+            senderRole: msg.senderRole,
+            message: msg.message,
+            createdAt: msg.createdAt,
           },
         },
         { status: 201 }
@@ -258,20 +377,45 @@ export async function POST(
       if (session.role !== "ADMIN") {
         throw new Error("FORBIDDEN");
       }
-      const updated = await prisma.courseDoubt.updateMany({
+      const existingDoubt = await prisma.courseDoubt.findFirst({
         where: { id: input.doubtId, courseId: params.courseId },
-        data: {
-          facultyAnswer: input.facultyAnswer.trim(),
-          facultyName: session.fullName,
-          answeredAt: new Date(),
-        },
+        include: { course: { select: { title: true } } },
       });
-      if (updated.count === 0) {
+      if (!existingDoubt) {
         return NextResponse.json(
           { success: false, error: { code: "NOT_FOUND", message: "Doubt not found" } },
           { status: 404 }
         );
       }
+      const trimmedAnswer = input.facultyAnswer.trim();
+      await prisma.$transaction(async (tx) => {
+        await tx.courseDoubt.update({
+          where: { id: existingDoubt.id },
+          data: {
+            facultyAnswer: trimmedAnswer,
+            facultyName: session.fullName,
+            answeredAt: new Date(),
+          },
+        });
+        await tx.courseDoubtMessage.create({
+          data: {
+            doubtId: existingDoubt.id,
+            senderId: session.sub,
+            senderName: session.fullName,
+            senderRole: "ADMIN",
+            message: trimmedAnswer,
+          },
+        });
+        await tx.notification.create({
+          data: {
+            userId: existingDoubt.userId,
+            title: `Instructor Replied in ${existingDoubt.course.title}`,
+            message: trimmedAnswer.slice(0, 140),
+            type: "doubt",
+            linkUrl: `/learn/${params.courseId}`,
+          },
+        });
+      });
       return NextResponse.json({ success: true });
     }
 

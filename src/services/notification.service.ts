@@ -98,3 +98,46 @@ export async function broadcastCohortNotification(data: {
 
   return { count: res.count };
 }
+
+export async function notifyAdmins(data: {
+  title: string;
+  message: string;
+  type?: string;
+  linkUrl?: string;
+}) {
+  const admins = await prisma.user.findMany({
+    where: { role: "ADMIN" },
+    select: { id: true },
+  });
+
+  if (admins.length === 0) return { count: 0 };
+
+  const res = await prisma.notification.createMany({
+    data: admins.map((admin) => ({
+      userId: admin.id,
+      title: data.title,
+      message: data.message,
+      type: data.type || "system",
+      linkUrl: data.linkUrl || null,
+    })),
+  });
+
+  return { count: res.count };
+}
+
+export async function sendWelcomeNotifications(userId: string, fullName: string) {
+  await createNotification(userId, {
+    title: "Welcome to SikshaLive!",
+    message:
+      "Your scholar workspace is ready. Explore live cohorts, start watching lessons, and chat directly with instructors anytime.",
+    type: "announcement",
+    linkUrl: "/courses",
+  });
+
+  await notifyAdmins({
+    title: `New Scholar Registered: ${fullName}`,
+    message: `${fullName} just created a student account on SikshaLive.`,
+    type: "system",
+    linkUrl: "/admin/students",
+  });
+}

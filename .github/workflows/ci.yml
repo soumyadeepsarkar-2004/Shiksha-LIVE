@@ -6,6 +6,10 @@ on:
   pull_request:
     branches: [ main ]
 
+# Principle of least privilege: CI jobs only need read access to repo contents
+permissions:
+  contents: read
+
 jobs:
   audit-and-build:
     name: Lint, Test & Production Build
@@ -36,6 +40,11 @@ jobs:
 
       - name: Seed Production Deterministic Accounts & Flagship Cohorts
         run: npx tsx prisma/seed.ts
+
+      - name: TypeScript & ESLint Check
+        run: |
+          npx tsc --noEmit
+          npm run lint
 
       - name: Run End-to-End UAT Audit Test Suite
         run: npx tsx tests/uat-audit.ts

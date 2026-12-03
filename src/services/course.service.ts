@@ -6,6 +6,7 @@
 import prisma from "@/lib/prisma";
 import { getStreamEmbedUrl } from "@/lib/stream";
 import { extractS3ObjectKey } from "@/lib/s3";
+import { createNotification, notifyAdmins } from "@/services/notification.service";
 
 export function toProtectedMaterialUrl(courseId: string, materialId: string, rawUrl: string): string {
   if (
@@ -181,6 +182,11 @@ export async function enrollStudent(courseId: string, userId: string) {
 
   const initialLessonId = course.modules[0]?.lessons[0]?.id || null;
 
+  const existing = await prisma.enrollment.findUnique({
+    where: { userId_courseId: { userId, courseId } },
+    select: { id: true },
+  });
+
   const enrollment = await prisma.enrollment.upsert({
     where: {
       userId_courseId: { userId, courseId },
@@ -193,6 +199,25 @@ export async function enrollStudent(courseId: string, userId: string) {
       lastLessonId: initialLessonId,
     },
   });
+
+  if (!existing && course.pricePaise === 0) {
+    try {
+      await createNotification(userId, {
+        title: `Enrolled: ${course.title}`,
+        message: "You now have full access to all lectures, DPPs, and Instructor Query Chat.",
+        type: "enrollment",
+        linkUrl: `/learn/${course.id}`,
+      });
+      await notifyAdmins({
+        title: `New Free Cohort Enrollment: ${course.title}`,
+        message: `A student enrolled in [${course.batchTag}] ${course.title}.`,
+        type: "enrollment",
+        linkUrl: "/admin/students",
+      });
+    } catch (notifErr) {
+      console.warn("Could not dispatch free enrollment notification:", notifErr);
+    }
+  }
 
   return enrollment;
 }
@@ -311,7 +336,7 @@ export async function toggleLessonComplete(lessonId: string, userId: string, com
   // Enforce active enrollment before writing progress rows
   const existingEnrollment = await prisma.enrollment.findUnique({
     where: { userId_courseId: { userId, courseId } },
-    select: { id: true },
+    select: { id: true, progressPct: true },
   });
   if (!existingEnrollment) {
     throw new Error("NOT_ENROLLED");
@@ -357,6 +382,19 @@ export async function toggleLessonComplete(lessonId: string, userId: string, com
       completedAt: progressPct >= 100 ? new Date() : null,
     },
   });
+
+  if (existingEnrollment.progressPct < 100 && progressPct >= 100) {
+    try {
+      await createNotification(userId, {
+        title: `Curriculum 100% Complete: ${lesson.module.course.title}`,
+        message: "You finished every lesson! Attempt the Final Assessment to earn your verified certificate.",
+        type: "achievement",
+        linkUrl: `/learn/${courseId}/test`,
+      });
+    } catch (notifErr) {
+      console.warn("Could not dispatch completion notification:", notifErr);
+    }
+  }
 
   return { progressPct, isCompleted: completed, enrollment: updatedEnrollment };
 }

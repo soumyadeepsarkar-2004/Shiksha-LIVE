@@ -6,7 +6,7 @@
  */
 
 import React, { useState, useRef, useEffect, useCallback } from "react";
-import { Bell, CheckCheck, Trash2, Radio, Info, Sparkles, X, Award, ExternalLink } from "lucide-react";
+import { Bell, CheckCheck, Trash2, Radio, Info, Sparkles, X, Award, ExternalLink, MessageSquareText, BookOpenCheck } from "lucide-react";
 import Link from "next/link";
 
 interface NotificationItem {
@@ -235,6 +235,14 @@ export default function NotificationBell() {
                     ) : notif.type === "achievement" ? (
                       <div className="w-7 h-7 rounded-full bg-[#084036] text-[#8EF3B8] flex items-center justify-center">
                         <Award className="w-3.5 h-3.5" />
+                      </div>
+                    ) : notif.type === "doubt" ? (
+                      <div className="w-7 h-7 rounded-full bg-[#E7FCEB] text-[#084036] border border-[#A7EBC0] flex items-center justify-center">
+                        <MessageSquareText className="w-3.5 h-3.5" />
+                      </div>
+                    ) : notif.type === "enrollment" ? (
+                      <div className="w-7 h-7 rounded-full bg-[#8EF3B8] text-[#084036] flex items-center justify-center">
+                        <BookOpenCheck className="w-3.5 h-3.5" />
                       </div>
                     ) : (
                       <div className="w-7 h-7 rounded-full bg-[#F3F2E7] text-[#4B5B56] flex items-center justify-center">

@@ -5,6 +5,8 @@
 import "./globals.css";
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans, Cinzel } from "next/font/google";
+import CookieConsentBanner from "@/components/onboarding/CookieConsentBanner";
+import FirstTimeTourModal from "@/components/onboarding/FirstTimeTourModal";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -76,6 +78,8 @@ export default function RootLayout({
           <div className="absolute top-1/3 -right-32 w-[460px] h-[460px] rounded-full bg-[#F3F2E7] blur-[110px]" />
         </div>
         {children}
+        <FirstTimeTourModal />
+        <CookieConsentBanner />
       </body>
     </html>
   );

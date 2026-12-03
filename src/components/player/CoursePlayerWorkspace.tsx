@@ -265,11 +265,19 @@ export default function CoursePlayerWorkspace({
   const [doubts, setDoubts] = useState<
     Array<{
       id: string;
+      isOwner?: boolean;
       user: string;
       category: string;
       timestamp: string;
       question: string;
       upvotes: number;
+      messages?: Array<{
+        id: string;
+        senderName: string;
+        senderRole: string;
+        message: string;
+        createdAt: string;
+      }>;
       facultyAnswer?: {
         facultyName: string;
         credentials: string;
@@ -278,6 +286,8 @@ export default function CoursePlayerWorkspace({
       } | null;
     }>
   >([]);
+  const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
+  const [sendingReplyId, setSendingReplyId] = useState<string | null>(null);
   const [newDoubtCategory, setNewDoubtCategory] = useState("Conceptual");
   const [newDoubtQuestion, setNewDoubtQuestion] = useState("");
   const [doubtTimestamp, setDoubtTimestamp] = useState("@ 12:45");
@@ -462,6 +472,41 @@ export default function CoursePlayerWorkspace({
       }
     } catch (err) {
       console.warn("Failed to submit doubt:", err);
+    }
+  };
+
+  const handleReplyDoubt = async (doubtId: string) => {
+    const message = (replyDrafts[doubtId] || "").trim();
+    if (message.length < 2) return;
+    setSendingReplyId(doubtId);
+    try {
+      const res = await fetch(`/api/learn/${course.id}/workspace`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "reply_doubt",
+          doubtId,
+          message,
+        }),
+      });
+      const json = await res.json();
+      if (res.ok && json.success && json.data) {
+        setReplyDrafts((prev) => ({ ...prev, [doubtId]: "" }));
+        setDoubts((prev) =>
+          prev.map((d) =>
+            d.id === doubtId
+              ? {
+                  ...d,
+                  messages: [...(d.messages || []), json.data],
+                }
+              : d
+          )
+        );
+      }
+    } catch (err) {
+      console.warn("Failed to send follow-up query reply:", err);
+    } finally {
+      setSendingReplyId(null);
     }
   };
 
@@ -1146,7 +1191,7 @@ Verified by SikshaLive Academic Faculty Lead
                       }`}
                     >
                       <HelpCircle className="w-3.5 h-3.5 text-[#147A65]" />
-                      <span>24/7 Doubt Engine ({doubts.length})</span>
+                      <span>Instructor Query Chat ({doubts.length})</span>
                     </button>
 
                     <button
@@ -1530,8 +1575,42 @@ Verified by SikshaLive Academic Faculty Lead
                                 {d.question}
                               </p>
 
-                              {/* Faculty Answer Box */}
-                              {d.facultyAnswer ? (
+                              {/* Threaded Instructor <-> Student Chat Messages */}
+                              {d.messages && d.messages.length > 0 ? (
+                                <div className="space-y-2 pt-1">
+                                  {d.messages.map((m) => (
+                                    <div
+                                      key={m.id}
+                                      className={`p-3 rounded-xl border text-xs space-y-1 ${
+                                        m.senderRole === "ADMIN"
+                                          ? "bg-[#E7FCEB] border-[#A7EBC0] text-[#084036]"
+                                          : "bg-[#F3F2E7] border-[#E6E8E0] text-[#084036] ml-4"
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="font-semibold flex items-center gap-1.5">
+                                          {m.senderRole === "ADMIN" && (
+                                            <GraduationCap className="w-3.5 h-3.5 text-[#084036]" />
+                                          )}
+                                          <span>{m.senderName}</span>
+                                          <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-white/80 text-[#084036]">
+                                            {m.senderRole === "ADMIN" ? "Instructor" : "Student"}
+                                          </span>
+                                        </span>
+                                        <span className="text-[10px] text-[#4B5B56]">
+                                          {new Date(m.createdAt).toLocaleString([], {
+                                            month: "short",
+                                            day: "numeric",
+                                            hour: "2-digit",
+                                            minute: "2-digit",
+                                          })}
+                                        </span>
+                                      </div>
+                                      <p className="leading-relaxed whitespace-pre-wrap">{m.message}</p>
+                                    </div>
+                                  ))}
+                                </div>
+                              ) : d.facultyAnswer ? (
                                 <div className="p-3.5 bg-[#E7FCEB] border border-[#A7EBC0] rounded-xl space-y-2">
                                   <div className="flex flex-wrap items-center justify-between gap-2">
                                     <div className="flex items-center space-x-2">
@@ -1553,8 +1632,36 @@ Verified by SikshaLive Academic Faculty Lead
                                 </div>
                               ) : (
                                 <div className="p-2.5 bg-[#FFF8E6] border border-[#F4DF9F] rounded-xl text-[11px] text-[#7A5400] flex items-center justify-between">
-                                  <span>Submitted to Faculty Queue • Pending instructor response</span>
-                                  <span className="font-semibold">Pending Review</span>
+                                  <span>Instructor notified • Awaiting direct chat response</span>
+                                  <span className="font-semibold">Open Thread</span>
+                                </div>
+                              )}
+
+                              {d.isOwner && (
+                                <div className="flex gap-2 pt-1">
+                                  <input
+                                    type="text"
+                                    value={replyDrafts[d.id] || ""}
+                                    onChange={(e) =>
+                                      setReplyDrafts((prev) => ({ ...prev, [d.id]: e.target.value }))
+                                    }
+                                    onKeyDown={(e) => {
+                                      if (e.key === "Enter") {
+                                        e.preventDefault();
+                                        handleReplyDoubt(d.id);
+                                      }
+                                    }}
+                                    placeholder="Reply directly to instructor (notifies admin immediately)..."
+                                    className="flex-1 text-xs px-3 py-2 rounded-xl glass-input"
+                                  />
+                                  <button
+                                    type="button"
+                                    onClick={() => handleReplyDoubt(d.id)}
+                                    disabled={sendingReplyId === d.id || (replyDrafts[d.id] || "").trim().length < 2}
+                                    className="btn-forest px-4 py-2 text-xs disabled:opacity-40 shrink-0"
+                                  >
+                                    {sendingReplyId === d.id ? "Sending..." : "Send"}
+                                  </button>
                                 </div>
                               )}
 

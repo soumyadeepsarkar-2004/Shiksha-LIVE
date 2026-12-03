@@ -1,0 +1,40 @@
+name: Bug Report
+description: Report a reproducible bug in SikshaLive (for security issues, use Private Security Advisories instead)
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for helping improve SikshaLive!
+        **Security notice:** If this issue exposes a security vulnerability or credential leak, **do NOT submit this form**—report it privately via [Security Advisories](https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE/security/advisories/new).
+  - type: textarea
+    id: description
+    attributes:
+      label: What happened?
+      description: Clear summary of the bug and expected behavior.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to Reproduce
+      placeholder: |
+        1. Go to '...'
+        2. Click on '...'
+        3. Observe error '...'
+    validations:
+      required: true
+  - type: dropdown
+    id: surface
+    attributes:
+      label: Affected Area
+      options:
+        - Student Portal (/dashboard, /learn, /profile)
+        - Admin Studio (/admin)
+        - Public Pages (/courses, /verify, /contact)
+        - Authentication / OAuth
+        - Payments / Webhooks
+        - API / Database / CI
+    validations:
+      required: true

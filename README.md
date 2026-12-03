@@ -36,16 +36,19 @@
 - **Public & Student Portal**:
   - Filterable Course & Cohort Catalog (`/courses`, `/courses/[slug]`)
   - Personalized Learner Workspace (`/dashboard`) with weekly live timetable & accomplishment showcase
-  - Split-Screen Course Player (`/learn/[courseId]`) with collapsible syllabus drawer, synchronized notes, and 24/7 Doubt Cell
+  - Split-Screen Course Player (`/learn/[courseId]`) with collapsible syllabus drawer, synchronized notes, and 2-way **Instructor Query Chat**
   - Proctored CBT Assessment Arena (`/learn/[courseId]/test`) with anti-cheat protection
-  - Printable Verifiable Certificate (`/certificates/[certId]`) with public QR registry (`/verify/[certId]`)
+  - Printable Verifiable Certificate (`/certificates/[certId]`) with public lookup (`/verify`, `/verify/[certId]`)
+  - Public Trust & Support pages (`/contact`, `/privacy`, `/terms`, `/refund-policy`)
+  - Google OAuth 2.0 (`S256` PKCE) alongside email/password `HttpOnly` HS256 JWT sessions (`siksha_session`)
   - Dedicated Sign-Out Confirmation Page (`/logout`)
 - **Admin Studio (Separated Protected Portal)**:
   - Telemetry KPIs (`/admin`): Active courses, delivery mode split, enrollments, certificates minted
   - Course Creation Wizard (`/admin/courses/new`) with auto-scaffolded N-module curricula
   - Unified 4-Tab Studio (`/admin/courses/[id]`): Metadata, Teams Scheduler, Curriculum Builder, MCQ Quiz Builder
-  - Student Credential Ledger (`/admin/students`)
-  - Protected by Edge Middleware, Server Actions, and strict role guards (`role === "ADMIN"`).
+  - Instructor Query Panel (`/admin/queries`) with 2-way student chat threads & live notification alerts
+  - Operations & Audit Logs (`/admin/operations`) + Student Credential Ledger (`/admin/students`)
+  - Protected by Edge Middleware CSRF + RBAC guards (`role === "ADMIN"`).
 
 ### 2. SikshaLive Pedagogy
 - **Academic Progression Structure**:
@@ -87,7 +90,9 @@ Visit **[http://localhost:3000](http://localhost:3000)**
 
 ---
 
-## 🔐 Credentials & Default Accounts
+## 🔐 Local Development Seed Accounts
+
+> **Note:** These deterministic demo accounts are seeded locally via `npm run db:seed` against SQLite (`dev.db`) for development and CI tests only. Never reuse seed passwords in production.
 
 | Role | Email | Password | Access Surface |
 | :--- | :--- | :--- | :--- |
@@ -109,13 +114,22 @@ npm test
 
 ## 🚢 Production Deployment
 
-For full production deployment instructions with Neon PostgreSQL, Vercel, Docker, and Cloudflare Stream, see [deployment.md](file:///c:/PROJECTS/Shiksha-LIVE/deployment.md).
+For full production deployment instructions with Neon PostgreSQL, Vercel, Docker, and Cloudflare Stream, see [deployment.md](./deployment.md).
 
 ```bash
 # Deploy with Docker
 docker build -t sikshalive:latest .
 docker run -p 3000:3000 --env-file .env.production sikshalive:latest
 ```
+
+---
+
+## 🛡️ Security & Open Source Governance
+
+SikshaLive is open-source under the [MIT License](./LICENSE) while protecting production workloads through isolated deployment secrets, branch rules, GitHub Secret Scanning, and strict server-side security controls.
+
+- **Contributing**: Read [CONTRIBUTING.md](./CONTRIBUTING.md) and our [Code of Conduct](./CODE_OF_CONDUCT.md) before opening a pull request.
+- **Vulnerability Disclosure**: Please report security issues privately through [SECURITY.md](./SECURITY.md) rather than public issues.
 
 ---
 

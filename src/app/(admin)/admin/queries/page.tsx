@@ -32,6 +32,13 @@ interface QueryItem {
   user: { id: string; fullName: string; email: string };
   course: { id: string; title: string; batchTag: string };
   lessonItem: { id: string; title: string };
+  messages?: Array<{
+    id: string;
+    senderName: string;
+    senderRole: string;
+    message: string;
+    createdAt: string;
+  }>;
 }
 
 interface CourseOption {
@@ -344,18 +351,45 @@ export default function InstructorQueryPanelPage() {
                 {qItem.question}
               </div>
 
-              {qItem.facultyAnswer && (
-                <div className="bg-[#E7FCEB] border border-[#A7EBC0] rounded-2xl p-4 space-y-1">
-                  <div className="flex items-center justify-between text-xs font-semibold text-[#084036]">
-                    <span>Instructor Reply ({qItem.facultyName || "Faculty"})</span>
-                    {qItem.answeredAt && (
-                      <span className="text-[10px] font-normal text-[#4B5B56]">
-                        {new Date(qItem.answeredAt).toLocaleString()}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-xs text-[#084036] whitespace-pre-wrap">{qItem.facultyAnswer}</p>
+              {qItem.messages && qItem.messages.length > 0 ? (
+                <div className="space-y-2">
+                  {qItem.messages.map((msg) => (
+                    <div
+                      key={msg.id}
+                      className={`rounded-2xl p-3.5 border space-y-1 text-xs ${
+                        msg.senderRole === "ADMIN"
+                          ? "bg-[#E7FCEB] border-[#A7EBC0] text-[#084036]"
+                          : "bg-[#F3F2E7] border-[#E6E8E0] text-[#084036]"
+                      }`}
+                    >
+                      <div className="flex items-center justify-between font-semibold">
+                        <span>
+                          {msg.senderRole === "ADMIN"
+                            ? `Instructor (${msg.senderName})`
+                            : `${msg.senderName} (Student Follow-up)`}
+                        </span>
+                        <span className="text-[10px] font-normal text-[#4B5B56]">
+                          {new Date(msg.createdAt).toLocaleString()}
+                        </span>
+                      </div>
+                      <p className="whitespace-pre-wrap">{msg.message}</p>
+                    </div>
+                  ))}
                 </div>
+              ) : (
+                qItem.facultyAnswer && (
+                  <div className="bg-[#E7FCEB] border border-[#A7EBC0] rounded-2xl p-4 space-y-1">
+                    <div className="flex items-center justify-between text-xs font-semibold text-[#084036]">
+                      <span>Instructor Reply ({qItem.facultyName || "Faculty"})</span>
+                      {qItem.answeredAt && (
+                        <span className="text-[10px] font-normal text-[#4B5B56]">
+                          {new Date(qItem.answeredAt).toLocaleString()}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-[#084036] whitespace-pre-wrap">{qItem.facultyAnswer}</p>
+                  </div>
+                )
               )}
 
               <div className="space-y-2 pt-1">

@@ -54,6 +54,16 @@ export async function PATCH(
         },
       });
 
+      await tx.courseDoubtMessage.create({
+        data: {
+          doubtId: existing.id,
+          senderId: session.sub,
+          senderName: session.fullName,
+          senderRole: "ADMIN",
+          message: parsed.data.facultyAnswer,
+        },
+      });
+
       await tx.notification.create({
         data: {
           userId: existing.userId,
