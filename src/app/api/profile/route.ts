@@ -33,6 +33,8 @@ export async function GET() {
       headline: true,
       bio: true,
       isPublicProfile: true,
+      emailVerified: true,
+      emailVerifiedAt: true,
       createdAt: true,
       enrollments: {
         include: {

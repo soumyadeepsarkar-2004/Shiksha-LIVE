@@ -114,6 +114,8 @@ export async function GET(req: NextRequest) {
           fullName,
           passwordHash,
           role: "STUDENT",
+          emailVerified: true,
+          emailVerifiedAt: new Date(),
         },
       });
       try {
@@ -121,6 +123,11 @@ export async function GET(req: NextRequest) {
       } catch (notifErr) {
         console.warn("Could not dispatch OAuth welcome notification:", notifErr);
       }
+    } else if (!user.emailVerified) {
+      user = await prisma.user.update({
+        where: { id: user.id },
+        data: { emailVerified: true, emailVerifiedAt: new Date() },
+      });
     }
 
     const jwtToken = await signToken({

@@ -97,7 +97,15 @@ function LoginForm() {
         </div>
 
         <div>
-          <label className="block text-xs font-semibold text-[#084036]">Password</label>
+          <div className="flex items-center justify-between">
+            <label className="block text-xs font-semibold text-[#084036]">Password</label>
+            <Link
+              href="/forgot-password"
+              className="text-[11px] font-semibold text-[#147A65] hover:text-[#084036] transition"
+            >
+              Forgot password?
+            </Link>
+          </div>
           <input
             type="password"
             required

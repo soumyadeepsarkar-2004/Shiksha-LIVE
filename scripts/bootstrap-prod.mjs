@@ -31,6 +31,8 @@ async function main() {
         fullName: "SikshaLive Admin",
         passwordHash: adminHash,
         role: "ADMIN",
+        emailVerified: true,
+        emailVerifiedAt: new Date(),
       },
     });
     console.log("[bootstrap-prod] Seeded admin@sikshalive.in");
@@ -50,6 +52,8 @@ async function main() {
         fullName: "Aarav Sharma",
         passwordHash: studentHash,
         role: "STUDENT",
+        emailVerified: true,
+        emailVerifiedAt: new Date(),
       },
     });
     await prisma.notification.create({

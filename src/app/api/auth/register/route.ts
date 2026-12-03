@@ -11,6 +11,10 @@ import { registerSchema } from "@/validations/auth.schema";
 import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limiter";
 import { handleApiError } from "@/lib/api-error";
 import { sendWelcomeNotifications } from "@/services/notification.service";
+import {
+  dispatchVerificationEmail,
+  resolveAppOriginFromRequest,
+} from "@/lib/auth-tokens";
 
 export async function POST(req: Request) {
   try {
@@ -77,6 +81,17 @@ export async function POST(req: Request) {
       console.warn("Could not dispatch welcome notification:", notifErr);
     }
 
+    try {
+      await dispatchVerificationEmail({
+        userId: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        origin: resolveAppOriginFromRequest(req),
+      });
+    } catch (verifyErr) {
+      console.warn("Could not dispatch initial verification email:", verifyErr);
+    }
+
     // Mint session JWT
     const token = await signToken({
       sub: user.id,
@@ -95,6 +110,7 @@ export async function POST(req: Request) {
             email: user.email,
             fullName: user.fullName,
             role: user.role,
+            emailVerified: user.emailVerified,
           },
         },
       },

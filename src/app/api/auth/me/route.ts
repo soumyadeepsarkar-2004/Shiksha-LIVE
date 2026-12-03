@@ -19,6 +19,8 @@ export async function GET() {
       email: true,
       fullName: true,
       role: true,
+      emailVerified: true,
+      emailVerifiedAt: true,
       createdAt: true,
     },
   });

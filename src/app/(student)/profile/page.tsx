@@ -8,6 +8,7 @@ import { getCurrentSession } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import ProfileManagerForm from "@/components/student/ProfileManagerForm";
 import CopyProfileLinkButton from "@/components/student/CopyProfileLinkButton";
+import EmailVerificationBanner from "@/components/auth/EmailVerificationBanner";
 import { computeScholarBadges } from "@/lib/badges";
 import {
   Award,
@@ -88,6 +89,15 @@ export default async function ProfilePage() {
                 <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#8EF3B8]/20 text-[#8EF3B8] border border-[#8EF3B8]/30">
                   {user.role}
                 </span>
+                {user.emailVerified ? (
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-[#8EF3B8] text-[#084036]">
+                    Email Verified
+                  </span>
+                ) : (
+                  <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-amber-300/20 text-amber-200 border border-amber-300/40">
+                    Unverified Email
+                  </span>
+                )}
               </div>
               <p className="text-xs text-[#C9E5DC]">{user.email}</p>
               <div className="flex flex-wrap items-center gap-4 text-[11px] text-[#C9E5DC] pt-1">
@@ -134,6 +144,8 @@ export default async function ProfilePage() {
             </Link>
           </div>
         </div>
+
+        {!user.emailVerified && <EmailVerificationBanner email={user.email} />}
 
         {/* Earned Achievement Badges Showcase */}
         <div className="bg-[#F4F3E8] rounded-3xl border border-[#E6E8E0] p-6 space-y-4">
