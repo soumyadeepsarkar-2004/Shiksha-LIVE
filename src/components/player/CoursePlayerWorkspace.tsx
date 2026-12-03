@@ -248,6 +248,8 @@ export default function CoursePlayerWorkspace({
   ]);
   const [copilotInput, setCopilotInput] = useState("");
   const [isCopilotThinking, setIsCopilotThinking] = useState(false);
+  const [copilotQuotaLeft, setCopilotQuotaLeft] = useState<number | null>(null);
+  const [copilotModeLabel, setCopilotModeLabel] = useState<string>("Gemini Free-Tier Guarded");
 
   // Live Lecture Comprehension Poll State
   const [pollSelected, setPollSelected] = useState<number | null>(null);
@@ -536,31 +538,58 @@ export default function CoursePlayerWorkspace({
     }
   };
 
-  const handleAskCopilot = (questionText: string) => {
-    if (!questionText.trim()) return;
-    const userMsg = { sender: "user" as const, text: questionText.trim(), timestamp: "Just now" };
-    setCopilotMessages((prev) => [...prev, userMsg]);
+  const handleAskCopilot = async (questionText: string) => {
+    const clean = questionText.trim();
+    if (!clean || !activeLessonId || isCopilotThinking) return;
+
+    const nowLabel = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    setCopilotMessages((prev) => [...prev, { sender: "user", text: clean, timestamp: nowLabel }]);
     setCopilotInput("");
     setIsCopilotThinking(true);
 
-    setTimeout(() => {
-      let responseText = "";
-      const lower = questionText.toLowerCase();
-      if (lower.includes("summarize") || lower.includes("takeaway") || lower.includes("overview")) {
-        responseText = `### 📋 Key Conceptual Takeaways for "${activeLesson?.title || "This Lecture"}":\n\n1. **Core Mechanism**: Fundamental constraints and governing laws must be satisfied in all coordinate frames.\n2. **High-Yield Principle**: Energy conservation and equilibrium conditions hold simultaneously when dissipative forces are accounted for.\n3. **Exam Application**: In competitive multiple choice problems, always begin by checking extreme boundary limits (e.g. θ → 0 or t → ∞) to eliminate distractors.`;
-      } else if (lower.includes("trap") || lower.includes("exam") || lower.includes("mistake")) {
-        responseText = `### ⚠️ Top 3 Common Exam Traps in this Unit:\n\n- **Trap 1**: Forgetting directional vectors (signs) when setting up force or energy equations.\n- **Trap 2**: Assuming pure rolling or stationary constraints without verifying static friction thresholds (μN).\n- **Trap 3**: Mixing up frame-of-reference transformations (inertial vs non-inertial pseudo forces).`;
-      } else if (lower.includes("formula") || lower.includes("derive") || lower.includes("equation")) {
-        responseText = `### 📐 Core Mathematical Derivation:\n\n$$\\Sigma \\vec{F} = m\\vec{a}_{cm} \\quad \\text{and} \\quad \\Sigma \\vec{\\tau}_{cm} = I_{cm}\\vec{\\alpha}$$\n\n1. Establish the reference origin at the center of mass.\n2. Decompose constraints into orthogonal normal and tangential components.\n3. Integrate boundary conditions: $\\int_{t_0}^{t} \\tau \\, dt = \\Delta L$.\n4. For pure rolling: $v_{cm} = \\omega R$ and $a_{cm} = \\alpha R$.`;
-      } else {
-        responseText = `### 💡 Study Insight on "${questionText}":\n\nTo master this concept in **${activeLesson?.title || course.title}**:\n\n1. **Physical Intuition**: Focus on what physical quantities remain invariant (mass, charge, total mechanical energy in conservative fields).\n2. **Step-by-Step Problem Solving**: Always sketch a free-body or state-transition diagram before writing equations.\n3. **Practice Alignment**: Review the matching DPP questions in the DPP tab to test your mastery with instant scoring.`;
+    try {
+      const res = await fetch(`/api/learn/${course.id}/copilot`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          lessonId: activeLessonId,
+          question: clean.slice(0, 300),
+        }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error?.message || "AI Copilot could not answer right now.");
       }
+
+      const mode = json.data?.mode;
+      if (mode === "gemini-free") setCopilotModeLabel("Live Gemini Free Tier");
+      else if (mode === "cached") setCopilotModeLabel("Cached Lesson Answer");
+      else setCopilotModeLabel("Curriculum Study Guide");
+
+      if (typeof json.data?.remainingToday === "number") {
+        setCopilotQuotaLeft(json.data.remainingToday);
+      }
+
       setCopilotMessages((prev) => [
         ...prev,
-        { sender: "copilot", text: responseText, timestamp: "Just now" },
+        {
+          sender: "copilot",
+          text: json.data.answer,
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        },
       ]);
+    } catch (err: any) {
+      setCopilotMessages((prev) => [
+        ...prev,
+        {
+          sender: "copilot",
+          text: err.message || "Unable to reach AI Copilot right now. Try Instructor Query Chat!",
+          timestamp: new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }),
+        },
+      ]);
+    } finally {
       setIsCopilotThinking(false);
-    }, 600);
+    }
   };
 
   const handleVotePoll = (index: number) => {
@@ -1779,6 +1808,16 @@ Verified by SikshaLive Academic Faculty Lead
                   {/* TAB 6: AI Study Copilot (SikshaLive AI Tutor) */}
                   {activeStageTab === "copilot" && (
                     <div className="space-y-4">
+                      {/* Free-Tier Anti-Abuse Quota Strip */}
+                      <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] bg-[#F4F3E8] border border-[#E6E8E0] rounded-2xl px-4 py-2 text-[#4B5B56]">
+                        <span className="font-semibold text-[#084036]">{copilotModeLabel}</span>
+                        <span>
+                          {copilotQuotaLeft !== null
+                            ? `${copilotQuotaLeft}/10 daily prompts left`
+                            : "Lesson-scoped • Up to 10 prompts/day (300 chars max)"}
+                        </span>
+                      </div>
+
                       {/* Smart Quick-Action Prompts Bar */}
                       <div className="flex flex-wrap gap-2 text-xs">
                         {[
@@ -1865,9 +1904,10 @@ Verified by SikshaLive Academic Faculty Lead
                       >
                         <input
                           type="text"
+                          maxLength={300}
                           value={copilotInput}
                           onChange={(e) => setCopilotInput(e.target.value)}
-                          placeholder="Ask AI Copilot about formulas, concept traps, or problem steps..."
+                          placeholder="Ask a lesson question (max 300 chars)..."
                           className="flex-1 px-4 py-2.5 text-xs rounded-xl glass-input"
                         />
                         <button

@@ -51,6 +51,7 @@ export async function GET() {
             process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
               ? "google-pkce"
               : "disabled",
+          aiTutor: process.env.GEMINI_API_KEY?.trim() ? "gemini-free" : "fallback",
         },
         timestamp: new Date().toISOString(),
       });
