@@ -17,7 +17,9 @@ import {
   Zap,
   RefreshCw,
   Download,
+  Tag,
 } from "lucide-react";
+import CouponManagerPanel from "@/components/admin/CouponManagerPanel";
 
 interface DoubtRow {
   id: string;
@@ -62,7 +64,7 @@ interface HealthSummary {
 }
 
 export default function AdminOperationsPage() {
-  const [activeTab, setActiveTab] = useState<"doubts" | "audit">("doubts");
+  const [activeTab, setActiveTab] = useState<"doubts" | "audit" | "coupons">("doubts");
   const [doubtFilter, setDoubtFilter] = useState<"open" | "resolved" | "all">("open");
   const [doubts, setDoubts] = useState<DoubtRow[]>([]);
   const [logs, setLogs] = useState<AuditRow[]>([]);
@@ -262,6 +264,17 @@ export default function AdminOperationsPage() {
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Security Audit Ledger ({logs.length})</span>
           </button>
+          <button
+            onClick={() => setActiveTab("coupons")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition ${
+              activeTab === "coupons"
+                ? "bg-[#084036] text-white"
+                : "text-[#4B5B56] hover:text-[#084036]"
+            }`}
+          >
+            <Tag className="w-3.5 h-3.5" />
+            <span>Promo Coupons</span>
+          </button>
         </div>
 
         {activeTab === "doubts" && (
@@ -284,7 +297,9 @@ export default function AdminOperationsPage() {
       </div>
 
       {/* Tab Content */}
-      {activeTab === "doubts" ? (
+      {activeTab === "coupons" ? (
+        <CouponManagerPanel onBanner={setBanner} />
+      ) : activeTab === "doubts" ? (
         <div className="space-y-4">
           {doubts.length === 0 ? (
             <div className="bg-[#F4F3E8] border border-[#E6E8E0] rounded-3xl p-8 text-center text-sm text-[#4B5B56]">

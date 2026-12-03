@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Loader2, CheckCircle2, ShieldCheck, CreditCard, X } from "lucide-react";
+import { ArrowRight, Loader2, CheckCircle2, ShieldCheck, CreditCard, X, Tag } from "lucide-react";
 
 interface EnrollButtonProps {
   courseId: string;
@@ -15,6 +15,12 @@ interface EnrollButtonProps {
   isEnrolled: boolean;
   isAuthenticated: boolean;
   progressPct?: number;
+}
+
+interface AppliedPromo {
+  code: string;
+  discountPaise: number;
+  finalPaise: number;
 }
 
 interface CheckoutModalData {
@@ -45,9 +51,53 @@ export default function EnrollButton({
   const [enrolled, setEnrolled] = useState(isEnrolled);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [checkoutModal, setCheckoutModal] = useState<CheckoutModalData | null>(null);
+  const [showPromoBox, setShowPromoBox] = useState(false);
+  const [promoInput, setPromoInput] = useState("");
+  const [promoLoading, setPromoLoading] = useState(false);
+  const [promoError, setPromoError] = useState<string | null>(null);
+  const [appliedPromo, setAppliedPromo] = useState<AppliedPromo | null>(null);
 
   const isPaid = pricePaise > 0;
-  const formattedPrice = `₹${(pricePaise / 100).toLocaleString("en-IN")}`;
+  const effectivePaise = appliedPromo ? appliedPromo.finalPaise : pricePaise;
+  const formattedBasePrice = `₹${(pricePaise / 100).toLocaleString("en-IN")}`;
+  const formattedPrice = `₹${(effectivePaise / 100).toLocaleString("en-IN")}`;
+
+  const handleApplyPromo = async () => {
+    if (!isAuthenticated) {
+      router.push(`/login?redirect=/courses/${courseId}`);
+      return;
+    }
+    const clean = promoInput.trim();
+    if (!clean) {
+      setPromoError("Enter a promo code first");
+      return;
+    }
+
+    setPromoLoading(true);
+    setPromoError(null);
+    try {
+      const res = await fetch(`/api/courses/${courseId}/coupon`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code: clean }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error?.message || "Invalid promo code");
+      }
+      setAppliedPromo({
+        code: json.data.code,
+        discountPaise: json.data.discountPaise,
+        finalPaise: json.data.finalPaise,
+      });
+      setPromoInput(json.data.code);
+    } catch (err: any) {
+      setAppliedPromo(null);
+      setPromoError(err.message);
+    } finally {
+      setPromoLoading(false);
+    }
+  };
 
   const launchRazorpay = async (data: CheckoutModalData) => {
     if (!data.razorpayKeyId || !data.externalRef) return;
@@ -117,8 +167,13 @@ export default function EnrollButton({
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            "Idempotency-Key": `cohort_${courseId}`,
+            "Idempotency-Key": appliedPromo
+              ? `cohort_${courseId}_${appliedPromo.code}`
+              : `cohort_${courseId}`,
           },
+          body: JSON.stringify({
+            ...(appliedPromo ? { couponCode: appliedPromo.code } : {}),
+          }),
         });
         const data = await res.json();
         if (!res.ok || !data.success) {
@@ -127,6 +182,12 @@ export default function EnrollButton({
 
         const { order, gateway } = data.data;
         if (order.status === "PAID") {
+          if (data.data.unlockedByCoupon) {
+            setEnrolled(true);
+            router.push(`/learn/${courseId}`);
+            router.refresh();
+            return;
+          }
           const enrollRes = await fetch(`/api/courses/${courseId}/enroll`, { method: "POST" });
           if (enrollRes.ok) {
             setEnrolled(true);
@@ -191,7 +252,66 @@ export default function EnrollButton({
   }
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
+      {isPaid && (
+        <div className="space-y-2">
+          {!showPromoBox && !appliedPromo ? (
+            <button
+              type="button"
+              onClick={() => setShowPromoBox(true)}
+              className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#147A65] hover:text-[#084036] transition"
+            >
+              <Tag className="w-3.5 h-3.5" />
+              <span>Have a promo code?</span>
+            </button>
+          ) : appliedPromo ? (
+            <div className="flex items-center justify-between gap-2 bg-[#E7FCEB] border border-[#A7EBC0] rounded-2xl px-3.5 py-2 text-xs text-[#084036]">
+              <div className="flex items-center gap-2">
+                <Tag className="w-3.5 h-3.5 text-[#147A65] shrink-0" />
+                <span>
+                  <strong className="font-mono">{appliedPromo.code}</strong> applied ({" "}
+                  <span className="line-through text-[#6D7D77]">{formattedBasePrice}</span>{" "}
+                  <strong>{effectivePaise === 0 ? "FREE" : formattedPrice}</strong> )
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setAppliedPromo(null);
+                  setPromoInput("");
+                  setPromoError(null);
+                }}
+                className="p-1 text-[#4B5B56] hover:text-[#084036]"
+                aria-label="Remove promo code"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-1.5">
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={promoInput}
+                  onChange={(e) => setPromoInput(e.target.value.toUpperCase())}
+                  placeholder="Enter promo code"
+                  className="flex-1 glass-input px-3 py-1.5 rounded-xl text-xs uppercase font-mono"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyPromo}
+                  disabled={promoLoading}
+                  className="px-3.5 py-1.5 rounded-xl bg-[#F3F2E7] hover:bg-[#E6E8E0] border border-[#E6E8E0] text-xs font-semibold text-[#084036] transition disabled:opacity-50"
+                >
+                  {promoLoading ? "..." : "Apply"}
+                </button>
+              </div>
+              {promoError && <p className="text-[11px] text-red-600 font-medium">{promoError}</p>}
+            </div>
+          )}
+        </div>
+      )}
+
       <button
         onClick={handleEnroll}
         disabled={loading}
@@ -204,8 +324,14 @@ export default function EnrollButton({
           </>
         ) : (
           <>
-            {isPaid && <CreditCard className="w-4 h-4" />}
-            <span>{isPaid ? `Enroll Now • ${formattedPrice}` : "Enroll in Cohort (Free Access)"}</span>
+            {isPaid && effectivePaise > 0 && <CreditCard className="w-4 h-4" />}
+            <span>
+              {!isPaid
+                ? "Enroll in Cohort (Free Access)"
+                : effectivePaise === 0 && appliedPromo
+                ? `Unlock Free with ${appliedPromo.code}`
+                : `Enroll Now • ${formattedPrice}`}
+            </span>
             <ArrowRight className="w-4 h-4" />
           </>
         )}

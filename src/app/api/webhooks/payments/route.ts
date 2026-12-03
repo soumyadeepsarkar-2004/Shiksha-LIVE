@@ -8,7 +8,8 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { recordAuditLog } from "@/lib/audit";
 import { handleApiError } from "@/lib/api-error";
-import { emailUserById } from "@/services/notification.service";
+import { claimCouponRedemptionInTx } from "@/lib/coupons";
+import { dispatchPaymentReceiptEmail } from "@/lib/payment-receipts";
 
 function safeCompareHex(a: string, b: string): boolean {
   const bufA = Buffer.from(a.trim(), "utf8");
@@ -169,32 +170,38 @@ export async function POST(req: Request) {
           }
         }
 
-        await tx.paymentOrder.update({
-          where: { id: order.id },
-          data: { status: "PAID", paidAt: new Date() },
-        });
+        if (order.status !== "PAID") {
+          if (order.couponId) {
+            await claimCouponRedemptionInTx(tx, order.couponId);
+          }
 
-        await tx.enrollment.upsert({
-          where: {
-            userId_courseId: { userId: order.userId, courseId: order.courseId },
-          },
-          update: {},
-          create: {
-            userId: order.userId,
-            courseId: order.courseId,
-            progressPct: 0,
-          },
-        });
+          await tx.paymentOrder.update({
+            where: { id: order.id },
+            data: { status: "PAID", paidAt: new Date() },
+          });
 
-        await tx.notification.create({
-          data: {
-            userId: order.userId,
-            title: `Payment Verified & Cohort Unlocked: ${order.course.title}`,
-            message: "Your payment is confirmed and full cohort access is now active.",
-            type: "enrollment",
-            linkUrl: `/learn/${order.courseId}`,
-          },
-        });
+          await tx.enrollment.upsert({
+            where: {
+              userId_courseId: { userId: order.userId, courseId: order.courseId },
+            },
+            update: {},
+            create: {
+              userId: order.userId,
+              courseId: order.courseId,
+              progressPct: 0,
+            },
+          });
+
+          await tx.notification.create({
+            data: {
+              userId: order.userId,
+              title: `Payment Verified & Cohort Unlocked: ${order.course.title}`,
+              message: "Your payment is confirmed and full cohort access is now active.",
+              type: "enrollment",
+              linkUrl: `/learn/${order.courseId}`,
+            },
+          });
+        }
       }
 
       return order;
@@ -202,11 +209,7 @@ export async function POST(req: Request) {
 
     if (eventType === "payment.captured") {
       try {
-        await emailUserById(result.userId, {
-          title: `Payment Verified & Cohort Unlocked: ${result.course.title}`,
-          message: "Your payment is confirmed and full cohort access is now active.",
-          linkUrl: `/learn/${result.courseId}`,
-        });
+        await dispatchPaymentReceiptEmail(result.id);
       } catch (emailErr) {
         console.warn("Could not email student from payment webhook:", emailErr);
       }

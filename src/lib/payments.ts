@@ -5,7 +5,8 @@
 import crypto from "crypto";
 import prisma from "@/lib/prisma";
 import { recordAuditLog } from "@/lib/audit";
-import { emailUserById } from "@/services/notification.service";
+import { claimCouponRedemptionInTx } from "@/lib/coupons";
+import { dispatchPaymentReceiptEmail } from "@/lib/payment-receipts";
 
 export type PaymentGatewayMode = "razorpay" | "stripe" | "reserved-only";
 
@@ -181,6 +182,10 @@ export async function verifyAndFulfillStripeSession(
     }
 
     if (order.status !== "PAID") {
+      if (order.couponId) {
+        await claimCouponRedemptionInTx(tx, order.couponId);
+      }
+
       await tx.paymentOrder.update({
         where: { id: order.id },
         data: { status: "PAID", paidAt: new Date() },
@@ -214,11 +219,7 @@ export async function verifyAndFulfillStripeSession(
   });
 
   try {
-    await emailUserById(userId, {
-      title: "Payment Verified & Cohort Unlocked",
-      message: "Your payment was verified and full course access is now active on SikshaLive.",
-      linkUrl: `/learn/${courseId}`,
-    });
+    await dispatchPaymentReceiptEmail(orderId);
   } catch (emailErr) {
     console.warn("Could not email student after Stripe verification:", emailErr);
   }
@@ -282,6 +283,10 @@ export async function verifyAndFulfillRazorpayPayment(params: {
     }
 
     if (order.status !== "PAID") {
+      if (order.couponId) {
+        await claimCouponRedemptionInTx(tx, order.couponId);
+      }
+
       await tx.paymentOrder.update({
         where: { id: order.id },
         data: { status: "PAID", paidAt: new Date() },
@@ -319,11 +324,7 @@ export async function verifyAndFulfillRazorpayPayment(params: {
   });
 
   try {
-    await emailUserById(params.userId, {
-      title: `Payment Verified & Cohort Unlocked: ${order.course.title}`,
-      message: "Your Razorpay payment is confirmed and full cohort access is now active.",
-      linkUrl: `/learn/${params.courseId}`,
-    });
+    await dispatchPaymentReceiptEmail(order.id);
   } catch (emailErr) {
     console.warn("Could not email student after Razorpay verification:", emailErr);
   }
