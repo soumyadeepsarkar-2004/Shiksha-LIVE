@@ -2,6 +2,7 @@
  * Non-destructive production bootstrap: ensures Admin & Student accounts exist
  * on fresh PostgreSQL deployments without deleting any faculty-authored courses.
  */
+import crypto from "crypto";
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 
@@ -36,6 +37,41 @@ async function main() {
       },
     });
     console.log("[bootstrap-prod] Seeded admin@sikshalive.in");
+  }
+
+  // Optional real owner Admin email provisioned via ADMIN_BOOTSTRAP_EMAIL (e.g. official Zoho Mail)
+  const customAdminEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
+  if (customAdminEmail && customAdminEmail !== "admin@sikshalive.in") {
+    const existingCustomAdmin = await prisma.user.findUnique({
+      where: { email: customAdminEmail },
+      select: { id: true, role: true, emailVerified: true },
+    });
+
+    if (!existingCustomAdmin) {
+      const randomInitialSecret = crypto.randomBytes(24).toString("hex");
+      const customHash = await bcrypt.hash(randomInitialSecret, 12);
+      await prisma.user.create({
+        data: {
+          email: customAdminEmail,
+          fullName: "SikshaLive Official Admin",
+          passwordHash: customHash,
+          role: "ADMIN",
+          emailVerified: true,
+          emailVerifiedAt: new Date(),
+        },
+      });
+      console.log(`[bootstrap-prod] Created ADMIN account for ${customAdminEmail} (set password via /forgot-password).`);
+    } else if (existingCustomAdmin.role !== "ADMIN" || !existingCustomAdmin.emailVerified) {
+      await prisma.user.update({
+        where: { id: existingCustomAdmin.id },
+        data: {
+          role: "ADMIN",
+          emailVerified: true,
+          ...(existingCustomAdmin.emailVerified ? {} : { emailVerifiedAt: new Date() }),
+        },
+      });
+      console.log(`[bootstrap-prod] Upgraded ${customAdminEmail} to verified ADMIN.`);
+    }
   }
 
   const existingStudent = await prisma.user.findUnique({
