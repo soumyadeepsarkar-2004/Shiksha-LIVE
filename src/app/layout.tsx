@@ -7,6 +7,7 @@ import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans, Cinzel } from "next/font/google";
 import CookieConsentBanner from "@/components/onboarding/CookieConsentBanner";
 import FirstTimeTourModal from "@/components/onboarding/FirstTimeTourModal";
+import PwaInstallPrompt from "@/components/onboarding/PwaInstallPrompt";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -79,6 +80,7 @@ export default function RootLayout({
         </div>
         {children}
         <FirstTimeTourModal />
+        <PwaInstallPrompt />
         <CookieConsentBanner />
       </body>
     </html>
