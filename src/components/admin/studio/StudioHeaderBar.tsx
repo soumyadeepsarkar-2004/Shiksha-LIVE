@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, ExternalLink, CheckCircle, Loader2, ChevronRight } from "lucide-react";
 
@@ -14,6 +14,7 @@ interface StudioHeaderBarProps {
   batchTag: string;
   deliveryMode: string;
   initialPublished: boolean;
+  onPublishedChange?: (next: boolean) => void;
 }
 
 export default function StudioHeaderBar({
@@ -22,24 +23,36 @@ export default function StudioHeaderBar({
   batchTag,
   deliveryMode,
   initialPublished,
+  onPublishedChange,
 }: StudioHeaderBarProps) {
   const [isPublished, setIsPublished] = useState(initialPublished);
   const [updating, setUpdating] = useState(false);
 
+  useEffect(() => {
+    setIsPublished(initialPublished);
+  }, [initialPublished]);
+
   const togglePublish = async () => {
+    const previous = isPublished;
+    const next = !previous;
+    setIsPublished(next);
+    onPublishedChange?.(next);
     setUpdating(true);
     try {
       const res = await fetch(`/api/admin/courses/${courseId}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ isPublished: !isPublished }),
+        body: JSON.stringify({ isPublished: next }),
       });
       const data = await res.json();
-      if (res.ok && data.success) {
-        setIsPublished(!isPublished);
+      if (!res.ok || !data.success) {
+        setIsPublished(previous);
+        onPublishedChange?.(previous);
       }
     } catch (err) {
       console.error(err);
+      setIsPublished(previous);
+      onPublishedChange?.(previous);
     } finally {
       setUpdating(false);
     }

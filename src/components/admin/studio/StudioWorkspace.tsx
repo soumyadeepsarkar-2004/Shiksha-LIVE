@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { startTransition, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import StudioHeaderBar from "./StudioHeaderBar";
 import CourseSettingsTab from "./CourseSettingsTab";
@@ -20,10 +20,21 @@ interface StudioWorkspaceProps {
 
 export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
   const router = useRouter();
+  const [courseState, setCourseState] = useState(course);
   const [activeTab, setActiveTab] = useState<"settings" | "teams" | "curriculum" | "quiz" | "broadcast">("curriculum");
 
+  useEffect(() => {
+    setCourseState(course);
+  }, [course]);
+
   const refreshData = () => {
-    router.refresh();
+    startTransition(() => {
+      router.refresh();
+    });
+  };
+
+  const handleCourseUpdated = (patch: Partial<typeof courseState>) => {
+    setCourseState((prev: any) => ({ ...prev, ...patch }));
   };
 
   const tabs = [
@@ -38,11 +49,12 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
     <div className="flex-1 flex flex-col text-white">
       {/* Top Persistent Header Bar */}
       <StudioHeaderBar
-        courseId={course.id}
-        title={course.title}
-        batchTag={course.batchTag}
-        deliveryMode={course.deliveryMode}
-        initialPublished={course.isPublished}
+        courseId={courseState.id}
+        title={courseState.title}
+        batchTag={courseState.batchTag}
+        deliveryMode={courseState.deliveryMode}
+        initialPublished={courseState.isPublished}
+        onPublishedChange={(next) => handleCourseUpdated({ isPublished: next })}
       />
 
       {/* Responsive Scrollable Tab Navigation Bar */}
@@ -73,35 +85,40 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
       <div className="flex-1 p-4 sm:p-6 md:p-8 max-w-7xl mx-auto w-full">
         {activeTab === "curriculum" && (
           <CurriculumBuilderTab
-            courseId={course.id}
-            initialModules={course.modules}
+            courseId={courseState.id}
+            initialModules={courseState.modules}
             onRefresh={refreshData}
           />
         )}
 
         {activeTab === "teams" && (
           <TeamsScheduleTab
-            courseId={course.id}
-            initialSchedule={course.teamsSchedule}
+            courseId={courseState.id}
+            initialSchedule={courseState.teamsSchedule}
           />
         )}
 
         {activeTab === "quiz" && (
           <QuizBuilderTab
-            courseId={course.id}
-            initialQuiz={course.quiz}
+            courseId={courseState.id}
+            initialQuiz={courseState.quiz}
             onRefresh={refreshData}
           />
         )}
 
-        {activeTab === "settings" && <CourseSettingsTab course={course} />}
+        {activeTab === "settings" && (
+          <CourseSettingsTab
+            course={courseState}
+            onCourseUpdated={handleCourseUpdated}
+          />
+        )}
 
         {activeTab === "broadcast" && (
           <div className="max-w-3xl mx-auto">
             <CohortBroadcaster
-              courseId={course.id}
-              courseTitle={course.title}
-              batchTag={course.batchTag}
+              courseId={courseState.id}
+              courseTitle={courseState.title}
+              batchTag={courseState.batchTag}
             />
           </div>
         )}

@@ -1,7 +1,11 @@
+/**
+ * @module src/components/onboarding/FirstTimeTourModal.tsx
+ * @description Single-run in-page workspace overview shown strictly once to newly authenticated
+ * user accounts (never to unauthenticated visitors and never navigating away mid-tour).
+ */
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import {
   Sparkles,
   BookOpen,
@@ -10,97 +14,79 @@ import {
   Award,
   ArrowRight,
   ArrowLeft,
+  Check,
   X,
 } from "lucide-react";
 
-const GUEST_TOUR_KEY = "siksha_onboarding_tour_v2_guest";
 const USER_TOUR_PREFIX = "siksha_onboarding_tour_v2_";
 
 const TOUR_STEPS = [
   {
-    badge: "Step 1 of 4 • Cohorts",
-    title: "Explore Structured Live Cohorts",
+    badge: "Step 1 of 4 • Cohorts & Search",
+    title: "Structured Live & Recorded Cohorts",
     description:
-      "Browse curated programs with transparent syllabi, video previews, and one-click free or Razorpay cohort enrollment.",
+      "Use the top Explore menu or Search bar anytime to browse open and paid cohorts, preview modular syllabi, check program durations, and enroll in one click.",
+    highlights: ["Modular Weekly Roadmaps", "Duration & Batch Badges", "Promo & 100% Waiver Support"],
     icon: BookOpen,
-    ctaLabel: "Browse Courses",
-    ctaHref: "/courses",
   },
   {
-    badge: "Step 2 of 4 • Direct Support",
-    title: "Interactive Classroom & Instructor Chat",
+    badge: "Step 2 of 4 • Interactive Classroom",
+    title: "Video Player, Copilot & Query Chat",
     description:
-      "Inside every enrolled course, watch lessons, solve Daily Practice Problems (DPPs), save timestamped notes, and chat directly with your course instructor in the Query Chat tab.",
+      "Inside any enrolled classroom, switch smoothly between video/Teams live sessions, interactive AI Study Copilot assistance, Daily Practice Problems (DPPs), timestamped notes, and direct Instructor Query Chat.",
+    highlights: ["Teams Live Countdown & Attendance", "Free-Tier AI Study Copilot", "2-Way Faculty Query Thread"],
     icon: MessageSquareText,
-    ctaLabel: "Go to Dashboard",
-    ctaHref: "/dashboard",
   },
   {
-    badge: "Step 3 of 4 • Stay Synced",
-    title: "Real-Time Notifications & Streaks",
+    badge: "Step 3 of 4 • Alerts & Consistency",
+    title: "Notifications, Daily Streaks & Profile",
     description:
-      "Get instant bell alerts on welcome setup, cohort unlocks, instructor query replies, and certificate minting while tracking your daily study streak.",
+      "Keep track of daily learning streaks right on your Dashboard, check the header Notification Bell for instructor replies or exam unlocks, and customize your public Scholar Profile.",
+    highlights: ["Real-Time Notification Bell", "Daily Consistency Streaks", "Public Scholar Directory"],
     icon: Bell,
-    ctaLabel: "Open Login / Sign Up",
-    ctaHref: "/login",
   },
   {
-    badge: "Step 4 of 4 • Credentials",
-    title: "Cryptographically Verified Certificates",
+    badge: "Step 4 of 4 • Verified Credentials",
+    title: "Proctored Certificates & Member Pass",
     description:
-      "Complete your curriculum and final assessment to mint a unique verifiable credential (SL-2026-...) that employers can verify anytime.",
+      "Pass your course final assessment to mint a cryptographically verifiable certificate (SL-2026-...), generate your digital Scholar ID Card, and share across LinkedIn, X, GitHub, DEV.to, Hashnode, and Notion.",
+    highlights: ["Printable Archival PDF Certificates", "Custom Digital ID Card Studio", "One-Click Social & Dev Sharing"],
     icon: Award,
-    ctaLabel: "Verify Credentials",
-    ctaHref: "/verify",
   },
 ];
 
 export default function FirstTimeTourModal() {
   const [open, setOpen] = useState(false);
   const [stepIndex, setStepIndex] = useState(0);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
 
-    const triggerGuestTourIfUnseen = () => {
-      try {
-        if (!localStorage.getItem(GUEST_TOUR_KEY)) {
-          localStorage.setItem(GUEST_TOUR_KEY, new Date().toISOString());
-          if (!cancelled) setOpen(true);
-        }
-      } catch {
-        // Ignore storage errors
-      }
-    };
-
+    // Never pop up for casual guests on public pages — check authenticated user onboarding state only
     fetch("/api/auth/onboarding", { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((json) => {
         if (cancelled) return;
         const data = json?.data;
-        if (data?.authenticated && data.userId) {
-          setIsAuthenticated(true);
-          if (data.showTour) {
-            try {
-              const userKey = `${USER_TOUR_PREFIX}${data.userId}`;
-              if (!localStorage.getItem(userKey)) {
-                localStorage.setItem(userKey, new Date().toISOString());
-                fetch("/api/auth/onboarding", { method: "POST" }).catch(() => {});
-                setOpen(true);
-              }
-            } catch {
-              fetch("/api/auth/onboarding", { method: "POST" }).catch(() => {});
-              setOpen(true);
-            }
-          }
-        } else {
-          triggerGuestTourIfUnseen();
+        if (!data?.authenticated || !data?.userId || !data?.showTour) {
+          return;
         }
+
+        const userKey = `${USER_TOUR_PREFIX}${data.userId}`;
+        try {
+          if (localStorage.getItem(userKey)) {
+            fetch("/api/auth/onboarding", { method: "POST" }).catch(() => {});
+            return;
+          }
+          localStorage.setItem(userKey, new Date().toISOString());
+        } catch {
+          // Proceed via database onboardingSeenAt persistence even if storage is unavailable
+        }
+
+        fetch("/api/auth/onboarding", { method: "POST" }).catch(() => {});
+        setOpen(true);
       })
-      .catch(() => {
-        if (!cancelled) triggerGuestTourIfUnseen();
-      });
+      .catch(() => undefined);
 
     return () => {
       cancelled = true;
@@ -126,7 +112,7 @@ export default function FirstTimeTourModal() {
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="SikshaLive First-Time Platform Walkthrough"
+      aria-label="SikshaLive Account Quick Overview"
       className="fixed inset-0 z-50 no-print flex items-center justify-center p-4 bg-[#084036]/45 backdrop-blur-sm animate-in fade-in duration-200"
       onClick={(e) => {
         if (e.target === e.currentTarget) setOpen(false);
@@ -140,17 +126,17 @@ export default function FirstTimeTourModal() {
             </div>
             <div>
               <p className="text-[10px] font-semibold uppercase tracking-wider text-[#8EF3B8]">
-                First-Time Quick Start Guide
+                New Account Quick Start Overview
               </p>
               <h2 className="font-headline font-semibold text-base text-white">
-                Welcome to SikshaLive
+                Welcome to Your SikshaLive Workspace
               </h2>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            aria-label="Close walkthrough"
+            aria-label="Close workspace overview"
             className="p-1.5 rounded-full text-white/70 hover:text-white hover:bg-white/10 transition"
           >
             <X className="w-4 h-4" />
@@ -158,12 +144,13 @@ export default function FirstTimeTourModal() {
         </div>
 
         <div className="p-6 space-y-5">
+          {/* Interactive Step Progress Pills */}
           <div className="flex items-center gap-1.5">
             {TOUR_STEPS.map((s, idx) => (
               <button
                 key={s.badge}
                 type="button"
-                aria-label={`Jump to ${s.badge}`}
+                aria-label={`View ${s.badge}`}
                 onClick={() => setStepIndex(idx)}
                 className={`h-1.5 rounded-full transition-all ${
                   idx === stepIndex
@@ -189,6 +176,17 @@ export default function FirstTimeTourModal() {
             <p className="text-xs sm:text-sm text-[#4B5B56] leading-relaxed">
               {current.description}
             </p>
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {current.highlights.map((item) => (
+                <span
+                  key={item}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E7FCEB] border border-[#A7EBC0] text-[11px] font-medium text-[#084036]"
+                >
+                  <Check className="w-3 h-3 text-[#147A65]" />
+                  <span>{item}</span>
+                </span>
+              ))}
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
@@ -197,7 +195,7 @@ export default function FirstTimeTourModal() {
               onClick={() => setOpen(false)}
               className="text-xs font-semibold text-[#6D7D77] hover:text-[#084036] transition"
             >
-              Skip Tour
+              Skip Overview
             </button>
 
             <div className="flex items-center gap-2">
@@ -222,14 +220,14 @@ export default function FirstTimeTourModal() {
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               ) : (
-                <Link
-                  href={isAuthenticated && current.ctaHref === "/login" ? "/profile" : current.ctaHref}
+                <button
+                  type="button"
                   onClick={() => setOpen(false)}
                   className="btn-forest px-5 py-2 text-xs gap-1.5"
                 >
-                  <span>Get Started</span>
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </Link>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Finish Overview</span>
+                </button>
               )}
             </div>
           </div>

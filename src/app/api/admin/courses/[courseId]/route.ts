@@ -46,17 +46,20 @@ export async function PATCH(
       );
     }
 
-    const course = await updateCourse(params.courseId, parsed.data);
-
-    await recordAuditLog({
-      actorId: session.sub,
-      actorEmail: session.email,
-      action: "COURSE_UPDATE",
-      targetType: "COURSE",
-      targetId: params.courseId,
-      metadata: { isPublished: course.isPublished },
-      req,
-    });
+    const [course] = await Promise.all([
+      updateCourse(params.courseId, parsed.data),
+      recordAuditLog({
+        actorId: session.sub,
+        actorEmail: session.email,
+        action: "COURSE_UPDATE",
+        targetType: "COURSE",
+        targetId: params.courseId,
+        metadata: {
+          updatedFields: Object.keys(parsed.data),
+        },
+        req,
+      }),
+    ]);
 
     return NextResponse.json({ success: true, data: { course } });
   } catch (error) {

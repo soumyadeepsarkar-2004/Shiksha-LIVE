@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import ModuleAccordionCard from "./ModuleAccordionCard";
 import LessonEditorDrawer from "./LessonEditorDrawer";
 import { Plus } from "lucide-react";
@@ -27,25 +27,50 @@ export default function CurriculumBuilderTab({
   const [activeModuleId, setActiveModuleId] = useState<string>("");
   const [editingLesson, setEditingLesson] = useState<any | null>(null);
 
+  useEffect(() => {
+    setModules(initialModules);
+  }, [initialModules]);
+
   const handleCreateModule = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newModuleTitle.trim()) return;
+    const cleaned = newModuleTitle.trim();
+    if (!cleaned) return;
 
     try {
       const res = await fetch(`/api/admin/courses/${courseId}/modules`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ title: newModuleTitle.trim() }),
+        body: JSON.stringify({ title: cleaned }),
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        setModules([...modules, { ...data.data.module, lessons: [] }]);
+        setModules((prev) => [...prev, { ...data.data.module, lessons: [] }]);
         setNewModuleTitle("");
         setAddingModule(false);
         onRefresh();
       }
     } catch (err) {
       console.error(err);
+    }
+  };
+
+  const handleRenameModule = async (moduleId: string, newTitle: string) => {
+    const previous = modules;
+    setModules((prev) =>
+      prev.map((m) => (m.id === moduleId ? { ...m, title: newTitle } : m))
+    );
+    try {
+      const res = await fetch(`/api/admin/courses/${courseId}/modules/${moduleId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: newTitle }),
+      });
+      if (!res.ok) {
+        setModules(previous);
+      }
+    } catch (err) {
+      console.error(err);
+      setModules(previous);
     }
   };
 
@@ -57,45 +82,77 @@ export default function CurriculumBuilderTab({
     const temp = newMods[index];
     newMods[index] = newMods[targetIdx];
     newMods[targetIdx] = temp;
-    setModules(newMods);
+    const reindexed = newMods.map((m, idx) => ({ ...m, orderIndex: idx }));
+    setModules(reindexed);
 
     try {
       await fetch(`/api/admin/courses/${courseId}/modules/reorder`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ orderedModuleIds: newMods.map((m) => m.id) }),
+        body: JSON.stringify({ orderedModuleIds: reindexed.map((m) => m.id) }),
       });
     } catch (err) {
       console.error(err);
+      setModules(modules);
     }
   };
 
   const handleDeleteModule = async (moduleId: string) => {
     if (!confirm("Are you sure you want to delete this module and its lessons?")) return;
+    const previous = modules;
+    setModules((prev) => prev.filter((m) => m.id !== moduleId));
     try {
-      await fetch(`/api/admin/courses/${courseId}/modules/${moduleId}`, {
+      const res = await fetch(`/api/admin/courses/${courseId}/modules/${moduleId}`, {
         method: "DELETE",
       });
-      setModules(modules.filter((m) => m.id !== moduleId));
-      onRefresh();
+      if (!res.ok) {
+        setModules(previous);
+      } else {
+        onRefresh();
+      }
     } catch (err) {
       console.error(err);
+      setModules(previous);
     }
   };
 
   const handleDeleteLesson = async (lessonId: string) => {
     if (!confirm("Are you sure you want to delete this lesson?")) return;
+    const previous = modules;
+    setModules((prev) =>
+      prev.map((m) => ({
+        ...m,
+        lessons: m.lessons.filter((l: any) => l.id !== lessonId),
+      }))
+    );
     try {
-      await fetch(`/api/admin/lessons/${lessonId}`, { method: "DELETE" });
-      onRefresh();
+      const res = await fetch(`/api/admin/lessons/${lessonId}`, { method: "DELETE" });
+      if (!res.ok) {
+        setModules(previous);
+      }
     } catch (err) {
       console.error(err);
+      setModules(previous);
     }
   };
 
   const handleReorderLessons = async (moduleId: string, orderedIds: string[]) => {
+    const previous = modules;
+    setModules((prev) =>
+      prev.map((m) => {
+        if (m.id !== moduleId) return m;
+        const byId = new Map<string, any>(m.lessons.map((l: any) => [l.id, l]));
+        const reordered = orderedIds
+          .map((id, idx) => {
+            const found = byId.get(id);
+            return found ? { ...found, orderIndex: idx } : null;
+          })
+          .filter(Boolean);
+        return { ...m, lessons: reordered };
+      })
+    );
     try {
-      await fetch(`/api/admin/lessons/reorder`, {
+      const res = await fetch(`/api/admin/lessons/reorder`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -103,10 +160,33 @@ export default function CurriculumBuilderTab({
           orderedLessonIds: orderedIds,
         }),
       });
-      onRefresh();
+      if (!res.ok) {
+        setModules(previous);
+      }
     } catch (err) {
       console.error(err);
+      setModules(previous);
     }
+  };
+
+  const handleLessonSaved = (savedLesson: any, isEdit: boolean, targetModuleId: string) => {
+    setModules((prev) =>
+      prev.map((m) => {
+        if (m.id !== targetModuleId) return m;
+        if (isEdit) {
+          return {
+            ...m,
+            lessons: m.lessons.map((l: any) =>
+              l.id === savedLesson.id ? { ...l, ...savedLesson } : l
+            ),
+          };
+        }
+        return {
+          ...m,
+          lessons: [...m.lessons, savedLesson],
+        };
+      })
+    );
   };
 
   return (
@@ -171,6 +251,7 @@ export default function CurriculumBuilderTab({
             isLast={idx === modules.length - 1}
             onMoveModuleUp={() => handleMoveModule(idx, "up")}
             onMoveModuleDown={() => handleMoveModule(idx, "down")}
+            onRenameModule={handleRenameModule}
             onDeleteModule={() => handleDeleteModule(mod.id)}
             onAddLesson={(mId) => {
               setActiveModuleId(mId);
@@ -190,11 +271,12 @@ export default function CurriculumBuilderTab({
 
       {/* Lesson Drawer */}
       <LessonEditorDrawer
+        key={editingLesson?.id || `new-${activeModuleId}`}
         isOpen={drawerOpen}
         onClose={() => setDrawerOpen(false)}
         moduleId={activeModuleId}
         initialLesson={editingLesson}
-        onSaved={onRefresh}
+        onSaved={handleLessonSaved}
       />
     </div>
   );

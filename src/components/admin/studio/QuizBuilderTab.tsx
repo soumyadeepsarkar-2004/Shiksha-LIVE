@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import QuestionEditorCard from "./QuestionEditorCard";
 import { Plus, Award, Save, CheckCircle2 } from "lucide-react";
 
@@ -30,10 +30,14 @@ export default function QuizBuilderTab({
     initialQuiz?.timeLimitMinutes || 20
   );
   const [isEnabled, setIsEnabled] = useState(initialQuiz?.isEnabled ?? true);
+  const [questions, setQuestions] = useState<any[]>(initialQuiz?.questions || []);
   const [savingSettings, setSavingSettings] = useState(false);
   const [savedSettings, setSavedSettings] = useState(false);
 
-  const questions = initialQuiz?.questions || [];
+  useEffect(() => {
+    setQuestions(initialQuiz?.questions || []);
+  }, [initialQuiz]);
+
   const totalPoints = questions.reduce((sum, q) => sum + (q.points || 1), 0);
 
   const handleSaveSettings = async () => {
@@ -67,7 +71,9 @@ export default function QuizBuilderTab({
           points: 1,
         }),
       });
-      if (res.ok) {
+      const data = await res.json();
+      if (res.ok && data.success && data.data?.question) {
+        setQuestions((prev) => [...prev, data.data.question]);
         onRefresh();
       }
     } catch (err) {
@@ -168,7 +174,10 @@ export default function QuizBuilderTab({
               key={q.id}
               courseId={courseId}
               question={q}
-              onDeleted={onRefresh}
+              onDeleted={() => {
+                setQuestions((prev) => prev.filter((item) => item.id !== q.id));
+                onRefresh();
+              }}
               onUpdated={onRefresh}
             />
           ))

@@ -19,9 +19,19 @@ interface CourseSettingsTabProps {
     requiredCompletionPct: number;
     pricePaise?: number;
   };
+  onCourseUpdated?: (patch: {
+    title: string;
+    batchTag: string;
+    durationLabel: string | null;
+    deliveryMode: string;
+    description: string;
+    passingScorePct: number;
+    requiredCompletionPct: number;
+    pricePaise: number;
+  }) => void;
 }
 
-export default function CourseSettingsTab({ course }: CourseSettingsTabProps) {
+export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSettingsTabProps) {
   const [title, setTitle] = useState(course.title);
   const [batchTag, setBatchTag] = useState(course.batchTag);
   const [durationLabel, setDurationLabel] = useState(course.durationLabel || "");
@@ -38,25 +48,40 @@ export default function CourseSettingsTab({ course }: CourseSettingsTabProps) {
     setSaving(true);
     setSaved(false);
 
+    const payload = {
+      title: title.trim(),
+      batchTag: batchTag.trim(),
+      durationLabel: durationLabel.trim() || null,
+      deliveryMode,
+      description,
+      passingScorePct,
+      requiredCompletionPct,
+      pricePaise: Math.max(0, Math.round(priceInr * 100)),
+    };
+
+    onCourseUpdated?.(payload);
+
     try {
       const res = await fetch(`/api/admin/courses/${course.id}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          title,
-          batchTag,
-          durationLabel: durationLabel.trim() || null,
-          deliveryMode,
-          description,
-          passingScorePct,
-          requiredCompletionPct,
-          pricePaise: Math.max(0, Math.round(priceInr * 100)),
-        }),
+        body: JSON.stringify(payload),
       });
       const data = await res.json();
       if (res.ok && data.success) {
         setSaved(true);
         setTimeout(() => setSaved(false), 2500);
+      } else {
+        onCourseUpdated?.({
+          title: course.title,
+          batchTag: course.batchTag,
+          durationLabel: course.durationLabel ?? null,
+          deliveryMode: course.deliveryMode,
+          description: course.description,
+          passingScorePct: course.passingScorePct,
+          requiredCompletionPct: course.requiredCompletionPct,
+          pricePaise: course.pricePaise ?? 0,
+        });
       }
     } catch (err) {
       console.error(err);

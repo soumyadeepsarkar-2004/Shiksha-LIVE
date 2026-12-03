@@ -8,16 +8,10 @@ import { prisma } from "@/lib/prisma";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import NotificationBell from "@/components/navigation/NotificationBell";
 import LogoutButton from "@/components/navigation/LogoutButton";
+import StudentNavLinks from "@/components/navigation/StudentNavLinks";
 import {
-  BookOpen,
-  LayoutDashboard,
-  Shield,
   Search,
   ChevronDown,
-  Award,
-  ExternalLink,
-  Flame,
-  GraduationCap,
   Sparkles,
 } from "lucide-react";
 
@@ -37,16 +31,16 @@ export default async function StudentLayout({
     <div className="min-h-screen flex flex-col bg-[#FAFBF8] text-[#084036] selection:bg-[#8EF3B8] selection:text-[#084036] relative">
       {/* Frosted Warm Editorial Navigation Header */}
       <header className="sticky top-0 z-40 glass-nav text-[#084036] no-print">
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Left Brand & Explore */}
-          <div className="flex items-center space-x-3 lg:space-x-5 min-w-0">
-            <SikshaLogo variant="light" size="md" subtitle="Student Portal" href="/dashboard" />
+          <div className="flex items-center gap-2.5 lg:gap-4 min-w-0 flex-1 overflow-hidden">
+            <SikshaLogo variant="light" size="md" subtitle="Student Portal" href="/dashboard" className="shrink-0" />
 
-            {/* Explore Button */}
-            <div className="hidden md:flex items-center space-x-2.5 shrink-0">
+            {/* Explore Button & Search */}
+            <div className="hidden md:flex items-center gap-2 shrink-0">
               <Link
                 href="/courses"
-                className="inline-flex items-center space-x-1.5 px-3.5 py-1.5 rounded-full border border-[#084036]/20 bg-white text-[#084036] hover:bg-[#F3F2E7] text-xs font-medium transition whitespace-nowrap"
+                className="inline-flex items-center space-x-1 px-3 py-1.5 rounded-full border border-[#084036]/20 bg-white text-[#084036] hover:bg-[#F3F2E7] text-xs font-medium transition whitespace-nowrap"
               >
                 <span>Explore</span>
                 <ChevronDown className="w-3.5 h-3.5" />
@@ -56,9 +50,9 @@ export default async function StudentLayout({
               <form
                 action="/courses"
                 method="GET"
-                className="relative flex items-center w-52 xl:w-64 bg-white border border-[#E6E8E0] focus-within:border-[#084036] focus-within:ring-2 focus-within:ring-[#8EF3B8]/40 rounded-full pl-3 pr-1 py-1 transition"
+                className="relative flex items-center w-36 lg:w-44 xl:w-48 bg-white border border-[#E6E8E0] focus-within:border-[#084036] focus-within:ring-2 focus-within:ring-[#8EF3B8]/40 rounded-full pl-3 pr-1 py-1 transition"
               >
-                <Search className="w-3.5 h-3.5 text-[#6D7D77] shrink-0 mr-2 pointer-events-none" />
+                <Search className="w-3.5 h-3.5 text-[#6D7D77] shrink-0 mr-1.5 pointer-events-none" />
                 <input
                   type="text"
                   name="q"
@@ -76,38 +70,19 @@ export default async function StudentLayout({
               </form>
             </div>
 
-            {/* Nav Tabs */}
-            <nav className="hidden xl:flex items-center space-x-1 shrink-0">
-              <Link
-                href="/dashboard"
-                className="px-3 py-2 text-xs font-semibold text-[#084036] border-b-2 border-[#084036] transition whitespace-nowrap"
-              >
-                In Progress
-              </Link>
-              <Link
-                href="/courses"
-                className="px-3 py-2 text-xs font-medium text-[#4B5B56] hover:text-[#084036] transition whitespace-nowrap"
-              >
-                Browse Catalog
-              </Link>
-              <Link
-                href="/dashboard#accomplishments"
-                className="px-3 py-2 text-xs font-medium text-[#4B5B56] hover:text-[#084036] transition whitespace-nowrap"
-              >
-                Accomplishments
-              </Link>
-            </nav>
+            {/* Pathname-Aware Nav Tabs */}
+            <StudentNavLinks variant="desktop" />
           </div>
 
           {/* Right User Actions */}
-          <div className="flex items-center space-x-2 sm:space-x-3 shrink-0">
-            {/* Mint Cohort Pill (Shown ONLY when the signed-in user has at least 1 active enrollment) */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            {/* Mint Cohort Pill (Shown cleanly on wide desktop without crowding search/tabs) */}
             {session && enrollmentCount > 0 && (
-              <div className="hidden sm:inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-[#8EF3B8]/60 border border-[#084036]/10 text-[#084036] font-semibold text-[11px] whitespace-nowrap">
-                <Sparkles className="w-3.5 h-3.5 text-[#084036]" />
+              <div className="hidden lg:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#8EF3B8]/60 border border-[#084036]/10 text-[#084036] font-semibold text-[11px] whitespace-nowrap shrink-0">
+                <Sparkles className="w-3.5 h-3.5 text-[#084036] shrink-0" />
                 <span>
                   {enrollmentCount === 1
-                    ? "Active Cohort Member"
+                    ? "1 Active Cohort"
                     : `${enrollmentCount} Active Cohorts`}
                 </span>
               </div>
@@ -117,11 +92,11 @@ export default async function StudentLayout({
             {session && <NotificationBell />}
 
             {session ? (
-              <div className="flex items-center space-x-3 pl-2 border-l border-[#E6E8E0]">
+              <div className="flex items-center space-x-2.5 pl-2 border-l border-[#E6E8E0] shrink-0">
                 <Link
                   href="/profile"
                   title="View Account Profile & Settings"
-                  className="flex items-center space-x-2.5 hover:opacity-90 transition group"
+                  className="flex items-center space-x-2 hover:opacity-90 transition group"
                 >
                   <div className="w-8 h-8 rounded-full bg-[#084036] text-[#8EF3B8] flex items-center justify-center font-semibold text-xs ring-2 ring-[#8EF3B8]/50 transition shadow-sm shrink-0">
                     {session.fullName
@@ -131,8 +106,8 @@ export default async function StudentLayout({
                       .substring(0, 2)
                       .toUpperCase()}
                   </div>
-                  <div className="hidden sm:flex flex-col text-left">
-                    <span className="text-xs font-semibold text-[#084036] leading-tight group-hover:text-[#147A65] transition whitespace-nowrap">
+                  <div className="hidden sm:flex flex-col text-left max-w-[110px]">
+                    <span className="text-xs font-semibold text-[#084036] leading-tight group-hover:text-[#147A65] transition truncate">
                       {session.fullName}
                     </span>
                     <span className="text-[10px] text-[#6D7D77] font-medium whitespace-nowrap">
@@ -168,26 +143,7 @@ export default async function StudentLayout({
 
         {/* Mobile Quick Navigation Strip */}
         <div className="md:hidden border-t border-[#E6E8E0] bg-[#F3F2E7]/85 px-3 py-2 flex flex-wrap items-center gap-2 text-[11px] font-medium">
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Link
-              href="/dashboard"
-              className="px-3 py-1 rounded-full bg-[#084036] text-white whitespace-nowrap"
-            >
-              Dashboard
-            </Link>
-            <Link
-              href="/courses"
-              className="px-3 py-1 rounded-full bg-white border border-[#E6E8E0] text-[#084036] whitespace-nowrap"
-            >
-              Catalog
-            </Link>
-            <Link
-              href="/profile"
-              className="px-3 py-1 rounded-full bg-white border border-[#E6E8E0] text-[#084036] whitespace-nowrap"
-            >
-              Profile
-            </Link>
-          </div>
+          <StudentNavLinks variant="mobile" />
           <form
             action="/courses"
             method="GET"

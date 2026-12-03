@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import LessonItemRow from "./LessonItemRow";
-import { ChevronDown, ChevronUp, Plus, Trash2, ArrowUp, ArrowDown } from "lucide-react";
+import { ChevronDown, ChevronUp, Plus, Trash2, ArrowUp, ArrowDown, Pencil, Check, X } from "lucide-react";
 
 interface ModuleAccordionCardProps {
   module: {
@@ -19,6 +19,7 @@ interface ModuleAccordionCardProps {
   isLast: boolean;
   onMoveModuleUp: () => void;
   onMoveModuleDown: () => void;
+  onRenameModule: (moduleId: string, newTitle: string) => void;
   onDeleteModule: () => void;
   onAddLesson: (moduleId: string) => void;
   onEditLesson: (lesson: any) => void;
@@ -32,6 +33,7 @@ export default function ModuleAccordionCard({
   isLast,
   onMoveModuleUp,
   onMoveModuleDown,
+  onRenameModule,
   onDeleteModule,
   onAddLesson,
   onEditLesson,
@@ -39,6 +41,19 @@ export default function ModuleAccordionCard({
   onReorderLessons,
 }: ModuleAccordionCardProps) {
   const [expanded, setExpanded] = useState(true);
+  const [editingTitle, setEditingTitle] = useState(false);
+  const [draftTitle, setDraftTitle] = useState(module.title);
+
+  const commitTitleRename = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    const cleaned = draftTitle.trim();
+    setEditingTitle(false);
+    if (cleaned && cleaned !== module.title) {
+      onRenameModule(module.id, cleaned);
+    } else {
+      setDraftTitle(module.title);
+    }
+  };
 
   const moveLesson = (index: number, direction: "up" | "down") => {
     const newLessons = [...module.lessons];
@@ -69,7 +84,57 @@ export default function ModuleAccordionCard({
           <span className="text-[10px] font-semibold uppercase tracking-wider text-[#147A65] shrink-0">
             Module {module.orderIndex + 1}
           </span>
-          <h3 className="font-semibold text-sm text-[#084036] truncate">{module.title}</h3>
+          {editingTitle ? (
+            <form onSubmit={commitTitleRename} className="flex items-center gap-1.5 flex-1 min-w-0">
+              <input
+                type="text"
+                autoFocus
+                required
+                value={draftTitle}
+                onChange={(e) => setDraftTitle(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    setDraftTitle(module.title);
+                    setEditingTitle(false);
+                  }
+                }}
+                className="flex-1 min-w-0 px-2.5 py-1 glass-input rounded-lg text-xs font-semibold text-[#084036]"
+              />
+              <button
+                type="submit"
+                title="Save Module Title"
+                className="p-1 rounded-lg bg-[#084036] text-[#8EF3B8] hover:bg-[#052E27] transition"
+              >
+                <Check className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                title="Cancel Rename"
+                onClick={() => {
+                  setDraftTitle(module.title);
+                  setEditingTitle(false);
+                }}
+                className="p-1 rounded-lg text-[#6D7D77] hover:text-[#084036] hover:bg-[#F3F2E7] transition"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </form>
+          ) : (
+            <div className="flex items-center gap-1.5 min-w-0">
+              <h3 className="font-semibold text-sm text-[#084036] truncate">{module.title}</h3>
+              <button
+                type="button"
+                onClick={() => {
+                  setDraftTitle(module.title);
+                  setEditingTitle(true);
+                }}
+                title="Rename Module"
+                className="p-1 text-[#6D7D77] hover:text-[#084036] rounded-lg hover:bg-[#F3F2E7] transition shrink-0"
+              >
+                <Pencil className="w-3 h-3" />
+              </button>
+            </div>
+          )}
           <span className="hidden sm:inline text-xs text-[#6D7D77] shrink-0">
             ({module.lessons.length} lessons)
           </span>

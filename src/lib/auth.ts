@@ -3,14 +3,20 @@
  * @description Stateless JWT authentication utility with Redis + short-TTL revocation caching
  * to offload repeated Postgres session lookups from the request hot path.
  */
+import * as React from "react";
 import { SignJWT, jwtVerify } from "jose";
+
+const memoizeRequest =
+  typeof React.cache === "function"
+    ? React.cache
+    : <T extends (...args: any[]) => any>(fn: T): T => fn;
 import { cookies } from "next/headers";
 import prisma from "@/lib/prisma";
 import { isRedisConfigured, redisDelete, redisGetJson, redisSetJson } from "@/lib/redis";
 
 const TOKEN_NAME = "siksha_session";
-const SESSION_CACHE_TTL_MS = 15_000;
-const SESSION_CACHE_TTL_SEC = 20;
+const SESSION_CACHE_TTL_MS = 60_000;
+const SESSION_CACHE_TTL_SEC = 60;
 const MAX_LOCAL_CACHE = 2000;
 
 interface CachedUserAuth {
@@ -134,7 +140,7 @@ export async function verifyToken(token: string): Promise<SessionPayload | null>
  * Extract active session from request cookies and verify live account status & tokenVersion.
  * Uses short-TTL + Redis revocation cache to minimize redundant DB round-trips.
  */
-export async function getCurrentSession(): Promise<SessionPayload | null> {
+export const getCurrentSession = memoizeRequest(async (): Promise<SessionPayload | null> => {
   const cookieStore = cookies();
   const token = cookieStore.get(TOKEN_NAME)?.value;
   if (!token) return null;
@@ -159,7 +165,7 @@ export async function getCurrentSession(): Promise<SessionPayload | null> {
     fullName: user.fullName,
     tokenVersion: user.tokenVersion,
   };
-}
+});
 
 /**
  * Guard that enforces an authenticated user session

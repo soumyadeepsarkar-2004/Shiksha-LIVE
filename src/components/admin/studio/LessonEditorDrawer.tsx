@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import StreamVideoUploader from "./StreamVideoUploader";
 import S3MaterialUploader from "./S3MaterialUploader";
 import { X, Save, Loader2, Video, Users, FileText } from "lucide-react";
@@ -14,7 +14,7 @@ interface LessonEditorDrawerProps {
   onClose: () => void;
   moduleId: string;
   initialLesson?: any | null;
-  onSaved: () => void;
+  onSaved: (savedLesson: any, isEdit: boolean, targetModuleId: string) => void;
 }
 
 export default function LessonEditorDrawer({
@@ -37,6 +37,16 @@ export default function LessonEditorDrawer({
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  useEffect(() => {
+    setTitle(initialLesson?.title || "");
+    setType(initialLesson?.type || "TEAMS_SESSION");
+    setContentMarkdown(initialLesson?.contentMarkdown || "");
+    setStreamVideoUid(initialLesson?.streamVideoUid || "");
+    setTeamsJoinUrl(initialLesson?.teamsJoinUrl || "");
+    setMaterials(initialLesson?.materials || []);
+    setError(null);
+  }, [initialLesson, moduleId, isOpen]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -45,7 +55,7 @@ export default function LessonEditorDrawer({
     setError(null);
 
     const payload = {
-      title,
+      title: title.trim(),
       type,
       contentMarkdown: contentMarkdown || null,
       streamVideoUid: type === "VIDEO" ? streamVideoUid || null : null,
@@ -54,13 +64,27 @@ export default function LessonEditorDrawer({
     };
 
     try {
-      const endpoint = isEditing
-        ? `/api/admin/lessons/${initialLesson.id}`
-        : `/api/admin/modules/${moduleId}/lessons`;
-      const method = isEditing ? "PATCH" : "POST";
+      if (isEditing) {
+        // Optimistically update the curriculum tree and close immediately for zero perceived wait
+        onSaved({ ...initialLesson, ...payload }, true, moduleId);
+        onClose();
+        const res = await fetch(`/api/admin/lessons/${initialLesson.id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (res.ok && data.success && data.data?.lesson) {
+          onSaved(data.data.lesson, true, moduleId);
+        } else {
+          // Roll back cleanly if server rejected the edit
+          onSaved(initialLesson, true, moduleId);
+        }
+        return;
+      }
 
-      const res = await fetch(endpoint, {
-        method,
+      const res = await fetch(`/api/admin/modules/${moduleId}/lessons`, {
+        method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
@@ -70,7 +94,7 @@ export default function LessonEditorDrawer({
         throw new Error(data.error?.message || "Failed to save lesson");
       }
 
-      onSaved();
+      onSaved(data.data.lesson, false, moduleId);
       onClose();
     } catch (err: any) {
       setError(err.message);

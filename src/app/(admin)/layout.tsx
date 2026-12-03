@@ -8,7 +8,8 @@ import { getCurrentSession } from "@/lib/auth";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import LogoutButton from "@/components/navigation/LogoutButton";
 import NotificationBell from "@/components/navigation/NotificationBell";
-import { LayoutDashboard, Users, ExternalLink, Plus, ShieldCheck, MessageSquareText } from "lucide-react";
+import AdminNavLinks from "@/components/navigation/AdminNavLinks";
+import { ExternalLink } from "lucide-react";
 
 export default async function AdminLayout({
   children,
@@ -38,43 +39,7 @@ export default async function AdminLayout({
               href="/admin"
             />
 
-            <nav className="hidden md:flex items-center space-x-1">
-              <Link
-                href="/admin"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-semibold text-[#084036] bg-[#F3F2E7] hover:bg-[#8EF3B8]/50 transition"
-              >
-                <LayoutDashboard className="w-4 h-4 text-[#084036]" />
-                <span>Overview &amp; KPIs</span>
-              </Link>
-              <Link
-                href="/admin/courses/new"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#4B5B56] hover:text-[#084036] hover:bg-[#F3F2E7] transition"
-              >
-                <Plus className="w-4 h-4 text-[#147A65]" />
-                <span>New Course</span>
-              </Link>
-              <Link
-                href="/admin/students"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#4B5B56] hover:text-[#084036] hover:bg-[#F3F2E7] transition"
-              >
-                <Users className="w-4 h-4 text-[#147A65]" />
-                <span>Student Ledger</span>
-              </Link>
-              <Link
-                href="/admin/queries"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#4B5B56] hover:text-[#084036] hover:bg-[#F3F2E7] transition"
-              >
-                <MessageSquareText className="w-4 h-4 text-[#147A65]" />
-                <span>Query Panel</span>
-              </Link>
-              <Link
-                href="/admin/operations"
-                className="inline-flex items-center space-x-1.5 px-3 py-2 rounded-full text-xs font-medium text-[#4B5B56] hover:text-[#084036] hover:bg-[#F3F2E7] transition"
-              >
-                <ShieldCheck className="w-4 h-4 text-[#147A65]" />
-                <span>Operations</span>
-              </Link>
-            </nav>
+            <AdminNavLinks variant="desktop" />
           </div>
 
           <div className="flex items-center space-x-3 sm:space-x-4">
@@ -102,36 +67,7 @@ export default async function AdminLayout({
 
         {/* Mobile Admin Quick Navigation Strip */}
         <div className="md:hidden border-t border-[#E6E8E0] bg-[#F3F2E7]/80 px-3 py-2 flex items-center gap-2 overflow-x-auto no-scrollbar text-[11px] font-medium">
-          <Link
-            href="/admin"
-            className="px-3 py-1 rounded-full bg-[#084036] text-white whitespace-nowrap"
-          >
-            Overview
-          </Link>
-          <Link
-            href="/admin/courses/new"
-            className="px-3 py-1 rounded-full bg-white border border-[#E6E8E0] text-[#084036] whitespace-nowrap"
-          >
-            New Course
-          </Link>
-          <Link
-            href="/admin/students"
-            className="px-3 py-1 rounded-full bg-white border border-[#E6E8E0] text-[#084036] whitespace-nowrap"
-          >
-            Student Ledger
-          </Link>
-          <Link
-            href="/admin/queries"
-            className="px-3 py-1 rounded-full bg-white border border-[#E6E8E0] text-[#084036] whitespace-nowrap"
-          >
-            Query Panel
-          </Link>
-          <Link
-            href="/admin/operations"
-            className="px-3 py-1 rounded-full bg-white border border-[#E6E8E0] text-[#084036] whitespace-nowrap"
-          >
-            Operations
-          </Link>
+          <AdminNavLinks variant="mobile" />
           <Link
             href="/dashboard"
             target="_blank"

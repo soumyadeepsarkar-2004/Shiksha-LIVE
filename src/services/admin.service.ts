@@ -8,21 +8,15 @@ import { CreateCourseInput, UpdateCourseInput, TeamsScheduleInput } from "@/vali
 
 export async function getAdminStats() {
   const [
-    totalCourses,
-    publishedCourses,
-    draftCourses,
-    teamsOnlyCourses,
-    hybridCourses,
+    allCourseFlags,
     totalStudents,
     totalEnrollments,
     totalCertificates,
     recentCourses,
   ] = await Promise.all([
-    prisma.course.count(),
-    prisma.course.count({ where: { isPublished: true } }),
-    prisma.course.count({ where: { isPublished: false } }),
-    prisma.course.count({ where: { deliveryMode: "TEAMS_ONLY" } }),
-    prisma.course.count({ where: { deliveryMode: "RECORDED_AND_LIVE" } }),
+    prisma.course.findMany({
+      select: { isPublished: true, deliveryMode: true },
+    }),
     prisma.user.count({ where: { role: "STUDENT" } }),
     prisma.enrollment.count(),
     prisma.certificate.count(),
@@ -36,6 +30,18 @@ export async function getAdminStats() {
       },
     }),
   ]);
+
+  const totalCourses = allCourseFlags.length;
+  let publishedCourses = 0;
+  let teamsOnlyCourses = 0;
+  let hybridCourses = 0;
+
+  for (const c of allCourseFlags) {
+    if (c.isPublished) publishedCourses += 1;
+    if (c.deliveryMode === "TEAMS_ONLY") teamsOnlyCourses += 1;
+    else if (c.deliveryMode === "RECORDED_AND_LIVE") hybridCourses += 1;
+  }
+  const draftCourses = totalCourses - publishedCourses;
 
   return {
     totalCourses,
