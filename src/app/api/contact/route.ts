@@ -9,6 +9,7 @@ import { getCurrentSession } from "@/lib/auth";
 import { checkRateLimitAsync } from "@/lib/rate-limiter";
 import { handleApiError } from "@/lib/api-error";
 import { notifyAdmins } from "@/services/notification.service";
+import { sendTransactionalEmail } from "@/lib/email";
 
 const ContactSchema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(80),
@@ -60,6 +61,8 @@ export async function POST(req: Request) {
       data: { name, email, category, subject, message },
     });
 
+    const referenceId = submission.id.slice(-8).toUpperCase();
+
     // Notify admin accounts in-app & via transactional email
     try {
       await notifyAdmins({
@@ -68,15 +71,26 @@ export async function POST(req: Request) {
         type: "system",
         linkUrl: "/admin/queries",
       });
+
+      await sendTransactionalEmail({
+        to: email,
+        recipientName: name,
+        channel: "support",
+        subject: `[SikshaLive Support #${referenceId}] We received your message`,
+        title: `Support Ticket #${referenceId} Received`,
+        message: `Thank you for reaching out regarding "${subject}". Our support team will review your ${category} inquiry and respond within 24–48 business hours.`,
+        linkPathOrUrl: "/contact",
+        ctaLabel: "Visit Support Desk",
+      });
     } catch (notifErr) {
-      console.warn("Could not notify admins of contact submission:", notifErr);
+      console.warn("Could not notify admins or confirm contact submission:", notifErr);
     }
 
     return NextResponse.json(
       {
         success: true,
         data: {
-          referenceId: submission.id.slice(-8).toUpperCase(),
+          referenceId,
           createdAt: submission.createdAt,
         },
       },

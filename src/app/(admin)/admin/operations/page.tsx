@@ -16,6 +16,7 @@ import {
   HardDrive,
   Zap,
   RefreshCw,
+  Download,
 } from "lucide-react";
 
 interface DoubtRow {
@@ -52,6 +53,11 @@ interface HealthSummary {
     rateLimit: string;
     authCache: string;
     videoSigning: string;
+    monitoring?: string;
+    payments?: string;
+    email?: string;
+    supportEmail?: string;
+    oauth?: string;
   };
 }
 
@@ -136,13 +142,22 @@ export default function AdminOperationsPage() {
           </p>
         </div>
 
-        <button
-          onClick={loadData}
-          className="btn-outline-forest gap-2 px-4 py-2 text-xs self-start sm:self-auto"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
-          <span>Refresh Telemetry</span>
-        </button>
+        <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+          <a
+            href="/api/admin/backup"
+            className="btn-forest gap-2 px-4 py-2 text-xs"
+          >
+            <Download className="w-3.5 h-3.5" />
+            <span>Download DB Snapshot</span>
+          </a>
+          <button
+            onClick={loadData}
+            className="btn-outline-forest gap-2 px-4 py-2 text-xs"
+          >
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin" : ""}`} />
+            <span>Refresh Telemetry</span>
+          </button>
+        </div>
       </div>
 
       {/* Infrastructure Telemetry Strip */}
@@ -185,6 +200,34 @@ export default function AdminOperationsPage() {
           <div className="text-sm font-headline font-semibold text-[#084036] uppercase">
             {health?.services?.videoSigning || "Checking..."}
           </div>
+        </div>
+      </div>
+
+      {/* Production Readiness & Service Monitors Strip */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+        <div className="bg-[#FAFBF8] border border-[#E6E8E0] rounded-2xl px-4 py-3 flex items-center justify-between">
+          <span className="text-[#4B5B56] font-medium">Error Telemetry</span>
+          <span className="font-semibold text-[#084036] uppercase">
+            {health?.services?.monitoring || "checking"}
+          </span>
+        </div>
+        <div className="bg-[#FAFBF8] border border-[#E6E8E0] rounded-2xl px-4 py-3 flex items-center justify-between">
+          <span className="text-[#4B5B56] font-medium">Payment Gateway</span>
+          <span className="font-semibold text-[#084036] uppercase">
+            {health?.services?.payments || "checking"}
+          </span>
+        </div>
+        <div className="bg-[#FAFBF8] border border-[#E6E8E0] rounded-2xl px-4 py-3 flex items-center justify-between">
+          <span className="text-[#4B5B56] font-medium">Google OAuth</span>
+          <span className="font-semibold text-[#084036] uppercase">
+            {health?.services?.oauth || "checking"}
+          </span>
+        </div>
+        <div className="bg-[#FAFBF8] border border-[#E6E8E0] rounded-2xl px-4 py-3 flex items-center justify-between">
+          <span className="text-[#4B5B56] font-medium">SMTP Email</span>
+          <span className="font-semibold text-[#084036] uppercase">
+            {health?.services?.email || "checking"}
+          </span>
         </div>
       </div>
 

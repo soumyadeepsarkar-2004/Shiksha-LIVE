@@ -9,8 +9,35 @@ import nodemailer from "nodemailer";
 
 const APP_BASE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://siksha-live.vercel.app").replace(/\/$/, "");
 
-export function isEmailConfigured(): boolean {
-  return Boolean(process.env.SMTP_USER?.trim() && process.env.SMTP_PASS?.trim());
+export type EmailChannel = "official" | "support";
+
+function resolveSmtpCredentials(channel: EmailChannel = "official") {
+  if (
+    channel === "support" &&
+    process.env.SUPPORT_SMTP_USER?.trim() &&
+    process.env.SUPPORT_SMTP_PASS?.trim()
+  ) {
+    return {
+      user: process.env.SUPPORT_SMTP_USER.trim(),
+      pass: process.env.SUPPORT_SMTP_PASS.trim(),
+      from:
+        process.env.SUPPORT_SMTP_FROM?.trim() ||
+        `SikshaLive Support <${process.env.SUPPORT_SMTP_USER.trim()}>`,
+    };
+  }
+
+  const user = process.env.SMTP_USER?.trim() || "";
+  const pass = process.env.SMTP_PASS?.trim() || "";
+  return {
+    user,
+    pass,
+    from: process.env.SMTP_FROM?.trim() || (user ? `SikshaLive <${user}>` : ""),
+  };
+}
+
+export function isEmailConfigured(channel: EmailChannel = "official"): boolean {
+  const creds = resolveSmtpCredentials(channel);
+  return Boolean(creds.user && creds.pass);
 }
 
 function escapeHtml(text: string): string {
@@ -22,7 +49,7 @@ function escapeHtml(text: string): string {
     .replace(/'/g, "&#39;");
 }
 
-function buildTransporter() {
+function buildTransporter(creds: { user: string; pass: string }) {
   const host = process.env.SMTP_HOST?.trim() || "smtp.gmail.com";
   const port = Number(process.env.SMTP_PORT || "465");
   const secure = process.env.SMTP_SECURE ? process.env.SMTP_SECURE === "true" : port === 465;
@@ -32,8 +59,8 @@ function buildTransporter() {
     port,
     secure,
     auth: {
-      user: process.env.SMTP_USER!.trim(),
-      pass: process.env.SMTP_PASS!.trim(),
+      user: creds.user,
+      pass: creds.pass,
     },
   });
 }
@@ -85,8 +112,12 @@ export async function sendTransactionalEmail(params: {
   message: string;
   linkPathOrUrl?: string | null;
   ctaLabel?: string;
+  channel?: EmailChannel;
+  replyTo?: string;
 }): Promise<{ sent: boolean; skipped?: boolean; error?: string }> {
-  if (!isEmailConfigured()) {
+  const channel = params.channel || "official";
+  const creds = resolveSmtpCredentials(channel);
+  if (!creds.user || !creds.pass) {
     return { sent: false, skipped: true };
   }
 
@@ -96,8 +127,12 @@ export async function sendTransactionalEmail(params: {
   }
 
   try {
-    const transporter = buildTransporter();
-    const senderAddress = process.env.SMTP_FROM?.trim() || `SikshaLive <${process.env.SMTP_USER!.trim()}>`;
+    const transporter = buildTransporter(creds);
+    const replyTo =
+      params.replyTo?.trim() ||
+      process.env.SMTP_REPLY_TO?.trim() ||
+      process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() ||
+      undefined;
     const ctaUrl = params.linkPathOrUrl
       ? params.linkPathOrUrl.startsWith("http")
         ? params.linkPathOrUrl
@@ -105,7 +140,8 @@ export async function sendTransactionalEmail(params: {
       : APP_BASE_URL;
 
     await transporter.sendMail({
-      from: senderAddress,
+      from: creds.from,
+      replyTo,
       to: toEmail,
       subject: params.subject,
       text: `${params.title}\n\n${params.message}\n\nOpen: ${ctaUrl}`,

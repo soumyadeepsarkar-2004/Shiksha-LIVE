@@ -4,6 +4,7 @@
  */
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
+import { logStructuredEvent } from "@/lib/logger";
 
 const KNOWN_ERROR_MAP: Record<string, { status: number; code: string; message: string }> = {
   UNAUTHORIZED: {
@@ -69,8 +70,10 @@ export function handleApiError(
     );
   }
 
-  // Log full error internally while hiding implementation details from clients
-  console.error(`[API:${fallbackCode}]`, error);
+  // Log structured telemetry internally while hiding implementation details from clients
+  logStructuredEvent("error", fallbackCode, {
+    message: msg.slice(0, 300),
+  });
   if (process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN) {
     Sentry.captureException(error, { tags: { code: fallbackCode } });
   }

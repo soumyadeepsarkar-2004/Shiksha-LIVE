@@ -1,0 +1,40 @@
+name: Live Uptime & Security Monitor
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uptime-check:
+    name: Probe Live App, DB Health, OAuth & Docs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check Production Routes, Health, OAuth, CSRF & Docs
+        run: |
+          set -e
+          for path in "/" "/courses" "/login" "/verify" "/contact"; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://siksha-live.vercel.app${path}")
+            echo "GET ${path} -> ${code}"
+            test "$code" -eq 200
+          done
+
+          health=$(curl -fsS "https://siksha-live.vercel.app/api/health")
+          echo "HEALTH -> ${health}"
+          echo "$health" | grep -q '"status":"healthy"'
+          ! echo "$health" | grep -q '"services"'
+
+          oauth_loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://siksha-live.vercel.app/api/auth/google")
+          echo "OAUTH -> ${oauth_loc}"
+          echo "$oauth_loc" | grep -q "^307 https://accounts.google.com/o/oauth2/v2/auth"
+
+          csrf_code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Origin: https://evil.example" -H "Content-Type: application/json" -d '{}' "https://siksha-live.vercel.app/api/contact")
+          echo "CSRF BLOCK -> ${csrf_code}"
+          test "$csrf_code" -eq 403
+
+          docs_code=$(curl -s -o /dev/null -w "%{http_code}" "https://soumyadeepsarkar-2004.github.io/Shiksha-LIVE/")
+          echo "DOCS PAGES -> ${docs_code}"
+          test "$docs_code" -eq 200

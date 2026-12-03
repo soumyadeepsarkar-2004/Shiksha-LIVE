@@ -46,6 +46,11 @@ export async function GET() {
               : "console",
           payments: getPaymentGatewayMode(),
           email: isEmailConfigured() ? "smtp-configured" : "in-app-only",
+          supportEmail: isEmailConfigured("support") ? "smtp-configured" : "in-app-only",
+          oauth:
+            process.env.GOOGLE_CLIENT_ID && process.env.GOOGLE_CLIENT_SECRET
+              ? "google-pkce"
+              : "disabled",
         },
         timestamp: new Date().toISOString(),
       });

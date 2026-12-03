@@ -1,0 +1,48 @@
+name: Automated PostgreSQL Database Backup
+
+on:
+  schedule:
+    - cron: "0 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: Daily PostgreSQL Logical Dump
+    runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: ${{ secrets.PRODUCTION_DATABASE_URL }}
+    steps:
+      - name: Check Database Backup Secret Configuration
+        id: check
+        run: |
+          if [ -z "$DATABASE_URL" ]; then
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "PRODUCTION_DATABASE_URL secret is not yet configured; skipping pg_dump safely."
+          else
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install PostgreSQL Client Tools
+        if: steps.check.outputs.configured == 'true'
+        run: |
+          sudo apt-get update -y
+          sudo apt-get install -y postgresql-client
+
+      - name: Create Compressed PostgreSQL Dump
+        if: steps.check.outputs.configured == 'true'
+        run: |
+          mkdir -p backups
+          STAMP=$(date -u +%Y%m%d_%H%M%S)
+          pg_dump "$DATABASE_URL" --format=custom --no-owner --compress=9 --file="backups/sikshalive_${STAMP}.dump"
+          ls -lh backups/
+
+      - name: Upload 7-Day Private Backup Artifact
+        if: steps.check.outputs.configured == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: sikshalive-db-backup
+          path: backups/*.dump
+          retention-days: 7
