@@ -12,6 +12,7 @@ import TeamsScheduleTab from "./TeamsScheduleTab";
 import CurriculumBuilderTab from "./CurriculumBuilderTab";
 import QuizBuilderTab from "./QuizBuilderTab";
 import CohortBroadcaster from "@/components/admin/CohortBroadcaster";
+import AdminAiSuggestDrawer from "./AdminAiSuggestDrawer";
 import { Settings, Users, BookOpen, Award, Radio } from "lucide-react";
 
 interface StudioWorkspaceProps {
@@ -57,27 +58,43 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
         onPublishedChange={(next) => handleCourseUpdated({ isPublished: next })}
       />
 
-      {/* Responsive Scrollable Tab Navigation Bar */}
+      {/* Responsive Scrollable Tab Navigation Bar + Suggestive AI Trigger */}
       <div className="bg-white border-b border-[#E6E8E0] px-3 sm:px-6">
-        <div className="max-w-7xl mx-auto flex space-x-1 sm:space-x-2 pt-1 overflow-x-auto no-scrollbar">
-          {tabs.map((tab) => {
-            const Icon = tab.icon;
-            const isActive = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex items-center space-x-2 py-3 px-3.5 text-xs font-headline font-semibold border-b-2 whitespace-nowrap transition ${
-                  isActive
-                    ? "border-[#084036] text-[#084036]"
-                    : "border-transparent text-[#6D7D77] hover:text-[#084036]"
-                }`}
-              >
-                <Icon className={`w-4 h-4 ${isActive ? "text-[#147A65]" : ""}`} />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
+        <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+          <div className="flex space-x-1 sm:space-x-2 pt-1 min-w-0 flex-1 overflow-x-auto no-scrollbar">
+            {tabs.map((tab) => {
+              const Icon = tab.icon;
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`inline-flex items-center space-x-2 py-3 px-3.5 text-xs font-headline font-semibold border-b-2 whitespace-nowrap transition ${
+                    isActive
+                      ? "border-[#084036] text-[#084036]"
+                      : "border-transparent text-[#6D7D77] hover:text-[#084036]"
+                  }`}
+                >
+                  <Icon className={`w-4 h-4 ${isActive ? "text-[#147A65]" : ""}`} />
+                  <span>{tab.label}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <AdminAiSuggestDrawer
+            courseId={courseState.id}
+            courseTitle={courseState.title}
+            activeTab={activeTab}
+            modulesCount={courseState.modules?.length ?? 0}
+            lessonsCount={
+              courseState.modules?.reduce(
+                (sum: number, m: any) => sum + (m.lessons?.length ?? 0),
+                0
+              ) ?? 0
+            }
+            quizQuestionsCount={courseState.quiz?.questions?.length ?? 0}
+          />
         </div>
       </div>
 

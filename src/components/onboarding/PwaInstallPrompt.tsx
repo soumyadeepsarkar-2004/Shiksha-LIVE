@@ -122,7 +122,7 @@ export default function PwaInstallPrompt() {
     <aside
       role="dialog"
       aria-label="Download SikshaLive App"
-      className="fixed bottom-4 left-4 right-4 sm:right-auto sm:left-6 sm:max-w-[340px] z-30 no-print bg-white text-[#084036] rounded-2xl border border-[#E6E8E0] shadow-[0_20px_50px_-15px_rgba(8,64,54,0.22)] p-4 animate-in fade-in slide-in-from-bottom-4 duration-200"
+      className="fixed bottom-4 left-4 right-[72px] sm:right-auto sm:left-6 sm:max-w-[340px] z-30 no-print bg-white text-[#084036] rounded-2xl border border-[#E6E8E0] shadow-[0_20px_50px_-15px_rgba(8,64,54,0.22)] p-4 animate-in fade-in slide-in-from-bottom-4 duration-200"
     >
       <div className="flex items-start gap-3">
         <div className="w-10 h-10 rounded-xl bg-[#084036] text-[#8EF3B8] flex items-center justify-center shrink-0">

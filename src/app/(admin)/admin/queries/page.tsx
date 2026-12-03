@@ -76,8 +76,39 @@ export default function InstructorQueryPanelPage() {
   });
   const [loading, setLoading] = useState(true);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [aiProposals, setAiProposals] = useState<
+    Record<
+      string,
+      { draftReply: string; approvalNotice: string; recommendedAction: string }
+    >
+  >({});
+  const [aiBusyId, setAiBusyId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
+
+  const handleRequestAiDraft = async (id: string) => {
+    setAiBusyId(id);
+    setBanner(null);
+    try {
+      const res = await fetch("/api/admin/ai-query-assist", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ doubtId: id }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error?.message || "Unable to draft AI response");
+      }
+      setAiProposals((prev) => ({
+        ...prev,
+        [id]: json.data,
+      }));
+    } catch (err: any) {
+      setBanner(err.message || "AI draft request failed");
+    } finally {
+      setAiBusyId(null);
+    }
+  };
 
   const loadQueries = useCallback(async () => {
     setLoading(true);
@@ -407,7 +438,66 @@ export default function InstructorQueryPanelPage() {
                       Template {idx + 1}
                     </button>
                   ))}
+                  <button
+                    type="button"
+                    disabled={aiBusyId === qItem.id}
+                    onClick={() => handleRequestAiDraft(qItem.id)}
+                    className="text-[10px] px-3 py-1 rounded-full bg-[#084036] hover:bg-[#052E27] text-[#8EF3B8] font-semibold inline-flex items-center gap-1 transition disabled:opacity-50"
+                  >
+                    <Sparkles className="w-3 h-3" />
+                    <span>
+                      {aiBusyId === qItem.id ? "Drafting Proposal..." : "AI Assist Draft"}
+                    </span>
+                  </button>
                 </div>
+
+                {aiProposals[qItem.id] && (
+                  <div className="p-3.5 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-semibold text-amber-900">
+                        Pending Admin Approval — {aiProposals[qItem.id].recommendedAction}
+                      </span>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setDrafts((prev) => ({
+                              ...prev,
+                              [qItem.id]: aiProposals[qItem.id].draftReply,
+                            }));
+                            setAiProposals((prev) => {
+                              const next = { ...prev };
+                              delete next[qItem.id];
+                              return next;
+                            });
+                          }}
+                          className="px-3 py-1 rounded-full bg-[#084036] text-[#8EF3B8] font-semibold text-[11px] hover:bg-[#052E27] transition"
+                        >
+                          Approve &amp; Load Draft
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAiProposals((prev) => {
+                              const next = { ...prev };
+                              delete next[qItem.id];
+                              return next;
+                            })
+                          }
+                          className="px-2.5 py-1 rounded-full border border-amber-300 text-amber-900 text-[11px] hover:bg-amber-100 transition"
+                        >
+                          Dismiss
+                        </button>
+                      </div>
+                    </div>
+                    <p className="text-[11px] text-amber-800">
+                      {aiProposals[qItem.id].approvalNotice}
+                    </p>
+                    <p className="p-2.5 rounded-xl bg-white border border-amber-200 text-[#084036] whitespace-pre-wrap">
+                      {aiProposals[qItem.id].draftReply}
+                    </p>
+                  </div>
+                )}
 
                 <div className="flex flex-col sm:flex-row gap-2">
                   <textarea

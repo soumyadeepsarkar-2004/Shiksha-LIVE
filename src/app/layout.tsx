@@ -11,6 +11,7 @@ import FirstTimeTourModal from "@/components/onboarding/FirstTimeTourModal";
 import PwaInstallPrompt from "@/components/onboarding/PwaInstallPrompt";
 import InitialBrandLoader from "@/components/loaders/InitialBrandLoader";
 import RouteProgressBar from "@/components/loaders/RouteProgressBar";
+import PlatformAssistantWidget from "@/components/assistant/PlatformAssistantWidget";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -86,6 +87,7 @@ export default function RootLayout({
           <RouteProgressBar />
         </Suspense>
         {children}
+        <PlatformAssistantWidget />
         <FirstTimeTourModal />
         <PwaInstallPrompt />
         <CookieConsentBanner />

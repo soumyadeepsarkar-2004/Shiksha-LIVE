@@ -37,7 +37,7 @@ export default function CookieConsentBanner() {
     <aside
       role="dialog"
       aria-label="Cookie and Policy Notice"
-      className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 sm:max-w-md z-40 no-print bg-[#084036] text-white rounded-3xl border border-[#1A6354] shadow-[0_24px_60px_-15px_rgba(8,64,54,0.45)] p-4 sm:p-5 animate-in fade-in slide-in-from-bottom-4 duration-200"
+      className="fixed bottom-4 left-4 right-[72px] sm:right-auto sm:left-6 sm:max-w-md z-40 no-print bg-[#084036] text-white rounded-3xl border border-[#1A6354] shadow-[0_24px_60px_-15px_rgba(8,64,54,0.45)] p-4 sm:p-5 animate-in fade-in slide-in-from-bottom-4 duration-200"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-center gap-2 text-xs font-semibold text-[#8EF3B8] uppercase tracking-wider">
