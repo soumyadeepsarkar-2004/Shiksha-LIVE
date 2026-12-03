@@ -8,7 +8,7 @@
  */
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Link from "next/link";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import LiveClassStrip from "@/components/student/LiveClassStrip";
@@ -68,6 +68,7 @@ interface LessonItem {
   streamVideoUid?: string | null;
   embedUrl?: string | null;
   videoDurationSec?: number | null;
+  minVideoWatchPct?: number | null;
   teamsJoinUrl?: string | null;
   teamsSessionAt?: string | null;
   materials?: LessonMaterial[];
@@ -88,6 +89,7 @@ interface CoursePlayerProps {
     deliveryMode: string;
     passingScorePct: number;
     requiredCompletionPct: number;
+    minVideoWatchPct?: number | null;
     teamsSchedule?: {
       sessionTitle: string;
       teamsMeetingUrl: string;
@@ -105,6 +107,7 @@ interface CoursePlayerProps {
   };
   initialProgressPct: number;
   initialCompletedLessonIds: string[];
+  initialWatchedPctByLesson?: Record<string, number>;
   initialLessonId?: string | null;
   currentUserFullName?: string;
 }
@@ -214,6 +217,7 @@ export default function CoursePlayerWorkspace({
   course,
   initialProgressPct,
   initialCompletedLessonIds,
+  initialWatchedPctByLesson = {},
   initialLessonId,
   currentUserFullName = "Student Learner",
 }: CoursePlayerProps) {
@@ -227,9 +231,15 @@ export default function CoursePlayerWorkspace({
   const [completedIds, setCompletedIds] = useState<Set<string>>(
     new Set(initialCompletedLessonIds)
   );
+  const [watchedPctByLesson, setWatchedPctByLesson] = useState<Record<string, number>>(
+    initialWatchedPctByLesson
+  );
   const [progressPct, setProgressPct] = useState(initialProgressPct);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [updatingComplete, setUpdatingComplete] = useState(false);
+  const [completeError, setCompleteError] = useState<string | null>(null);
+  const lastSyncedPctRef = useRef<Record<string, number>>({ ...initialWatchedPctByLesson });
+  const iframeWatchedSecRef = useRef<Record<string, number>>({});
 
   // Hybrid Tab System
   const [activeStageTab, setActiveStageTab] = useState<
@@ -312,6 +322,129 @@ export default function CoursePlayerWorkspace({
   const isCompleted = activeLessonId ? completedIds.has(activeLessonId) : false;
   const isQuizUnlocked = progressPct >= course.requiredCompletionPct;
 
+  const effectiveRequiredWatchPct = useMemo(() => {
+    if (!activeLesson || activeLesson.type !== "VIDEO") return 0;
+    if (activeLesson.minVideoWatchPct !== null && activeLesson.minVideoWatchPct !== undefined) {
+      return Math.min(Math.max(activeLesson.minVideoWatchPct, 0), 100);
+    }
+    if (course.minVideoWatchPct !== null && course.minVideoWatchPct !== undefined) {
+      return Math.min(Math.max(course.minVideoWatchPct, 0), 100);
+    }
+    return 0;
+  }, [activeLesson, course.minVideoWatchPct]);
+
+  const currentWatchPct = activeLesson ? watchedPctByLesson[activeLesson.id] ?? 0 : 0;
+  const isWatchEligible =
+    effectiveRequiredWatchPct <= 0 || isCompleted || currentWatchPct >= effectiveRequiredWatchPct;
+
+  const syncWatchProgress = useCallback(
+    async (lessonId: string, pct: number, force = false) => {
+      const clamped = Math.min(Math.max(Math.round(pct), 0), 100);
+      setWatchedPctByLesson((prev) => ({
+        ...prev,
+        [lessonId]: Math.max(prev[lessonId] ?? 0, clamped),
+      }));
+
+      const lastSynced = lastSyncedPctRef.current[lessonId] ?? 0;
+      const crossedThreshold =
+        effectiveRequiredWatchPct > 0 &&
+        clamped >= effectiveRequiredWatchPct &&
+        lastSynced < effectiveRequiredWatchPct;
+
+      if (!force && clamped < lastSynced + 5 && !crossedThreshold) {
+        return;
+      }
+
+      lastSyncedPctRef.current[lessonId] = Math.max(lastSynced, clamped);
+      try {
+        const res = await fetch(`/api/lessons/${lessonId}/watch`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ watchedPct: clamped }),
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.data?.watchedPct !== undefined) {
+            setWatchedPctByLesson((prev) => ({
+              ...prev,
+              [lessonId]: Math.max(prev[lessonId] ?? 0, json.data.watchedPct),
+            }));
+          }
+        }
+      } catch {
+        // Defer safely until next interval or explicit completion sync
+      }
+    },
+    [effectiveRequiredWatchPct]
+  );
+
+  // Reset error banner when changing lesson
+  useEffect(() => {
+    setCompleteError(null);
+  }, [activeLessonId]);
+
+  // Listen for Cloudflare Stream iframe timeupdate/ended messages & visible-tab fallback progress
+  useEffect(() => {
+    if (!activeLesson || activeLesson.type !== "VIDEO") return;
+    const rawSrc =
+      activeLesson.embedUrl ||
+      (activeLesson.streamVideoUid
+        ? `https://iframe.videodelivery.net/${activeLesson.streamVideoUid}`
+        : "");
+    const isNativeVideo =
+      Boolean(rawSrc) &&
+      (rawSrc.startsWith("/api/learn/") ||
+        rawSrc.startsWith("/uploads/") ||
+        /\.(mp4|webm|mov)(\?.*)?$/i.test(rawSrc));
+    if (isNativeVideo) return;
+
+    const lessonId = activeLesson.id;
+    const fallbackDurSec = activeLesson.videoDurationSec && activeLesson.videoDurationSec > 0
+      ? activeLesson.videoDurationSec
+      : 120;
+
+    const onMessage = (ev: MessageEvent) => {
+      if (
+        !ev.origin.includes("videodelivery.net") &&
+        !ev.origin.includes("cloudflarestream.com")
+      ) {
+        return;
+      }
+      try {
+        const payload = typeof ev.data === "string" ? JSON.parse(ev.data) : ev.data;
+        if (!payload || typeof payload !== "object") return;
+        const cur = Number(payload.currentTime ?? payload.position ?? 0);
+        const dur = Number(payload.duration ?? fallbackDurSec);
+        if (dur > 0 && cur > 0) {
+          const pct = Math.min(100, Math.round((cur / dur) * 100));
+          void syncWatchProgress(lessonId, pct);
+        } else if (payload.event === "ended" || payload.type === "ended") {
+          void syncWatchProgress(lessonId, 100, true);
+        }
+      } catch {
+        // Ignore non-JSON third-party frame messages
+      }
+    };
+
+    window.addEventListener("message", onMessage);
+
+    // Active visible-tab timer when embedded Stream player doesn't emit cross-origin timeupdate events
+    const intervalId = window.setInterval(() => {
+      if (document.visibilityState !== "visible" || isAudioOnlyMode) return;
+      const nextSec = (iframeWatchedSecRef.current[lessonId] ?? 0) + 4;
+      iframeWatchedSecRef.current[lessonId] = nextSec;
+      const pct = Math.min(100, Math.round((nextSec / fallbackDurSec) * 100));
+      if (pct > 0) {
+        void syncWatchProgress(lessonId, pct);
+      }
+    }, 4000);
+
+    return () => {
+      window.removeEventListener("message", onMessage);
+      window.clearInterval(intervalId);
+    };
+  }, [activeLesson, isAudioOnlyMode, syncWatchProgress]);
+
   // Dynamic DPP Questions for current course and lesson
   const dppQuestions = useMemo(
     () => generateLessonDPPQuestions(course.title, activeLesson?.title || "Masterclass"),
@@ -345,10 +478,23 @@ export default function CoursePlayerWorkspace({
   const handleToggleComplete = async () => {
     if (!activeLessonId || updatingComplete) return;
 
-    setUpdatingComplete(true);
     const nextState = !isCompleted;
+    setCompleteError(null);
+
+    if (nextState && !isWatchEligible) {
+      setCompleteError(
+        `Watch at least ${effectiveRequiredWatchPct}% of this lecture video before marking it complete (${currentWatchPct}% watched).`
+      );
+      return;
+    }
+
+    setUpdatingComplete(true);
 
     try {
+      if (nextState && currentWatchPct > 0) {
+        await syncWatchProgress(activeLessonId, currentWatchPct, true);
+      }
+
       const res = await fetch(`/api/lessons/${activeLessonId}/complete`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -365,9 +511,14 @@ export default function CoursePlayerWorkspace({
         }
         setCompletedIds(nextCompleted);
         setProgressPct(data.data.progressPct);
+      } else {
+        setCompleteError(
+          data?.error?.message || "Unable to update completion right now."
+        );
       }
     } catch (err) {
       console.error(err);
+      setCompleteError("Network error updating completion status.");
     } finally {
       setUpdatingComplete(false);
     }
@@ -760,16 +911,35 @@ Verified by SikshaLive Academic Faculty Lead
 
           <button
             onClick={handleToggleComplete}
-            disabled={updatingComplete || !activeLessonId}
+            disabled={updatingComplete || !activeLessonId || (!isCompleted && !isWatchEligible)}
+            title={
+              !isCompleted && !isWatchEligible
+                ? `Watch at least ${effectiveRequiredWatchPct}% of this video (${currentWatchPct}% watched)`
+                : undefined
+            }
             className={`inline-flex items-center space-x-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition shadow-sm ${
               isCompleted
                 ? "bg-[#8EF3B8] text-[#084036] border border-[#084036]/15 hover:bg-[#74E9A5]"
+                : !isWatchEligible
+                ? "bg-[#F3F2E7] text-[#6D7D77] border border-[#E6E8E0] cursor-not-allowed"
                 : "bg-[#084036] text-white hover:bg-[#052E27]"
             }`}
           >
-            <CheckCircle2 className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">{isCompleted ? "Completed" : "Mark Complete"}</span>
-            <span className="sm:hidden">{isCompleted ? "Done" : "Complete"}</span>
+            {!isCompleted && !isWatchEligible ? (
+              <Lock className="w-3.5 h-3.5" />
+            ) : (
+              <CheckCircle2 className="w-3.5 h-3.5" />
+            )}
+            <span className="hidden sm:inline">
+              {isCompleted
+                ? "Completed"
+                : !isWatchEligible
+                ? `Watch ${effectiveRequiredWatchPct}% (${currentWatchPct}%)`
+                : "Mark Complete"}
+            </span>
+            <span className="sm:hidden">
+              {isCompleted ? "Done" : !isWatchEligible ? `${currentWatchPct}/${effectiveRequiredWatchPct}%` : "Complete"}
+            </span>
           </button>
         </div>
       </header>
@@ -997,6 +1167,29 @@ Verified by SikshaLive Academic Faculty Lead
                                   const rate = parseFloat(playbackSpeed.replace("x", ""));
                                   if (!Number.isNaN(rate)) e.currentTarget.playbackRate = rate;
                                 }}
+                                onTimeUpdate={(e) => {
+                                  if (!activeLesson) return;
+                                  const vid = e.currentTarget;
+                                  const dur = vid.duration || activeLesson.videoDurationSec || 0;
+                                  if (dur <= 0 || !Number.isFinite(dur)) return;
+                                  let covered = 0;
+                                  for (let i = 0; i < vid.played.length; i++) {
+                                    covered += Math.max(0, vid.played.end(i) - vid.played.start(i));
+                                  }
+                                  const pct = Math.min(100, Math.round((covered / dur) * 100));
+                                  void syncWatchProgress(activeLesson.id, pct);
+                                }}
+                                onEnded={(e) => {
+                                  if (!activeLesson) return;
+                                  const vid = e.currentTarget;
+                                  const dur = vid.duration || 0;
+                                  let covered = 0;
+                                  for (let i = 0; i < vid.played.length; i++) {
+                                    covered += Math.max(0, vid.played.end(i) - vid.played.start(i));
+                                  }
+                                  const pct = dur > 0 ? Math.min(100, Math.round((covered / dur) * 100)) : 100;
+                                  void syncWatchProgress(activeLesson.id, pct >= 90 ? 100 : pct, true);
+                                }}
                                 className="w-full h-full object-contain bg-black"
                               />
                             );
@@ -1064,6 +1257,37 @@ Verified by SikshaLive Academic Faculty Lead
                         )}
                       </button>
                     </div>
+
+                    {effectiveRequiredWatchPct > 0 && (
+                      <div className="p-3 rounded-2xl bg-[#F3F2E7] border border-[#E6E8E0] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                        <div className="flex items-center gap-2 min-w-0">
+                          {isWatchEligible ? (
+                            <CheckCircle2 className="w-4 h-4 text-[#147A65] shrink-0" />
+                          ) : (
+                            <Lock className="w-4 h-4 text-[#084036] shrink-0" />
+                          )}
+                          <span className="font-medium text-[#084036]">
+                            {isWatchEligible
+                              ? `Watch goal met (${currentWatchPct}% watched) — Mark Complete unlocked!`
+                              : `Watch at least ${effectiveRequiredWatchPct}% of this lecture to unlock Mark as Read (${currentWatchPct}% recorded)`}
+                          </span>
+                        </div>
+                        <div className="w-full sm:w-36 h-2 rounded-full bg-white border border-[#E6E8E0] overflow-hidden shrink-0">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${
+                              isWatchEligible ? "bg-[#147A65]" : "bg-[#084036]"
+                            }`}
+                            style={{ width: `${Math.min(currentWatchPct, 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    {completeError && (
+                      <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+                        {completeError}
+                      </div>
+                    )}
                   </div>
                 )}
 
@@ -1944,15 +2168,32 @@ Verified by SikshaLive Academic Faculty Lead
 
             <button
               onClick={handleToggleComplete}
-              disabled={updatingComplete || !activeLessonId}
+              disabled={updatingComplete || !activeLessonId || (!isCompleted && !isWatchEligible)}
+              title={
+                !isCompleted && !isWatchEligible
+                  ? `Watch at least ${effectiveRequiredWatchPct}% of this video (${currentWatchPct}% watched)`
+                  : undefined
+              }
               className={`inline-flex items-center space-x-1.5 px-4 sm:px-5 py-2 text-xs font-semibold rounded-full transition shadow-sm ${
                 isCompleted
                   ? "bg-[#8EF3B8] text-[#084036] hover:bg-[#74E9A5]"
+                  : !isWatchEligible
+                  ? "bg-[#F3F2E7] text-[#6D7D77] border border-[#E6E8E0] cursor-not-allowed"
                   : "bg-[#084036] text-white hover:bg-[#052E27]"
               }`}
             >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>{isCompleted ? "Completed" : "Mark Completed"}</span>
+              {!isCompleted && !isWatchEligible ? (
+                <Lock className="w-4 h-4" />
+              ) : (
+                <CheckCircle2 className="w-4 h-4" />
+              )}
+              <span>
+                {isCompleted
+                  ? "Completed"
+                  : !isWatchEligible
+                  ? `Watch ${effectiveRequiredWatchPct}% (${currentWatchPct}%)`
+                  : "Mark Completed"}
+              </span>
             </button>
 
             <button

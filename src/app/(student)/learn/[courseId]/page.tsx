@@ -32,6 +32,7 @@ export default async function LearnCoursePage({
         course={playerData.course as any}
         initialProgressPct={playerData.enrollment.progressPct}
         initialCompletedLessonIds={playerData.completedLessonIds}
+        initialWatchedPctByLesson={playerData.watchedPctByLesson}
         initialLessonId={playerData.enrollment.lastLessonId}
         currentUserFullName={session.fullName}
       />

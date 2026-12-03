@@ -5,7 +5,7 @@
 "use client";
 
 import { useState } from "react";
-import { Save, Loader2, Check } from "lucide-react";
+import { Save, Loader2, Check, ShieldCheck } from "lucide-react";
 
 interface CourseSettingsTabProps {
   course: {
@@ -17,6 +17,7 @@ interface CourseSettingsTabProps {
     description: string;
     passingScorePct: number;
     requiredCompletionPct: number;
+    minVideoWatchPct?: number | null;
     pricePaise?: number;
   };
   onCourseUpdated?: (patch: {
@@ -27,6 +28,7 @@ interface CourseSettingsTabProps {
     description: string;
     passingScorePct: number;
     requiredCompletionPct: number;
+    minVideoWatchPct: number | null;
     pricePaise: number;
   }) => void;
 }
@@ -39,6 +41,10 @@ export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSet
   const [description, setDescription] = useState(course.description);
   const [passingScorePct, setPassingScorePct] = useState(course.passingScorePct);
   const [requiredCompletionPct, setRequiredCompletionPct] = useState(course.requiredCompletionPct);
+  const [watchGateEnabled, setWatchGateEnabled] = useState(
+    course.minVideoWatchPct !== null && course.minVideoWatchPct !== undefined
+  );
+  const [minVideoWatchPct, setMinVideoWatchPct] = useState(course.minVideoWatchPct ?? 75);
   const [priceInr, setPriceInr] = useState(Math.round((course.pricePaise ?? 0) / 100));
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -56,6 +62,9 @@ export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSet
       description,
       passingScorePct,
       requiredCompletionPct,
+      minVideoWatchPct: watchGateEnabled
+        ? Math.min(Math.max(Math.round(minVideoWatchPct) || 75, 1), 100)
+        : null,
       pricePaise: Math.max(0, Math.round(priceInr * 100)),
     };
 
@@ -80,6 +89,7 @@ export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSet
           description: course.description,
           passingScorePct: course.passingScorePct,
           requiredCompletionPct: course.requiredCompletionPct,
+          minVideoWatchPct: course.minVideoWatchPct ?? null,
           pricePaise: course.pricePaise ?? 0,
         });
       }
@@ -216,6 +226,91 @@ export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSet
               className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-sm"
             />
           </div>
+        </div>
+
+        {/* Admin Video Watch-Time Gate Control */}
+        <div className="rounded-2xl bg-[#FAFBF8] border border-[#E6E8E0] p-4 sm:p-5 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5 text-xs font-semibold text-[#084036]">
+                <ShieldCheck className="w-4 h-4 text-[#147A65]" />
+                <span>Video Watch-Time Gate for &ldquo;Mark as Read / Complete&rdquo;</span>
+              </div>
+              <p className="text-[11px] text-[#4B5B56] leading-relaxed">
+                Require learners to watch a flexible minimum percentage (1%–100%) of video lectures before unlocking completion. Toggle off anytime to remove.
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setWatchGateEnabled((prev) => !prev)}
+              className={`px-3.5 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 ${
+                watchGateEnabled
+                  ? "bg-[#084036] text-[#8EF3B8] border-[#084036]"
+                  : "bg-white text-[#4B5B56] border-[#E6E8E0] hover:border-[#084036]/40"
+              }`}
+            >
+              {watchGateEnabled ? `Active: ${minVideoWatchPct}% Min` : "Gate Removed (Unrestricted)"}
+            </button>
+          </div>
+
+          {watchGateEnabled && (
+            <div className="space-y-3 pt-2 border-t border-[#E6E8E0]">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { label: "Light (25%)", val: 25 },
+                    { label: "Half (50%)", val: 50 },
+                    { label: "Standard (75%)", val: 75 },
+                    { label: "Strict (90%)", val: 90 },
+                    { label: "Full (100%)", val: 100 },
+                  ].map((preset) => (
+                    <button
+                      key={preset.val}
+                      type="button"
+                      onClick={() => setMinVideoWatchPct(preset.val)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
+                        minVideoWatchPct === preset.val
+                          ? "bg-[#084036] text-white border-[#084036]"
+                          : "bg-white text-[#4B5B56] border-[#E6E8E0] hover:border-[#084036]/40"
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2">
+                  <label htmlFor="min-watch-pct" className="text-[11px] font-semibold text-[#084036]">
+                    Exact %:
+                  </label>
+                  <input
+                    id="min-watch-pct"
+                    type="number"
+                    min={1}
+                    max={100}
+                    value={minVideoWatchPct}
+                    onChange={(e) =>
+                      setMinVideoWatchPct(
+                        Math.min(Math.max(parseInt(e.target.value, 10) || 1, 1), 100)
+                      )
+                    }
+                    className="w-20 px-2.5 py-1 glass-input rounded-lg text-xs font-semibold text-center"
+                  />
+                </div>
+              </div>
+
+              <input
+                type="range"
+                min={1}
+                max={100}
+                value={minVideoWatchPct}
+                onChange={(e) => setMinVideoWatchPct(parseInt(e.target.value, 10) || 75)}
+                aria-label="Minimum required video watch percentage"
+                className="w-full accent-[#084036] cursor-pointer"
+              />
+            </div>
+          )}
         </div>
 
         <div className="pt-4 flex flex-wrap items-center justify-between gap-3 border-t border-[#E6E8E0]">

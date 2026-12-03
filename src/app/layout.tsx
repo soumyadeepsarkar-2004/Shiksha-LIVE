@@ -4,10 +4,13 @@
  */
 import "./globals.css";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Inter, Plus_Jakarta_Sans, Cinzel } from "next/font/google";
 import CookieConsentBanner from "@/components/onboarding/CookieConsentBanner";
 import FirstTimeTourModal from "@/components/onboarding/FirstTimeTourModal";
 import PwaInstallPrompt from "@/components/onboarding/PwaInstallPrompt";
+import InitialBrandLoader from "@/components/loaders/InitialBrandLoader";
+import RouteProgressBar from "@/components/loaders/RouteProgressBar";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -78,6 +81,10 @@ export default function RootLayout({
           <div className="absolute -top-40 -left-24 w-[540px] h-[540px] rounded-full bg-[#8EF3B8]/20 blur-[130px]" />
           <div className="absolute top-1/3 -right-32 w-[460px] h-[460px] rounded-full bg-[#F3F2E7] blur-[110px]" />
         </div>
+        <InitialBrandLoader />
+        <Suspense fallback={null}>
+          <RouteProgressBar />
+        </Suspense>
         {children}
         <FirstTimeTourModal />
         <PwaInstallPrompt />

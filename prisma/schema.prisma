@@ -54,6 +54,7 @@ model Course {
   isPublished           Boolean         @default(false)
   passingScorePct       Int             @default(70)
   requiredCompletionPct Int             @default(100)
+  minVideoWatchPct      Int?
   pricePaise            Int             @default(0)
   createdAt             DateTime        @default(now())
   updatedAt             DateTime        @updatedAt
@@ -108,6 +109,7 @@ model LessonItem {
   contentMarkdown  String?
   streamVideoUid   String?
   videoDurationSec Int?
+  minVideoWatchPct Int?
   teamsJoinUrl     String?
   teamsSessionAt   DateTime?
 
@@ -155,6 +157,7 @@ model LessonProgress {
   userId       String
   lessonItemId String
   isCompleted  Boolean    @default(false)
+  watchedPct   Int        @default(0)
   completedAt  DateTime?
 
   user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)

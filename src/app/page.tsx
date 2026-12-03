@@ -8,6 +8,7 @@ import { getCurrentSession } from "@/lib/auth";
 import { getCatalogCourses } from "@/services/course.service";
 import SikshaLogo, { SikshaBrandMark } from "@/components/brand/SikshaLogo";
 import { OFFICIAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-config";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import {
   LandingMobileNav,
   LandingTracksCarousel,
@@ -299,7 +300,7 @@ export default async function HomePage() {
       </div>
 
       {/* 4. Value Proposition Split ("Why learn with SikshaLive?") */}
-      <section id="why-siksha" className="relative py-16 sm:py-24 overflow-hidden">
+      <section id="why-siksha" className="relative py-16 sm:py-24 overflow-hidden lazy-section">
         <div
           className="pointer-events-none absolute -left-24 top-1/2 -translate-y-1/2 w-[420px] h-[420px] rounded-full bg-[#8EF3B8]/25 blur-[110px]"
           aria-hidden="true"
@@ -320,20 +321,21 @@ export default async function HomePage() {
           </div>
 
           <div className="lg:col-span-7 space-y-3">
-            {VALUE_PILLARS.map((item) => {
+            {VALUE_PILLARS.map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.text}
-                  className="bg-white rounded-xl px-5 py-4 border border-[#E6E8E0] shadow-[0_6px_20px_-10px_rgba(8,64,54,0.06)] flex items-center gap-3.5 hover:border-[#084036]/25 transition"
-                >
-                  <div className="w-8 h-8 rounded-lg bg-[#F3F2E7] text-[#084036] flex items-center justify-center shrink-0">
-                    <Icon className="w-4 h-4" />
+                <ScrollReveal key={item.text} delayMs={idx * 55}>
+                  <div
+                    className="bg-white rounded-xl px-5 py-4 border border-[#E6E8E0] shadow-[0_6px_20px_-10px_rgba(8,64,54,0.06)] flex items-center gap-3.5 hover:border-[#084036]/25 transition"
+                  >
+                    <div className="w-8 h-8 rounded-lg bg-[#F3F2E7] text-[#084036] flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <span className="text-xs sm:text-sm font-medium text-[#084036]">
+                      {item.text}
+                    </span>
                   </div>
-                  <span className="text-xs sm:text-sm font-medium text-[#084036]">
-                    {item.text}
-                  </span>
-                </div>
+                </ScrollReveal>
               );
             })}
           </div>
@@ -441,15 +443,17 @@ export default async function HomePage() {
       <LandingTracksCarousel />
 
       {/* 8. Social Proof & Outcomes Review Block */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 w-full space-y-10">
-        <div className="text-center max-w-lg mx-auto space-y-2.5">
-          <h2 className="font-headline font-medium text-3xl sm:text-4xl text-[#084036] tracking-[-0.025em]">
-            Rated excellent by cohort scholars
-          </h2>
-          <p className="text-xs sm:text-sm text-[#4B5B56]">
-            Praised for structured clarity, live mentorship responsiveness, and employer-verifiable credentials.
-          </p>
-        </div>
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24 w-full space-y-10 lazy-section">
+        <ScrollReveal>
+          <div className="text-center max-w-lg mx-auto space-y-2.5">
+            <h2 className="font-headline font-medium text-3xl sm:text-4xl text-[#084036] tracking-[-0.025em]">
+              Rated excellent by cohort scholars
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4B5B56]">
+              Praised for structured clarity, live mentorship responsiveness, and employer-verifiable credentials.
+            </p>
+          </div>
+        </ScrollReveal>
 
         <div className="bg-white rounded-3xl border border-[#E6E8E0] shadow-[0_14px_40px_-14px_rgba(8,64,54,0.08)] p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
           {/* Left Mint Rating Box */}
@@ -509,7 +513,8 @@ export default async function HomePage() {
       </section>
 
       {/* 8.5 Lightweight Learner ID Card Reference Banner (Links to /id-card) */}
-      <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-4">
+      <section className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pb-4 lazy-section">
+        <ScrollReveal>
         <div className="rounded-3xl bg-[#F4F3E8] border border-[#E6E8E0] p-6 sm:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
           <div className="lg:col-span-7 space-y-4">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8EF3B8] text-[#084036] text-[11px] font-semibold uppercase tracking-wider">
@@ -567,6 +572,7 @@ export default async function HomePage() {
             </Link>
           </div>
         </div>
+        </ScrollReveal>
       </section>
 
       {/* 9. Interactive FAQ Section */}
@@ -627,6 +633,7 @@ export default async function HomePage() {
                 <li><a href="#why-siksha" className="hover:text-[#8EF3B8] transition">About SikshaLive</a></li>
                 <li><a href="#tracks" className="hover:text-[#8EF3B8] transition">Learning Tracks</a></li>
                 <li><Link href="/id-card" className="hover:text-[#8EF3B8] transition">Scholar ID Card</Link></li>
+                <li><Link href="/leaderboard" className="hover:text-[#8EF3B8] transition">Scholar Leaderboard</Link></li>
                 <li><Link href="/register" className="hover:text-[#8EF3B8] transition">Create Account</Link></li>
                 <li><Link href="/login" className="hover:text-[#8EF3B8] transition">Student Sign In</Link></li>
               </ul>

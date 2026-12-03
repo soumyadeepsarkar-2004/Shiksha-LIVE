@@ -270,18 +270,23 @@ export async function getStudentCoursePlayer(courseId: string, userId: string) {
 
   if (!course) throw new Error("Course not found");
 
-  // Get completed lessons for this user
+  // Get completed lessons & recorded watch-time progress for this user
   const lessonIds = course.modules.flatMap((m) => m.lessons.map((l) => l.id));
-  const completedProgress = await prisma.lessonProgress.findMany({
+  const lessonProgressRows = await prisma.lessonProgress.findMany({
     where: {
       userId,
       lessonItemId: { in: lessonIds },
-      isCompleted: true,
     },
-    select: { lessonItemId: true },
+    select: { lessonItemId: true, isCompleted: true, watchedPct: true },
   });
 
-  const completedSet = new Set(completedProgress.map((p) => p.lessonItemId));
+  const completedSet = new Set(
+    lessonProgressRows.filter((p) => p.isCompleted).map((p) => p.lessonItemId)
+  );
+  const watchedPctByLesson: Record<string, number> = {};
+  for (const row of lessonProgressRows) {
+    watchedPctByLesson[row.lessonItemId] = row.watchedPct;
+  }
 
   // Check if student has already passed quiz & certificate
   const certificate = await prisma.certificate.findUnique({
@@ -316,8 +321,84 @@ export async function getStudentCoursePlayer(courseId: string, userId: string) {
     },
     enrollment,
     completedLessonIds: Array.from(completedSet),
+    watchedPctByLesson,
     isQuizUnlocked,
     certificate,
+  };
+}
+
+export function resolveEffectiveWatchGatePct(
+  lesson: { type: string; minVideoWatchPct?: number | null },
+  course: { minVideoWatchPct?: number | null }
+): number {
+  if (lesson.type !== "VIDEO") return 0;
+  if (lesson.minVideoWatchPct !== null && lesson.minVideoWatchPct !== undefined) {
+    return Math.min(Math.max(lesson.minVideoWatchPct, 0), 100);
+  }
+  if (course.minVideoWatchPct !== null && course.minVideoWatchPct !== undefined) {
+    return Math.min(Math.max(course.minVideoWatchPct, 0), 100);
+  }
+  return 0;
+}
+
+export async function recordLessonWatchProgress(
+  lessonId: string,
+  userId: string,
+  reportedPct: number
+) {
+  const lesson = await prisma.lessonItem.findUnique({
+    where: { id: lessonId },
+    select: {
+      id: true,
+      type: true,
+      minVideoWatchPct: true,
+      module: {
+        select: {
+          courseId: true,
+          course: {
+            select: {
+              minVideoWatchPct: true,
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!lesson) throw new Error("Lesson not found");
+
+  const enrollment = await prisma.enrollment.findUnique({
+    where: { userId_courseId: { userId, courseId: lesson.module.courseId } },
+    select: { id: true },
+  });
+  if (!enrollment) {
+    throw new Error("NOT_ENROLLED");
+  }
+
+  const clampedPct = Math.min(Math.max(Math.round(reportedPct), 0), 100);
+  const existing = await prisma.lessonProgress.findUnique({
+    where: { userId_lessonItemId: { userId, lessonItemId: lessonId } },
+    select: { watchedPct: true },
+  });
+  const nextPct = Math.max(existing?.watchedPct ?? 0, clampedPct);
+
+  await prisma.lessonProgress.upsert({
+    where: { userId_lessonItemId: { userId, lessonItemId: lessonId } },
+    update: { watchedPct: nextPct },
+    create: {
+      userId,
+      lessonItemId: lessonId,
+      isCompleted: false,
+      watchedPct: nextPct,
+    },
+  });
+
+  const requiredWatchPct = resolveEffectiveWatchGatePct(lesson, lesson.module.course);
+  return {
+    lessonId,
+    watchedPct: nextPct,
+    requiredWatchPct,
+    eligibleForComplete: requiredWatchPct <= 0 || nextPct >= requiredWatchPct,
   };
 }
 
@@ -350,6 +431,18 @@ export async function toggleLessonComplete(lessonId: string, userId: string, com
   });
   if (!existingEnrollment) {
     throw new Error("NOT_ENROLLED");
+  }
+
+  const requiredWatchPct = resolveEffectiveWatchGatePct(lesson, lesson.module.course);
+  if (completed && requiredWatchPct > 0) {
+    const existingProgress = await prisma.lessonProgress.findUnique({
+      where: { userId_lessonItemId: { userId, lessonItemId: lessonId } },
+      select: { watchedPct: true },
+    });
+    const currentWatchedPct = existingProgress?.watchedPct ?? 0;
+    if (currentWatchedPct < requiredWatchPct) {
+      throw new Error(`WATCH_TIME_REQUIRED:${requiredWatchPct}:${currentWatchedPct}`);
+    }
   }
 
   // 1. Upsert LessonProgress

@@ -1,0 +1,78 @@
+/**
+ * @module src/app/leaderboard/page.tsx
+ * @description Public & Authenticated Top 25 Cohort Activity Leaderboard showcase.
+ */
+import type { Metadata } from "next";
+import Link from "next/link";
+import { getCurrentSession } from "@/lib/auth";
+import { getLeaderboardSnapshot } from "@/services/leaderboard.service";
+import SikshaLogo from "@/components/brand/SikshaLogo";
+import LeaderboardBoard from "@/components/leaderboard/LeaderboardBoard";
+import { ArrowLeft, Sparkles, Database } from "lucide-react";
+
+export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Scholar Activity Leaderboard | SikshaLive",
+  description:
+    "Live cohort scholar rankings computed from verified lessons, live Teams attendance, assessments, study streaks, and earned certificates.",
+};
+
+export default async function PublicLeaderboardPage() {
+  const session = await getCurrentSession();
+  const snapshot = await getLeaderboardSnapshot({
+    limit: 25,
+    viewerUserId: session?.sub,
+  });
+
+  return (
+    <div className="min-h-screen bg-[#FAFBF8] text-[#084036] flex flex-col">
+      <header className="sticky top-0 z-40 glass-nav">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+          <SikshaLogo variant="light" size="md" subtitle="Scholar Standings" />
+          <div className="flex items-center gap-3">
+            <Link
+              href={session ? "/dashboard" : "/"}
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4B5B56] hover:text-[#084036] transition"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              <span>{session ? "Back to Dashboard" : "Back to Home"}</span>
+            </Link>
+            <Link href="/courses" className="btn-forest px-4 py-2 text-xs">
+              Explore Courses
+            </Link>
+          </div>
+        </div>
+      </header>
+
+      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-6">
+        <div className="rounded-3xl bg-[#F4F3E8] border border-[#E6E8E0] p-6 sm:p-8 flex flex-col md:flex-row md:items-center justify-between gap-5">
+          <div className="space-y-2 max-w-2xl">
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8EF3B8] text-[#084036] text-[11px] font-semibold uppercase tracking-wider">
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>Hall of Active Scholars</span>
+            </span>
+            <h1 className="text-2xl sm:text-3xl font-headline font-semibold tracking-tight">
+              Earn XP across every cohort milestone
+            </h1>
+            <p className="text-xs sm:text-sm text-[#4B5B56] leading-relaxed">
+              Every completed lesson, attended Microsoft Teams lecture, passed final assessment, earned certificate, and daily consistency check-in boosts your global cohort rank.
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-white border border-[#E6E8E0] px-4 py-3 text-xs space-y-1 shrink-0 max-w-xs">
+            <div className="font-semibold text-[#084036] flex items-center gap-1.5">
+              <Database className="w-3.5 h-3.5 text-[#147A65]" />
+              <span>Privacy &amp; Lightweight Architecture</span>
+            </div>
+            <p className="text-[11px] text-[#4B5B56] leading-relaxed">
+              Rankings aggregate existing activity rows dynamically with 5-minute caching—zero bloat, with private profiles safely anonymized.
+            </p>
+          </div>
+        </div>
+
+        <LeaderboardBoard initialSnapshot={snapshot} />
+      </main>
+    </div>
+  );
+}

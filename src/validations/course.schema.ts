@@ -13,6 +13,7 @@ export const createCourseSchema = z.object({
   thumbnailUrl: z.string().optional().nullable(),
   passingScorePct: z.number().int().min(1).max(100).default(70),
   requiredCompletionPct: z.number().int().min(1).max(100).default(100),
+  minVideoWatchPct: z.number().int().min(1).max(100).optional().nullable(),
   pricePaise: z.number().int().min(0).max(50_000_000).default(0),
   moduleCount: z.number().int().min(1).max(20).default(3),
 });
@@ -26,6 +27,7 @@ export const updateCourseSchema = z.object({
   thumbnailUrl: z.string().optional().nullable(),
   passingScorePct: z.number().int().min(1).max(100).optional(),
   requiredCompletionPct: z.number().int().min(1).max(100).optional(),
+  minVideoWatchPct: z.number().int().min(1).max(100).optional().nullable(),
   pricePaise: z.number().int().min(0).max(50_000_000).optional(),
   isPublished: z.boolean().optional(),
 });

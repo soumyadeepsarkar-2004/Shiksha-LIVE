@@ -32,6 +32,16 @@ export default function LessonEditorDrawer({
   );
   const [contentMarkdown, setContentMarkdown] = useState(initialLesson?.contentMarkdown || "");
   const [streamVideoUid, setStreamVideoUid] = useState(initialLesson?.streamVideoUid || "");
+  const [videoDurationSec, setVideoDurationSec] = useState<string>(
+    initialLesson?.videoDurationSec !== null && initialLesson?.videoDurationSec !== undefined
+      ? String(initialLesson.videoDurationSec)
+      : ""
+  );
+  const [minVideoWatchPct, setMinVideoWatchPct] = useState<string>(
+    initialLesson?.minVideoWatchPct !== null && initialLesson?.minVideoWatchPct !== undefined
+      ? String(initialLesson.minVideoWatchPct)
+      : ""
+  );
   const [teamsJoinUrl, setTeamsJoinUrl] = useState(initialLesson?.teamsJoinUrl || "");
   const [materials, setMaterials] = useState<any[]>(initialLesson?.materials || []);
   const [saving, setSaving] = useState(false);
@@ -42,6 +52,16 @@ export default function LessonEditorDrawer({
     setType(initialLesson?.type || "TEAMS_SESSION");
     setContentMarkdown(initialLesson?.contentMarkdown || "");
     setStreamVideoUid(initialLesson?.streamVideoUid || "");
+    setVideoDurationSec(
+      initialLesson?.videoDurationSec !== null && initialLesson?.videoDurationSec !== undefined
+        ? String(initialLesson.videoDurationSec)
+        : ""
+    );
+    setMinVideoWatchPct(
+      initialLesson?.minVideoWatchPct !== null && initialLesson?.minVideoWatchPct !== undefined
+        ? String(initialLesson.minVideoWatchPct)
+        : ""
+    );
     setTeamsJoinUrl(initialLesson?.teamsJoinUrl || "");
     setMaterials(initialLesson?.materials || []);
     setError(null);
@@ -54,11 +74,24 @@ export default function LessonEditorDrawer({
     setSaving(true);
     setError(null);
 
+    const parsedDuration = videoDurationSec.trim() ? parseInt(videoDurationSec.trim(), 10) : null;
+    const parsedWatchOverride = minVideoWatchPct.trim()
+      ? Math.min(Math.max(parseInt(minVideoWatchPct.trim(), 10), 0), 100)
+      : null;
+
     const payload = {
       title: title.trim(),
       type,
       contentMarkdown: contentMarkdown || null,
       streamVideoUid: type === "VIDEO" ? streamVideoUid || null : null,
+      videoDurationSec:
+        type === "VIDEO" && parsedDuration !== null && !Number.isNaN(parsedDuration)
+          ? Math.max(0, parsedDuration)
+          : null,
+      minVideoWatchPct:
+        type === "VIDEO" && parsedWatchOverride !== null && !Number.isNaN(parsedWatchOverride)
+          ? parsedWatchOverride
+          : null,
       teamsJoinUrl: type === "TEAMS_SESSION" ? teamsJoinUrl || null : null,
       materials: type === "STUDY_MATERIAL" ? materials : undefined,
     };
@@ -188,10 +221,64 @@ export default function LessonEditorDrawer({
 
           {/* Type-Specific Sub-Controls */}
           {type === "VIDEO" && (
-            <StreamVideoUploader
-              value={streamVideoUid}
-              onChange={(uid) => setStreamVideoUid(uid)}
-            />
+            <div className="space-y-4">
+              <StreamVideoUploader
+                value={streamVideoUid}
+                onChange={(uid) => setStreamVideoUid(uid)}
+              />
+
+              <div className="bg-[#FAFBF8] border border-[#E6E8E0] rounded-2xl p-4 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#084036]">
+                    Watch-Time Override (%)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={100}
+                    value={minVideoWatchPct}
+                    onChange={(e) => setMinVideoWatchPct(e.target.value)}
+                    placeholder="Blank = inherit course rule"
+                    className="mt-1 w-full px-3 py-2 glass-input rounded-xl text-xs"
+                  />
+                  <div className="flex items-center gap-2 mt-1.5 text-[10px]">
+                    <button
+                      type="button"
+                      onClick={() => setMinVideoWatchPct("")}
+                      className="text-[#147A65] hover:underline font-medium"
+                    >
+                      Inherit Course Rule
+                    </button>
+                    <span>•</span>
+                    <button
+                      type="button"
+                      onClick={() => setMinVideoWatchPct("0")}
+                      className="text-[#4B5B56] hover:underline font-medium"
+                    >
+                      Exempt (0%)
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-[11px] font-semibold text-[#084036]">
+                    Duration (Seconds, Optional)
+                  </label>
+                  <input
+                    type="number"
+                    min={0}
+                    max={86400}
+                    value={videoDurationSec}
+                    onChange={(e) => setVideoDurationSec(e.target.value)}
+                    placeholder="Auto / e.g. 600"
+                    className="mt-1 w-full px-3 py-2 glass-input rounded-xl text-xs"
+                  />
+                  <span className="block mt-1.5 text-[10px] text-[#6D7D77]">
+                    Helps measure % accurately on Stream iframes.
+                  </span>
+                </div>
+              </div>
+            </div>
           )}
 
           {type === "TEAMS_SESSION" && (

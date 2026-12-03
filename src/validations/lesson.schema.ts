@@ -23,7 +23,8 @@ export const createLessonSchema = z.object({
   type: z.enum(["VIDEO", "TEAMS_SESSION", "STUDY_MATERIAL"]),
   contentMarkdown: z.string().optional().nullable(),
   streamVideoUid: z.string().optional().nullable(),
-  videoDurationSec: z.number().int().optional().nullable(),
+  videoDurationSec: z.number().int().min(0).max(86400).optional().nullable(),
+  minVideoWatchPct: z.number().int().min(0).max(100).optional().nullable(),
   teamsJoinUrl: z.string().optional().nullable(),
   teamsSessionAt: z.string().datetime().optional().nullable(),
   materials: z.array(z.object({
@@ -39,7 +40,8 @@ export const updateLessonSchema = z.object({
   type: z.enum(["VIDEO", "TEAMS_SESSION", "STUDY_MATERIAL"]).optional(),
   contentMarkdown: z.string().optional().nullable(),
   streamVideoUid: z.string().optional().nullable(),
-  videoDurationSec: z.number().int().optional().nullable(),
+  videoDurationSec: z.number().int().min(0).max(86400).optional().nullable(),
+  minVideoWatchPct: z.number().int().min(0).max(100).optional().nullable(),
   teamsJoinUrl: z.string().optional().nullable(),
   teamsSessionAt: z.string().datetime().optional().nullable(),
 });

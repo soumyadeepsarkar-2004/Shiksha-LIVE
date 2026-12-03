@@ -77,6 +77,7 @@ export async function createCourseWithModules(data: CreateCourseInput) {
         thumbnailUrl: data.thumbnailUrl,
         passingScorePct: data.passingScorePct,
         requiredCompletionPct: data.requiredCompletionPct,
+        minVideoWatchPct: data.minVideoWatchPct ?? null,
         pricePaise: data.pricePaise ?? 0,
         isPublished: false,
       },
@@ -240,6 +241,7 @@ export async function addLesson(moduleId: string, data: any) {
       contentMarkdown: data.contentMarkdown,
       streamVideoUid: data.streamVideoUid,
       videoDurationSec: data.videoDurationSec,
+      minVideoWatchPct: data.minVideoWatchPct ?? null,
       teamsJoinUrl: data.teamsJoinUrl,
       teamsSessionAt: data.teamsSessionAt ? new Date(data.teamsSessionAt) : null,
       materials: data.materials
@@ -261,6 +263,7 @@ export async function updateLesson(lessonId: string, data: any) {
       ...(data.contentMarkdown !== undefined && { contentMarkdown: data.contentMarkdown }),
       ...(data.streamVideoUid !== undefined && { streamVideoUid: data.streamVideoUid }),
       ...(data.videoDurationSec !== undefined && { videoDurationSec: data.videoDurationSec }),
+      ...(data.minVideoWatchPct !== undefined && { minVideoWatchPct: data.minVideoWatchPct }),
       ...(data.teamsJoinUrl !== undefined && { teamsJoinUrl: data.teamsJoinUrl }),
       ...(data.teamsSessionAt !== undefined && {
         teamsSessionAt: data.teamsSessionAt ? new Date(data.teamsSessionAt) : null,

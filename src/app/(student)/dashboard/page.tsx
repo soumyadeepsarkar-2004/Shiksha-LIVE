@@ -10,6 +10,9 @@ import { getCurrentSession } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { computeStudyStreak } from "@/lib/streak";
 import { recordDailyStudyCheckIn } from "@/lib/study-activity";
+import { getLeaderboardSnapshot } from "@/services/leaderboard.service";
+import LeaderboardBoard from "@/components/leaderboard/LeaderboardBoard";
+import ScrollReveal from "@/components/ui/ScrollReveal";
 import {
   BookOpen,
   Video,
@@ -105,7 +108,7 @@ export default async function StudentDashboardPage() {
     orderBy: { startedAt: "desc" },
   });
 
-  const [studyCheckIns, liveAttendances, userAccount] = await Promise.all([
+  const [studyCheckIns, liveAttendances, userAccount, leaderboardSnapshot] = await Promise.all([
     prisma.studyCheckIn.findMany({
       where: { userId: session.sub },
       select: { createdAt: true },
@@ -118,6 +121,7 @@ export default async function StudentDashboardPage() {
       where: { id: session.sub },
       select: { createdAt: true },
     }),
+    getLeaderboardSnapshot({ limit: 10, viewerUserId: session.sub }),
   ]);
 
   const streak = computeStudyStreak([
@@ -198,6 +202,12 @@ export default async function StudentDashboardPage() {
               className="py-4 text-[#4B5B56] hover:text-[#084036] transition"
             >
               Accomplishments ({certificates.length})
+            </Link>
+            <Link
+              href="/dashboard#leaderboard"
+              className="py-4 text-[#4B5B56] hover:text-[#084036] transition"
+            >
+              Leaderboard
             </Link>
             <Link
               href="/courses"
@@ -795,6 +805,13 @@ export default async function StudentDashboardPage() {
             </div>
           )}
         </div>
+
+        {/* Scholar Activity Leaderboard (Zero-Bloat Free-Tier Cached) */}
+        <section id="leaderboard" className="pt-6 border-t border-[#E6E8E0] lazy-section">
+          <ScrollReveal>
+            <LeaderboardBoard initialSnapshot={leaderboardSnapshot} showFullLink compact />
+          </ScrollReveal>
+        </section>
       </div>
     </div>
   );
