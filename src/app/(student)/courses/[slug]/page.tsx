@@ -6,7 +6,9 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import { getCourseBySlug } from "@/services/course.service";
+import { getCourseReviewsBundle } from "@/services/review.service";
 import EnrollButton from "@/components/student/EnrollButton";
+import CourseReviewsSection from "@/components/student/CourseReviewsSection";
 import {
   BookOpen,
   FileText,
@@ -18,6 +20,7 @@ import {
   PlayCircle,
   Radio,
   Sparkles,
+  Star,
 } from "lucide-react";
 
 export default async function CourseDetailPage({
@@ -31,6 +34,8 @@ export default async function CourseDetailPage({
   if (!course) {
     notFound();
   }
+
+  const reviewBundle = await getCourseReviewsBundle(course.id, session?.sub);
 
   const totalLessons = course.modules.reduce(
     (sum, m) => sum + m.lessons.length,
@@ -89,6 +94,18 @@ export default async function CourseDetailPage({
                 <Award className="w-4 h-4 text-[#6D7D77]" />
                 <span>Passing Grade: {course.passingScorePct}%</span>
               </div>
+              {reviewBundle.reviewCount > 0 && reviewBundle.averageRating !== null && (
+                <>
+                  <span>•</span>
+                  <div className="flex items-center space-x-1 font-semibold text-[#084036]">
+                    <Star className="w-4 h-4 fill-[#084036] text-[#084036]" />
+                    <span>
+                      {reviewBundle.averageRating} ({reviewBundle.reviewCount}{" "}
+                      {reviewBundle.reviewCount === 1 ? "review" : "reviews"})
+                    </span>
+                  </div>
+                </>
+              )}
             </div>
 
             {/* Verification Strip */}
@@ -300,6 +317,14 @@ export default async function CourseDetailPage({
                 </div>
               )}
             </div>
+
+            <CourseReviewsSection
+              courseId={course.id}
+              isEnrolled={course.isEnrolled}
+              initialAverageRating={reviewBundle.averageRating}
+              initialReviewCount={reviewBundle.reviewCount}
+              initialReviews={reviewBundle.reviews}
+            />
           </div>
 
           {/* Right Sidebar: Platform Accreditation & Policy */}

@@ -58,12 +58,20 @@ export async function getCatalogCourses(
             select: { progressPct: true, enrolledAt: true, completedAt: true },
           }
         : false,
+      reviews: {
+        select: { rating: true },
+      },
     },
   });
 
   return courses.map((c) => {
     const totalLessons = c.modules.reduce((sum, m) => sum + m.lessons.length, 0);
     const enrollment = (c as any).enrollments?.[0] || null;
+    const reviewCount = c.reviews.length;
+    const averageRating =
+      reviewCount > 0
+        ? Number((c.reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1))
+        : null;
     return {
       id: c.id,
       slug: c.slug,
@@ -77,6 +85,8 @@ export async function getCatalogCourses(
       pricePaise: c.pricePaise,
       moduleCount: c.modules.length,
       lessonCount: totalLessons,
+      averageRating,
+      reviewCount,
       isEnrolled: !!enrollment,
       progressPct: enrollment ? enrollment.progressPct : 0,
     };

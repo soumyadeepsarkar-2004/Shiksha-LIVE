@@ -21,6 +21,7 @@ import {
   Layers,
   Search,
   X,
+  Star,
 } from "lucide-react";
 
 export default async function CoursesCatalogPage({
@@ -233,9 +234,19 @@ export default async function CoursesCatalogPage({
                       {course.description}
                     </p>
 
-                    <div className="pt-2 border-t border-[#E6E8E0] text-xs text-[#6D7D77] flex items-center justify-between">
+                    <div className="pt-2 border-t border-[#E6E8E0] text-xs text-[#6D7D77] flex items-center justify-between gap-2">
                       <span>{course.moduleCount} Weeks Structured Track</span>
-                      <span className="font-semibold text-[#084036]">{course.lessonCount} Items</span>
+                      <div className="flex items-center gap-2 shrink-0">
+                        {course.reviewCount > 0 && course.averageRating !== null && (
+                          <span className="inline-flex items-center gap-1 font-semibold text-[#084036] bg-[#F3F2E7] px-2 py-0.5 rounded-full">
+                            <Star className="w-3 h-3 fill-[#084036] text-[#084036]" />
+                            <span>
+                              {course.averageRating} ({course.reviewCount})
+                            </span>
+                          </span>
+                        )}
+                        <span className="font-semibold text-[#084036]">{course.lessonCount} Items</span>
+                      </div>
                     </div>
                   </div>
                 </div>

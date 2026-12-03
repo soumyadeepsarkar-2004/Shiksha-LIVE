@@ -51,6 +51,7 @@ model User {
   comments      LessonComment[]
   orders        PaymentOrder[]
   authTokens    AuthToken[]
+  reviews       CourseReview[]
 
   @@index([role])
 }
@@ -80,6 +81,7 @@ model Course {
   comments              LessonComment[]
   orders                PaymentOrder[]
   coupons               Coupon[]
+  reviews               CourseReview[]
 
   @@index([isPublished])
 }
@@ -384,4 +386,21 @@ model AuthToken {
 
   @@index([userId, type])
   @@index([expiresAt])
+}
+
+model CourseReview {
+  id        String   @id @default(cuid())
+  courseId  String
+  userId    String
+  rating    Int
+  title     String?
+  comment   String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  course    Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, courseId])
+  @@index([courseId, createdAt])
 }
