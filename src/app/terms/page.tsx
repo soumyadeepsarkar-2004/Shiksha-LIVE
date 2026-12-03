@@ -4,6 +4,7 @@
  */
 import Link from "next/link";
 import PublicInfoLayout from "@/components/layout/PublicInfoLayout";
+import { OFFICIAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-config";
 
 export default function TermsOfUsePage() {
   return (
@@ -53,7 +54,16 @@ export default function TermsOfUsePage() {
             </h2>
             <p>
               Questions regarding these terms or billing disputes may be escalated at any time through our{" "}
-              <Link href="/contact" className="text-[#084036] underline font-medium">Support &amp; Grievance Form</Link>.
+              <Link href="/contact" className="text-[#084036] underline font-medium">Support &amp; Grievance Form</Link>{" "}
+              or directly at{" "}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#084036] underline font-medium">
+                {SUPPORT_EMAIL}
+              </a>{" "}
+              (Official Notices:{" "}
+              <a href={`mailto:${OFFICIAL_EMAIL}`} className="text-[#084036] underline font-medium">
+                {OFFICIAL_EMAIL}
+              </a>
+              ).
             </p>
           </section>
         </div>

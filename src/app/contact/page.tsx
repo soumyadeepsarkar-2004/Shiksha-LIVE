@@ -7,10 +7,12 @@ import { getCurrentSession } from "@/lib/auth";
 import PublicInfoLayout from "@/components/layout/PublicInfoLayout";
 import ContactFeedbackForm from "@/components/contact/ContactFeedbackForm";
 import { Mail, Clock, MessageSquare, ShieldCheck, Github, HelpCircle } from "lucide-react";
+import { OFFICIAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-config";
 
 export default async function ContactSupportPage() {
   const session = await getCurrentSession();
-  const supportEmail = process.env.NEXT_PUBLIC_SUPPORT_EMAIL || "support@sikshalive.com";
+  const supportEmail = SUPPORT_EMAIL;
+  const officialEmail = OFFICIAL_EMAIL;
   const udyamNumber = process.env.NEXT_PUBLIC_UDYAM_REG_NO;
 
   return (
@@ -42,12 +44,21 @@ export default async function ContactSupportPage() {
                     Official Support &amp; Grievance Desk
                   </h2>
                   <p className="text-xs text-[#4B5B56]">
-                    Email us directly at{" "}
+                    Support &amp; Queries:{" "}
                     <a
                       href={`mailto:${supportEmail}`}
                       className="font-semibold text-[#084036] underline decoration-[#8EF3B8] underline-offset-2"
                     >
                       {supportEmail}
+                    </a>
+                  </p>
+                  <p className="text-xs text-[#4B5B56]">
+                    Official &amp; Academic Desk:{" "}
+                    <a
+                      href={`mailto:${officialEmail}`}
+                      className="font-semibold text-[#084036] underline decoration-[#8EF3B8] underline-offset-2"
+                    >
+                      {officialEmail}
                     </a>
                   </p>
                   <p className="text-[11px] text-[#6D7D77] flex items-center gap-1.5 pt-0.5">

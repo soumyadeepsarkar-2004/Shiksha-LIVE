@@ -7,6 +7,7 @@ import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import { getCatalogCourses } from "@/services/course.service";
 import SikshaLogo, { SikshaBrandMark } from "@/components/brand/SikshaLogo";
+import { OFFICIAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-config";
 import {
   LandingMobileNav,
   LandingTracksCarousel,
@@ -646,6 +647,16 @@ export default async function HomePage() {
               <ul className="space-y-2 text-xs text-[#C9E5DC]">
                 <li><Link href="/verify" className="hover:text-[#8EF3B8] transition">Verify Certificate</Link></li>
                 <li><Link href="/contact" className="hover:text-[#8EF3B8] transition">Contact &amp; Feedback</Link></li>
+                <li>
+                  <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-[#8EF3B8] transition">
+                    Support: {SUPPORT_EMAIL}
+                  </a>
+                </li>
+                <li>
+                  <a href={`mailto:${OFFICIAL_EMAIL}`} className="hover:text-[#8EF3B8] transition">
+                    Official: {OFFICIAL_EMAIL}
+                  </a>
+                </li>
                 <li><a href="#faq" className="hover:text-[#8EF3B8] transition">Help &amp; FAQs</a></li>
                 <li>
                   <a

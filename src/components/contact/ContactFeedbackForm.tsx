@@ -131,7 +131,7 @@ export default function ContactFeedbackForm({
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
+            placeholder="you@gmail.com or name@zohomail.in"
             className="w-full px-4 py-2.5 rounded-xl glass-input text-sm"
           />
         </div>

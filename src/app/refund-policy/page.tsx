@@ -4,6 +4,7 @@
  */
 import Link from "next/link";
 import PublicInfoLayout from "@/components/layout/PublicInfoLayout";
+import { SUPPORT_EMAIL } from "@/lib/site-config";
 
 export default function RefundPolicyPage() {
   return (
@@ -35,7 +36,12 @@ export default function RefundPolicyPage() {
             </h2>
             <p>
               If an amount is debited from your bank account or UPI ID due to a network timeout without cohort activation, or if a duplicate payment occurs, report your Razorpay Payment/Order ID through our{" "}
-              <Link href="/contact" className="text-[#084036] underline font-medium">Contact &amp; Billing Desk</Link>. Verified duplicate debits are refunded in full.
+              <Link href="/contact" className="text-[#084036] underline font-medium">Contact &amp; Billing Desk</Link>{" "}
+              or email{" "}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#084036] underline font-medium">
+                {SUPPORT_EMAIL}
+              </a>
+              . Verified duplicate debits are refunded in full.
             </p>
           </section>
 

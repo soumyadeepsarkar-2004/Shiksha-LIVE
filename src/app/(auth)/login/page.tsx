@@ -92,7 +92,7 @@ function LoginForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@domain.com"
+            placeholder="you@gmail.com or name@zohomail.in"
             className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-2xl text-xs"
           />
         </div>

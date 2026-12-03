@@ -6,6 +6,7 @@
  * in local/CI environments when SMTP credentials are not configured.
  */
 import nodemailer from "nodemailer";
+import { OFFICIAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-config";
 
 const APP_BASE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://siksha-live.vercel.app").replace(/\/$/, "");
 
@@ -31,7 +32,9 @@ function resolveSmtpCredentials(channel: EmailChannel = "official") {
   return {
     user,
     pass,
-    from: process.env.SMTP_FROM?.trim() || (user ? `SikshaLive <${user}>` : ""),
+    from:
+      process.env.SMTP_FROM?.trim() ||
+      (user ? `SikshaLive <${user}>` : `SikshaLive <${OFFICIAL_EMAIL}>`),
   };
 }
 
@@ -97,7 +100,7 @@ function buildSikshaEmailHtml(params: {
         ${buttonHtml}
       </div>
       <div style="padding:16px 24px;background:#F3F2E7;border-top:1px solid #E6E8E0;font-size:11px;color:#4B5B56;">
-        SikshaLive Academic Learning Platform &bull; <a href="${escapeHtml(APP_BASE_URL)}" style="color:#084036;">${escapeHtml(APP_BASE_URL)}</a>
+        SikshaLive Academic Learning Platform &bull; Support: <a href="mailto:${escapeHtml(SUPPORT_EMAIL)}" style="color:#084036;">${escapeHtml(SUPPORT_EMAIL)}</a> &bull; <a href="${escapeHtml(APP_BASE_URL)}" style="color:#084036;">${escapeHtml(APP_BASE_URL)}</a>
       </div>
     </div>
   </body>
@@ -131,8 +134,7 @@ export async function sendTransactionalEmail(params: {
     const replyTo =
       params.replyTo?.trim() ||
       process.env.SMTP_REPLY_TO?.trim() ||
-      process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() ||
-      undefined;
+      SUPPORT_EMAIL;
     const ctaUrl = params.linkPathOrUrl
       ? params.linkPathOrUrl.startsWith("http")
         ? params.linkPathOrUrl

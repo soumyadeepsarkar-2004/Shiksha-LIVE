@@ -5,6 +5,7 @@
 import Link from "next/link";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import { ArrowLeft, Award } from "lucide-react";
+import { OFFICIAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-config";
 
 interface PublicInfoLayoutProps {
   subtitle: string;
@@ -65,6 +66,13 @@ export default function PublicInfoLayout({ subtitle, children }: PublicInfoLayou
             <Link href="/refund-policy" className="hover:text-[#8EF3B8] transition">
               Refund Policy
             </Link>
+            <span className="text-white/25">&bull;</span>
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-[#8EF3B8] transition">
+              {SUPPORT_EMAIL}
+            </a>
+            <a href={`mailto:${OFFICIAL_EMAIL}`} className="hover:text-[#8EF3B8] transition">
+              {OFFICIAL_EMAIL}
+            </a>
           </div>
 
           <div className="inline-flex items-center gap-2 bg-white text-[#084036] px-3 py-1.5 rounded-lg text-[11px] font-semibold">

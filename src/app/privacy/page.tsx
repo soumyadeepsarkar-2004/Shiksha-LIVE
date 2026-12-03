@@ -4,6 +4,7 @@
  */
 import Link from "next/link";
 import PublicInfoLayout from "@/components/layout/PublicInfoLayout";
+import { OFFICIAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-config";
 
 export default function PrivacyPolicyPage() {
   return (
@@ -64,7 +65,16 @@ export default function PrivacyPolicyPage() {
             </h2>
             <p>
               To request account updates, corrections, or deletion of personal data, submit a request via our{" "}
-              <Link href="/contact" className="text-[#084036] underline font-medium">Contact Desk</Link>.
+              <Link href="/contact" className="text-[#084036] underline font-medium">Contact Desk</Link>{" "}
+              or email{" "}
+              <a href={`mailto:${SUPPORT_EMAIL}`} className="text-[#084036] underline font-medium">
+                {SUPPORT_EMAIL}
+              </a>{" "}
+              (Official Governance:{" "}
+              <a href={`mailto:${OFFICIAL_EMAIL}`} className="text-[#084036] underline font-medium">
+                {OFFICIAL_EMAIL}
+              </a>
+              ).
             </p>
           </section>
         </div>
