@@ -8,8 +8,10 @@ import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import { getCourseBySlug } from "@/services/course.service";
 import { getCourseReviewsBundle } from "@/services/review.service";
+import { getLeaderboardSnapshot } from "@/services/leaderboard.service";
 import EnrollButton from "@/components/student/EnrollButton";
 import CourseReviewsSection from "@/components/student/CourseReviewsSection";
+import LeaderboardBoard from "@/components/leaderboard/LeaderboardBoard";
 import {
   BookOpen,
   FileText,
@@ -90,7 +92,10 @@ export default async function CourseDetailPage({
     notFound();
   }
 
-  const reviewBundle = await getCourseReviewsBundle(course.id, session?.sub);
+  const [reviewBundle, cohortLeaderboard] = await Promise.all([
+    getCourseReviewsBundle(course.id, session?.sub),
+    getLeaderboardSnapshot({ limit: 8, viewerUserId: session?.sub, courseId: course.id }),
+  ]);
 
   const totalLessons = course.modules.reduce(
     (sum, m) => sum + m.lessons.length,
@@ -385,6 +390,15 @@ export default async function CourseDetailPage({
               initialAverageRating={reviewBundle.averageRating}
               initialReviewCount={reviewBundle.reviewCount}
               initialReviews={reviewBundle.reviews}
+            />
+
+            <LeaderboardBoard
+              initialSnapshot={cohortLeaderboard}
+              showFullLink
+              showCohortFilter={false}
+              compact
+              heading={`${course.batchTag} Cohort Leaderboard`}
+              subtext={`Live rankings exclusively among scholars enrolled in ${course.title}.`}
             />
           </div>
 

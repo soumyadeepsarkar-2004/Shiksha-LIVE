@@ -9,6 +9,8 @@ import { getCatalogCourses } from "@/services/course.service";
 import SikshaLogo, { SikshaBrandMark } from "@/components/brand/SikshaLogo";
 import { OFFICIAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-config";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import { getLeaderboardSnapshot } from "@/services/leaderboard.service";
+import LeaderboardBoard from "@/components/leaderboard/LeaderboardBoard";
 import {
   LandingMobileNav,
   LandingTracksCarousel,
@@ -69,7 +71,10 @@ const REVIEWS = [
 
 export default async function HomePage() {
   const session = await getCurrentSession();
-  const courses = await getCatalogCourses(session?.sub);
+  const [courses, leaderboardSnapshot] = await Promise.all([
+    getCatalogCourses(session?.sub),
+    getLeaderboardSnapshot({ limit: 5, viewerUserId: session?.sub }),
+  ]);
   const featuredCourses = courses.slice(0, 3);
 
   return (
@@ -572,6 +577,20 @@ export default async function HomePage() {
             </Link>
           </div>
         </div>
+        </ScrollReveal>
+      </section>
+
+      {/* 8.75 Global Scholar Leaderboard (All Cohorts Combined + Switchable Per-Cohort) */}
+      <section id="leaderboard" className="max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 pt-12 sm:pt-16 pb-4 lazy-section">
+        <ScrollReveal>
+          <LeaderboardBoard
+            initialSnapshot={leaderboardSnapshot}
+            showFullLink
+            showCohortFilter
+            compact
+            heading="Global Scholar Leaderboard — All Cohorts Combined"
+            subtext="Combines active learner progress across every published cohort. Switch tabs below anytime to inspect individual cohort standings."
+          />
         </ScrollReveal>
       </section>
 

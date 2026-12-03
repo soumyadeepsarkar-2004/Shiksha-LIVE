@@ -1,6 +1,6 @@
 /**
  * @module src/app/leaderboard/page.tsx
- * @description Public & Authenticated Top 25 Cohort Activity Leaderboard showcase.
+ * @description Public & Authenticated Top 25 Global (All-Cohorts) & Per-Cohort Activity Leaderboard.
  */
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -18,11 +18,16 @@ export const metadata: Metadata = {
     "Live cohort scholar rankings computed from verified lessons, live Teams attendance, assessments, study streaks, and earned certificates.",
 };
 
-export default async function PublicLeaderboardPage() {
+export default async function PublicLeaderboardPage({
+  searchParams,
+}: {
+  searchParams?: { courseId?: string };
+}) {
   const session = await getCurrentSession();
   const snapshot = await getLeaderboardSnapshot({
     limit: 25,
     viewerUserId: session?.sub,
+    courseId: searchParams?.courseId || null,
   });
 
   return (
@@ -50,13 +55,13 @@ export default async function PublicLeaderboardPage() {
           <div className="space-y-2 max-w-2xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8EF3B8] text-[#084036] text-[11px] font-semibold uppercase tracking-wider">
               <Sparkles className="w-3.5 h-3.5" />
-              <span>Hall of Active Scholars</span>
+              <span>All Cohorts &amp; Per-Cohort Standings</span>
             </span>
             <h1 className="text-2xl sm:text-3xl font-headline font-semibold tracking-tight">
               Earn XP across every cohort milestone
             </h1>
             <p className="text-xs sm:text-sm text-[#4B5B56] leading-relaxed">
-              Every completed lesson, attended Microsoft Teams lecture, passed final assessment, earned certificate, and daily consistency check-in boosts your global cohort rank.
+              View combined global rankings across all SikshaLive content or switch directly to any specific cohort leaderboard below.
             </p>
           </div>
 
@@ -71,7 +76,7 @@ export default async function PublicLeaderboardPage() {
           </div>
         </div>
 
-        <LeaderboardBoard initialSnapshot={snapshot} />
+        <LeaderboardBoard initialSnapshot={snapshot} showCohortFilter />
       </main>
     </div>
   );

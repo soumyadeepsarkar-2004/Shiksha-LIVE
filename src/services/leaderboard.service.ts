@@ -2,10 +2,17 @@
  * @module src/services/leaderboard.service.ts
  * @description Free-tier Zero-Extra-Storage Community Leaderboard engine.
  * Aggregates learner XP dynamically from existing indexed tables (LessonProgress,
- * QuizAttempt, Certificate, LiveAttendance, StudyCheckIn) with 5-minute server caching.
+ * QuizAttempt, Certificate, LiveAttendance, StudyCheckIn) across All Content or per Cohort,
+ * cached on the server with 5-minute TTL.
  */
 import { unstable_cache } from "next/cache";
 import prisma from "@/lib/prisma";
+
+export interface LeaderboardCohortOption {
+  id: string;
+  title: string;
+  batchTag: string;
+}
 
 export interface LeaderboardEntry {
   rank: number;
@@ -25,6 +32,9 @@ export interface LeaderboardEntry {
 
 export interface LeaderboardSnapshot {
   updatedAt: string;
+  scopeCourseId: string | null;
+  scopeTitle: string;
+  cohorts: LeaderboardCohortOption[];
   totalScholars: number;
   entries: LeaderboardEntry[];
   viewerEntry: LeaderboardEntry | null;
@@ -56,52 +66,109 @@ function resolveBadgeTier(xp: number): LeaderboardEntry["badgeTier"] {
   return "Active Learner";
 }
 
-async function computeRawLeaderboardRows(): Promise<{
+async function computeRawLeaderboardRows(courseId: string | null): Promise<{
   updatedAt: string;
+  scopeCourseId: string | null;
+  scopeTitle: string;
+  cohorts: LeaderboardCohortOption[];
   rows: Omit<LeaderboardEntry, "displayName" | "initials">[];
   rawNames: Record<string, string>;
 }> {
-  const [
-    lessonGroups,
-    quizGroups,
-    certGroups,
-    liveGroups,
-    checkInGroups,
-    students,
-  ] = await Promise.all([
-    prisma.lessonProgress.groupBy({
-      by: ["userId"],
-      where: { isCompleted: true },
-      _count: { _all: true },
-    }),
-    prisma.quizAttempt.groupBy({
-      by: ["userId"],
-      where: { passed: true },
-      _count: { _all: true },
-    }),
-    prisma.certificate.groupBy({
-      by: ["userId"],
-      _count: { _all: true },
-    }),
-    prisma.liveAttendance.groupBy({
-      by: ["userId"],
-      _count: { _all: true },
-    }),
-    prisma.studyCheckIn.groupBy({
-      by: ["userId"],
-      _count: { _all: true },
-    }),
-    prisma.user.findMany({
-      where: { role: "STUDENT" },
-      select: {
-        id: true,
-        fullName: true,
-        headline: true,
-        isPublicProfile: true,
-        createdAt: true,
-      },
-    }),
-  ]);
+  const publishedCohorts = await prisma.course.findMany({
+    where: { isPublished: true },
+    select: { id: true, title: true, batchTag: true },
+    orderBy: { createdAt: "desc" },
+    take: 25,
+  });
+
+  const activeCohort = courseId
+    ? publishedCohorts.find((c) => c.id === courseId) || null
+    : null;
+  const scopedCourseId = activeCohort ? activeCohort.id : null;
+
+  // When scoped to a specific cohort, rank enrolled students cleanly
+  const students = scopedCourseId
+    ? await prisma.user.findMany({
+        where: {
+          role: "STUDENT",
+          enrollments: { some: { courseId: scopedCourseId } },
+        },
+        select: {
+          id: true,
+          fullName: true,
+          headline: true,
+          isPublicProfile: true,
+          createdAt: true,
+        },
+      })
+    : await prisma.user.findMany({
+        where: { role: "STUDENT" },
+        select: {
+          id: true,
+          fullName: true,
+          headline: true,
+          isPublicProfile: true,
+          createdAt: true,
+        },
+      });
+
+  const studentIds = students.map((s) => s.id);
+
+  if (studentIds.length === 0) {
+    return {
+      updatedAt: new Date().toISOString(),
+      scopeCourseId: scopedCourseId,
+      scopeTitle: activeCohort ? `${activeCohort.batchTag} • ${activeCohort.title}` : "All Content (Platform-Wide)",
+      cohorts: publishedCohorts,
+      rows: [],
+      rawNames: {},
+    };
+  }
+
+  const [lessonGroups, quizGroups, certGroups, liveGroups, checkInGroups] =
+    await Promise.all([
+      prisma.lessonProgress.groupBy({
+        by: ["userId"],
+        where: {
+          userId: { in: studentIds },
+          isCompleted: true,
+          ...(scopedCourseId
+            ? { lessonItem: { module: { courseId: scopedCourseId } } }
+            : {}),
+        },
+        _count: { _all: true },
+      }),
+      prisma.quizAttempt.groupBy({
+        by: ["userId"],
+        where: {
+          userId: { in: studentIds },
+          passed: true,
+          ...(scopedCourseId ? { quiz: { courseId: scopedCourseId } } : {}),
+        },
+        _count: { _all: true },
+      }),
+      prisma.certificate.groupBy({
+        by: ["userId"],
+        where: {
+          userId: { in: studentIds },
+          ...(scopedCourseId ? { courseId: scopedCourseId } : {}),
+        },
+        _count: { _all: true },
+      }),
+      prisma.liveAttendance.groupBy({
+        by: ["userId"],
+        where: {
+          userId: { in: studentIds },
+          ...(scopedCourseId ? { courseId: scopedCourseId } : {}),
+        },
+        _count: { _all: true },
+      }),
+      prisma.studyCheckIn.groupBy({
+        by: ["userId"],
+        where: { userId: { in: studentIds } },
+        _count: { _all: true },
+      }),
+    ]);
 
   const toMap = (
     groups: Array<{ userId: string; _count: { _all: number } }>
@@ -180,33 +247,42 @@ async function computeRawLeaderboardRows(): Promise<{
 
   return {
     updatedAt: new Date().toISOString(),
+    scopeCourseId: scopedCourseId,
+    scopeTitle: activeCohort
+      ? `${activeCohort.batchTag} • ${activeCohort.title}`
+      : "All Content (Platform-Wide)",
+    cohorts: publishedCohorts,
     rows,
     rawNames,
   };
 }
 
 const getCachedRawLeaderboard = unstable_cache(
-  async () => computeRawLeaderboardRows(),
-  ["siksha-scholar-leaderboard-v1"],
+  async (scopeKey: string) =>
+    computeRawLeaderboardRows(scopeKey === "ALL" ? null : scopeKey),
+  ["siksha-scholar-leaderboard-v2"],
   { revalidate: 300, tags: ["leaderboard"] }
 );
 
 /**
- * Returns privacy-safe top N leaderboard scholars + viewer's exact standing.
+ * Returns privacy-safe top N leaderboard scholars across All Content or a specific Cohort.
  * Falls back cleanly outside Next.js HTTP/cache runtime (e.g., unit test scripts).
  */
 export async function getLeaderboardSnapshot(options?: {
   limit?: number;
   viewerUserId?: string;
+  courseId?: string | null;
 }): Promise<LeaderboardSnapshot> {
   const limit = Math.min(Math.max(options?.limit ?? 10, 1), 50);
   const viewerUserId = options?.viewerUserId;
+  const rawCourseId = options?.courseId?.trim() || null;
+  const scopeKey = rawCourseId && rawCourseId !== "ALL" ? rawCourseId : "ALL";
 
   let rawData: Awaited<ReturnType<typeof computeRawLeaderboardRows>>;
   try {
-    rawData = await getCachedRawLeaderboard();
+    rawData = await getCachedRawLeaderboard(scopeKey);
   } catch {
-    rawData = await computeRawLeaderboardRows();
+    rawData = await computeRawLeaderboardRows(scopeKey === "ALL" ? null : scopeKey);
   }
 
   const formatEntry = (
@@ -231,6 +307,9 @@ export async function getLeaderboardSnapshot(options?: {
 
   return {
     updatedAt: rawData.updatedAt,
+    scopeCourseId: rawData.scopeCourseId,
+    scopeTitle: rawData.scopeTitle,
+    cohorts: rawData.cohorts,
     totalScholars: rawData.rows.length,
     entries,
     viewerEntry: viewerRow ? formatEntry(viewerRow) : null,

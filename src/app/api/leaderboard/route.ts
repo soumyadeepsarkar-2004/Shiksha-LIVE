@@ -1,6 +1,7 @@
 /**
  * @module src/app/api/leaderboard/route.ts
- * @description Cached, zero-extra-storage Leaderboard endpoint derived from existing learner activity.
+ * @description Cached, zero-extra-storage Leaderboard endpoint supporting both All-Content
+ * platform standings and per-Cohort filtering (?courseId=...).
  */
 import { NextResponse } from "next/server";
 import { getCurrentSession } from "@/lib/auth";
@@ -13,10 +14,12 @@ export async function GET(req: Request) {
     const url = new URL(req.url);
     const limitParam = parseInt(url.searchParams.get("limit") || "15", 10);
     const limit = Number.isNaN(limitParam) ? 15 : Math.min(Math.max(limitParam, 1), 50);
+    const courseIdParam = url.searchParams.get("courseId")?.trim() || null;
 
     const snapshot = await getLeaderboardSnapshot({
       limit,
       viewerUserId: session?.sub,
+      courseId: courseIdParam,
     });
 
     return NextResponse.json(
