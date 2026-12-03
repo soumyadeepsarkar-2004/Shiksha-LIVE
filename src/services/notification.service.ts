@@ -4,6 +4,7 @@
  * cohort broadcasts, assessment unlocks, and live masterclass timetable schedules.
  */
 import prisma from "@/lib/prisma";
+import { isEmailConfigured, sendTransactionalEmail } from "@/lib/email";
 
 export async function getUserNotifications(userId: string) {
   return prisma.notification.findMany({
@@ -51,6 +52,27 @@ export async function deleteNotification(
   }
 }
 
+export async function emailUserById(
+  userId: string,
+  data: { title: string; message: string; linkUrl?: string | null }
+) {
+  if (!isEmailConfigured()) return;
+  const user = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { email: true, fullName: true },
+  });
+  if (!user || user.email.endsWith("@sikshalive.in")) return;
+
+  await sendTransactionalEmail({
+    to: user.email,
+    recipientName: user.fullName,
+    subject: `[SikshaLive] ${data.title}`,
+    title: data.title,
+    message: data.message,
+    linkPathOrUrl: data.linkUrl,
+  });
+}
+
 export async function createNotification(
   userId: string,
   data: {
@@ -60,7 +82,7 @@ export async function createNotification(
     linkUrl?: string;
   }
 ) {
-  return prisma.notification.create({
+  const created = await prisma.notification.create({
     data: {
       userId,
       title: data.title,
@@ -69,6 +91,14 @@ export async function createNotification(
       linkUrl: data.linkUrl || null,
     },
   });
+
+  await emailUserById(userId, {
+    title: data.title,
+    message: data.message,
+    linkUrl: data.linkUrl,
+  });
+
+  return created;
 }
 
 export async function broadcastCohortNotification(data: {
@@ -107,22 +137,48 @@ export async function notifyAdmins(data: {
 }) {
   const admins = await prisma.user.findMany({
     where: { role: "ADMIN" },
-    select: { id: true },
+    select: { id: true, email: true, fullName: true },
   });
 
-  if (admins.length === 0) return { count: 0 };
+  let createdCount = 0;
+  if (admins.length > 0) {
+    const res = await prisma.notification.createMany({
+      data: admins.map((admin) => ({
+        userId: admin.id,
+        title: data.title,
+        message: data.message,
+        type: data.type || "system",
+        linkUrl: data.linkUrl || null,
+      })),
+    });
+    createdCount = res.count;
+  }
 
-  const res = await prisma.notification.createMany({
-    data: admins.map((admin) => ({
-      userId: admin.id,
-      title: data.title,
-      message: data.message,
-      type: data.type || "system",
-      linkUrl: data.linkUrl || null,
-    })),
-  });
+  if (isEmailConfigured()) {
+    const realAdminEmails = admins
+      .map((a) => a.email)
+      .filter((e) => e && !e.endsWith("@sikshalive.in"));
+    const fallbackAdmin = process.env.SMTP_ADMIN_EMAIL?.trim() || process.env.SMTP_USER?.trim();
+    const targets = Array.from(
+      new Set(realAdminEmails.length > 0 ? realAdminEmails : fallbackAdmin ? [fallbackAdmin] : [])
+    );
 
-  return { count: res.count };
+    await Promise.all(
+      targets.map((to) =>
+        sendTransactionalEmail({
+          to,
+          recipientName: "SikshaLive Admin",
+          subject: `[Admin Alert] ${data.title}`,
+          title: data.title,
+          message: data.message,
+          linkPathOrUrl: data.linkUrl || "/admin/queries",
+          ctaLabel: "Open Admin Studio",
+        })
+      )
+    );
+  }
+
+  return { count: createdCount };
 }
 
 export async function sendWelcomeNotifications(userId: string, fullName: string) {

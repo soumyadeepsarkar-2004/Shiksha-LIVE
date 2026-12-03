@@ -1,143 +1,130 @@
-# SikshaLive — Next-Gen Live Learning Infrastructure
+<div align="center">
+  <img src="./public/brand/sikshalive-mark.svg" alt="SikshaLive Logo" width="84" height="84" />
+  <h1>SikshaLive</h1>
+  <p><strong>Live Academic Cohorts &amp; Open-Source Learning Infrastructure</strong></p>
+  <p>
+    Uniting structured modular syllabi, HD classrooms, 2-way instructor query chat, proctored assessments, and verifiable digital credentials in a clean Forest &amp; Mint design system.
+  </p>
 
-> **Rigorous Modular Syllabi + High-Velocity Real-Time Live Cohorts**  
-> Engineered for zero-cost scalability (100–200 concurrent active scholars) on Vercel, Neon Serverless PostgreSQL with PgBouncer connection pooling, and Cloudflare Stream / R2.
+  <p>
+    <a href="https://siksha-live.vercel.app"><strong>Live Platform</strong></a> &bull;
+    <a href="https://soumyadeepsarkar-2004.github.io/Shiksha-LIVE/"><strong>Documentation Portal (GitHub Pages)</strong></a> &bull;
+    <a href="./CONTRIBUTING.md"><strong>Contribute</strong></a> &bull;
+    <a href="./SECURITY.md"><strong>Security Policy</strong></a>
+  </p>
+
+  <p>
+    <a href="https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE/actions/workflows/ci.yml">
+      <img src="https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI Status" />
+    </a>
+    <a href="https://soumyadeepsarkar-2004.github.io/Shiksha-LIVE/">
+      <img src="https://img.shields.io/badge/Docs-GitHub%20Pages-084036?logo=githubpages&logoColor=8EF3B8" alt="GitHub Pages Docs" />
+    </a>
+    <a href="./LICENSE">
+      <img src="https://img.shields.io/badge/License-MIT-8EF3B8?labelColor=084036" alt="MIT License" />
+    </a>
+    <img src="https://img.shields.io/badge/Next.js-14-084036?logo=nextdotjs&logoColor=8EF3B8" alt="Next.js 14" />
+    <img src="https://img.shields.io/badge/TypeScript-5-084036?logo=typescript&logoColor=8EF3B8" alt="TypeScript" />
+    <img src="https://img.shields.io/badge/Prisma-PostgreSQL%20%2F%20SQLite-084036?logo=prisma&logoColor=8EF3B8" alt="Prisma" />
+  </p>
+</div>
 
 ---
 
-## 🏛️ System Architecture
+## Product Visuals & Theme Showcase
 
+Crafted around SikshaLive's editorial **Forest Teal (`#084036`)**, **Mint Whisper (`#8EF3B8`)**, **Warm Cream (`#F3F2E7`)**, and **Ivory (`#FAFBF8`)** interface system.
+
+<table>
+  <tr>
+    <td width="50%" align="center">
+      <img src="./docs/assets/sikshalive-home.png" alt="SikshaLive Live Cohort Landing & Preview" width="100%" />
+      <br /><sub><strong>Landing &amp; Live Cohort Overview</strong> — Hero workspace &amp; mastery progress</sub>
+    </td>
+    <td width="50%" align="center">
+      <img src="./docs/assets/sikshalive-id-card.png" alt="SikshaLive Scholar ID Card Studio" width="100%" />
+      <br /><sub><strong>Scholar ID Card &amp; Badge Studio</strong> — Real-time PNG, JPG, WebP &amp; SVG export</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## System Infrastructure & Architecture
+
+SikshaLive separates public client surfaces, Edge security enforcement, domain services, and persistence behind strict Next.js App Router boundaries:
+
+```mermaid
+flowchart LR
+  User["Scholar / Instructor Browser"] --> Edge["Next.js Edge Middleware\n(CSRF Origin Check + JWT RBAC Guard)"]
+  Edge --> Portal["Student Portal & Course Player\n(/courses, /learn, /id-card, /verify)"]
+  Edge --> Studio["Admin Curriculum Studio\n(/admin, /admin/queries, /admin/operations)"]
+  Portal & Studio --> Services["Application Services\n(Auth PKCE, Payments HMAC, Notifications, Email)"]
+  Services --> DB[("Prisma ORM\nPostgreSQL in Prod / SQLite Local")]
+  Services --> Cloud["Backing Services\n(Vercel Blob / S3, Cloudflare Stream, Nodemailer SMTP)"]
 ```
-                          ┌────────────────────────┐
-                          │   Cloudflare DNS / CDN  │
-                          └───────────┬────────────┘
-                                      │
-                         HTTPS / TLS Edge Termination
-                                      │
-                                      ▼
-                      ┌────────────────────────────────┐
-                      │    Next.js 14 App Router       │
-                      │  (Vercel / Docker / Railway)   │
-                      └───────┬───────────────┬────────┘
-                              │               │
-                 Prisma Database Client   Cloud Storage & Realtime
-                              │               │
-               ┌──────────────▼──────┐        ├─ Cloudflare Stream (HLS/DASH)
-               │ Serverless Postgres │        ├─ Cloudflare R2 / AWS S3 (Lecture Notes)
-               │ (Neon.tech/PgBouncer)│        └─ Microsoft Teams Graph API
-               └─────────────────────┘
-```
 
 ---
 
-## 🌟 Core Pedagogical & Functional Features
+## Core Services & Functionality
 
-### 1. Distinct Portals & Strict RBAC Isolation
-- **Public & Student Portal**:
-  - Filterable Course & Cohort Catalog (`/courses`, `/courses/[slug]`)
-  - Personalized Learner Workspace (`/dashboard`) with weekly live timetable & accomplishment showcase
-  - Split-Screen Course Player (`/learn/[courseId]`) with collapsible syllabus drawer, synchronized notes, and 2-way **Instructor Query Chat**
-  - Proctored CBT Assessment Arena (`/learn/[courseId]/test`) with anti-cheat protection
-  - Printable Verifiable Certificate (`/certificates/[certId]`) with public lookup (`/verify`, `/verify/[certId]`)
-  - Public Trust & Support pages (`/contact`, `/privacy`, `/terms`, `/refund-policy`)
-  - Google OAuth 2.0 (`S256` PKCE) alongside email/password `HttpOnly` HS256 JWT sessions (`siksha_session`)
-  - Dedicated Sign-Out Confirmation Page (`/logout`)
-- **Admin Studio (Separated Protected Portal)**:
-  - Telemetry KPIs (`/admin`): Active courses, delivery mode split, enrollments, certificates minted
-  - Course Creation Wizard (`/admin/courses/new`) with auto-scaffolded N-module curricula
-  - Unified 4-Tab Studio (`/admin/courses/[id]`): Metadata, Teams Scheduler, Curriculum Builder, MCQ Quiz Builder
-  - Instructor Query Panel (`/admin/queries`) with 2-way student chat threads & live notification alerts
-  - Operations & Audit Logs (`/admin/operations`) + Student Credential Ledger (`/admin/students`)
-  - Protected by Edge Middleware CSRF + RBAC guards (`role === "ADMIN"`).
+### Learning & Classroom Engine
+- **Modular Course Catalog & Workspace**: Browse structured courses, track real consecutive calendar-day study streaks, complete Daily Practice Problems (DPPs), and export timestamped Markdown lecture notes.
+- **Direct 2-Way Instructor Query Chat**: Enrolled students ask lesson-pinned questions inside `/learn/[courseId]` and exchange follow-up chat messages directly with instructors in `/admin/queries`, backed by `CourseDoubt` and `CourseDoubtMessage`.
 
-### 2. SikshaLive Pedagogy
-- **Academic Progression Structure**:
-  - Structured week-by-week modular syllabus progression with prerequisite milestone gates
-  - Verified cryptographic certificates issued upon reaching passing threshold
-- **Real-Time Live Cohort Mechanics**:
-  - Weekly live Microsoft Teams lecture schedules with direct single sign-on join links
-  - Daily Practice Problems (DPP) arena with instant scoring, formula derivations, and video solutions
-  - 24/7 Dedicated Doubt Cell with upvoting, categorization, and faculty answers
+### Identity, Access & Verification
+- **Unified Authentication**: Seamless **Google OAuth 2.0 (`S256` PKCE)** alongside `bcryptjs` email/password sign-in, converging on tamper-proof `HttpOnly`, `SameSite=Lax` HS256 JWT sessions (`siksha_session`) with per-user `tokenVersion` revocation.
+- **Anti-Cheat CBT & Cryptographic Credentials**: Timed examinations strip answer keys (`correctIndex`) before client delivery, grade atomically server-side, and mint verifiable certificates (`SL-2026-...`) with public lookup at `/verify`.
+
+### Commerce, Alerts & Onboarding UX
+- **Signature-Verified Checkout**: Idempotent checkout (`Razorpay` & `Stripe` adapters) syncs active course prices and verifies webhook HMAC signatures plus captured amount/currency before unlocking access.
+- **Event Notifications & Transactional Email**: Persistent PostgreSQL notification bell alerts plus modular **Nodemailer SMTP** dispatch (`src/lib/email.ts`) for welcome onboarding, enrollments, query replies, 100% completion, and issued certificates.
+- **Compliance & First-Time Experience**: Built-in Cookie Policy consent banner (`/privacy`, `/terms`, `/refund-policy`) and a reload-safe 4-step **Welcome Walkthrough** persisted cleanly on initial access.
 
 ---
 
-## 🚀 Quick Start Guide
+## Quick Start for Contributors
 
-### Prerequisites
-- Node.js 20+
-- npm 10+
+Run SikshaLive locally with zero cloud credentials required (SQLite `dev.db`):
 
-### Installation & Local Run
 ```bash
-# 1. Install dependencies
+git clone https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE.git
+cd Shiksha-LIVE
+cp .env.example .env
 npm ci
-
-# 2. Setup SQLite database & generate Prisma client
 npx prisma db push
-
-# 3. Seed initial secure Admin and Student accounts
 npm run db:seed
-
-# 4. Start local development server
 npm run dev
-
-# Or build and start production server
-npm run build
-npm start
 ```
 
-Visit **[http://localhost:3000](http://localhost:3000)**
-
----
-
-## 🔐 Local Development Seed Accounts
-
-> **Note:** These deterministic demo accounts are seeded locally via `npm run db:seed` against SQLite (`dev.db`) for development and CI tests only. Never reuse seed passwords in production.
-
-| Role | Email | Password | Access Surface |
-| :--- | :--- | :--- | :--- |
-| **Faculty Admin** | `admin@sikshalive.in` | `admin123` | `/admin` (Admin Studio) |
-| **Enrolled Scholar** | `student@sikshalive.in` | `student123` | `/dashboard` (Student Portal) |
-
----
-
-## 🧪 Testing & Quality Assurance
-
-SikshaLive comes with an end-to-end UAT automated audit suite validating seed integrity, JWT cryptography, milestone gates, anti-cheat assessments, and public verification:
+Verify every check before opening a Pull Request:
 
 ```bash
-# Run automated UAT test suite
-npm test
+npx tsc --noEmit && npm run lint && npm run build && npm test
 ```
 
 ---
 
-## 🚢 Production Deployment
+## Documentation Portal
 
-For full production deployment instructions with Neon PostgreSQL, Vercel, Docker, and Cloudflare Stream, see [deployment.md](./deployment.md).
+Explore full engineering guides on our deployed **GitHub Pages Documentation Site**:
 
-```bash
-# Deploy with Docker
-docker build -t sikshalive:latest .
-docker run -p 3000:3000 --env-file .env.production sikshalive:latest
-```
-
----
-
-## 🛡️ Security & Open Source Governance
-
-SikshaLive is open-source under the [MIT License](./LICENSE) while protecting production workloads through isolated deployment secrets, branch rules, GitHub Secret Scanning, and strict server-side security controls.
-
-- **Contributing**: Read [CONTRIBUTING.md](./CONTRIBUTING.md) and our [Code of Conduct](./CODE_OF_CONDUCT.md) before opening a pull request.
-- **Vulnerability Disclosure**: Please report security issues privately through [SECURITY.md](./SECURITY.md) rather than public issues.
+- **[SikshaLive Docs Portal](https://soumyadeepsarkar-2004.github.io/Shiksha-LIVE/)** *(GitHub Pages)*
+- [Production Deployment Guide](./docs/DEPLOYMENT.md)
+- [Cloudflare Edge & Zero-Trust Blueprint](./docs/CLOUDFLARE_SECURITY_BLUEPRINT.md)
+- [Operations & Docker Runbook](./deployment.md)
 
 ---
 
-## 📋 47 Vibe Engineering Checkpoints Compliance
+## Collaborative Roadmap & Governance
 
-SikshaLive strictly adheres to all 47 engineering standards from Hasan Aboul Hasan's Vibe Engineering guide, including:
-- **Planning & Spec**: Pre-planned modular architecture, Zod contract validation.
-- **Data Integrity**: Prisma transactions, indexed lookups (`@@index`), N+1 query elimination.
-- **Security & RBAC**: Stateless HS256 JWT in `HttpOnly` cookies, bcrypt hashing, XSS/CSRF mitigation, strict admin boundary isolation.
-- **Scale**: PgBouncer connection pooling, edge caching, presigned object URLs.
-- **Reliability & CI**: Automated GitHub Actions CI workflow, anti-cheat test isolation, and zero mock data.
+Future enhancements welcome from open-source collaborators include custom-domain SPF/DKIM email templates, cohort peer study rooms, and expanded visual regression testing.
+
+- **Contributing**: See [CONTRIBUTING.md](./CONTRIBUTING.md) and [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md).
+- **Security**: Read [SECURITY.md](./SECURITY.md) to report vulnerabilities privately via GitHub Security Advisories.
+
+---
+
+<div align="center">
+  Released under the <a href="./LICENSE">MIT License</a>.
+</div>

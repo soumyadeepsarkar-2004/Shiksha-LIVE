@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>SikshaLive Documentation — Live Cohort LMS & Security Architecture</title>
+  <meta name="description" content="Official architecture, developer setup, security hardening, and deployment documentation for SikshaLive." />
+  <link rel="icon" type="image/svg+xml" href="https://siksha-live.vercel.app/icon.svg" />
+  <style>
+    :root {
+      --forest: #084036;
+      --forest-dark: #052e27;
+      --mint: #8ef3b8;
+      --cream: #f3f2e7;
+      --ivory: #fafbf8;
+      --border: #e6e8e0;
+      --muted: #4b5b56;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+      background: var(--ivory);
+      color: var(--forest);
+      line-height: 1.65;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(250, 251, 248, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--forest);
+      font-weight: 700;
+      font-size: 18px;
+    }
+    .brand-badge {
+      background: var(--mint);
+      color: var(--forest);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 10px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .nav-links a { color: var(--muted); text-decoration: none; }
+    .nav-links a:hover { color: var(--forest); }
+    .btn-primary {
+      background: var(--forest);
+      color: var(--mint) !important;
+      padding: 8px 16px;
+      border-radius: 999px;
+    }
+    .layout {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 36px 24px 80px;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 36px;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { position: static !important; }
+    }
+    aside {
+      position: sticky;
+      top: 84px;
+      align-self: start;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+    }
+    aside h3 {
+      margin: 0 0 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+    }
+    aside ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+    aside a {
+      display: block;
+      padding: 7px 10px;
+      border-radius: 10px;
+      text-decoration: none;
+      color: var(--forest);
+      font-size: 13px;
+      font-weight: 500;
+    }
+    aside a:hover { background: var(--cream); }
+    .hero {
+      background: var(--forest);
+      color: #fff;
+      border-radius: 24px;
+      padding: 36px;
+      margin-bottom: 28px;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: var(--mint);
+      color: var(--forest);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .hero h1 { margin: 14px 0 8px; font-size: 32px; line-height: 1.2; }
+    .hero p { margin: 0; color: #d6efe5; max-width: 680px; font-size: 15px; }
+    section {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 28px;
+      margin-bottom: 22px;
+    }
+    section h2 { margin: 0 0 12px; font-size: 21px; }
+    section h3 { margin: 18px 0 8px; font-size: 16px; }
+    p, li { color: #27443d; font-size: 14px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    th { background: var(--cream); font-weight: 700; }
+    pre {
+      background: var(--forest-dark);
+      color: #eafaf1;
+      padding: 16px;
+      border-radius: 14px;
+      overflow-x: auto;
+      font-size: 12.5px;
+      line-height: 1.5;
+    }
+    code {
+      background: var(--cream);
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 12.5px;
+    }
+    pre code { background: transparent; padding: 0; }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+      margin-top: 14px;
+    }
+    .card {
+      background: var(--ivory);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .card h4 { margin: 0 0 6px; font-size: 14px; }
+    .card p { margin: 0; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-inner">
+      <a class="brand" href="#overview">
+        <span>SikshaLive</span>
+        <span class="brand-badge">Docs Portal</span>
+      </a>
+      <nav class="nav-links">
+        <a href="https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE">GitHub Repo</a>
+        <a href="https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE/blob/main/CONTRIBUTING.md">Contributing</a>
+        <a href="https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE/blob/main/SECURITY.md">Security</a>
+        <a class="btn-primary" href="https://siksha-live.vercel.app">Live Platform</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside>
+      <h3>Documentation</h3>
+      <ul>
+        <li><a href="#overview">Platform Overview</a></li>
+        <li><a href="#architecture">System Architecture</a></li>
+        <li><a href="#features">Core Services &amp; Flows</a></li>
+        <li><a href="#quickstart">Local Setup &amp; Tests</a></li>
+        <li><a href="#security">Security Hardening</a></li>
+        <li><a href="#deployment">Deployment &amp; Guides</a></li>
+        <li><a href="#roadmap">Future Roadmap</a></li>
+      </ul>
+    </aside>
+
+    <main>
+      <div id="overview" class="hero">
+        <span class="hero-tag">Open-Source EdTech Infrastructure</span>
+        <h1>SikshaLive Engineering &amp; Product Docs</h1>
+        <p>
+          Complete architecture, developer onboarding, security model, and production deployment documentation for SikshaLive—combining structured cohorts, Google OAuth, 2-way instructor chat, proctored assessments, and verifiable digital certificates.
+        </p>
+      </div>
+
+      <section id="previews">
+        <h2>Product Interface Previews</h2>
+        <div class="grid-2">
+          <div class="card">
+            <img src="./assets/sikshalive-home.png" alt="SikshaLive Live Cohort Homepage" style="width:100%;border-radius:12px;border:1px solid #e6e8e0;margin-bottom:10px;" />
+            <h4>Live Cohort Portal</h4>
+            <p>Unified student onboarding, course catalog discovery, and interactive progress tracking.</p>
+          </div>
+          <div class="card">
+            <img src="./assets/sikshalive-id-card.png" alt="SikshaLive Scholar ID Card Studio" style="width:100%;border-radius:12px;border:1px solid #e6e8e0;margin-bottom:10px;" />
+            <h4>Scholar ID Card Studio</h4>
+            <p>Customizable portrait scholar passes with instant client-side PNG, JPG, WebP, and SVG downloads.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="architecture">
+        <h2>System Architecture</h2>
+        <p>
+          SikshaLive runs on <strong>Next.js 14 App Router</strong> with strict client/server boundaries, Edge Middleware guards, dual-schema Prisma ORM (SQLite for zero-config local development and CI; Neon Serverless PostgreSQL with versioned migrations in production), and isolated environment credentials.
+        </p>
+        <pre><code>Browser / Scholar Client
+   │
+   ▼  (HTTPS + Security Headers + CSP)
+Next.js Edge Middleware (src/middleware.ts)
+   ├─ Cross-Origin CSRF Verification (/api/* excluding /api/webhooks/*)
+   └─ HS256 JWT Cookie Verification + RBAC Gate (/admin/* vs /dashboard/*)
+   │
+   ├──► Course Catalog &amp; Classroom (/courses, /learn/[courseId])
+   ├──► 2-Way Instructor Query Chat &amp; Admin Desk (/admin/queries)
+   ├──► Auth Hub (Google OAuth 2.0 S256 PKCE + bcryptjs Credentials)
+   ├──► Payments (Razorpay / Stripe Checkout + HMAC Webhook Verification)
+   ├──► Alerts (PostgreSQL Notification Center + Nodemailer SMTP Layer)
+   └──► Credentials (/learn/[courseId]/test CBT + /verify/[certId])</code></pre>
+      </section>
+
+      <section id="features">
+        <h2>Core Services &amp; Capabilities</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h4>Unified Authentication (PKCE + JWT)</h4>
+            <p>Both <code>/api/auth/google</code> (Authorization Code + S256 PKCE) and <code>/api/auth/login</code> issue unified <code>siksha_session</code> HttpOnly HS256 JWT cookies validated with per-user <code>tokenVersion</code> revocation.</p>
+          </div>
+          <div class="card">
+            <h4>2-Way Instructor Query Chat</h4>
+            <p>Enrolled learners post timestamped questions and follow-up messages via <code>CourseDoubt</code> and <code>CourseDoubtMessage</code>; replies trigger instant bidirectional notifications between students and admins.</p>
+          </div>
+          <div class="card">
+            <h4>Event Notifications &amp; Email</h4>
+            <p>Tracks registration welcome, free/paid cohort enrollments, 100% progress milestones, query replies, contact tickets, and certificate issuance—dispatching both in-app alerts and Nodemailer SMTP emails when configured.</p>
+          </div>
+          <div class="card">
+            <h4>Razorpay &amp; Webhook Integrity</h4>
+            <p>Idempotent orders sync current course prices, verify HMAC signatures cleanly, and validate captured payment amounts &amp; currencies before unlocking course access.</p>
+          </div>
+          <div class="card">
+            <h4>Onboarding &amp; Policy UX</h4>
+            <p>First-time visitors receive a non-intrusive Cookie Policy banner linking <code>/privacy</code>, <code>/terms</code>, and <code>/refund-policy</code>, plus a reload-safe 4-step walkthrough saved in <code>localStorage</code> on initial view.</p>
+          </div>
+          <div class="card">
+            <h4>Certificates &amp; ID Studio</h4>
+            <p>Server-graded CBT assessments strip <code>correctIndex</code> payloads from browsers, mint unique certificates (<code>SL-2026-...</code>), and power public Scholar Profiles &amp; portrait ID Card exports.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="quickstart">
+        <h2>Local Development &amp; Quality Gates</h2>
+        <pre><code>npm ci
+cp .env.example .env
+npx prisma db push
+npm run db:seed
+npm run dev</code></pre>
+        <table>
+          <thead>
+            <tr>
+              <th>Command</th>
+              <th>Verification Scope</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>npx tsc --noEmit</code></td><td>Strict project-wide TypeScript type safety</td></tr>
+            <tr><td><code>npm run lint</code></td><td>Next.js Core Web Vitals &amp; React Hooks ESLint rules</td></tr>
+            <tr><td><code>npm run build</code></td><td>Production bundle + static/dynamic route compilation</td></tr>
+            <tr><td><code>npm test</code></td><td>End-to-End UAT Audit + Dual-Portal RBAC &amp; Security Journey Suite</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="security">
+        <h2>Security &amp; Open-Source Protection</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Control Layer</th>
+              <th>Protection Implemented</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><strong>CSRF &amp; Origin Isolation</strong></td><td>Edge Middleware blocks mismatched cross-origin API mutations (<code>403 CSRF_ORIGIN_MISMATCH</code>).</td></tr>
+            <tr><td><strong>SSRF &amp; Open Redirects</strong></td><td><code>isSafeExternalUrl</code> blocks remote <code>http://</code>, loopback, metadata IPs, and private subnets; Next image optimizer wildcard disabled.</td></tr>
+            <tr><td><strong>Upload Verification</strong></td><td><code>validateMagicBytes</code> verifies binary file headers match allowed extensions before Blob/disk storage.</td></tr>
+            <tr><td><strong>Rate Limiting &amp; Hygiene</strong></td><td>Sliding-window limits on auth, checkout, workspace mutations, upvotes, quizzes, and certificates; <code>/api/health</code> hides backend service topology from non-admin callers.</td></tr>
+            <tr><td><strong>GitHub Governance</strong></td><td>Protected <code>main</code> branch, <code>CODEOWNERS</code> review rules, Secret Scanning with push protection, Dependabot updates, and Private Security Advisories.</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section id="deployment">
+        <h2>Deployment &amp; Extended References</h2>
+        <ul>
+          <li><a href="https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE/blob/main/docs/DEPLOYMENT.md">Production Deployment Guide (Vercel + Neon PostgreSQL)</a></li>
+          <li><a href="https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE/blob/main/docs/CLOUDFLARE_SECURITY_BLUEPRINT.md">Cloudflare Edge &amp; Zero-Trust WAF Blueprint</a></li>
+          <li><a href="https://github.com/soumyadeepsarkar-2004/Shiksha-LIVE/blob/main/deployment.md">Infrastructure &amp; Docker Operations Runbook</a></li>
+        </ul>
+      </section>
+
+      <section id="roadmap">
+        <h2>Future Enhancements &amp; Collaborator Roadmap</h2>
+        <ul>
+          <li>Custom-domain transactional email deliverability (Brevo / Resend SPF &amp; DKIM verification)</li>
+          <li>Optional Next.js major runtime upgrade &amp; automated Playwright visual regression suite</li>
+          <li>Collaborative cohort study groups, scheduled live reminder dispatches, and rich rubric grading</li>
+        </ul>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

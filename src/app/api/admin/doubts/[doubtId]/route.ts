@@ -8,6 +8,7 @@ import { requireAdmin } from "@/lib/auth";
 import prisma from "@/lib/prisma";
 import { recordAuditLog } from "@/lib/audit";
 import { handleApiError } from "@/lib/api-error";
+import { emailUserById } from "@/services/notification.service";
 
 const resolveDoubtSchema = z.object({
   facultyAnswer: z.string().trim().min(3, "Answer must be at least 3 characters").max(4000),
@@ -76,6 +77,16 @@ export async function PATCH(
 
       return doubt;
     });
+
+    try {
+      await emailUserById(existing.userId, {
+        title: `Instructor Replied in ${existing.course.title}`,
+        message: parsed.data.facultyAnswer,
+        linkUrl: `/learn/${existing.courseId}`,
+      });
+    } catch (emailErr) {
+      console.warn("Could not email student about doubt reply:", emailErr);
+    }
 
     await recordAuditLog({
       actorId: session.sub,

@@ -5,6 +5,7 @@
 import crypto from "crypto";
 import prisma from "@/lib/prisma";
 import { recordAuditLog } from "@/lib/audit";
+import { emailUserById } from "@/services/notification.service";
 
 export type PaymentGatewayMode = "razorpay" | "stripe" | "reserved-only";
 
@@ -212,6 +213,16 @@ export async function verifyAndFulfillStripeSession(
     metadata: { sessionId: session.id, courseId },
   });
 
+  try {
+    await emailUserById(userId, {
+      title: "Payment Verified & Cohort Unlocked",
+      message: "Your payment was verified and full course access is now active on SikshaLive.",
+      linkUrl: `/learn/${courseId}`,
+    });
+  } catch (emailErr) {
+    console.warn("Could not email student after Stripe verification:", emailErr);
+  }
+
   return true;
 }
 
@@ -306,6 +317,16 @@ export async function verifyAndFulfillRazorpayPayment(params: {
       courseId: params.courseId,
     },
   });
+
+  try {
+    await emailUserById(params.userId, {
+      title: `Payment Verified & Cohort Unlocked: ${order.course.title}`,
+      message: "Your Razorpay payment is confirmed and full cohort access is now active.",
+      linkUrl: `/learn/${params.courseId}`,
+    });
+  } catch (emailErr) {
+    console.warn("Could not email student after Razorpay verification:", emailErr);
+  }
 
   return true;
 }

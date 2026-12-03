@@ -9,6 +9,7 @@ import { isRedisConfigured } from "@/lib/redis";
 import { isS3Configured, isServerlessRuntime, isVercelBlobConfigured } from "@/lib/s3";
 import { isStreamSigningConfigured } from "@/lib/stream";
 import { getPaymentGatewayMode } from "@/lib/payments";
+import { isEmailConfigured } from "@/lib/email";
 
 export const dynamic = "force-dynamic";
 
@@ -44,6 +45,7 @@ export async function GET() {
               ? "sentry"
               : "console",
           payments: getPaymentGatewayMode(),
+          email: isEmailConfigured() ? "smtp-configured" : "in-app-only",
         },
         timestamp: new Date().toISOString(),
       });

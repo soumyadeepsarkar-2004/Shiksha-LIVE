@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { recordAuditLog } from "@/lib/audit";
 import { handleApiError } from "@/lib/api-error";
+import { emailUserById } from "@/services/notification.service";
 
 function safeCompareHex(a: string, b: string): boolean {
   const bufA = Buffer.from(a.trim(), "utf8");
@@ -198,6 +199,18 @@ export async function POST(req: Request) {
 
       return order;
     });
+
+    if (eventType === "payment.captured") {
+      try {
+        await emailUserById(result.userId, {
+          title: `Payment Verified & Cohort Unlocked: ${result.course.title}`,
+          message: "Your payment is confirmed and full cohort access is now active.",
+          linkUrl: `/learn/${result.courseId}`,
+        });
+      } catch (emailErr) {
+        console.warn("Could not email student from payment webhook:", emailErr);
+      }
+    }
 
     await recordAuditLog({
       actorId: result.userId,

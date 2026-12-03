@@ -8,6 +8,7 @@ import prisma from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
 import { checkRateLimitAsync } from "@/lib/rate-limiter";
 import { handleApiError } from "@/lib/api-error";
+import { notifyAdmins } from "@/services/notification.service";
 
 const ContactSchema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(80),
@@ -59,23 +60,14 @@ export async function POST(req: Request) {
       data: { name, email, category, subject, message },
     });
 
-    // Notify admin accounts in-app so support & feedback reaches the team promptly
+    // Notify admin accounts in-app & via transactional email
     try {
-      const admins = await prisma.user.findMany({
-        where: { role: "ADMIN" },
-        select: { id: true },
+      await notifyAdmins({
+        title: `New ${category.toUpperCase()} Message: ${subject.slice(0, 60)}`,
+        message: `From ${name} (${email}): ${message.slice(0, 140)}`,
+        type: "system",
+        linkUrl: "/admin/queries",
       });
-      if (admins.length > 0) {
-        await prisma.notification.createMany({
-          data: admins.map((admin) => ({
-            userId: admin.id,
-            title: `New ${category.toUpperCase()} Message: ${subject.slice(0, 60)}`,
-            message: `From ${name} (${email}): ${message.slice(0, 140)}`,
-            type: "system",
-            linkUrl: "/admin/queries",
-          })),
-        });
-      }
     } catch (notifErr) {
       console.warn("Could not notify admins of contact submission:", notifErr);
     }

@@ -26,14 +26,9 @@ npm run dev
 http://localhost:3000
 ```
 
-### Pre-Seeded Demonstration Accounts
+### Seeded Local Test Fixtures
 
-| Role | Email | Password | Access & Features |
-| :--- | :--- | :--- | :--- |
-| **Administrator** | `admin@sikshalive.in` | `admin123` | Full access to `/admin`: Overview KPIs, Course Wizard, Curriculum Builder, Teams Live Scheduler, Quiz MCQ authoring, Student Ledger. |
-| **Student** | `student@sikshalive.in` | `student123` | Full access to `/dashboard`: Enrolled in **JEE Physics Crash Batch 2026** with 100% completion, live Microsoft Teams banner, and earned verifiable certificate `SL-2026-8F4A-91C2`. |
-
-*(Note: The login page at `/login` also features one-click buttons to automatically fill student or admin demo credentials).*
+Running `npm run db:seed` initializes baseline test accounts in local SQLite (`dev.db`) for development and the automated CI test suites (`tests/uat-audit.ts`, `tests/journey-audit.ts`). Never reuse development passwords in production environments.
 
 ---
 
@@ -48,9 +43,9 @@ When you are ready to deploy to production:
    JWT_SECRET="your-cryptographically-random-256-bit-secret"
    NEXT_PUBLIC_APP_URL="https://app.sikshalive.in"
    ```
-3. To use native PostgreSQL with enums, apply the schema:
+3. Apply versioned PostgreSQL migrations (`prisma/postgresql/schema.prisma`):
    ```bash
-   npx prisma db push --schema=prisma/schema.postgresql.prisma
+   npx prisma migrate deploy --schema=prisma/postgresql/schema.prisma
    ```
 
 ---
