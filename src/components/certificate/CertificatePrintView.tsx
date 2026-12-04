@@ -119,9 +119,13 @@ export default function CertificatePrintView({ certificate }: CertificateViewPro
             <div className="sm:text-right space-y-1">
               <span className="text-xs text-[#6D7D77] block font-medium">Issue Date</span>
               <span className="text-xs font-semibold text-[#084036] block">{formattedDate}</span>
-              {udyamNumber && (
+              {udyamNumber ? (
                 <span className="text-[10px] font-mono text-[#147A65] block">
                   MSME Udyam: {udyamNumber}
+                </span>
+              ) : (
+                <span className="text-[10px] font-mono text-[#147A65] block">
+                  MSME (Udyam) Registered Issuer
                 </span>
               )}
             </div>

@@ -79,8 +79,8 @@ export default function PublicInfoLayout({ subtitle, children }: PublicInfoLayou
             <Award className="w-3.5 h-3.5" />
             <span>
               {process.env.NEXT_PUBLIC_UDYAM_REG_NO
-                ? "Udyam MSME & SHA-Verified Credentials"
-                : "SHA-256 Verified Digital Credentials"}
+                ? `MSME Udyam (${process.env.NEXT_PUBLIC_UDYAM_REG_NO}) • SHA-256 Verified`
+                : "MSME (Udyam) Registered • SHA-256 Verified"}
             </span>
           </div>
         </div>

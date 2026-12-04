@@ -76,6 +76,10 @@ export default function PrivacyPolicyPage() {
               </a>
               ).
             </p>
+            <p className="text-xs text-[#6D7D77]">
+              Entity Compliance: SikshaLive — Registered MSME (Udyam, Government of India)
+              {process.env.NEXT_PUBLIC_UDYAM_REG_NO ? ` • Udyam Reg: ${process.env.NEXT_PUBLIC_UDYAM_REG_NO}` : ""}.
+            </p>
           </section>
         </div>
       </article>

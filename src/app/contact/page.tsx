@@ -115,14 +115,18 @@ export default async function ContactSupportPage() {
               <div className="text-xs text-[#C9E5DC] space-y-1">
                 <span className="font-semibold text-white block">Compliance &amp; Transparency</span>
                 <span>
-                  Operated for structured skill education in India. Review our{" "}
+                  Registered MSME (Udyam) EdTech enterprise for structured skill education in India. Review our{" "}
                   <Link href="/privacy" className="text-[#8EF3B8] underline">Privacy</Link>,{" "}
                   <Link href="/terms" className="text-[#8EF3B8] underline">Terms</Link>, and{" "}
                   <Link href="/refund-policy" className="text-[#8EF3B8] underline">Refund Policy</Link>.
                 </span>
-                {udyamNumber && (
+                {udyamNumber ? (
                   <span className="block text-[11px] font-mono text-[#8EF3B8] pt-1">
-                    Udyam Reg: {udyamNumber}
+                    MSME Udyam Reg: {udyamNumber}
+                  </span>
+                ) : (
+                  <span className="block text-[11px] font-mono text-[#8EF3B8] pt-1">
+                    MSME (Udyam) Registered • Government of India
                   </span>
                 )}
               </div>

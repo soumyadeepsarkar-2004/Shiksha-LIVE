@@ -65,6 +65,10 @@ export default function TermsOfUsePage() {
               </a>
               ).
             </p>
+            <p className="text-xs text-[#6D7D77]">
+              Registered Entity Status: SikshaLive — MSME Registered Enterprise (Udyam, India)
+              {process.env.NEXT_PUBLIC_UDYAM_REG_NO ? ` • Udyam Reg: ${process.env.NEXT_PUBLIC_UDYAM_REG_NO}` : ""}.
+            </p>
           </section>
         </div>
       </article>

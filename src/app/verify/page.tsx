@@ -31,9 +31,13 @@ export default function VerifyRegistryPage() {
             <VerifyLookupForm />
           </div>
 
-          {udyamNumber && (
+          {udyamNumber ? (
             <p className="text-[11px] text-[#4B5B56] font-medium">
               Issuer MSME Registration (Udyam): <span className="font-mono text-[#084036] font-semibold">{udyamNumber}</span>
+            </p>
+          ) : (
+            <p className="text-[11px] text-[#4B5B56] font-medium">
+              Issuer Status: <span className="font-semibold text-[#084036]">MSME (Udyam) Registered EdTech Enterprise</span>
             </p>
           )}
         </div>

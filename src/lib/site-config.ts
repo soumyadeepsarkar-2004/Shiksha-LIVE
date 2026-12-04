@@ -4,7 +4,7 @@
  */
 
 export const SUPPORT_EMAIL =
-  process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || "contact.sikshalive@zohomail.in";
+  process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || "contact@sikshalive.online";
 
 export const OFFICIAL_EMAIL =
-  process.env.NEXT_PUBLIC_OFFICIAL_EMAIL?.trim() || "sikshalive.official@zohomail.in";
+  process.env.NEXT_PUBLIC_OFFICIAL_EMAIL?.trim() || "admin@sikshalive.online";

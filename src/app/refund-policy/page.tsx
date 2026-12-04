@@ -52,6 +52,10 @@ export default function RefundPolicyPage() {
             <p>
               Approved refunds are initiated within 3 business days back to the original payment method via Razorpay and typically reflect within <strong>5–7 business days</strong> depending on your bank or card issuer.
             </p>
+            <p className="text-xs text-[#6D7D77]">
+              Billing Entity: SikshaLive — MSME Registered Enterprise (Udyam, Government of India)
+              {process.env.NEXT_PUBLIC_UDYAM_REG_NO ? ` • Udyam Reg: ${process.env.NEXT_PUBLIC_UDYAM_REG_NO}` : ""}.
+            </p>
           </section>
         </div>
       </article>

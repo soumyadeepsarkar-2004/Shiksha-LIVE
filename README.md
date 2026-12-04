@@ -7,7 +7,7 @@
   </p>
 
   <p>
-    <a href="https://siksha-live.vercel.app"><strong>Live Platform</strong></a> &bull;
+    <a href="https://sikshalive.online"><strong>Live Platform</strong></a> &bull;
     <a href="https://soumyadeepsarkar-2004.github.io/Shiksha-LIVE/"><strong>Documentation Portal (GitHub Pages)</strong></a> &bull;
     <a href="./CONTRIBUTING.md"><strong>Contribute</strong></a> &bull;
     <a href="./SECURITY.md"><strong>Security Policy</strong></a>

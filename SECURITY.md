@@ -29,5 +29,5 @@ You will receive an acknowledgment within **48 hours** and a remediation timelin
 ## Safe Testing Rules
 
 - Perform all security research against a **local clone** (`DATABASE_URL="file:./dev.db"`).
-- Do **not** run automated scanners, brute-force attacks, or stress tests against the hosted production site (`siksha-live.vercel.app`) or third-party payment/OAuth providers.
+- Do **not** run automated scanners, brute-force attacks, or stress tests against the hosted production site (`sikshalive.online`) or third-party payment/OAuth providers.
 - Never submit PRs containing real API keys, tokens, database URLs, or personal PII.
