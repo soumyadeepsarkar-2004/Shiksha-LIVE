@@ -13,7 +13,7 @@ import {
 export const SITE_ORIGIN =
   typeof process !== "undefined" && process.env.NEXT_PUBLIC_APP_URL
     ? process.env.NEXT_PUBLIC_APP_URL.replace(/\/+$/, "")
-    : "https://siksha-live.vercel.app";
+    : "https://sikshalive.online";
 
 export type SocialPlatformId =
   | "linkedin"
@@ -75,8 +75,8 @@ export function buildIdCardShareDefaults(input: {
     tierLabel: input.tierLabel || (input.isRegistered ? "VERIFIED SCHOLAR" : "COMMUNITY PREVIEW"),
     verified: Boolean(input.isRegistered),
     passPath: input.verifiedPassUrl
-      ? `siksha-live.vercel.app/pass/${input.serialCode.toLowerCase()}`
-      : "siksha-live.vercel.app/id-card",
+      ? `sikshalive.online/pass/${input.serialCode.toLowerCase()}`
+      : "sikshalive.online/id-card",
   });
   const ogImageUrl = `${origin}${ogPath}`;
 
@@ -120,7 +120,7 @@ export function buildCertificateShareDefaults(input: {
       `ID: ${input.certificateCode}`,
     ],
     footerLeft: "SikshaLive Cryptographic Credential Registry",
-    footerRight: `siksha-live.vercel.app/verify/${input.certificateCode}`,
+    footerRight: `sikshalive.online/verify/${input.certificateCode}`,
   })}`;
 
   const caption =

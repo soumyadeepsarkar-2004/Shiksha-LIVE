@@ -59,7 +59,7 @@ export async function generateMetadata({
       feeLabel,
     ],
     footerLeft: "SikshaLive Academic Infrastructure",
-    footerRight: `siksha-live.vercel.app/courses/${course.slug}`,
+    footerRight: `sikshalive.online/courses/${course.slug}`,
   });
 
   return {

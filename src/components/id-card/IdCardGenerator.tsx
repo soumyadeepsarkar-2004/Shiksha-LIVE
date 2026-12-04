@@ -683,7 +683,7 @@ export default function IdCardGenerator({
 
       ctx.font = "600 17px Inter, system-ui, sans-serif";
       ctx.fillStyle = "#084036";
-      ctx.fillText("siksha-live.vercel.app", 82, 1004);
+      ctx.fillText("sikshalive.online", 82, 1004);
 
       // Verification Matrix on bottom right inside panel
       drawRoundedRect(ctx, width - 196, 844, 114, 114, 16);
@@ -809,7 +809,7 @@ export default function IdCardGenerator({
 
       ctx.font = "600 18px Inter, system-ui, sans-serif";
       ctx.fillStyle = "#084036";
-      ctx.fillText("siksha-live.vercel.app", width - 350, 568);
+      ctx.fillText("sikshalive.online", width - 350, 568);
 
       drawVerificationMatrix(ctx, width - 150, 526, 68, displayName + serialCode, "#084036");
     }
@@ -978,7 +978,7 @@ export default function IdCardGenerator({
         <text x="82" y="${cardTop + 856}" fill="#147A65" font-family="Inter, sans-serif" font-size="16" font-weight="700">${isRegistered ? "VERIFIED CREDENTIAL PASS ID" : "COMMUNITY PREVIEW SERIAL"}</text>
         <text x="82" y="${cardTop + 898}" fill="#084036" font-family="monospace" font-size="28" font-weight="700">${safeSerial}</text>
         <text x="82" y="${cardTop + 944}" fill="#4B5B56" font-family="Inter, sans-serif" font-size="18" font-weight="500">${isRegistered ? xmlEscape(`${tierInfo.tierLabel} • Tamper-Proof Identity`) : "Free Community Studio • Register for Verified Seal"}</text>
-        <text x="82" y="${cardTop + 1004}" fill="#084036" font-family="Inter, sans-serif" font-size="17" font-weight="600">siksha-live.vercel.app</text>
+        <text x="82" y="${cardTop + 1004}" fill="#084036" font-family="Inter, sans-serif" font-size="17" font-weight="600">sikshalive.online</text>
         <!-- Front Clasp Gripping Slot -->
         <rect x="358" y="160" width="44" height="58" rx="10" fill="#E2E8F0" stroke="#94A3B8" stroke-width="2.5"/>
         <rect x="368" y="174" width="24" height="28" rx="6" fill="#084036"/>
@@ -1002,7 +1002,7 @@ export default function IdCardGenerator({
         <rect x="64" y="514" width="992" height="92" rx="24" fill="${isForest ? "#FAFBF8" : "#FFFFFF"}"/>
         <text x="96" y="550" fill="#147A65" font-family="Inter, sans-serif" font-size="14" font-weight="700">${isRegistered ? "VERIFIED PASS SERIAL ID" : "COMMUNITY PREVIEW SERIAL"}</text>
         <text x="96" y="582" fill="#084036" font-family="monospace" font-size="24" font-weight="700">${safeSerial}</text>
-        <text x="800" y="568" fill="#084036" font-family="Inter, sans-serif" font-size="18" font-weight="600">siksha-live.vercel.app</text>`;
+        <text x="800" y="568" fill="#084036" font-family="Inter, sans-serif" font-size="18" font-weight="600">sikshalive.online</text>`;
 
     const svg = `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" fill="none" xmlns="http://www.w3.org/2000/svg">
       ${bodySvg}

@@ -78,7 +78,7 @@ export async function generateMetadata({
     theme: payload.theme,
     tierLabel: liveTier.tierLabel,
     verified: true,
-    passPath: `siksha-live.vercel.app/pass/${payload.serialCode.toLowerCase()}`,
+    passPath: `sikshalive.online/pass/${payload.serialCode.toLowerCase()}`,
   });
 
   return {

@@ -30,7 +30,7 @@ export function resolveAppOriginFromRequest(req: Request): string {
       (cleanHost.startsWith("localhost") || cleanHost.startsWith("127.0.0.1") ? "http" : "https");
     return `${proto}://${cleanHost}`;
   }
-  return (process.env.NEXT_PUBLIC_APP_URL || "https://siksha-live.vercel.app").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_APP_URL || "https://sikshalive.online").replace(/\/$/, "");
 }
 
 /**

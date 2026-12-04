@@ -17,21 +17,21 @@ jobs:
         run: |
           set -e
           for path in "/" "/courses" "/login" "/verify" "/contact"; do
-            code=$(curl -s -o /dev/null -w "%{http_code}" "https://siksha-live.vercel.app${path}")
+            code=$(curl -s -o /dev/null -w "%{http_code}" "https://sikshalive.online${path}")
             echo "GET ${path} -> ${code}"
             test "$code" -eq 200
           done
 
-          health=$(curl -fsS "https://siksha-live.vercel.app/api/health")
+          health=$(curl -fsS "https://sikshalive.online/api/health")
           echo "HEALTH -> ${health}"
           echo "$health" | grep -q '"status":"healthy"'
           ! echo "$health" | grep -q '"services"'
 
-          oauth_loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://siksha-live.vercel.app/api/auth/google")
+          oauth_loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://sikshalive.online/api/auth/google")
           echo "OAUTH -> ${oauth_loc}"
           echo "$oauth_loc" | grep -q "^307 https://accounts.google.com/o/oauth2/v2/auth"
 
-          csrf_code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Origin: https://evil.example" -H "Content-Type: application/json" -d '{}' "https://siksha-live.vercel.app/api/contact")
+          csrf_code=$(curl -s -o /dev/null -w "%{http_code}" -X POST -H "Origin: https://evil.example" -H "Content-Type: application/json" -d '{}' "https://sikshalive.online/api/contact")
           echo "CSRF BLOCK -> ${csrf_code}"
           test "$csrf_code" -eq 403
 

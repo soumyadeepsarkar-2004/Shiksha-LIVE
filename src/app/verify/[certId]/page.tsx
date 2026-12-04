@@ -35,7 +35,7 @@ export async function generateMetadata({
       `ID: ${verified.certificateCode}`,
     ],
     footerLeft: "SikshaLive Cryptographic Credential Registry",
-    footerRight: `siksha-live.vercel.app/verify/${verified.certificateCode}`,
+    footerRight: `sikshalive.online/verify/${verified.certificateCode}`,
   });
 
   return {

@@ -89,7 +89,7 @@ export async function POST(req: Request) {
     const passPath = `/pass/${token}`;
     const origin = resolveRequestOrigin({
       headers: req.headers,
-      nextUrl: { origin: process.env.NEXT_PUBLIC_APP_URL || "https://siksha-live.vercel.app" },
+      nextUrl: { origin: process.env.NEXT_PUBLIC_APP_URL || "https://sikshalive.online" },
     });
 
     const fullPassUrl = `${origin}${passPath}`;
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
       theme: parsed.data.theme,
       tierLabel: tierInfo.tierLabel,
       verified: true,
-      passPath: `siksha-live.vercel.app/pass/${serialCode.toLowerCase()}`,
+      passPath: `sikshalive.online/pass/${serialCode.toLowerCase()}`,
     });
 
     return NextResponse.json({

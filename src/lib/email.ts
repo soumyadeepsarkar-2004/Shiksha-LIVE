@@ -8,7 +8,7 @@
 import nodemailer from "nodemailer";
 import { OFFICIAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-config";
 
-const APP_BASE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://siksha-live.vercel.app").replace(/\/$/, "");
+const APP_BASE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://sikshalive.online").replace(/\/$/, "");
 
 export type EmailChannel = "official" | "support";
 

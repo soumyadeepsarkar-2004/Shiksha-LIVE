@@ -32,7 +32,7 @@ const cinzel = Cinzel({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://siksha-live.vercel.app"),
+  metadataBase: new URL("https://sikshalive.online"),
   title: "SikshaLive — Premier Live Academic & Cohort Learning Infrastructure",
   description:
     "SikshaLive is the premier real-time academic infrastructure uniting structured cohort curricula with real-time masterclasses, diagnostic practice problems, and cryptographically verified digital credentials.",
@@ -48,7 +48,7 @@ export const metadata: Metadata = {
     title: "SikshaLive — Master Real Skills Through Live Interactive Cohorts",
     description:
       "Structured online courses, synchronous masterclasses, Daily Practice Problems, and verifiable credentials.",
-    url: "https://siksha-live.vercel.app",
+    url: "https://sikshalive.online",
     siteName: "SikshaLive",
     images: [
       {

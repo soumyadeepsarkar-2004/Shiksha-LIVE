@@ -90,7 +90,7 @@ export async function GET(req: Request) {
     const footerRight = clampText(
       searchParams.get("fr"),
       60,
-      "siksha-live.vercel.app/id-card"
+      "sikshalive.online/id-card"
     );
     const initials = getInitials(name);
 
@@ -501,7 +501,7 @@ export async function GET(req: Request) {
     : ["Live + Recorded Tracks", "AI Study Copilot", "Verified Certificates"];
 
   const footerLeft = clampText(searchParams.get("fl"), 56, "SikshaLive Academic Infrastructure");
-  const footerRight = clampText(searchParams.get("fr"), 64, "siksha-live.vercel.app");
+  const footerRight = clampText(searchParams.get("fr"), 64, "sikshalive.online");
 
   return new ImageResponse(
     (

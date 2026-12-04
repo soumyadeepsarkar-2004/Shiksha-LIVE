@@ -58,7 +58,7 @@ export async function generateMetadata({
       `${scholar._count.enrollments} Enrolled Track${scholar._count.enrollments === 1 ? "" : "s"}`,
     ],
     footerLeft: "SikshaLive Public Scholar Directory",
-    footerRight: `siksha-live.vercel.app/scholar/${params.userId}`,
+    footerRight: `sikshalive.online/scholar/${params.userId}`,
   });
 
   return {
