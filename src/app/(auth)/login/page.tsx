@@ -11,6 +11,7 @@ import { LogIn, ShieldAlert, Loader2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import PasswordInput from "@/components/auth/PasswordInput";
+import TurnstileWidget, { isTurnstileWidgetEnabled } from "@/components/security/TurnstileWidget";
 
 const OAUTH_ERROR_MESSAGES: Record<string, string> = {
   google_not_configured:
@@ -36,11 +37,17 @@ function LoginForm() {
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isTurnstileWidgetEnabled() && !turnstileToken) {
+      setError("Please wait a moment or complete the security check below.");
+      return;
+    }
     setLoading(true);
     setError(null);
 
@@ -48,7 +55,7 @@ function LoginForm() {
       const res = await fetch("/api/auth/login", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, turnstileToken }),
       });
       const data = await res.json();
 
@@ -61,6 +68,7 @@ function LoginForm() {
       router.refresh();
     } catch (err: any) {
       setError(err.message);
+      setTurnstileResetKey((k) => k + 1);
       setLoading(false);
     }
   };
@@ -115,6 +123,8 @@ function LoginForm() {
             placeholder="••••••••"
           />
         </div>
+
+        <TurnstileWidget onTokenChange={setTurnstileToken} resetKey={turnstileResetKey} />
 
         <button
           type="submit"

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Send, CheckCircle2, Loader2, Sparkles } from "lucide-react";
+import TurnstileWidget, { isTurnstileWidgetEnabled } from "@/components/security/TurnstileWidget";
 
 interface ContactFeedbackFormProps {
   initialName?: string;
@@ -24,30 +25,39 @@ export default function ContactFeedbackForm({
   const [category, setCategory] = useState<"feedback" | "support" | "grievance" | "partnership">("feedback");
   const [subject, setSubject] = useState("");
   const [message, setMessage] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [referenceId, setReferenceId] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isTurnstileWidgetEnabled() && !turnstileToken) {
+      setError("Please wait a moment or complete the security check below.");
+      return;
+    }
     setError("");
     setSubmitting(true);
     try {
       const res = await fetch("/api/contact", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ name, email, category, subject, message }),
+        body: JSON.stringify({ name, email, category, subject, message, turnstileToken }),
       });
       const data = await res.json();
       if (!res.ok || !data.success) {
         setError(data?.error?.message || "Unable to send your message. Please check your inputs.");
+        setTurnstileResetKey((k) => k + 1);
         return;
       }
       setReferenceId(data.data.referenceId);
       setSubject("");
       setMessage("");
+      setTurnstileResetKey((k) => k + 1);
     } catch {
       setError("Network error while sending message. Please try again.");
+      setTurnstileResetKey((k) => k + 1);
     } finally {
       setSubmitting(false);
     }
@@ -188,6 +198,8 @@ export default function ContactFeedbackForm({
           className="w-full px-4 py-2.5 rounded-xl glass-input text-sm resize-y"
         />
       </div>
+
+      <TurnstileWidget onTokenChange={setTurnstileToken} resetKey={turnstileResetKey} />
 
       <button
         type="submit"

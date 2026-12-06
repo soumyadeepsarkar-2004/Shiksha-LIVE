@@ -10,6 +10,8 @@ import { isS3Configured, isServerlessRuntime, isVercelBlobConfigured } from "@/l
 import { isStreamSigningConfigured } from "@/lib/stream";
 import { getPaymentGatewayMode } from "@/lib/payments";
 import { isEmailConfigured } from "@/lib/email";
+import { isPostHogConfigured } from "@/lib/posthog-server";
+import { isTurnstileConfigured } from "@/lib/turnstile";
 
 export const dynamic = "force-dynamic";
 
@@ -31,6 +33,17 @@ export async function GET() {
             ? "unconfigured-serverless"
             : "local";
 
+      const sentryActive = Boolean(process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN);
+      const posthogActive = isPostHogConfigured();
+      const monitoringMode =
+        posthogActive && sentryActive
+          ? "posthog+sentry"
+          : posthogActive
+            ? "posthog"
+            : sentryActive
+              ? "sentry"
+              : "console";
+
       return NextResponse.json({
         status: "healthy",
         database: "connected",
@@ -40,10 +53,8 @@ export async function GET() {
           rateLimit: redisActive ? "redis" : "memory",
           authCache: redisActive ? "redis+memory" : "memory",
           videoSigning: isStreamSigningConfigured() ? "rs256" : "unsigned",
-          monitoring:
-            process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN
-              ? "sentry"
-              : "console",
+          monitoring: monitoringMode,
+          botProtection: isTurnstileConfigured() ? "cloudflare-turnstile" : "rate-limit-only",
           payments: getPaymentGatewayMode(),
           email: isEmailConfigured() ? "smtp-configured" : "in-app-only",
           supportEmail: isEmailConfigured("support") ? "smtp-configured" : "in-app-only",

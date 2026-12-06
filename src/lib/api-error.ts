@@ -5,6 +5,7 @@
 import { NextResponse } from "next/server";
 import * as Sentry from "@sentry/nextjs";
 import { logStructuredEvent } from "@/lib/logger";
+import { captureServerException } from "@/lib/posthog-server";
 
 const KNOWN_ERROR_MAP: Record<string, { status: number; code: string; message: string }> = {
   UNAUTHORIZED: {
@@ -85,6 +86,7 @@ export function handleApiError(
   if (process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN) {
     Sentry.captureException(error, { tags: { code: fallbackCode } });
   }
+  void captureServerException(error, { code: fallbackCode });
 
   return NextResponse.json(
     {

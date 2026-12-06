@@ -10,6 +10,7 @@ import { forgotPasswordSchema } from "@/validations/auth.schema";
 import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limiter";
 import { handleApiError } from "@/lib/api-error";
 import { recordAuditLog } from "@/lib/audit";
+import { enforceTurnstileRequest } from "@/lib/turnstile";
 import {
   dispatchPasswordResetEmail,
   resolveAppOriginFromRequest,
@@ -39,6 +40,9 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
+    const captchaDenied = await enforceTurnstileRequest(req, body);
+    if (captchaDenied) return captchaDenied;
+
     const parsed = forgotPasswordSchema.safeParse(body);
     if (!parsed.success) {
       return NextResponse.json(

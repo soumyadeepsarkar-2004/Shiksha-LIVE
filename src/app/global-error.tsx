@@ -6,6 +6,7 @@
 
 import * as Sentry from "@sentry/nextjs";
 import { useEffect } from "react";
+import { captureClientException } from "@/components/analytics/PostHogProvider";
 
 export default function GlobalError({
   error,
@@ -15,7 +16,10 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    Sentry.captureException(error);
+    if (process.env.NEXT_PUBLIC_SENTRY_DSN) {
+      Sentry.captureException(error);
+    }
+    captureClientException(error);
   }, [error]);
 
   return (

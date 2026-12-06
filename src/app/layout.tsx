@@ -12,6 +12,7 @@ import PwaInstallPrompt from "@/components/onboarding/PwaInstallPrompt";
 import InitialBrandLoader from "@/components/loaders/InitialBrandLoader";
 import RouteProgressBar from "@/components/loaders/RouteProgressBar";
 import PlatformAssistantWidget from "@/components/assistant/PlatformAssistantWidget";
+import PostHogProvider, { PostHogPageView } from "@/components/analytics/PostHogProvider";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -83,14 +84,17 @@ export default function RootLayout({
           <div className="absolute top-1/3 -right-32 w-[460px] h-[460px] rounded-full bg-[#F3F2E7] blur-[110px]" />
         </div>
         <InitialBrandLoader />
-        <Suspense fallback={null}>
-          <RouteProgressBar />
-        </Suspense>
-        {children}
-        <PlatformAssistantWidget />
-        <FirstTimeTourModal />
-        <PwaInstallPrompt />
-        <CookieConsentBanner />
+        <PostHogProvider>
+          <Suspense fallback={null}>
+            <RouteProgressBar />
+            <PostHogPageView />
+          </Suspense>
+          {children}
+          <PlatformAssistantWidget />
+          <FirstTimeTourModal />
+          <PwaInstallPrompt />
+          <CookieConsentBanner />
+        </PostHogProvider>
       </body>
     </html>
   );

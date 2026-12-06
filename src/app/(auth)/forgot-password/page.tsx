@@ -8,15 +8,22 @@ import { useState } from "react";
 import Link from "next/link";
 import { Mail, ArrowLeft, CheckCircle2, ShieldAlert, Loader2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
+import TurnstileWidget, { isTurnstileWidgetEnabled } from "@/components/security/TurnstileWidget";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentMessage, setSentMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isTurnstileWidgetEnabled() && !turnstileToken) {
+      setError("Please wait a moment or complete the security check below.");
+      return;
+    }
     setLoading(true);
     setError(null);
     setSentMessage(null);
@@ -25,7 +32,7 @@ export default function ForgotPasswordPage() {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, turnstileToken }),
       });
       const data = await res.json();
 
@@ -39,6 +46,7 @@ export default function ForgotPasswordPage() {
       );
     } catch (err: any) {
       setError(err.message);
+      setTurnstileResetKey((k) => k + 1);
     } finally {
       setLoading(false);
     }
@@ -98,6 +106,8 @@ export default function ForgotPasswordPage() {
                   className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-2xl text-xs"
                 />
               </div>
+
+              <TurnstileWidget onTokenChange={setTurnstileToken} resetKey={turnstileResetKey} />
 
               <button
                 type="submit"
