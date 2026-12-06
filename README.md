@@ -59,9 +59,9 @@ flowchart LR
   User["Scholar / Instructor Browser"] --> Edge["Next.js Edge Middleware\n(CSRF Origin Check + JWT RBAC Guard)"]
   Edge --> Portal["Student Portal & Course Player\n(/courses, /learn, /id-card, /verify)"]
   Edge --> Studio["Admin Curriculum Studio\n(/admin, /admin/queries, /admin/operations)"]
-  Portal & Studio --> Services["Application Services\n(Auth PKCE, Payments HMAC, Notifications, Email)"]
+  Portal & Studio --> Services["Application Services\n(Auth PKCE, Turnstile, Razorpay HMAC, Notifications, Email)"]
   Services --> DB[("Prisma ORM\nPostgreSQL in Prod / SQLite Local")]
-  Services --> Cloud["Backing Services\n(Vercel Blob / S3, Cloudflare Stream, Nodemailer SMTP)"]
+  Services --> Cloud["Cloud Infrastructure\n(Vercel Hobby + Private Blob, Neon DB, Upstash Redis, Cloudflare DNS/Turnstile, Resend + Hostinger Mail, PostHog)"]
 ```
 
 ---
@@ -73,13 +73,13 @@ flowchart LR
 - **Direct 2-Way Instructor Query Chat**: Enrolled students ask lesson-pinned questions inside `/learn/[courseId]` and exchange follow-up chat messages directly with instructors in `/admin/queries`, backed by `CourseDoubt` and `CourseDoubtMessage`.
 
 ### Identity, Access & Verification
-- **Unified Authentication**: Seamless **Google OAuth 2.0 (`S256` PKCE)** alongside `bcryptjs` email/password sign-in, converging on tamper-proof `HttpOnly`, `SameSite=Lax` HS256 JWT sessions (`siksha_session`) with per-user `tokenVersion` revocation.
+- **Unified Authentication & Bot Protection**: Seamless **Google OAuth 2.0 (`S256` PKCE)** alongside `bcryptjs` email/password sign-in, converging on tamper-proof `HttpOnly`, `SameSite=Lax` HS256 JWT sessions (`siksha_session`) with Upstash Redis revocation caching and **Cloudflare Turnstile** protection (plus Redis token replay guard) on auth and contact endpoints.
 - **Anti-Cheat CBT & Cryptographic Credentials**: Timed examinations strip answer keys (`correctIndex`) before client delivery, grade atomically server-side, and mint verifiable certificates (`SL-2026-...`) with public lookup at `/verify`.
 
-### Commerce, Alerts & Onboarding UX
+### Commerce, Telemetry & Onboarding UX
 - **Signature-Verified Checkout**: Idempotent checkout (`Razorpay` & `Stripe` adapters) syncs active course prices and verifies webhook HMAC signatures plus captured amount/currency before unlocking access.
-- **Event Notifications & Transactional Email**: Persistent PostgreSQL notification bell alerts plus modular **Nodemailer SMTP** dispatch (`src/lib/email.ts`) for welcome onboarding, enrollments, query replies, 100% completion, and issued certificates.
-- **Compliance & First-Time Experience**: Built-in Cookie Policy consent banner (`/privacy`, `/terms`, `/refund-policy`) and a reload-safe 4-step **Welcome Walkthrough** persisted cleanly on initial access.
+- **Event Notifications, Email & Monitoring**: Persistent PostgreSQL notification bell alerts, **Resend SMTP + Hostinger** business email (`admin@sikshalive.online` / `contact@sikshalive.online`), and **PostHog** client/server exception tracking (`posthog-js` + `posthog-node` via `/ingest`).
+- **Compliance & First-Time Experience**: MSME Udyam registration support (`NEXT_PUBLIC_UDYAM_REG_NO`), built-in Cookie Policy consent banner (`/privacy`, `/terms`, `/refund-policy`), and a reload-safe 4-step **Welcome Walkthrough**.
 
 ---
 

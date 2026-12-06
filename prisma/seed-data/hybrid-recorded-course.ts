@@ -44,7 +44,7 @@ export const hybridCourseData = {
           materials: [
             {
               fileName: "Nextjs_App_Router_Architecture.pdf",
-              fileUrl: "https://cdn.sikshalive.in/materials/Nextjs_App_Router_Architecture.pdf",
+              fileUrl: "https://cdn.sikshalive.online/materials/Nextjs_App_Router_Architecture.pdf",
               fileSizeBytes: 2100000,
               mimeType: "application/pdf",
             },
@@ -99,7 +99,7 @@ export const hybridCourseData = {
           materials: [
             {
               fileName: "AWS_Production_Deployment_Runbook.pdf",
-              fileUrl: "https://cdn.sikshalive.in/materials/AWS_Production_Deployment_Runbook.pdf",
+              fileUrl: "https://cdn.sikshalive.online/materials/AWS_Production_Deployment_Runbook.pdf",
               fileSizeBytes: 1950000,
               mimeType: "application/pdf",
             },

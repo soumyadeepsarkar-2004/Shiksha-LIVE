@@ -43,7 +43,7 @@ export const teamsOnlyCourseData = {
           materials: [
             {
               fileName: "Lecture_01_Rotational_Notes.pdf",
-              fileUrl: "https://cdn.sikshalive.in/materials/Lecture_01_Rotational_Notes.pdf",
+              fileUrl: "https://cdn.sikshalive.online/materials/Lecture_01_Rotational_Notes.pdf",
               fileSizeBytes: 1845200, // ~1.8 MB
               mimeType: "application/pdf",
             },
@@ -73,7 +73,7 @@ export const teamsOnlyCourseData = {
           materials: [
             {
               fileName: "Pure_Rolling_25_Solved_Problems.pdf",
-              fileUrl: "https://cdn.sikshalive.in/materials/Pure_Rolling_25_Solved_Problems.pdf",
+              fileUrl: "https://cdn.sikshalive.online/materials/Pure_Rolling_25_Solved_Problems.pdf",
               fileSizeBytes: 2450000, // ~2.4 MB
               mimeType: "application/pdf",
             },
@@ -103,7 +103,7 @@ export const teamsOnlyCourseData = {
           materials: [
             {
               fileName: "Gravitation_Master_Summary.pdf",
-              fileUrl: "https://cdn.sikshalive.in/materials/Gravitation_Master_Summary.pdf",
+              fileUrl: "https://cdn.sikshalive.online/materials/Gravitation_Master_Summary.pdf",
               fileSizeBytes: 1250000, // ~1.2 MB
               mimeType: "application/pdf",
             },
