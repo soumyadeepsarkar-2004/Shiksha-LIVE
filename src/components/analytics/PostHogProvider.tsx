@@ -23,6 +23,8 @@ function ensurePostHogInitialized() {
     capture_pageview: false,
     capture_pageleave: true,
     capture_exceptions: true,
+    capture_dead_clicks: true,
+    capture_heatmaps: true,
     person_profiles: "identified_only",
     autocapture: true,
   });

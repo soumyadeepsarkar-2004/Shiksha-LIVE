@@ -19,6 +19,7 @@ import { buildIdCardShareDefaults, SITE_ORIGIN } from "@/lib/social-share";
 import {
   computeScholarSerial,
   resolveScholarTier,
+  type EnrolledCohortPassOption,
 } from "@/lib/id-card-meta";
 
 type CardTheme = "forest" | "mint" | "sand";
@@ -32,6 +33,7 @@ interface IdCardGeneratorProps {
   userRole?: string;
   enrollmentCount?: number;
   certificateCount?: number;
+  enrolledCohorts?: EnrolledCohortPassOption[];
   isRegistered?: boolean;
   compact?: boolean;
 }
@@ -293,19 +295,23 @@ function drawVerifiedScholarSeal(
 export default function IdCardGenerator({
   initialName = "",
   initialRole = "Cohort Scholar",
-  initialCohort = "COHORT 2026",
+  initialCohort = "SIKSHA MEMBER",
   scholarId,
   userRole,
   enrollmentCount = 0,
   certificateCount = 0,
+  enrolledCohorts = [],
   isRegistered = false,
   compact = false,
 }: IdCardGeneratorProps) {
-  const [fullName, setFullName] = useState(initialName || "Aarav Sharma");
+  const [fullName, setFullName] = useState(initialName || "Siksha Scholar");
   const [roleTitle, setRoleTitle] = useState(initialRole);
   const [cohortTag, setCohortTag] = useState(initialCohort);
+  const [selectedCourseId, setSelectedCourseId] = useState<string>(
+    () => enrolledCohorts[0]?.courseId || ""
+  );
   const [cityLabel, setCityLabel] = useState("India • Live Cohort");
-  const [theme, setTheme] = useState<CardTheme>("forest");
+  const [theme, setTheme] = useState<CardTheme>(isRegistered ? "forest" : "sand");
   const [layout, setLayout] = useState<CardLayout>("portrait");
   const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
   const [photoImg, setPhotoImg] = useState<HTMLImageElement | null>(null);
@@ -326,18 +332,46 @@ export default function IdCardGenerator({
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const selectedCohort = useMemo(
+    () => enrolledCohorts.find((c) => c.courseId === selectedCourseId) || null,
+    [enrolledCohorts, selectedCourseId]
+  );
+
+  const isAdmin = userRole === "ADMIN";
   const displayName = fullName.trim() || "Siksha Scholar";
   const displayRole = roleTitle.trim() || "Cohort Scholar";
-  const displayCohort = cohortTag.trim().toUpperCase() || "COHORT 2026";
+  const displayCohort = !isRegistered
+    ? "COMMUNITY 2026"
+    : selectedCohort
+      ? selectedCohort.batchTag.toUpperCase()
+      : isAdmin
+        ? cohortTag.trim().toUpperCase() || "FACULTY 2026"
+        : "SIKSHA MEMBER";
   const displayCity = cityLabel.trim() || "Verified Digital Member";
+  const cohortTrackLine = selectedCohort
+    ? `${selectedCohort.courseTitle} • ${
+        selectedCohort.certificateCode
+          ? `CERTIFIED (${selectedCohort.scorePct}%)`
+          : `${selectedCohort.progressPct}% TRACK`
+      }`
+    : "";
+
   const tierInfo = useMemo(
     () =>
       resolveScholarTier({
         role: userRole,
         enrollmentCount,
         certificateCount,
+        selectedBatchTag: selectedCohort?.batchTag || null,
+        cohortCertified: Boolean(selectedCohort?.certificateCode),
       }),
-    [userRole, enrollmentCount, certificateCount]
+    [
+      userRole,
+      enrollmentCount,
+      certificateCount,
+      selectedCohort?.batchTag,
+      selectedCohort?.certificateCode,
+    ]
   );
 
   const serialCode = useMemo(
@@ -348,7 +382,7 @@ export default function IdCardGenerator({
     [isRegistered, scholarId, displayName, displayCohort]
   );
 
-  const currentPassKey = `${displayName}|${displayRole}|${displayCohort}|${displayCity}|${theme}|${layout}`;
+  const currentPassKey = `${displayName}|${displayRole}|${displayCohort}|${selectedCohort?.courseId || ""}|${displayCity}|${theme}|${layout}`;
 
   const mintSignedPassLink = async (): Promise<{
     shareUrl: string;
@@ -360,7 +394,9 @@ export default function IdCardGenerator({
       return {
         shareUrl: signedShareState.passUrl,
         ogImageUrl: signedShareState.ogImageUrl,
-        title: `${displayName} — ${displayRole} (${displayCohort}) | SikshaLive Verified Pass`,
+        title: `${displayName} — ${
+          selectedCohort ? `${selectedCohort.courseTitle} (${displayCohort})` : `${displayRole} (${displayCohort})`
+        } | SikshaLive Verified Pass`,
       };
     }
 
@@ -372,6 +408,7 @@ export default function IdCardGenerator({
           fullName: displayName,
           roleTitle: displayRole,
           cohortTag: displayCohort,
+          ...(selectedCohort ? { courseId: selectedCohort.courseId } : {}),
           cityLabel: displayCity,
           theme,
           layout,
@@ -388,7 +425,9 @@ export default function IdCardGenerator({
         return {
           shareUrl: nextState.passUrl,
           ogImageUrl: nextState.ogImageUrl,
-          title: `${displayName} — ${displayRole} (${displayCohort}) | SikshaLive Verified Pass`,
+          title: `${displayName} — ${
+            selectedCohort ? `${selectedCohort.courseTitle} (${displayCohort})` : `${displayRole} (${displayCohort})`
+          } | SikshaLive Verified Pass`,
         };
       }
     } catch {
@@ -414,6 +453,7 @@ export default function IdCardGenerator({
         fullName: displayName,
         roleTitle: displayRole,
         cohortTag: displayCohort,
+        courseTitle: selectedCohort?.courseTitle,
         cityLabel: displayCity,
         serialCode,
         scholarId,
@@ -430,6 +470,7 @@ export default function IdCardGenerator({
       displayName,
       displayRole,
       displayCohort,
+      selectedCohort?.courseTitle,
       displayCity,
       serialCode,
       scholarId,
@@ -652,10 +693,15 @@ export default function IdCardGenerator({
       ctx.fillStyle = isForest ? "#8EF3B8" : "#084036";
       ctx.fillText(displayRole, width / 2, 622);
 
-      // Campus / City line
+      // Campus / City line & Specialized Cohort Track
       ctx.font = "500 21px Inter, system-ui, sans-serif";
       ctx.fillStyle = t.muted;
       ctx.fillText(displayCity, width / 2, 682);
+      if (cohortTrackLine) {
+        ctx.font = "600 17px Inter, system-ui, sans-serif";
+        ctx.fillStyle = isForest ? "#8EF3B8" : "#147A65";
+        ctx.fillText(cohortTrackLine.slice(0, 44), width / 2, 718);
+      }
 
       // Bottom white editorial credential footer panel
       drawRoundedRect(ctx, 48, 804, width - 96, 240, 28);
@@ -794,6 +840,11 @@ export default function IdCardGenerator({
       ctx.font = "500 22px Inter, system-ui, sans-serif";
       ctx.fillStyle = t.muted;
       ctx.fillText(displayCity, 354, 412);
+      if (cohortTrackLine) {
+        ctx.font = "600 18px Inter, system-ui, sans-serif";
+        ctx.fillStyle = isForest ? "#8EF3B8" : "#147A65";
+        ctx.fillText(cohortTrackLine.slice(0, 48), 354, 448);
+      }
 
       // Footer strip inside landscape badge
       drawRoundedRect(ctx, 64, 514, width - 128, 92, 24);
@@ -841,6 +892,7 @@ export default function IdCardGenerator({
     displayRole,
     displayCohort,
     displayCity,
+    cohortTrackLine,
     theme,
     layout,
     photoImg,
@@ -1029,15 +1081,39 @@ export default function IdCardGenerator({
         {/* Left Customization Controls */}
         <div className="lg:col-span-6 space-y-5">
           <div className="space-y-2">
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8EF3B8]/60 text-[#084036] text-[11px] font-semibold uppercase tracking-wider">
-              <IdCard className="w-3.5 h-3.5" />
-              <span>Interactive Member Pass Studio</span>
-            </span>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#8EF3B8]/60 text-[#084036] text-[11px] font-semibold uppercase tracking-wider">
+                <IdCard className="w-3.5 h-3.5" />
+                <span>Interactive Member Pass Studio</span>
+              </span>
+              <span
+                className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
+                  !isRegistered
+                    ? "bg-[#F3F2E7] border-[#E6E8E0] text-[#4B5B56]"
+                    : selectedCohort
+                      ? "bg-[#084036] border-[#084036] text-[#8EF3B8]"
+                      : "bg-[#E7FCEB] border-[#A7EBC0] text-[#084036]"
+                }`}
+              >
+                <ShieldCheck className="w-3 h-3" />
+                <span>
+                  {!isRegistered
+                    ? "Guest Preview Tier"
+                    : selectedCohort
+                      ? tierInfo.tierLabel
+                      : "Verified Scholar Tier"}
+                </span>
+              </span>
+            </div>
             <h2 className="font-headline font-medium text-2xl sm:text-3xl text-[#084036] tracking-[-0.02em]">
               Generate your SikshaLive ID Card
             </h2>
             <p className="text-xs sm:text-sm text-[#4B5B56] leading-relaxed">
-              Enter your name, pick your track and card theme, optionally add your photo, and download instantly in PNG, JPG, WebP, or SVG.
+              {!isRegistered
+                ? "Customize and download a free Community Preview pass right away, or sign in to unlock verified Cohort Passes and one-click LinkedIn / X / GitHub sharing."
+                : selectedCohort
+                  ? `Showing your verified ${selectedCohort.courseTitle} (${selectedCohort.batchTag}) pass—customizable and ready to share across your developer & social profiles.`
+                  : "Personalize your Verified Scholar ID Card and share your signed verification pass across LinkedIn, X, GitHub, and Hashnode."}
             </p>
           </div>
 
@@ -1099,17 +1175,48 @@ export default function IdCardGenerator({
                 htmlFor="id-cohort"
                 className="block text-xs font-semibold text-[#084036]"
               >
-                Batch / Cohort Tag
+                {enrolledCohorts.length > 0
+                  ? "Cohort Specialization Pass"
+                  : isAdmin
+                    ? "Faculty / Batch Tag"
+                    : "Membership Tier Tag"}
               </label>
-              <input
-                id="id-cohort"
-                type="text"
-                maxLength={18}
-                value={cohortTag}
-                onChange={(e) => setCohortTag(e.target.value)}
-                placeholder="COHORT 2026"
-                className="w-full px-4 py-2 rounded-xl glass-input text-xs font-medium uppercase"
-              />
+              {enrolledCohorts.length > 0 ? (
+                <select
+                  id="id-cohort"
+                  value={selectedCourseId}
+                  onChange={(e) => setSelectedCourseId(e.target.value)}
+                  className="w-full px-3.5 py-2 rounded-xl glass-input text-xs font-semibold text-[#084036] bg-white"
+                >
+                  {enrolledCohorts.map((c) => (
+                    <option key={c.courseId} value={c.courseId}>
+                      {c.courseTitle} ({c.batchTag}) — {c.certificateCode ? "Certified" : `${c.progressPct}%`}
+                    </option>
+                  ))}
+                  <option value="">General Verified Scholar (SIKSHA MEMBER)</option>
+                </select>
+              ) : isAdmin ? (
+                <input
+                  id="id-cohort"
+                  type="text"
+                  maxLength={18}
+                  value={cohortTag}
+                  onChange={(e) => setCohortTag(e.target.value)}
+                  placeholder="FACULTY 2026"
+                  className="w-full px-4 py-2 rounded-xl glass-input text-xs font-medium uppercase"
+                />
+              ) : (
+                <div className="px-3.5 py-2 rounded-xl bg-[#F3F2E7] border border-[#E6E8E0] text-xs font-semibold text-[#084036] flex items-center justify-between gap-2">
+                  <span>{displayCohort}</span>
+                  {isRegistered ? (
+                    <Link href="/courses" className="text-[10px] text-[#147A65] underline">
+                      Enroll for Cohort Pass
+                    </Link>
+                  ) : (
+                    <span className="text-[10px] text-[#6D7D77]">Preview Tier</span>
+                  )}
+                </div>
+              )}
             </div>
 
             <div className="space-y-1.5">
@@ -1171,23 +1278,37 @@ export default function IdCardGenerator({
                 Card Theme
               </span>
               <div className="flex items-center gap-2">
-                {(Object.keys(THEMES) as CardTheme[]).map((key) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => setTheme(key)}
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
-                      theme === key
-                        ? "border-[#084036] bg-[#FAFBF8] text-[#084036] ring-2 ring-[#8EF3B8]"
-                        : "border-[#E6E8E0] bg-white text-[#4B5B56] hover:border-[#084036]/40"
-                    }`}
-                  >
-                    <span
-                      className={`w-3 h-3 rounded-full border border-black/15 ${THEMES[key].swatch}`}
-                    />
-                    <span>{THEMES[key].label}</span>
-                  </button>
-                ))}
+                {(Object.keys(THEMES) as CardTheme[]).map((key) => {
+                  const lockedForGuest = !isRegistered && key === "forest";
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      disabled={lockedForGuest}
+                      title={
+                        lockedForGuest
+                          ? "Sign in to unlock Official Deep Forest Scholar Theme"
+                          : THEMES[key].label
+                      }
+                      onClick={() => {
+                        if (!lockedForGuest) setTheme(key);
+                      }}
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                        lockedForGuest
+                          ? "border-[#E6E8E0] bg-[#F3F2E7] text-[#6D7D77] opacity-65 cursor-not-allowed"
+                          : theme === key
+                            ? "border-[#084036] bg-[#FAFBF8] text-[#084036] ring-2 ring-[#8EF3B8]"
+                            : "border-[#E6E8E0] bg-white text-[#4B5B56] hover:border-[#084036]/40"
+                      }`}
+                    >
+                      <span
+                        className={`w-3 h-3 rounded-full border border-black/15 ${THEMES[key].swatch}`}
+                      />
+                      <span>{THEMES[key].label}</span>
+                      {lockedForGuest && <Lock className="w-3 h-3 text-[#6D7D77]" />}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -1304,9 +1425,10 @@ export default function IdCardGenerator({
             <button
               type="button"
               onClick={() => {
-                setFullName(initialName || "Aarav Sharma");
+                setFullName(initialName || "Siksha Scholar");
                 setRoleTitle(initialRole || "Cohort Scholar");
-                setCohortTag(initialCohort || "COHORT 2026");
+                setSelectedCourseId(enrolledCohorts[0]?.courseId || "");
+                setCohortTag(initialCohort || "SIKSHA MEMBER");
                 setCityLabel("India • Live Cohort");
                 setPhotoDataUrl(null);
               }}

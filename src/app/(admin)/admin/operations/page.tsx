@@ -18,8 +18,23 @@ import {
   RefreshCw,
   Download,
   Tag,
+  Star,
+  Trash2,
 } from "lucide-react";
 import CouponManagerPanel from "@/components/admin/CouponManagerPanel";
+
+interface AdminReviewRow {
+  id: string;
+  rating: number;
+  title: string | null;
+  comment: string;
+  updatedAt: string;
+  courseId: string;
+  courseTitle: string;
+  courseBatchTag: string;
+  authorName: string;
+  authorEmail: string;
+}
 
 interface DoubtRow {
   id: string;
@@ -64,10 +79,11 @@ interface HealthSummary {
 }
 
 export default function AdminOperationsPage() {
-  const [activeTab, setActiveTab] = useState<"doubts" | "audit" | "coupons">("doubts");
+  const [activeTab, setActiveTab] = useState<"doubts" | "audit" | "coupons" | "reviews">("doubts");
   const [doubtFilter, setDoubtFilter] = useState<"open" | "resolved" | "all">("open");
   const [doubts, setDoubts] = useState<DoubtRow[]>([]);
   const [logs, setLogs] = useState<AuditRow[]>([]);
+  const [reviews, setReviews] = useState<AdminReviewRow[]>([]);
   const [health, setHealth] = useState<HealthSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
@@ -77,10 +93,11 @@ export default function AdminOperationsPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [healthRes, doubtsRes, logsRes] = await Promise.all([
+      const [healthRes, doubtsRes, logsRes, reviewsRes] = await Promise.all([
         fetch("/api/health"),
         fetch(`/api/admin/doubts?status=${doubtFilter}`),
         fetch("/api/admin/audit-logs"),
+        fetch("/api/admin/reviews"),
       ]);
 
       if (healthRes.ok) {
@@ -93,6 +110,10 @@ export default function AdminOperationsPage() {
       if (logsRes.ok) {
         const lJson = await logsRes.json();
         setLogs(lJson.data?.logs || []);
+      }
+      if (reviewsRes.ok) {
+        const rJson = await reviewsRes.json();
+        setReviews(rJson.data?.reviews || []);
       }
     } finally {
       setLoading(false);
@@ -124,6 +145,26 @@ export default function AdminOperationsPage() {
       await loadData();
     } catch (err: any) {
       setBanner(err.message || "Error resolving doubt");
+    } finally {
+      setSubmittingId(null);
+    }
+  };
+
+  const handleDeleteReview = async (rev: AdminReviewRow) => {
+    setSubmittingId(rev.id);
+    setBanner(null);
+    try {
+      const res = await fetch(`/api/courses/${rev.courseId}/reviews?reviewId=${encodeURIComponent(rev.id)}`, {
+        method: "DELETE",
+      });
+      const json = await res.json();
+      if (!res.ok || !json.success) {
+        throw new Error(json.error?.message || "Failed to delete review");
+      }
+      setBanner(`Removed review by ${rev.authorName} from ${rev.courseTitle}.`);
+      await loadData();
+    } catch (err: any) {
+      setBanner(err.message || "Error deleting review");
     } finally {
       setSubmittingId(null);
     }
@@ -275,6 +316,17 @@ export default function AdminOperationsPage() {
             <Tag className="w-3.5 h-3.5" />
             <span>Promo Coupons</span>
           </button>
+          <button
+            onClick={() => setActiveTab("reviews")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition ${
+              activeTab === "reviews"
+                ? "bg-[#084036] text-white"
+                : "text-[#4B5B56] hover:text-[#084036]"
+            }`}
+          >
+            <Star className="w-3.5 h-3.5" />
+            <span>Scholar Reviews ({reviews.length})</span>
+          </button>
         </div>
 
         {activeTab === "doubts" && (
@@ -299,6 +351,48 @@ export default function AdminOperationsPage() {
       {/* Tab Content */}
       {activeTab === "coupons" ? (
         <CouponManagerPanel onBanner={setBanner} />
+      ) : activeTab === "reviews" ? (
+        <div className="space-y-3">
+          {reviews.length === 0 ? (
+            <div className="bg-[#F4F3E8] border border-[#E6E8E0] rounded-3xl p-8 text-center text-sm text-[#4B5B56]">
+              No cohort reviews have been published yet.
+            </div>
+          ) : (
+            reviews.map((rev) => (
+              <div
+                key={rev.id}
+                className="bg-white border border-[#E6E8E0] rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm"
+              >
+                <div className="space-y-1.5 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-xs">
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#8EF3B8] text-[#084036] font-bold">
+                      {rev.rating} / 5 ★
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-[#084036] font-semibold">
+                      {rev.courseBatchTag}
+                    </span>
+                    <span className="font-semibold text-[#084036]">{rev.courseTitle}</span>
+                  </div>
+                  {rev.title && <h3 className="text-sm font-semibold text-[#084036]">{rev.title}</h3>}
+                  <p className="text-xs text-[#4B5B56] leading-relaxed">{rev.comment}</p>
+                  <p className="text-[11px] text-[#6D7D77]">
+                    By <strong className="text-[#084036]">{rev.authorName}</strong> ({rev.authorEmail}) •{" "}
+                    {new Date(rev.updatedAt).toLocaleDateString()}
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleDeleteReview(rev)}
+                  disabled={submittingId === rev.id}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-red-50 hover:bg-red-100 border border-red-200 text-xs font-semibold text-red-700 shrink-0 disabled:opacity-50"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>{submittingId === rev.id ? "Removing..." : "Remove Review"}</span>
+                </button>
+              </div>
+            ))
+          )}
+        </div>
       ) : activeTab === "doubts" ? (
         <div className="space-y-4">
           {doubts.length === 0 ? (

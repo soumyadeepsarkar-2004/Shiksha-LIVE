@@ -73,3 +73,87 @@ export async function getCourseReviewsBundle(
     })),
   };
 }
+
+export interface PlatformShowcaseReview {
+  id: string;
+  rating: number;
+  title: string | null;
+  comment: string;
+  createdAt: string;
+  authorName: string;
+  authorHeadline: string | null;
+  courseTitle: string;
+  courseBatchTag: string;
+  courseSlug: string;
+}
+
+export interface PlatformReviewSummary {
+  averageRating: number | null;
+  totalReviews: number;
+  reviews: PlatformShowcaseReview[];
+}
+
+export async function getPlatformShowcaseReviews(
+  limit: number = 2
+): Promise<PlatformReviewSummary> {
+  const allRatings = await prisma.courseReview.findMany({
+    where: { course: { isPublished: true } },
+    orderBy: [{ rating: "desc" }, { updatedAt: "desc" }],
+    include: {
+      user: {
+        select: { fullName: true, headline: true },
+      },
+      course: {
+        select: { title: true, batchTag: true, slug: true },
+      },
+    },
+  });
+
+  const totalReviews = allRatings.length;
+  const averageRating =
+    totalReviews > 0
+      ? Number((allRatings.reduce((s, r) => s + r.rating, 0) / totalReviews).toFixed(1))
+      : null;
+
+  return {
+    averageRating,
+    totalReviews,
+    reviews: allRatings.slice(0, limit).map((r) => ({
+      id: r.id,
+      rating: r.rating,
+      title: r.title,
+      comment: r.comment,
+      createdAt: r.updatedAt.toISOString(),
+      authorName: r.user.fullName,
+      authorHeadline: r.user.headline,
+      courseTitle: r.course.title,
+      courseBatchTag: r.course.batchTag,
+      courseSlug: r.course.slug,
+    })),
+  };
+}
+
+export async function getAdminAllReviews() {
+  const rows = await prisma.courseReview.findMany({
+    orderBy: { updatedAt: "desc" },
+    take: 100,
+    include: {
+      user: { select: { id: true, fullName: true, email: true } },
+      course: { select: { id: true, title: true, batchTag: true, slug: true } },
+    },
+  });
+  return rows.map((r) => ({
+    id: r.id,
+    rating: r.rating,
+    title: r.title,
+    comment: r.comment,
+    createdAt: r.createdAt.toISOString(),
+    updatedAt: r.updatedAt.toISOString(),
+    courseId: r.course.id,
+    courseTitle: r.course.title,
+    courseBatchTag: r.course.batchTag,
+    courseSlug: r.course.slug,
+    authorName: r.user.fullName,
+    authorEmail: r.user.email,
+  }));
+}

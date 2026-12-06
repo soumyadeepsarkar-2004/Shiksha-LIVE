@@ -12,7 +12,10 @@ export interface ScholarBadge {
 }
 
 export function computeScholarBadges(input: {
-  enrollments: Array<{ progressPct: number; course: { title: string; batchTag: string } }>;
+  enrollments: Array<{
+    progressPct: number;
+    course: { id?: string; title: string; batchTag: string };
+  }>;
   certificates: Array<{
     certificateCode: string;
     scorePct: number;
@@ -21,6 +24,9 @@ export function computeScholarBadges(input: {
   resolvedDoubtsCount?: number;
 }): ScholarBadge[] {
   const badges: ScholarBadge[] = [];
+  const certifiedCourseKeys = new Set(
+    input.certificates.map((c) => `${c.course.batchTag}::${c.course.title}`)
+  );
 
   for (const cert of input.certificates) {
     badges.push({
@@ -29,6 +35,20 @@ export function computeScholarBadges(input: {
       subtitle: `${cert.course.title} (${cert.scorePct}% Exam Score)`,
       tier: cert.scorePct >= 90 ? "gold" : "emerald",
       certificateCode: cert.certificateCode,
+    });
+  }
+
+  for (const enr of input.enrollments) {
+    const key = `${enr.course.batchTag}::${enr.course.title}`;
+    if (certifiedCourseKeys.has(key)) continue;
+    const isCompleted = enr.progressPct >= 100;
+    badges.push({
+      id: `cohort-${enr.course.id || enr.course.batchTag}`,
+      title: isCompleted
+        ? `Completed Track: ${enr.course.batchTag}`
+        : `Cohort Member: ${enr.course.batchTag}`,
+      subtitle: `${enr.course.title} (${enr.progressPct}% Syllabus Progress)`,
+      tier: isCompleted ? "emerald" : "sky",
     });
   }
 

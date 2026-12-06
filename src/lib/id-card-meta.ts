@@ -13,10 +13,24 @@ export type ScholarPassTier =
   | "enrolled"
   | "registered";
 
+export interface EnrolledCohortPassOption {
+  courseId: string;
+  courseTitle: string;
+  batchTag: string;
+  slug: string;
+  deliveryMode: string;
+  progressPct: number;
+  completedAt: string | null;
+  certificateCode?: string | null;
+  scorePct?: number | null;
+}
+
 export function resolveScholarTier(input: {
   role?: string | null;
   enrollmentCount?: number;
   certificateCount?: number;
+  selectedBatchTag?: string | null;
+  cohortCertified?: boolean;
 }): {
   tier: ScholarPassTier;
   tierLabel: string;
@@ -30,6 +44,20 @@ export function resolveScholarTier(input: {
       tier: "faculty",
       tierLabel: "FACULTY MENTOR",
       headerSubtitle: "VERIFIED FACULTY & MENTOR PASS",
+    };
+  }
+  if (input.selectedBatchTag) {
+    if (input.cohortCertified) {
+      return {
+        tier: "alumni",
+        tierLabel: `CERTIFIED • ${input.selectedBatchTag}`,
+        headerSubtitle: "VERIFIED COHORT GRADUATE PASS",
+      };
+    }
+    return {
+      tier: "enrolled",
+      tierLabel: `COHORT • ${input.selectedBatchTag}`,
+      headerSubtitle: "OFFICIAL COHORT SPECIALIST PASS",
     };
   }
   if (certs > 0) {

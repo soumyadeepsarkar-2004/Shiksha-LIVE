@@ -6,6 +6,7 @@
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import { getCatalogCourses } from "@/services/course.service";
+import { getPlatformShowcaseReviews } from "@/services/review.service";
 import SikshaLogo, { SikshaBrandMark } from "@/components/brand/SikshaLogo";
 import { OFFICIAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-config";
 import ScrollReveal from "@/components/ui/ScrollReveal";
@@ -54,26 +55,14 @@ const VALUE_PILLARS = [
   },
 ];
 
-const REVIEWS = [
-  {
-    title: "Clear, practical, and well structured",
-    body: "The sequential modules and daily problem sets kept my preparation disciplined. Getting my verified credential right after passing the final test felt seamless.",
-    author: "Aarav Sharma",
-    date: "Cohort Alpha Scholar",
-  },
-  {
-    title: "Responsive faculty & interactive classes",
-    body: "Every doubt posted inside the lesson workspace got answered by instructors directly with step-by-step explanations. Best cohort experience so far.",
-    author: "Priya Patel",
-    date: "Full-Stack Systems Track",
-  },
-];
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const session = await getCurrentSession();
-  const [courses, leaderboardSnapshot] = await Promise.all([
+  const [courses, leaderboardSnapshot, reviewShowcase] = await Promise.all([
     getCatalogCourses(session?.sub),
     getLeaderboardSnapshot({ limit: 5, viewerUserId: session?.sub }),
+    getPlatformShowcaseReviews(2),
   ]);
   const featuredCourses = courses.slice(0, 3);
 
@@ -464,7 +453,9 @@ export default async function HomePage() {
           {/* Left Mint Rating Box */}
           <div className="lg:col-span-4 rounded-2xl bg-[#8EF3B8] p-6 text-center space-y-3">
             <span className="font-headline font-semibold text-lg text-[#084036] block">
-              Excellent
+              {reviewShowcase.averageRating !== null
+                ? `${reviewShowcase.averageRating} / 5.0 Rated`
+                : "Verified Outcomes"}
             </span>
             <div className="flex items-center justify-center gap-1">
               {[0, 1, 2, 3, 4].map((i) => (
@@ -477,36 +468,77 @@ export default async function HomePage() {
               ))}
             </div>
             <p className="text-xs text-[#084036] font-medium">
-              Verified Cohort Completion Outcomes
+              {reviewShowcase.totalReviews > 0
+                ? `${reviewShowcase.totalReviews} Verified Cohort Review${
+                    reviewShowcase.totalReviews === 1 ? "" : "s"
+                  }`
+                : "Enrollment-Gated Cohort Feedback"}
             </p>
           </div>
 
-          {/* Right 2 Review Columns */}
+          {/* Right Live Database Reviews */}
           <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 gap-6 lg:pl-4 divide-y sm:divide-y-0 sm:divide-x divide-[#E6E8E0]">
-            {REVIEWS.map((review, idx) => (
-              <div key={review.title} className={`space-y-2.5 ${idx === 1 ? "sm:pl-6 pt-5 sm:pt-0" : ""}`}>
+            {reviewShowcase.reviews.map((review, idx) => (
+              <div key={review.id} className={`space-y-2.5 ${idx === 1 ? "sm:pl-6 pt-5 sm:pt-0" : ""}`}>
                 <div className="flex items-center gap-1">
-                  {[0, 1, 2, 3, 4].map((i) => (
+                  {[1, 2, 3, 4, 5].map((starIdx) => (
                     <div
-                      key={i}
-                      className="w-4 h-4 rounded-sm bg-[#084036] text-white flex items-center justify-center"
+                      key={starIdx}
+                      className={`w-4 h-4 rounded-sm flex items-center justify-center ${
+                        starIdx <= review.rating
+                          ? "bg-[#084036] text-white"
+                          : "bg-[#E6E8E0] text-[#6D7D77]"
+                      }`}
                     >
                       <Star className="w-2.5 h-2.5 fill-current" />
                     </div>
                   ))}
                 </div>
                 <h3 className="font-headline font-semibold text-sm text-[#084036]">
-                  {review.title}
+                  {review.title || review.courseTitle}
                 </h3>
-                <p className="text-xs text-[#4B5B56] leading-relaxed">
-                  {review.body}
+                <p className="text-xs text-[#4B5B56] leading-relaxed line-clamp-3">
+                  {review.comment}
                 </p>
                 <div className="pt-1">
-                  <span className="text-xs font-medium text-[#084036] block">{review.author}</span>
-                  <span className="text-[11px] text-[#6D7D77]">{review.date}</span>
+                  <span className="text-xs font-medium text-[#084036] block">
+                    {review.authorName}
+                  </span>
+                  <Link
+                    href={`/courses/${review.courseSlug}`}
+                    className="text-[11px] text-[#147A65] hover:underline"
+                  >
+                    {review.courseTitle} • {review.courseBatchTag}
+                  </Link>
                 </div>
               </div>
             ))}
+
+            {reviewShowcase.reviews.length < 2 && (
+              <div
+                className={`space-y-2.5 flex flex-col justify-center ${
+                  reviewShowcase.reviews.length === 1 ? "sm:pl-6 pt-5 sm:pt-0" : "sm:col-span-2"
+                }`}
+              >
+                <span className="inline-flex w-fit items-center gap-1 px-2.5 py-0.5 rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-[10px] font-semibold text-[#147A65]">
+                  <ShieldCheck className="w-3 h-3" />
+                  <span>100% Verified Cohort Reviews</span>
+                </span>
+                <h3 className="font-headline font-semibold text-sm text-[#084036]">
+                  Only enrolled learners can publish reviews
+                </h3>
+                <p className="text-xs text-[#4B5B56] leading-relaxed">
+                  Every rating shown on SikshaLive comes directly from enrolled scholars inside their cohort workspace—never synthetic or anonymous submissions.
+                </p>
+                <Link
+                  href="/courses"
+                  className="text-xs font-semibold text-[#084036] hover:text-[#147A65] inline-flex items-center gap-1 pt-1"
+                >
+                  <span>Read cohort reviews</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              </div>
+            )}
           </div>
         </div>
 

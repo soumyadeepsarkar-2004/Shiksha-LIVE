@@ -8,6 +8,7 @@ import prisma from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import IdCardGenerator from "@/components/id-card/IdCardGenerator";
+import type { EnrolledCohortPassOption } from "@/lib/id-card-meta";
 import { ArrowLeft, Award, ShieldCheck } from "lucide-react";
 
 export const metadata: Metadata = {
@@ -46,10 +47,27 @@ export default async function IdCardStudioPage() {
           fullName: true,
           role: true,
           headline: true,
-          _count: {
+          enrollments: {
+            orderBy: { enrolledAt: "desc" },
             select: {
-              enrollments: true,
-              certificates: true,
+              courseId: true,
+              progressPct: true,
+              completedAt: true,
+              course: {
+                select: {
+                  title: true,
+                  batchTag: true,
+                  slug: true,
+                  deliveryMode: true,
+                },
+              },
+            },
+          },
+          certificates: {
+            select: {
+              courseId: true,
+              certificateCode: true,
+              scorePct: true,
             },
           },
         },
@@ -57,6 +75,25 @@ export default async function IdCardStudioPage() {
     : null;
 
   const isRegistered = Boolean(userProfile);
+  const certMap = new Map(
+    (userProfile?.certificates || []).map((c) => [c.courseId, c])
+  );
+  const enrolledCohorts: EnrolledCohortPassOption[] = (userProfile?.enrollments || []).map(
+    (e) => {
+      const cert = certMap.get(e.courseId);
+      return {
+        courseId: e.courseId,
+        courseTitle: e.course.title,
+        batchTag: e.course.batchTag,
+        slug: e.course.slug,
+        deliveryMode: e.course.deliveryMode,
+        progressPct: e.progressPct,
+        completedAt: e.completedAt ? e.completedAt.toISOString() : null,
+        certificateCode: cert?.certificateCode ?? null,
+        scorePct: cert?.scorePct ?? null,
+      };
+    }
+  );
 
   return (
     <div className="min-h-screen bg-[#FAFBF8] text-[#084036] flex flex-col">
@@ -80,15 +117,16 @@ export default async function IdCardStudioPage() {
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14 space-y-8">
         <IdCardGenerator
-          initialName={userProfile?.fullName || session?.fullName || "Aarav Sharma"}
+          initialName={userProfile?.fullName || session?.fullName || "Siksha Scholar"}
           initialRole={
             userProfile?.headline ||
             (session?.role === "ADMIN" ? "Faculty Mentor" : "Cohort Scholar")
           }
           scholarId={userProfile?.id || session?.sub}
           userRole={userProfile?.role || session?.role}
-          enrollmentCount={userProfile?._count.enrollments ?? 0}
-          certificateCount={userProfile?._count.certificates ?? 0}
+          enrollmentCount={enrolledCohorts.length}
+          certificateCount={userProfile?.certificates.length ?? 0}
+          enrolledCohorts={enrolledCohorts}
           isRegistered={isRegistered}
         />
 

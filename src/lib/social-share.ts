@@ -46,6 +46,7 @@ export function buildIdCardShareDefaults(input: {
   fullName: string;
   roleTitle: string;
   cohortTag: string;
+  courseTitle?: string;
   cityLabel: string;
   serialCode: string;
   scholarId?: string;
@@ -59,6 +60,7 @@ export function buildIdCardShareDefaults(input: {
   const name = input.fullName.trim() || "Siksha Scholar";
   const role = input.roleTitle.trim() || "Cohort Scholar";
   const cohort = input.cohortTag.trim() || "COHORT 2026";
+  const course = input.courseTitle?.trim();
   const shareUrl =
     input.verifiedPassUrl ||
     (input.scholarId
@@ -69,7 +71,7 @@ export function buildIdCardShareDefaults(input: {
     name,
     role,
     cohort,
-    city: input.cityLabel,
+    city: course ? `${course} • ${input.cityLabel}` : input.cityLabel,
     serial: input.serialCode,
     theme: input.theme || "forest",
     tierLabel: input.tierLabel || (input.isRegistered ? "VERIFIED SCHOLAR" : "COMMUNITY PREVIEW"),
@@ -81,18 +83,19 @@ export function buildIdCardShareDefaults(input: {
   const ogImageUrl = `${origin}${ogPath}`;
 
   const tierDesc = input.tierLabel ? ` [${input.tierLabel}]` : "";
+  const courseLine = course ? `\nProgram Track: ${course} (${cohort})` : "";
   const caption =
-    `Excited to share my verified SikshaLive ${cohort} Scholar ID Card${tierDesc} — ${role}!\n` +
+    `Excited to share my verified SikshaLive ${cohort} Scholar ID Card${tierDesc} — ${role}!${courseLine}\n` +
     `Serial ID: ${input.serialCode} (${input.cityLabel})\n` +
     `Verify my official pass: ${shareUrl}\n\n` +
     `#SikshaLive #VerifiedScholar #BuildInPublic #LifelongLearning`;
 
   return {
-    title: `${name} — ${role} (${cohort}) | SikshaLive Verified Pass`,
+    title: `${name} — ${course ? `${course} (${cohort})` : `${role} (${cohort})`} | SikshaLive Verified Pass`,
     caption,
     shareUrl,
     ogImageUrl,
-    badgeLabel: `${cohort} • ${role}`,
+    badgeLabel: course ? `${cohort} • ${course}` : `${cohort} • ${role}`,
     tags: ["sikshalive", "learning", "developers", "career"],
   };
 }

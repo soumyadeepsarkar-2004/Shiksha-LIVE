@@ -44,6 +44,8 @@ async function loadVerifiedPass(token: string) {
     role: user.role,
     enrollmentCount: user._count.enrollments,
     certificateCount: user._count.certificates,
+    selectedBatchTag: payload.courseId ? payload.cohortTag : null,
+    cohortCertified: payload.tier === "alumni",
   });
 
   return {
@@ -228,6 +230,11 @@ export default async function VerifiedScholarPassPage({
           <h2 className="font-headline font-medium text-2xl sm:text-3xl text-[#084036]">
             {payload.fullName} — {liveTier.tierLabel}
           </h2>
+          {payload.courseTitle && (
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#8EF3B8]/40 border border-[#68DA99] text-xs font-semibold text-[#084036]">
+              <span>Verified Cohort Specialization: {payload.courseTitle} ({payload.cohortTag})</span>
+            </div>
+          )}
           <p className="text-xs sm:text-sm text-[#4B5B56] leading-relaxed">
             This digital scholar pass is cryptographically signed by SikshaLive and linked directly to an active registered account ({user._count.enrollments} active cohort{user._count.enrollments === 1 ? "" : "s"}, {user._count.certificates} verified certificate{user._count.certificates === 1 ? "" : "s"}). Email addresses remain strictly private.
           </p>

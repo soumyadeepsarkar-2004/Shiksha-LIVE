@@ -27,6 +27,8 @@ export interface IdCardPassPayload {
   fullName: string;
   roleTitle: string;
   cohortTag: string;
+  courseId?: string;
+  courseTitle?: string;
   cityLabel: string;
   theme: IdCardTheme;
   layout: IdCardLayout;
@@ -75,6 +77,8 @@ export async function verifyIdCardPassToken(token: string): Promise<IdCardPassPa
       fullName: payload.fullName,
       roleTitle: typeof payload.roleTitle === "string" ? payload.roleTitle : "Cohort Scholar",
       cohortTag: typeof payload.cohortTag === "string" ? payload.cohortTag : "COHORT 2026",
+      courseId: typeof payload.courseId === "string" ? payload.courseId : undefined,
+      courseTitle: typeof payload.courseTitle === "string" ? payload.courseTitle : undefined,
       cityLabel: typeof payload.cityLabel === "string" ? payload.cityLabel : "Verified Member",
       theme,
       layout,
