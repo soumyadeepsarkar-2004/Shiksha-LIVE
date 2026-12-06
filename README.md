@@ -59,9 +59,9 @@ flowchart LR
   User["Scholar / Instructor Browser"] --> Edge["Next.js Edge Middleware\n(CSRF Origin Check + JWT RBAC Guard)"]
   Edge --> Portal["Student Portal & Course Player\n(/courses, /learn, /id-card, /verify)"]
   Edge --> Studio["Admin Curriculum Studio\n(/admin, /admin/queries, /admin/operations)"]
-  Portal & Studio --> Services["Application Services\n(Auth PKCE, Turnstile, Razorpay HMAC, Notifications, Email)"]
+  Portal & Studio --> Services["Application Services\n(Auth PKCE, ALTCHA PoW, Razorpay HMAC, Notifications, Email)"]
   Services --> DB[("Prisma ORM\nPostgreSQL in Prod / SQLite Local")]
-  Services --> Cloud["Cloud Infrastructure\n(Vercel Hobby + Private Blob, Neon DB, Upstash Redis, Cloudflare DNS/Turnstile, Resend + Hostinger Mail, PostHog)"]
+  Services --> Cloud["Cloud Infrastructure\n(Vercel Hobby + Private Blob, Neon DB, Upstash Redis, Cloudflare DNS, Resend + Hostinger Mail, PostHog)"]
 ```
 
 ---
@@ -73,7 +73,7 @@ flowchart LR
 - **Direct 2-Way Instructor Query Chat**: Enrolled students ask lesson-pinned questions inside `/learn/[courseId]` and exchange follow-up chat messages directly with instructors in `/admin/queries`, backed by `CourseDoubt` and `CourseDoubtMessage`.
 
 ### Identity, Access & Verification
-- **Unified Authentication & Bot Protection**: Seamless **Google OAuth 2.0 (`S256` PKCE)** alongside `bcryptjs` email/password sign-in, converging on tamper-proof `HttpOnly`, `SameSite=Lax` HS256 JWT sessions (`siksha_session`) with Upstash Redis revocation caching and **Cloudflare Turnstile** protection (plus Redis token replay guard) on auth and contact endpoints.
+- **Unified Authentication & Bot Protection**: Seamless **Google OAuth 2.0 (`S256` PKCE)** alongside `bcryptjs` email/password sign-in, converging on tamper-proof `HttpOnly`, `SameSite=Lax` HS256 JWT sessions (`siksha_session`) with Upstash Redis revocation caching and **self-hosted MIT ALTCHA Proof-of-Work** protection (plus Redis token replay guard) on auth and contact endpoints.
 - **Anti-Cheat CBT & Cryptographic Credentials**: Timed examinations strip answer keys (`correctIndex`) before client delivery, grade atomically server-side, and mint verifiable certificates (`SL-2026-...`) with public lookup at `/verify`.
 
 ### Commerce, Telemetry & Onboarding UX

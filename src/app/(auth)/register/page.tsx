@@ -11,7 +11,7 @@ import { UserPlus, ShieldAlert, CheckCircle2, Loader2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import PasswordInput from "@/components/auth/PasswordInput";
-import TurnstileWidget, { isTurnstileWidgetEnabled } from "@/components/security/TurnstileWidget";
+import AltchaWidget from "@/components/security/AltchaWidget";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -19,15 +19,15 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isTurnstileWidgetEnabled() && !turnstileToken) {
-      setError("Please wait a moment or complete the security check below.");
+    if (!captchaToken) {
+      setError("Please wait a moment for the automatic security check to finish.");
       return;
     }
     setLoading(true);
@@ -37,7 +37,7 @@ export default function RegisterPage() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fullName, email, password, turnstileToken }),
+        body: JSON.stringify({ fullName, email, password, captchaToken }),
       });
       const data = await res.json();
 
@@ -49,7 +49,7 @@ export default function RegisterPage() {
       router.refresh();
     } catch (err: any) {
       setError(err.message);
-      setTurnstileResetKey((k) => k + 1);
+      setCaptchaResetKey((k) => k + 1);
       setLoading(false);
     }
   };
@@ -129,7 +129,7 @@ export default function RegisterPage() {
               />
             </div>
 
-            <TurnstileWidget onTokenChange={setTurnstileToken} resetKey={turnstileResetKey} />
+            <AltchaWidget onTokenChange={setCaptchaToken} resetKey={captchaResetKey} />
 
             <button
               type="submit"

@@ -10,7 +10,7 @@ import { checkRateLimitAsync } from "@/lib/rate-limiter";
 import { handleApiError } from "@/lib/api-error";
 import { notifyAdmins } from "@/services/notification.service";
 import { sendTransactionalEmail } from "@/lib/email";
-import { enforceTurnstileRequest } from "@/lib/turnstile";
+import { enforceAltchaRequest } from "@/lib/altcha";
 
 const ContactSchema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(80),
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     }
 
     const raw = await req.json();
-    const captchaDenied = await enforceTurnstileRequest(req, raw);
+    const captchaDenied = await enforceAltchaRequest(raw);
     if (captchaDenied) return captchaDenied;
 
     const parsed = ContactSchema.safeParse(raw);

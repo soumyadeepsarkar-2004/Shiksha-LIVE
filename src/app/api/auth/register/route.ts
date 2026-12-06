@@ -10,7 +10,7 @@ import { signToken, AUTH_COOKIE_NAME } from "@/lib/auth";
 import { registerSchema } from "@/validations/auth.schema";
 import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limiter";
 import { handleApiError } from "@/lib/api-error";
-import { enforceTurnstileRequest } from "@/lib/turnstile";
+import { enforceAltchaRequest } from "@/lib/altcha";
 import { sendWelcomeNotifications } from "@/services/notification.service";
 import {
   dispatchVerificationEmail,
@@ -42,7 +42,7 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const captchaDenied = await enforceTurnstileRequest(req, body);
+    const captchaDenied = await enforceAltchaRequest(body);
     if (captchaDenied) return captchaDenied;
 
     const parsed = registerSchema.safeParse(body);

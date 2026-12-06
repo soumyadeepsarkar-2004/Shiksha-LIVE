@@ -8,20 +8,20 @@ import { useState } from "react";
 import Link from "next/link";
 import { Mail, ArrowLeft, CheckCircle2, ShieldAlert, Loader2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
-import TurnstileWidget, { isTurnstileWidgetEnabled } from "@/components/security/TurnstileWidget";
+import AltchaWidget from "@/components/security/AltchaWidget";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
-  const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
-  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [sentMessage, setSentMessage] = useState<string | null>(null);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (isTurnstileWidgetEnabled() && !turnstileToken) {
-      setError("Please wait a moment or complete the security check below.");
+    if (!captchaToken) {
+      setError("Please wait a moment for the automatic security check to finish.");
       return;
     }
     setLoading(true);
@@ -32,7 +32,7 @@ export default function ForgotPasswordPage() {
       const res = await fetch("/api/auth/forgot-password", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, turnstileToken }),
+        body: JSON.stringify({ email, captchaToken }),
       });
       const data = await res.json();
 
@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
       );
     } catch (err: any) {
       setError(err.message);
-      setTurnstileResetKey((k) => k + 1);
+      setCaptchaResetKey((k) => k + 1);
     } finally {
       setLoading(false);
     }
@@ -107,7 +107,7 @@ export default function ForgotPasswordPage() {
                 />
               </div>
 
-              <TurnstileWidget onTokenChange={setTurnstileToken} resetKey={turnstileResetKey} />
+              <AltchaWidget onTokenChange={setCaptchaToken} resetKey={captchaResetKey} />
 
               <button
                 type="submit"

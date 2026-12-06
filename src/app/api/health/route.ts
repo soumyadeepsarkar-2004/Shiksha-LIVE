@@ -11,7 +11,7 @@ import { isStreamSigningConfigured } from "@/lib/stream";
 import { getPaymentGatewayMode } from "@/lib/payments";
 import { isEmailConfigured } from "@/lib/email";
 import { isPostHogConfigured } from "@/lib/posthog-server";
-import { isTurnstileConfigured } from "@/lib/turnstile";
+import { isAltchaConfigured } from "@/lib/altcha";
 
 export const dynamic = "force-dynamic";
 
@@ -54,7 +54,7 @@ export async function GET() {
           authCache: redisActive ? "redis+memory" : "memory",
           videoSigning: isStreamSigningConfigured() ? "rs256" : "unsigned",
           monitoring: monitoringMode,
-          botProtection: isTurnstileConfigured() ? "cloudflare-turnstile" : "rate-limit-only",
+          botProtection: isAltchaConfigured() ? "altcha-pow+redis" : "rate-limit-only",
           payments: getPaymentGatewayMode(),
           email: isEmailConfigured() ? "smtp-configured" : "in-app-only",
           supportEmail: isEmailConfigured("support") ? "smtp-configured" : "in-app-only",
