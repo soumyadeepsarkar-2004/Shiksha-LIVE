@@ -52,7 +52,7 @@ The highest tier of enterprise security for `/admin` is **Cloudflare Access (Zer
 4. **Policy Configuration**:
    - **Policy Name**: `Admin Team Only`
    - **Action**: `Allow`
-   - **Include Rule**: `Emails ending in @yourcompany.com` OR specific email `admin@sikshalive.in`.
+   - **Include Rule**: `Emails ending in @sikshalive.online` OR specific email `admin@sikshalive.online`.
    - **Require Multi-Factor Authentication (MFA)**: Enabled (via One-Time PIN or Security Key).
 5. **Result**: Anyone on the public internet visiting `/admin` is presented with Cloudflare's corporate login screen. Zero malicious traffic or automated scanners ever reach your Next.js server.
 

@@ -41,7 +41,7 @@ When you are ready to deploy to production:
    ```env
    DATABASE_URL="postgresql://user:password@ep-sample-pooler.ap-south-1.neon.tech/neondb?sslmode=require&connection_limit=5&pool_timeout=15"
    JWT_SECRET="your-cryptographically-random-256-bit-secret"
-   NEXT_PUBLIC_APP_URL="https://app.sikshalive.in"
+   NEXT_PUBLIC_APP_URL="https://sikshalive.online"
    ```
 3. Apply versioned PostgreSQL migrations (`prisma/postgresql/schema.prisma`):
    ```bash
