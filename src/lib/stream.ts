@@ -6,6 +6,7 @@
 import { SignJWT, importJWK, type JWK } from "jose";
 import { extractS3ObjectKey } from "@/lib/s3";
 import { isSafeExternalUrl } from "@/lib/security";
+import { buildHardenedYouTubeEmbedUrl, parseYouTubeSource } from "@/lib/youtube";
 
 export function isStreamSigningConfigured(): boolean {
   return Boolean(
@@ -53,20 +54,17 @@ export async function createSignedStreamToken(
 }
 
 /**
- * Normalize YouTube share links to embeddable URLs when supplied as external video URLs.
+ * Normalize YouTube video and playlist links into privacy-enhanced nocookie embeds.
  */
 function normalizeExternalVideoUrl(rawUrl: string): string {
-  try {
-    const u = new URL(rawUrl);
-    if (u.hostname.includes("youtu.be")) {
-      const id = u.pathname.replace(/^\//, "");
-      if (id) return `https://www.youtube.com/embed/${id}`;
-    }
-    if (u.hostname.includes("youtube.com") && u.searchParams.get("v")) {
-      return `https://www.youtube.com/embed/${u.searchParams.get("v")}`;
-    }
-  } catch {
-    return rawUrl;
+  const parsedYt = parseYouTubeSource(rawUrl);
+  if (parsedYt) {
+    const appOrigin = process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, "");
+    return buildHardenedYouTubeEmbedUrl(parsedYt, {
+      origin: appOrigin || undefined,
+      controls: 0,
+      enableJsApi: true,
+    });
   }
   return rawUrl;
 }

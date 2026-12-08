@@ -12,6 +12,8 @@ import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Link from "next/link";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import LiveClassStrip from "@/components/student/LiveClassStrip";
+import YouTubeEmbedPlayer from "@/components/player/YouTubeEmbedPlayer";
+import { parseYouTubeSource } from "@/lib/youtube";
 import {
   ChevronLeft,
   ChevronRight,
@@ -396,7 +398,8 @@ export default function CoursePlayerWorkspace({
       (rawSrc.startsWith("/api/learn/") ||
         rawSrc.startsWith("/uploads/") ||
         /\.(mp4|webm|mov)(\?.*)?$/i.test(rawSrc));
-    if (isNativeVideo) return;
+    const isYouTubeVideo = Boolean(parseYouTubeSource(rawSrc));
+    if (isNativeVideo || isYouTubeVideo) return;
 
     const lessonId = activeLesson.id;
     const fallbackDurSec = activeLesson.videoDurationSec && activeLesson.videoDurationSec > 0
@@ -1191,6 +1194,24 @@ Verified by SikshaLive Academic Faculty Lead
                                   void syncWatchProgress(activeLesson.id, pct >= 90 ? 100 : pct, true);
                                 }}
                                 className="w-full h-full object-contain bg-black"
+                              />
+                            );
+                          }
+
+                          const ytSource = parseYouTubeSource(src);
+                          if (ytSource) {
+                            const rate = parseFloat(playbackSpeed.replace("x", ""));
+                            return (
+                              <YouTubeEmbedPlayer
+                                key={activeLesson.id}
+                                source={ytSource}
+                                playbackRate={Number.isNaN(rate) ? 1 : rate}
+                                fallbackDurationSec={activeLesson.videoDurationSec}
+                                onProgress={(pct, forceComplete) => {
+                                  if (activeLesson) {
+                                    void syncWatchProgress(activeLesson.id, pct, forceComplete);
+                                  }
+                                }}
                               />
                             );
                           }
