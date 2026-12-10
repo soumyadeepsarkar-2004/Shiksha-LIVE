@@ -257,6 +257,7 @@ async function computeRawLeaderboardRows(courseId: string | null): Promise<{
       certificatesCount: item.certificatesCount,
       liveSessionsCount: item.liveSessionsCount,
       studyDaysCount: item.studyDaysCount,
+      referralsCount: item.referralsCount,
       badgeTier: item.badgeTier,
     };
   });
@@ -304,7 +305,7 @@ async function computeRawLeaderboardWithRetry(courseId: string | null) {
 const getCachedRawLeaderboard = unstable_cache(
   async (scopeKey: string) =>
     computeRawLeaderboardWithRetry(scopeKey === "ALL" ? null : scopeKey),
-  ["siksha-scholar-leaderboard-v3"],
+  ["siksha-scholar-leaderboard-v4"],
   { revalidate: 300, tags: ["leaderboard"] }
 );
 
