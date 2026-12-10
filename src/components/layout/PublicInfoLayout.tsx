@@ -16,9 +16,11 @@ export default function PublicInfoLayout({ subtitle, children }: PublicInfoLayou
   return (
     <div className="min-h-screen bg-[#FAFBF8] text-[#084036] flex flex-col">
       <header className="sticky top-0 z-40 glass-nav">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-          <SikshaLogo variant="light" size="md" subtitle={subtitle} />
-          <div className="flex items-center gap-3 sm:gap-5">
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
+          <div className="min-w-0 shrink">
+            <SikshaLogo variant="light" size="md" subtitle={subtitle} />
+          </div>
+          <div className="flex items-center gap-1.5 sm:gap-5 shrink-0">
             <nav className="hidden md:flex items-center gap-6 text-xs font-medium text-[#4B5B56]">
               <Link href="/courses" className="hover:text-[#084036] transition">
                 Courses
@@ -32,13 +34,14 @@ export default function PublicInfoLayout({ subtitle, children }: PublicInfoLayou
             </nav>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-medium text-[#4B5B56] hover:text-[#084036] whitespace-nowrap shrink-0 transition"
+              className="inline-flex items-center gap-1 px-2.5 py-2 min-h-[38px] text-xs font-medium text-[#4B5B56] hover:text-[#084036] whitespace-nowrap shrink-0 transition"
             >
               <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
               <span>Home</span>
             </Link>
-            <Link href="/courses" className="btn-forest px-4 py-2 min-h-[38px] text-xs whitespace-nowrap shrink-0">
-              Explore Courses
+            <Link href="/courses" className="btn-forest px-3 sm:px-4 py-2 min-h-[38px] text-xs whitespace-nowrap shrink-0">
+              <span className="hidden sm:inline">Explore&nbsp;</span>
+              <span>Courses</span>
             </Link>
           </div>
         </div>

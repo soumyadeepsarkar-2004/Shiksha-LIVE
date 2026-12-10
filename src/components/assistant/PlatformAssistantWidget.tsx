@@ -61,6 +61,7 @@ export default function PlatformAssistantWidget() {
 
   const isAdminPath = pathname.startsWith("/admin");
   const isClassroom = pathname.startsWith("/learn/");
+  const isCourseDetail = pathname.startsWith("/courses/") && pathname !== "/courses";
   const pageContextLabel = resolvePageContextLabel(pathname);
 
   // Global keyboard shortcut: Cmd/Ctrl + J to toggle, Escape to close
@@ -227,6 +228,8 @@ export default function PlatformAssistantWidget() {
       className={`fixed z-40 no-print transition-all duration-200 ${
         open && expanded
           ? "inset-3 sm:inset-auto sm:top-4 sm:right-4 sm:bottom-4"
+          : isCourseDetail
+          ? "bottom-24 right-4 sm:bottom-5 sm:right-5"
           : "bottom-4 right-4 sm:bottom-5 sm:right-5"
       }`}
     >
@@ -486,7 +489,7 @@ export default function PlatformAssistantWidget() {
                     ? "Ask for operational context or proposal..."
                     : "Ask anything about cohorts, streaks, or credentials..."
                 }
-                className="w-full resize-none bg-transparent px-1.5 py-0.5 text-xs text-[#084036] placeholder:text-[#6D7D77] focus:outline-none"
+                className="w-full resize-none bg-transparent px-1.5 py-0.5 text-base sm:text-xs text-[#084036] placeholder:text-[#6D7D77] focus:outline-none"
               />
 
               <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#E6E8E0]/70">
