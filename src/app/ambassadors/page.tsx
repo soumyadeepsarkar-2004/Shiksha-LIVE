@@ -58,7 +58,8 @@ export default async function CampusAmbassadorsPage() {
               <span className="sm:hidden">{session ? "Dashboard" : "Home"}</span>
             </Link>
             <Link href="/leaderboard" className="btn-forest px-3.5 sm:px-4 py-2 text-xs whitespace-nowrap">
-              Campus Leaderboard
+              <span className="hidden sm:inline">Campus Leaderboard</span>
+              <span className="sm:hidden">Leaderboard</span>
             </Link>
           </div>
         </div>

@@ -141,9 +141,9 @@ export default async function FirstYearHubPage() {
         {/* Active Starter Cohorts */}
         {topCourses.length > 0 && (
           <section className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-3">
               <h2 className="text-xl font-headline font-semibold">Active Cohorts for 1st-Year Learners</h2>
-              <Link href="/courses" className="text-xs font-semibold text-[#147A65] hover:underline">
+              <Link href="/courses" className="text-xs font-semibold text-[#147A65] hover:underline whitespace-nowrap shrink-0">
                 View All →
               </Link>
             </div>
