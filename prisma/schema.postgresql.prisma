@@ -93,6 +93,7 @@ model Course {
   coupons               Coupon[]
   reviews               CourseReview[]
   liveAttendances       LiveAttendance[]
+  liveEvents            LiveEvent[]
 
   @@index([isPublished])
 }
@@ -473,4 +474,46 @@ model LiveAttendance {
 
   @@unique([userId, courseId, sessionDate])
   @@index([courseId, joinedAt])
+}
+
+model LiveEvent {
+  id              String         @id @default(cuid())
+  slug            String         @unique
+  title           String
+  eventType       String         @default("SUNDAY_MASTERCLASS")
+  speakerName     String
+  description     String
+  scheduledAt     DateTime
+  durationMin     Int            @default(60)
+  meetingUrl      String?
+  promoCouponCode String?
+  targetCourseId  String?
+  isPublished     Boolean        @default(true)
+  createdAt       DateTime       @default(now())
+
+  targetCourse    Course?        @relation(fields: [targetCourseId], references: [id], onDelete: SetNull)
+  rsvps           OutreachLead[]
+
+  @@index([isPublished, scheduledAt])
+}
+
+model OutreachLead {
+  id             String     @id @default(cuid())
+  leadType       String
+  fullName       String
+  email          String
+  phoneWhatsapp  String?
+  collegeName    String?
+  semesterBranch String?
+  eventId        String?
+  optInEmails    Boolean    @default(true)
+  status         String     @default("NEW")
+  notes          String?
+  createdAt      DateTime   @default(now())
+
+  event          LiveEvent? @relation(fields: [eventId], references: [id], onDelete: SetNull)
+
+  @@index([leadType, createdAt])
+  @@index([eventId])
+  @@index([email])
 }

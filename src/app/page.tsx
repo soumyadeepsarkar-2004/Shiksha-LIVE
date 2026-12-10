@@ -87,13 +87,19 @@ export default async function HomePage() {
           <SikshaLogo variant="light" size="md" />
 
           {/* Desktop Centered Nav */}
-          <nav className="hidden md:flex items-center space-x-8 text-xs font-medium text-[#084036]">
+          <nav className="hidden md:flex items-center space-x-5 lg:space-x-7 text-xs font-medium text-[#084036]">
             <Link href="/courses" className="hover:text-[#147A65] transition whitespace-nowrap">
               Courses
             </Link>
-            <a href="#tracks" className="hover:text-[#147A65] transition whitespace-nowrap">
-              Tracks
-            </a>
+            <Link href="/masterclasses" className="hover:text-[#147A65] transition whitespace-nowrap">
+              Masterclasses
+            </Link>
+            <Link href="/first-year" className="hover:text-[#147A65] transition whitespace-nowrap">
+              1st-Year Hub
+            </Link>
+            <Link href="/ambassadors" className="hover:text-[#147A65] transition whitespace-nowrap">
+              Campus CRs
+            </Link>
             <Link href="/id-card" className="hover:text-[#147A65] transition whitespace-nowrap">
               ID Card
             </Link>
@@ -687,6 +693,9 @@ export default async function HomePage() {
                 <li><a href="#why-siksha" className="hover:text-[#8EF3B8] transition">About SikshaLive</a></li>
                 <li><a href="#tracks" className="hover:text-[#8EF3B8] transition">Learning Tracks</a></li>
                 <li><Link href="/id-card" className="hover:text-[#8EF3B8] transition">Scholar ID Card</Link></li>
+                <li><Link href="/masterclasses" className="hover:text-[#8EF3B8] transition">Sunday Masterclasses</Link></li>
+                <li><Link href="/first-year" className="hover:text-[#8EF3B8] transition">1st-Year Starter Hub</Link></li>
+                <li><Link href="/ambassadors" className="hover:text-[#8EF3B8] transition">Campus Ambassador Program</Link></li>
                 <li><Link href="/leaderboard" className="hover:text-[#8EF3B8] transition">Scholar Leaderboard</Link></li>
                 <li><Link href="/register" className="hover:text-[#8EF3B8] transition">Create Account</Link></li>
                 <li><Link href="/login" className="hover:text-[#8EF3B8] transition">Student Sign In</Link></li>

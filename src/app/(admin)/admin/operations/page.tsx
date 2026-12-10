@@ -21,8 +21,10 @@ import {
   Star,
   Trash2,
   Users,
+  Megaphone,
 } from "lucide-react";
 import CouponManagerPanel from "@/components/admin/CouponManagerPanel";
+import OutreachControlPanel from "@/components/admin/OutreachControlPanel";
 
 interface AmbassadorRow {
   id: string;
@@ -97,7 +99,7 @@ interface HealthSummary {
 
 export default function AdminOperationsPage() {
   const [activeTab, setActiveTab] = useState<
-    "doubts" | "audit" | "coupons" | "reviews" | "ambassadors"
+    "doubts" | "audit" | "coupons" | "reviews" | "ambassadors" | "outreach"
   >("doubts");
   const [doubtFilter, setDoubtFilter] = useState<"open" | "resolved" | "all">("open");
   const [doubts, setDoubts] = useState<DoubtRow[]>([]);
@@ -410,6 +412,17 @@ export default function AdminOperationsPage() {
             <Users className="w-3.5 h-3.5" />
             <span>Campus Ambassadors ({totalReferredSignups})</span>
           </button>
+          <button
+            onClick={() => setActiveTab("outreach")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition ${
+              activeTab === "outreach"
+                ? "bg-[#084036] text-white"
+                : "text-[#4B5B56] hover:text-[#084036]"
+            }`}
+          >
+            <Megaphone className="w-3.5 h-3.5" />
+            <span>Outreach &amp; Events</span>
+          </button>
         </div>
 
         {activeTab === "doubts" && (
@@ -432,7 +445,12 @@ export default function AdminOperationsPage() {
       </div>
 
       {/* Tab Content */}
-      {activeTab === "ambassadors" ? (
+      {activeTab === "outreach" ? (
+        <OutreachControlPanel
+          onBanner={setBanner}
+          onOpenCoupons={() => setActiveTab("coupons")}
+        />
+      ) : activeTab === "ambassadors" ? (
         <div className="space-y-4">
           <div className="bg-[#F4F3E8] border border-[#E6E8E0] rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="space-y-1">

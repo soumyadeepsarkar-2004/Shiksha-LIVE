@@ -91,9 +91,15 @@ export function LandingMobileNav({ isAuthenticated }: { isAuthenticated: boolean
               <Link href="/courses" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
                 Courses
               </Link>
-              <a href="#tracks" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
-                Tracks
-              </a>
+              <Link href="/first-year" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
+                1st-Year Starter Hub
+              </Link>
+              <Link href="/masterclasses" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
+                Sunday Live Masterclasses
+              </Link>
+              <Link href="/ambassadors" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
+                Campus Ambassadors
+              </Link>
               <Link href="/leaderboard" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
                 Leaderboard
               </Link>
