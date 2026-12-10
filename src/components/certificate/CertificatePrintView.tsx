@@ -9,6 +9,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { Printer, ArrowLeft, ShieldCheck, ExternalLink, Share2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
+import MsmeUdyamSeal from "@/components/certificate/MsmeUdyamSeal";
 import SocialShareToolkit from "@/components/social/SocialShareToolkit";
 import { buildCertificateShareDefaults, SITE_ORIGIN } from "@/lib/social-share";
 
@@ -166,8 +167,8 @@ export default function CertificatePrintView({ certificate }: CertificateViewPro
             </div>
           </div>
 
-          {/* Signatures & Verification Footer */}
-          <div className="pt-6 sm:pt-8 border-t border-[#E6E8E0] grid grid-cols-1 sm:grid-cols-2 gap-6 items-end">
+          {/* Signatures, MSME Seal & Verification Footer */}
+          <div className="pt-6 sm:pt-8 border-t border-[#E6E8E0] grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-6 items-end">
             {/* Academic Signatory */}
             <div className="space-y-1">
               <div className="font-serif italic font-bold text-[#084036] text-sm">
@@ -181,6 +182,11 @@ export default function CertificatePrintView({ certificate }: CertificateViewPro
                 Cohort Batch: {certificate.course.batchTag}
                 {certificate.course.durationLabel ? ` • ${certificate.course.durationLabel}` : ""} • Verified Assessment Ledger
               </span>
+            </div>
+
+            {/* Archival MSME Udyam Official Seal */}
+            <div className="flex justify-start sm:justify-center print:justify-center">
+              <MsmeUdyamSeal udyamNumber={udyamNumber} variant="medallion" />
             </div>
 
             {/* Verification Code Box */}

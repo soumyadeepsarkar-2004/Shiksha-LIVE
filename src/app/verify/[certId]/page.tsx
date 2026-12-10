@@ -7,6 +7,7 @@ import Link from "next/link";
 import { verifyCertificate } from "@/services/certificate.service";
 import { ShieldCheck, ShieldAlert, Award, ArrowRight, CheckCircle2 } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
+import MsmeUdyamSeal from "@/components/certificate/MsmeUdyamSeal";
 import { buildOgImagePath } from "@/lib/og-url";
 
 export async function generateMetadata({
@@ -141,14 +142,10 @@ export default async function VerifyCertificatePage({
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl bg-[#F3F2E7] border border-[#E6E8E0] text-[11px] text-[#4B5B56] space-y-1">
+              <div className="p-3.5 rounded-2xl bg-[#F3F2E7] border border-[#E6E8E0] text-[11px] text-[#4B5B56] space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span>Issuing Body: <strong className="text-[#084036]">SikshaLive Academic Council</strong></span>
-                  {udyamNumber && (
-                    <span className="font-mono text-[#084036] font-semibold">
-                      Udyam MSME: {udyamNumber}
-                    </span>
-                  )}
+                  <MsmeUdyamSeal udyamNumber={udyamNumber} variant="badge" />
                 </div>
                 <p className="text-[10px] text-[#6D7D77]">
                   Proctored assessment &amp; NCrF-ready evaluation ledger entry verified via PostgreSQL immutable registry.
