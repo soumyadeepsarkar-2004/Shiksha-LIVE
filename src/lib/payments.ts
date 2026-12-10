@@ -7,6 +7,7 @@ import prisma from "@/lib/prisma";
 import { recordAuditLog } from "@/lib/audit";
 import { claimCouponRedemptionInTx } from "@/lib/coupons";
 import { dispatchPaymentReceiptEmail } from "@/lib/payment-receipts";
+import { logStructuredEvent } from "@/lib/logger";
 
 export type PaymentGatewayMode = "razorpay" | "stripe" | "reserved-only";
 
@@ -221,7 +222,10 @@ export async function verifyAndFulfillStripeSession(
   try {
     await dispatchPaymentReceiptEmail(orderId);
   } catch (emailErr) {
-    console.warn("Could not email student after Stripe verification:", emailErr);
+    logStructuredEvent("warn", "STRIPE_RECEIPT_EMAIL_FAILED", {
+      orderId,
+      error: emailErr instanceof Error ? emailErr.message : String(emailErr),
+    });
   }
 
   return true;
@@ -326,7 +330,10 @@ export async function verifyAndFulfillRazorpayPayment(params: {
   try {
     await dispatchPaymentReceiptEmail(order.id);
   } catch (emailErr) {
-    console.warn("Could not email student after Razorpay verification:", emailErr);
+    logStructuredEvent("warn", "RAZORPAY_RECEIPT_EMAIL_FAILED", {
+      orderId: order.id,
+      error: emailErr instanceof Error ? emailErr.message : String(emailErr),
+    });
   }
 
   return true;

@@ -5,6 +5,7 @@
  */
 import prisma from "@/lib/prisma";
 import { getClientIp } from "@/lib/rate-limiter";
+import { logStructuredEvent } from "@/lib/logger";
 
 export interface AuditEntryInput {
   actorId: string;
@@ -30,6 +31,10 @@ export async function recordAuditLog(entry: AuditEntryInput): Promise<void> {
       },
     });
   } catch (err) {
-    console.warn("AuditLog persistence failed:", err);
+    logStructuredEvent("warn", "AUDIT_LOG_FAILED", {
+      action: entry.action,
+      targetType: entry.targetType,
+      error: err instanceof Error ? err.message : String(err),
+    });
   }
 }

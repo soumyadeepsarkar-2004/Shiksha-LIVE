@@ -49,8 +49,8 @@ export default function CurriculumBuilderTab({
         setAddingModule(false);
         onRefresh();
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // Keep UI interactive if module creation fails
     }
   };
 
@@ -68,8 +68,7 @@ export default function CurriculumBuilderTab({
       if (!res.ok) {
         setModules(previous);
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
       setModules(previous);
     }
   };
@@ -86,13 +85,15 @@ export default function CurriculumBuilderTab({
     setModules(reindexed);
 
     try {
-      await fetch(`/api/admin/courses/${courseId}/modules/reorder`, {
+      const res = await fetch(`/api/admin/courses/${courseId}/modules/reorder`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderedModuleIds: reindexed.map((m) => m.id) }),
       });
-    } catch (err) {
-      console.error(err);
+      if (!res.ok) {
+        setModules(modules);
+      }
+    } catch {
       setModules(modules);
     }
   };
@@ -110,8 +111,7 @@ export default function CurriculumBuilderTab({
       } else {
         onRefresh();
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
       setModules(previous);
     }
   };
@@ -130,8 +130,7 @@ export default function CurriculumBuilderTab({
       if (!res.ok) {
         setModules(previous);
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
       setModules(previous);
     }
   };
@@ -163,8 +162,7 @@ export default function CurriculumBuilderTab({
       if (!res.ok) {
         setModules(previous);
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
       setModules(previous);
     }
   };

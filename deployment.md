@@ -50,70 +50,60 @@ Create a `.env.production` file on your hosting provider with the following keys
 # 1. APPLICATION CORE
 # ----------------------------------------------------
 NODE_ENV="production"
-NEXT_PUBLIC_APP_URL="https://your-domain.com"
+NEXT_PUBLIC_APP_URL="https://sikshalive.online"
 PORT=3000
 
 # ----------------------------------------------------
-# 2. DATABASE (Serverless PostgreSQL)
+# 2. DATABASE (Serverless PostgreSQL via Neon)
 # ----------------------------------------------------
-# Neon.tech or Supabase connection string with pooling enabled
-DATABASE_URL="postgresql://user:password@ep-sample-pooler.us-east-2.aws.neon.tech/sikshadry?sslmode=require&pgbouncer=true"
-DIRECT_URL="postgresql://user:password@ep-sample.us-east-2.aws.neon.tech/sikshadry?sslmode=require"
+# Pooled runtime URL + direct unpooled URL for Prisma migrations
+DATABASE_URL="postgresql://user:password@ep-sample-pooler.ap-south-1.aws.neon.tech/sikshalive?sslmode=require&connection_limit=5&pool_timeout=15"
+DATABASE_URL_UNPOOLED="postgresql://user:password@ep-sample.ap-south-1.aws.neon.tech/sikshalive?sslmode=require"
 
 # ----------------------------------------------------
 # 3. AUTHENTICATION & SECURITY (JWT)
 # ----------------------------------------------------
 # Generate using: openssl rand -base64 64
 JWT_SECRET="generate-a-secure-64-byte-base64-string-here"
-ADMIN_REGISTRATION_KEY="siksha-prod-admin-auth-key-2026"
+ADMIN_BOOTSTRAP_EMAIL="admin@sikshalive.online"
 
 # ----------------------------------------------------
-# 4. CLOUDFLARE STREAM (HLS Video Delivery)
+# 4. CLOUDFLARE STREAM (HLS Video Delivery - Optional)
 # ----------------------------------------------------
 CLOUDFLARE_ACCOUNT_ID="your_cloudflare_account_id"
-CLOUDFLARE_STREAM_API_TOKEN="your_cf_stream_token"
+CLOUDFLARE_API_TOKEN="your_cf_stream_token"
+CLOUDFLARE_STREAM_SIGNING_KEY_ID="signing-key-id"
+CLOUDFLARE_STREAM_SIGNING_JWK="base64-encoded-rsa-jwk"
 
 # ----------------------------------------------------
-# 5. OBJECT STORAGE (AWS S3 / Cloudflare R2)
+# 5. OBJECT STORAGE (Vercel Blob or S3 / Cloudflare R2)
 # ----------------------------------------------------
-S3_REGION="auto" # or us-east-1
-S3_ENDPOINT="https://<accountid>.r2.cloudflarestorage.com"
-S3_BUCKET="siksha-materials"
-S3_ACCESS_KEY_ID="your_r2_access_key"
-S3_SECRET_ACCESS_KEY="your_r2_secret_key"
-NEXT_PUBLIC_S3_PUBLIC_DOMAIN="https://materials.your-domain.com"
-
-# ----------------------------------------------------
-# 6. MICROSOFT TEAMS LIVE GRAPH INTEGRATION (Optional)
-# ----------------------------------------------------
-MS_TEAMS_TENANT_ID="your-azure-ad-tenant-id"
-MS_TEAMS_CLIENT_ID="your-azure-app-client-id"
-MS_TEAMS_CLIENT_SECRET="your-azure-app-secret"
+AWS_REGION="ap-south-1"
+AWS_S3_ENDPOINT="https://<accountid>.r2.cloudflarestorage.com"
+AWS_S3_BUCKET_NAME="sikshalive-media-production"
+AWS_ACCESS_KEY_ID="your_r2_access_key"
+AWS_SECRET_ACCESS_KEY="your_r2_secret_key"
+NEXT_PUBLIC_CLOUDFRONT_URL="https://cdn.sikshalive.online"
 ```
 
 ---
 
 ## 4. Database Setup & PostgreSQL Migration
 
-SikshaLive comes with both a local SQLite schema (`prisma/schema.prisma`) for testing and a hardened PostgreSQL schema (`prisma/schema.postgresql.prisma`) for production.
+SikshaLive uses SQLite (`prisma/schema.prisma`) for local/CI workflows and versioned PostgreSQL (`prisma/postgresql/schema.prisma`, synced to `prisma/schema.postgresql.prisma`) for production. Run `npm run db:generate` to auto-select the active schema from `DATABASE_URL` and deploy migrations cleanly.
 
-### Step 4.1: Switch to PostgreSQL Schema
+### Step 4.1: Generate Client & Deploy Migrations
 ```bash
-cp prisma/schema.postgresql.prisma prisma/schema.prisma
+# Auto-selects SQLite or PostgreSQL from DATABASE_URL and runs migrations on Vercel:
+npm run db:generate
+
+# Or push PostgreSQL schema directly in fresh environments:
+npx prisma db push --schema=prisma/postgresql/schema.prisma
 ```
 
-### Step 4.2: Run Database Migrations
+### Step 4.2: Seed Production Catalog & Sample Data (Optional)
 ```bash
-# Push schema directly to your serverless PostgreSQL database:
-npx prisma db push
-
-# Generate Prisma Client:
-npx prisma generate
-```
-
-### Step 4.3: Seed Production Catalog & Sample Data (Optional)
-```bash
-npx tsx scripts/seed.ts
+npx tsx prisma/seed.ts
 ```
 
 ---
@@ -156,9 +146,8 @@ COPY . .
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NODE_ENV=production
 
-# Switch to Postgres schema if building for production
-RUN cp prisma/schema.postgresql.prisma prisma/schema.prisma || true
-RUN npx prisma generate
+# Generate Prisma client from active DATABASE_URL schema
+RUN npm run db:generate
 RUN npm run build
 
 # Stage 2: Minimal Production Runtime
@@ -213,7 +202,7 @@ npm run build
 ## 7. Operational Runbook & Maintenance
 
 ### 1. Scaling to 100–200 Concurrent Users
-- **Connection Pooling**: Neon/Supabase handles 10,000+ pooled connections using PgBouncer. Ensure `?pgbouncer=true` is appended to `DATABASE_URL`.
+- **Connection Pooling**: Neon handles pooled connections using PgBouncer. Ensure `sslmode=require&connection_limit=5&pool_timeout=15` is appended to `DATABASE_URL` alongside `DATABASE_URL_UNPOOLED` for migrations.
 - **Stateless Authentication**: JWT session cookies are decoded with zero database queries for regular page loads (`src/lib/auth.ts`).
 - **CDN Caching**: Next.js Static Site Generation (SSG) caches the landing page (`/`) and course catalog (`/courses`) at the Cloudflare edge.
 

@@ -7,6 +7,7 @@ import prisma from "@/lib/prisma";
 import { getStreamEmbedUrl } from "@/lib/stream";
 import { extractS3ObjectKey } from "@/lib/s3";
 import { createNotification, notifyAdmins } from "@/services/notification.service";
+import { logStructuredEvent } from "@/lib/logger";
 
 export function toProtectedMaterialUrl(courseId: string, materialId: string, rawUrl: string): string {
   if (
@@ -93,10 +94,17 @@ export async function getCatalogCourses(
   });
 }
 
-export async function getCourseBySlug(slugOrId: string, userId?: string) {
+export async function getCourseBySlug(
+  slugOrId: string,
+  userId?: string,
+  options?: { includeUnpublished?: boolean }
+) {
   const course = await prisma.course.findFirst({
     where: {
-      OR: [{ slug: slugOrId }, { id: slugOrId }],
+      AND: [
+        { OR: [{ slug: slugOrId }, { id: slugOrId }] },
+        ...(options?.includeUnpublished ? [] : [{ isPublished: true }]),
+      ],
     },
     include: {
       teamsSchedule: true,
@@ -143,7 +151,10 @@ export async function getCourseBySlug(slugOrId: string, userId?: string) {
         scheduledAt: course.teamsSchedule.scheduledAt,
         isActive: course.teamsSchedule.isActive,
         notes: course.teamsSchedule.notes,
-        teamsMeetingUrl: isEnrolled ? course.teamsSchedule.teamsMeetingUrl : null,
+        teamsMeetingUrl:
+          isEnrolled || options?.includeUnpublished
+            ? course.teamsSchedule.teamsMeetingUrl
+            : null,
       }
     : null;
 
@@ -225,19 +236,26 @@ export async function enrollStudent(courseId: string, userId: string) {
         linkUrl: "/admin/students",
       });
     } catch (notifErr) {
-      console.warn("Could not dispatch free enrollment notification:", notifErr);
+      logStructuredEvent("warn", "FREE_ENROLLMENT_NOTIFICATION_FAILED", {
+        courseId: course.id,
+        error: notifErr instanceof Error ? notifErr.message : String(notifErr),
+      });
     }
   }
 
   return enrollment;
 }
 
-export async function getStudentCoursePlayer(courseId: string, userId: string) {
+export async function getStudentCoursePlayer(
+  courseId: string,
+  userId: string,
+  options?: { isAdmin?: boolean }
+) {
   const enrollment = await prisma.enrollment.findUnique({
     where: { userId_courseId: { userId, courseId } },
   });
 
-  if (!enrollment) {
+  if (!enrollment && !options?.isAdmin) {
     throw new Error("NOT_ENROLLED");
   }
 
@@ -293,7 +311,18 @@ export async function getStudentCoursePlayer(courseId: string, userId: string) {
     where: { userId_courseId: { userId, courseId } },
   });
 
-  const isQuizUnlocked = enrollment.progressPct >= course.requiredCompletionPct;
+  const isQuizUnlocked = enrollment
+    ? enrollment.progressPct >= course.requiredCompletionPct
+    : true;
+  const effectiveEnrollment = enrollment || {
+    id: `admin-preview-${course.id}`,
+    userId,
+    courseId: course.id,
+    progressPct: 100,
+    enrolledAt: new Date(),
+    completedAt: null,
+    lastLessonId: course.modules[0]?.lessons[0]?.id || null,
+  };
 
   // Attach signed Cloudflare Stream embed URLs & enrollment-gated material URLs
   const modulesWithSignedStreams = await Promise.all(
@@ -319,7 +348,7 @@ export async function getStudentCoursePlayer(courseId: string, userId: string) {
       ...course,
       modules: modulesWithSignedStreams,
     },
-    enrollment,
+    enrollment: effectiveEnrollment,
     completedLessonIds: Array.from(completedSet),
     watchedPctByLesson,
     isQuizUnlocked,
@@ -495,7 +524,10 @@ export async function toggleLessonComplete(lessonId: string, userId: string, com
         linkUrl: `/learn/${courseId}/test`,
       });
     } catch (notifErr) {
-      console.warn("Could not dispatch completion notification:", notifErr);
+      logStructuredEvent("warn", "COURSE_COMPLETION_NOTIFICATION_FAILED", {
+        courseId,
+        error: notifErr instanceof Error ? notifErr.message : String(notifErr),
+      });
     }
   }
 

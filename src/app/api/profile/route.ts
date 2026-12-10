@@ -4,6 +4,7 @@
  */
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import { z } from "zod";
 import {
   AUTH_COOKIE_NAME,
   getCurrentSession,
@@ -14,54 +15,67 @@ import prisma from "@/lib/prisma";
 import { handleApiError } from "@/lib/api-error";
 import { recordAuditLog } from "@/lib/audit";
 
+const profilePatchSchema = z.object({
+  fullName: z.string().trim().min(2).max(100).optional(),
+  headline: z.string().max(120).optional().nullable(),
+  bio: z.string().max(600).optional().nullable(),
+  isPublicProfile: z.boolean().optional(),
+  currentPassword: z.string().min(1).max(128).optional(),
+  newPassword: z.string().min(8).max(128).optional(),
+});
+
 export async function GET() {
-  const session = await getCurrentSession();
-  if (!session) {
-    return NextResponse.json(
-      { success: false, error: { code: "UNAUTHORIZED", message: "Sign in required" } },
-      { status: 401 }
-    );
-  }
+  try {
+    const session = await getCurrentSession();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: { code: "UNAUTHORIZED", message: "Sign in required" } },
+        { status: 401 }
+      );
+    }
 
-  const user = await prisma.user.findUnique({
-    where: { id: session.sub },
-    select: {
-      id: true,
-      email: true,
-      fullName: true,
-      role: true,
-      headline: true,
-      bio: true,
-      isPublicProfile: true,
-      emailVerified: true,
-      emailVerifiedAt: true,
-      createdAt: true,
-      enrollments: {
-        include: {
-          course: {
-            select: { id: true, title: true, batchTag: true, slug: true },
+    const user = await prisma.user.findUnique({
+      where: { id: session.sub },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        role: true,
+        headline: true,
+        bio: true,
+        isPublicProfile: true,
+        emailVerified: true,
+        emailVerifiedAt: true,
+        createdAt: true,
+        enrollments: {
+          include: {
+            course: {
+              select: { id: true, title: true, batchTag: true, slug: true },
+            },
           },
         },
-      },
-      certificates: {
-        include: {
-          course: {
-            select: { title: true, batchTag: true },
+        certificates: {
+          include: {
+            course: {
+              select: { title: true, batchTag: true },
+            },
           },
+          orderBy: { issuedAt: "desc" },
         },
-        orderBy: { issuedAt: "desc" },
       },
-    },
-  });
+    });
 
-  if (!user) {
-    return NextResponse.json(
-      { success: false, error: { code: "NOT_FOUND", message: "User not found" } },
-      { status: 404 }
-    );
+    if (!user) {
+      return NextResponse.json(
+        { success: false, error: { code: "NOT_FOUND", message: "User not found" } },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, data: user });
+  } catch (error) {
+    return handleApiError(error, "PROFILE_FETCH_ERROR", "Unable to load profile");
   }
-
-  return NextResponse.json({ success: true, data: user });
 }
 
 export async function PATCH(req: Request) {
@@ -74,8 +88,18 @@ export async function PATCH(req: Request) {
   }
 
   try {
-    const body = await req.json();
-    const { fullName, headline, bio, isPublicProfile, currentPassword, newPassword } = body;
+    const rawBody = await req.json();
+    const parsed = profilePatchSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: { code: "VALIDATION_ERROR", message: parsed.error.errors[0]?.message || "Invalid profile input" },
+        },
+        { status: 400 }
+      );
+    }
+    const { fullName, headline, bio, isPublicProfile, currentPassword, newPassword } = parsed.data;
 
     const user = await prisma.user.findUnique({
       where: { id: session.sub },

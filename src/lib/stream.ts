@@ -7,6 +7,7 @@ import { SignJWT, importJWK, type JWK } from "jose";
 import { extractS3ObjectKey } from "@/lib/s3";
 import { isSafeExternalUrl } from "@/lib/security";
 import { buildHardenedYouTubeEmbedUrl, parseYouTubeSource } from "@/lib/youtube";
+import { logStructuredEvent } from "@/lib/logger";
 
 export function isStreamSigningConfigured(): boolean {
   return Boolean(
@@ -48,7 +49,9 @@ export async function createSignedStreamToken(
 
     return token;
   } catch (err) {
-    console.warn("Cloudflare Stream RS256 token minting failed:", err);
+    logStructuredEvent("warn", "STREAM_TOKEN_MINT_FAILED", {
+      error: err instanceof Error ? err.message : String(err),
+    });
     return null;
   }
 }

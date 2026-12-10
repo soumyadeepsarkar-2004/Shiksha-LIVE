@@ -6,6 +6,7 @@
 import prisma from "@/lib/prisma";
 import crypto from "crypto";
 import { createNotification } from "@/services/notification.service";
+import { logStructuredEvent } from "@/lib/logger";
 
 export async function startQuizAttempt(courseId: string, userId: string) {
   const enrollment = await prisma.enrollment.findUnique({
@@ -231,7 +232,10 @@ export async function submitQuizAttempt(
         linkUrl: `/certificates/${certificate.id}`,
       });
     } catch (notifErr) {
-      console.warn("Could not dispatch certificate notification:", notifErr);
+      logStructuredEvent("warn", "CERTIFICATE_NOTIFICATION_FAILED", {
+        courseId,
+        error: notifErr instanceof Error ? notifErr.message : String(notifErr),
+      });
     }
   }
 

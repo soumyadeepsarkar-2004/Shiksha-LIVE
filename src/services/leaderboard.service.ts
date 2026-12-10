@@ -7,6 +7,7 @@
  */
 import { unstable_cache } from "next/cache";
 import prisma from "@/lib/prisma";
+import { logStructuredEvent } from "@/lib/logger";
 
 export interface LeaderboardCohortOption {
   id: string;
@@ -125,50 +126,49 @@ async function computeRawLeaderboardRows(courseId: string | null): Promise<{
     };
   }
 
-  const [lessonGroups, quizGroups, certGroups, liveGroups, checkInGroups] =
-    await Promise.all([
-      prisma.lessonProgress.groupBy({
-        by: ["userId"],
-        where: {
-          userId: { in: studentIds },
-          isCompleted: true,
-          ...(scopedCourseId
-            ? { lessonItem: { module: { courseId: scopedCourseId } } }
-            : {}),
-        },
-        _count: { _all: true },
-      }),
-      prisma.quizAttempt.groupBy({
-        by: ["userId"],
-        where: {
-          userId: { in: studentIds },
-          passed: true,
-          ...(scopedCourseId ? { quiz: { courseId: scopedCourseId } } : {}),
-        },
-        _count: { _all: true },
-      }),
-      prisma.certificate.groupBy({
-        by: ["userId"],
-        where: {
-          userId: { in: studentIds },
-          ...(scopedCourseId ? { courseId: scopedCourseId } : {}),
-        },
-        _count: { _all: true },
-      }),
-      prisma.liveAttendance.groupBy({
-        by: ["userId"],
-        where: {
-          userId: { in: studentIds },
-          ...(scopedCourseId ? { courseId: scopedCourseId } : {}),
-        },
-        _count: { _all: true },
-      }),
-      prisma.studyCheckIn.groupBy({
-        by: ["userId"],
-        where: { userId: { in: studentIds } },
-        _count: { _all: true },
-      }),
-    ]);
+  // Execute aggregations sequentially so serverless connection_limit=5 pools
+  // are never saturated during Neon cold starts or concurrent SSR renders.
+  const lessonGroups = await prisma.lessonProgress.groupBy({
+    by: ["userId"],
+    where: {
+      userId: { in: studentIds },
+      isCompleted: true,
+      ...(scopedCourseId
+        ? { lessonItem: { module: { courseId: scopedCourseId } } }
+        : {}),
+    },
+    _count: { _all: true },
+  });
+  const quizGroups = await prisma.quizAttempt.groupBy({
+    by: ["userId"],
+    where: {
+      userId: { in: studentIds },
+      passed: true,
+      ...(scopedCourseId ? { quiz: { courseId: scopedCourseId } } : {}),
+    },
+    _count: { _all: true },
+  });
+  const certGroups = await prisma.certificate.groupBy({
+    by: ["userId"],
+    where: {
+      userId: { in: studentIds },
+      ...(scopedCourseId ? { courseId: scopedCourseId } : {}),
+    },
+    _count: { _all: true },
+  });
+  const liveGroups = await prisma.liveAttendance.groupBy({
+    by: ["userId"],
+    where: {
+      userId: { in: studentIds },
+      ...(scopedCourseId ? { courseId: scopedCourseId } : {}),
+    },
+    _count: { _all: true },
+  });
+  const checkInGroups = await prisma.studyCheckIn.groupBy({
+    by: ["userId"],
+    where: { userId: { in: studentIds } },
+    _count: { _all: true },
+  });
 
   const toMap = (
     groups: Array<{ userId: string; _count: { _all: number } }>
@@ -257,10 +257,38 @@ async function computeRawLeaderboardRows(courseId: string | null): Promise<{
   };
 }
 
+async function computeRawLeaderboardWithRetry(courseId: string | null) {
+  try {
+    return await computeRawLeaderboardRows(courseId);
+  } catch (err: any) {
+    const code = err?.code || "";
+    if (code === "P1001" || code === "P2024") {
+      await new Promise((r) => setTimeout(r, 350));
+      try {
+        return await computeRawLeaderboardRows(courseId);
+      } catch (retryErr: any) {
+        logStructuredEvent("warn", "LEADERBOARD_DEGRADED", {
+          code: retryErr?.code || code,
+          message: String(retryErr?.message || "").slice(0, 200),
+        });
+        return {
+          updatedAt: new Date().toISOString(),
+          scopeCourseId: courseId,
+          scopeTitle: "All Content (Platform-Wide)",
+          cohorts: [],
+          rows: [],
+          rawNames: {},
+        };
+      }
+    }
+    throw err;
+  }
+}
+
 const getCachedRawLeaderboard = unstable_cache(
   async (scopeKey: string) =>
-    computeRawLeaderboardRows(scopeKey === "ALL" ? null : scopeKey),
-  ["siksha-scholar-leaderboard-v2"],
+    computeRawLeaderboardWithRetry(scopeKey === "ALL" ? null : scopeKey),
+  ["siksha-scholar-leaderboard-v3"],
   { revalidate: 300, tags: ["leaderboard"] }
 );
 
@@ -282,7 +310,7 @@ export async function getLeaderboardSnapshot(options?: {
   try {
     rawData = await getCachedRawLeaderboard(scopeKey);
   } catch {
-    rawData = await computeRawLeaderboardRows(scopeKey === "ALL" ? null : scopeKey);
+    rawData = await computeRawLeaderboardWithRetry(scopeKey === "ALL" ? null : scopeKey);
   }
 
   const formatEntry = (

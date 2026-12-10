@@ -59,11 +59,14 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const session = await getCurrentSession();
-  const [courses, leaderboardSnapshot, reviewShowcase] = await Promise.all([
+  const [courses, reviewShowcase] = await Promise.all([
     getCatalogCourses(session?.sub),
-    getLeaderboardSnapshot({ limit: 5, viewerUserId: session?.sub }),
     getPlatformShowcaseReviews(2),
   ]);
+  const leaderboardSnapshot = await getLeaderboardSnapshot({
+    limit: 5,
+    viewerUserId: session?.sub,
+  });
   const featuredCourses = courses.slice(0, 3);
 
   return (

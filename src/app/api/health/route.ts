@@ -12,6 +12,7 @@ import { getPaymentGatewayMode } from "@/lib/payments";
 import { isEmailConfigured } from "@/lib/email";
 import { isPostHogConfigured } from "@/lib/posthog-server";
 import { isAltchaConfigured } from "@/lib/altcha";
+import { logStructuredEvent } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
@@ -74,7 +75,10 @@ export async function GET() {
       latencyMs,
       timestamp: new Date().toISOString(),
     });
-  } catch {
+  } catch (err) {
+    logStructuredEvent("error", "HEALTH_CHECK_DB_FAILED", {
+      error: err instanceof Error ? err.message : String(err),
+    });
     return NextResponse.json(
       {
         status: "unhealthy",

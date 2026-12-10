@@ -7,7 +7,7 @@
  */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import confetti from "canvas-confetti";
 import {
@@ -97,14 +97,16 @@ export default function AssessmentArena({
     }
   };
 
+  const handleSubmitRef = useRef<(isAutoSubmit?: boolean) => Promise<void>>(async () => {});
+  const autoSubmittedRef = useRef(false);
+
   useEffect(() => {
-    if (!examStarted || result || secondsRemaining <= 0) return;
+    if (!examStarted || result) return;
 
     const timer = setInterval(() => {
       setSecondsRemaining((prev) => {
         if (prev <= 1) {
           clearInterval(timer);
-          handleSubmit(true);
           return 0;
         }
         return prev - 1;
@@ -112,7 +114,21 @@ export default function AssessmentArena({
     }, 1000);
 
     return () => clearInterval(timer);
-  }, [examStarted, result, secondsRemaining]);
+  }, [examStarted, result]);
+
+  useEffect(() => {
+    if (
+      examStarted &&
+      !result &&
+      secondsRemaining === 0 &&
+      attemptId &&
+      !submitting &&
+      !autoSubmittedRef.current
+    ) {
+      autoSubmittedRef.current = true;
+      void handleSubmitRef.current(true);
+    }
+  }, [examStarted, result, secondsRemaining, attemptId, submitting]);
 
   const handleSubmit = async (isAutoSubmit = false) => {
     if (!attemptId || submitting) return;
@@ -130,6 +146,7 @@ export default function AssessmentArena({
     }
 
     setSubmitting(true);
+    setError(null);
     try {
       const res = await fetch(`/api/courses/${courseId}/quiz/submit`, {
         method: "POST",
@@ -155,11 +172,15 @@ export default function AssessmentArena({
         });
       }
     } catch (err: any) {
-      alert(err.message);
+      setError(err.message || "Failed to submit assessment");
+      if (!isAutoSubmit) {
+        alert(err.message);
+      }
     } finally {
       setSubmitting(false);
     }
   };
+  handleSubmitRef.current = handleSubmit;
 
   const toggleMarkForReview = (questionId: string) => {
     const nextSet = new Set(markedForReview);

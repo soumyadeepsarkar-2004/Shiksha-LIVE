@@ -10,6 +10,7 @@ import { recordAuditLog } from "@/lib/audit";
 import { handleApiError } from "@/lib/api-error";
 import { claimCouponRedemptionInTx } from "@/lib/coupons";
 import { dispatchPaymentReceiptEmail } from "@/lib/payment-receipts";
+import { logStructuredEvent } from "@/lib/logger";
 
 function safeCompareHex(a: string, b: string): boolean {
   const bufA = Buffer.from(a.trim(), "utf8");
@@ -31,6 +32,11 @@ function verifyStripeSignature(rawBody: string, header: string, secret: string):
     })
   );
   if (!parts.t || !parts.v1) return false;
+  const tsSec = Number.parseInt(parts.t, 10);
+  if (!Number.isFinite(tsSec)) return false;
+  const nowSec = Math.floor(Date.now() / 1000);
+  if (Math.abs(nowSec - tsSec) > 300) return false;
+
   const expected = crypto
     .createHmac("sha256", secret)
     .update(`${parts.t}.${rawBody}`, "utf8")
@@ -159,10 +165,11 @@ export async function POST(req: Request) {
             ? bodyJson.data?.object?.currency
             : (bodyJson.payload?.payment?.entity?.currency ?? bodyJson.currency);
 
-        if (typeof rawCapturedAmount === "number" && Number.isFinite(rawCapturedAmount)) {
-          if (Math.round(rawCapturedAmount) < order.amountPaise) {
-            throw new Error("PAYMENT_AMOUNT_MISMATCH");
-          }
+        if (typeof rawCapturedAmount !== "number" || !Number.isFinite(rawCapturedAmount)) {
+          throw new Error("PAYMENT_AMOUNT_MISSING");
+        }
+        if (Math.round(rawCapturedAmount) < order.amountPaise) {
+          throw new Error("PAYMENT_AMOUNT_MISMATCH");
         }
         if (typeof rawCapturedCurrency === "string" && rawCapturedCurrency.trim()) {
           if (rawCapturedCurrency.trim().toUpperCase() !== order.currency.toUpperCase()) {
@@ -211,7 +218,10 @@ export async function POST(req: Request) {
       try {
         await dispatchPaymentReceiptEmail(result.id);
       } catch (emailErr) {
-        console.warn("Could not email student from payment webhook:", emailErr);
+        logStructuredEvent("warn", "WEBHOOK_RECEIPT_EMAIL_FAILED", {
+          orderId: result.id,
+          error: emailErr instanceof Error ? emailErr.message : String(emailErr),
+        });
       }
     }
 

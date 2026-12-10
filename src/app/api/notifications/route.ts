@@ -12,16 +12,20 @@ import {
 import { handleApiError } from "@/lib/api-error";
 
 export async function GET() {
-  const session = await getCurrentSession();
-  if (!session) {
-    return NextResponse.json(
-      { success: false, error: { code: "UNAUTHORIZED", message: "Sign in required" } },
-      { status: 401 }
-    );
-  }
+  try {
+    const session = await getCurrentSession();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: { code: "UNAUTHORIZED", message: "Sign in required" } },
+        { status: 401 }
+      );
+    }
 
-  const notifications = await getUserNotifications(session.sub);
-  return NextResponse.json({ success: true, data: notifications });
+    const notifications = await getUserNotifications(session.sub);
+    return NextResponse.json({ success: true, data: notifications });
+  } catch (err) {
+    return handleApiError(err, "NOTIFICATIONS_FETCH_ERROR", "Unable to fetch notifications");
+  }
 }
 
 export async function PATCH(req: Request) {

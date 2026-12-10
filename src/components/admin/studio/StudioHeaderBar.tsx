@@ -49,8 +49,7 @@ export default function StudioHeaderBar({
         setIsPublished(previous);
         onPublishedChange?.(previous);
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
       setIsPublished(previous);
       onPublishedChange?.(previous);
     } finally {

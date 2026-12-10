@@ -3,6 +3,12 @@
  * @description Zod input schemas for course creation, updating, and Teams live schedule.
  */
 import { z } from "zod";
+import { isSafeExternalUrl } from "@/lib/security";
+
+const safeHttpUrl = z
+  .string()
+  .url("Valid HTTPS URL is required")
+  .refine((u) => isSafeExternalUrl(u), "URL must use HTTPS or safe local origin");
 
 export const createCourseSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters").max(150),
@@ -34,7 +40,7 @@ export const updateCourseSchema = z.object({
 
 export const teamsScheduleSchema = z.object({
   sessionTitle: z.string().min(3, "Session title is required"),
-  teamsMeetingUrl: z.string().url("Valid Microsoft Teams URL is required"),
+  teamsMeetingUrl: safeHttpUrl,
   scheduledAt: z.string().datetime().optional().nullable(),
   isActive: z.boolean().default(true),
   notes: z.string().optional().nullable(),

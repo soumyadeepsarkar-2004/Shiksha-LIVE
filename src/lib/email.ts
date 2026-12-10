@@ -7,6 +7,7 @@
  */
 import nodemailer from "nodemailer";
 import { OFFICIAL_EMAIL, SUPPORT_EMAIL } from "@/lib/site-config";
+import { logStructuredEvent } from "@/lib/logger";
 
 const APP_BASE_URL = (process.env.NEXT_PUBLIC_APP_URL || "https://sikshalive.online").replace(/\/$/, "");
 
@@ -158,7 +159,10 @@ export async function sendTransactionalEmail(params: {
 
     return { sent: true };
   } catch (err: any) {
-    console.warn("[EMAIL_DISPATCH_WARNING]", err?.message || err);
+    logStructuredEvent("warn", "EMAIL_DISPATCH_WARNING", {
+      channel: params.channel || "official",
+      error: String(err?.message || err).slice(0, 200),
+    });
     return { sent: false, error: err?.message || "SMTP_SEND_FAILED" };
   }
 }

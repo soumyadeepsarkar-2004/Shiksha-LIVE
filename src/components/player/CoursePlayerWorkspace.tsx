@@ -454,6 +454,14 @@ export default function CoursePlayerWorkspace({
     [course.title, activeLesson?.title]
   );
 
+  // Reset per-lesson interactive comprehension poll & DPP state when switching lectures
+  useEffect(() => {
+    setPollSelected(null);
+    setPollSubmitted(false);
+    setDppSelectedAnswers({});
+    setDppSubmitted(false);
+  }, [activeLessonId]);
+
   // Load persisted notes, doubts, and discussions from database API
   useEffect(() => {
     let cancelled = false;
@@ -468,8 +476,8 @@ export default function CoursePlayerWorkspace({
           setDoubts(json.data.doubts || []);
           setDiscussionComments(json.data.comments || []);
         }
-      } catch (e) {
-        console.warn("Could not load persisted learner workspace items", e);
+      } catch {
+        // Non-blocking: workspace remains usable offline if transient fetch fails
       }
     }
     loadWorkspace();
@@ -519,8 +527,7 @@ export default function CoursePlayerWorkspace({
           data?.error?.message || "Unable to update completion right now."
         );
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
       setCompleteError("Network error updating completion status.");
     } finally {
       setUpdatingComplete(false);
@@ -562,8 +569,8 @@ export default function CoursePlayerWorkspace({
         setSavedNotes((prev) => [json.data, ...prev]);
         return;
       }
-    } catch (err) {
-      console.warn("Failed to persist note:", err);
+    } catch {
+      setNewNoteInput(text);
     }
   };
 
@@ -585,8 +592,8 @@ export default function CoursePlayerWorkspace({
       if (res.ok && json.success && json.data) {
         setSavedNotes((prev) => [json.data, ...prev]);
       }
-    } catch (err) {
-      console.warn("Failed to pin insight:", err);
+    } catch {
+      // Non-blocking if pinning AI insight fails
     }
   };
 
@@ -627,8 +634,8 @@ export default function CoursePlayerWorkspace({
       if (res.ok && json.success && json.data) {
         setDoubts((prev) => [json.data, ...prev]);
       }
-    } catch (err) {
-      console.warn("Failed to submit doubt:", err);
+    } catch {
+      setNewDoubtQuestion(question);
     }
   };
 
@@ -660,8 +667,8 @@ export default function CoursePlayerWorkspace({
           )
         );
       }
-    } catch (err) {
-      console.warn("Failed to send follow-up query reply:", err);
+    } catch {
+      // Keep reply draft intact so student can retry
     } finally {
       setSendingReplyId(null);
     }
@@ -687,8 +694,8 @@ export default function CoursePlayerWorkspace({
       if (res.ok && json.success && json.data) {
         setDiscussionComments((prev) => [json.data, ...prev]);
       }
-    } catch (err) {
-      console.warn("Failed to post discussion comment:", err);
+    } catch {
+      setNewCommentInput(text);
     }
   };
 
@@ -1135,10 +1142,17 @@ Verified by SikshaLive Academic Faculty Lead
                           const src =
                             activeLesson.embedUrl ||
                             `https://iframe.videodelivery.net/${activeLesson.streamVideoUid}`;
+                          const isLocalDev =
+                            typeof window !== "undefined" &&
+                            (window.location.hostname === "localhost" ||
+                              window.location.hostname === "127.0.0.1");
                           const isAllowedSrc =
                             src.startsWith("/api/learn/") ||
                             src.startsWith("/uploads/") ||
-                            src.startsWith("https://");
+                            src.startsWith("https://") ||
+                            (isLocalDev &&
+                              (src.startsWith("http://localhost:") ||
+                                src.startsWith("http://127.0.0.1:")));
 
                           if (!isAllowedSrc) {
                             return (
@@ -1477,7 +1491,7 @@ Verified by SikshaLive Academic Faculty Lead
                   {activeStageTab === "lecture" && (
                     <div className="space-y-4">
                       {activeLesson.contentMarkdown ? (
-                        <div className="prose max-w-none text-sm text-[#084036] leading-relaxed p-5 sm:p-6 bg-white border border-[#E6E8E0] rounded-2xl shadow-sm">
+                        <div className="prose max-w-none whitespace-pre-wrap text-sm text-[#084036] leading-relaxed p-5 sm:p-6 bg-white border border-[#E6E8E0] rounded-2xl shadow-sm">
                           {activeLesson.contentMarkdown}
                         </div>
                       ) : (
@@ -1930,12 +1944,29 @@ Verified by SikshaLive Academic Faculty Lead
                                       )
                                     );
                                     try {
-                                      await fetch(`/api/learn/${course.id}/workspace`, {
+                                      const res = await fetch(`/api/learn/${course.id}/workspace`, {
                                         method: "POST",
                                         headers: { "Content-Type": "application/json" },
                                         body: JSON.stringify({ action: "upvote_doubt", doubtId: d.id }),
                                       });
-                                    } catch {}
+                                      if (!res.ok) {
+                                        setDoubts((prev) =>
+                                          prev.map((item) =>
+                                            item.id === d.id
+                                              ? { ...item, upvotes: Math.max(0, item.upvotes - 1) }
+                                              : item
+                                          )
+                                        );
+                                      }
+                                    } catch {
+                                      setDoubts((prev) =>
+                                        prev.map((item) =>
+                                          item.id === d.id
+                                            ? { ...item, upvotes: Math.max(0, item.upvotes - 1) }
+                                            : item
+                                        )
+                                      );
+                                    }
                                   }}
                                   className="inline-flex items-center space-x-1 hover:text-[#084036] font-semibold transition"
                                 >

@@ -53,8 +53,8 @@ export default function TeamsScheduleTab({
         setSaved(true);
         setTimeout(() => setSaved(false), 2500);
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // Request failure leaves unsaved state clear without polluting console
     } finally {
       setSaving(false);
     }

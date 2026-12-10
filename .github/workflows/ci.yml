@@ -33,7 +33,7 @@ jobs:
         run: npm ci
 
       - name: Initialize Prisma Client & Schema
-        run: npx prisma generate
+        run: npm run db:generate
 
       - name: Push SQLite Schema for CI Runner
         run: npx prisma db push --skip-generate
@@ -55,5 +55,10 @@ jobs:
       - name: Start Production Server & Execute Journey Audit
         run: |
           npm start &
-          sleep 4
+          for i in $(seq 1 30); do
+            if curl -sf http://127.0.0.1:3000/api/health >/dev/null; then
+              break
+            fi
+            sleep 1
+          done
           npx tsx tests/journey-audit.ts

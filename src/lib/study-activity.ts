@@ -5,6 +5,7 @@
  */
 import prisma from "@/lib/prisma";
 import { toCalendarDateKey } from "@/lib/streak";
+import { logStructuredEvent } from "@/lib/logger";
 
 export async function recordDailyStudyCheckIn(
   userId: string,
@@ -25,6 +26,9 @@ export async function recordDailyStudyCheckIn(
       },
     });
   } catch (err) {
-    console.warn("StudyCheckIn upsert skipped:", err);
+    logStructuredEvent("warn", "STUDY_CHECKIN_SKIPPED", {
+      source,
+      error: err instanceof Error ? err.message : String(err),
+    });
   }
 }

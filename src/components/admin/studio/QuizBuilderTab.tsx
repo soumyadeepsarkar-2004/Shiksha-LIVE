@@ -52,8 +52,8 @@ export default function QuizBuilderTab({
         setSavedSettings(true);
         setTimeout(() => setSavedSettings(false), 2000);
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // Request failed silently without noisy console dump
     } finally {
       setSavingSettings(false);
     }
@@ -76,8 +76,8 @@ export default function QuizBuilderTab({
         setQuestions((prev) => [...prev, data.data.question]);
         onRefresh();
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      // Handled gracefully when question creation fails
     }
   };
 

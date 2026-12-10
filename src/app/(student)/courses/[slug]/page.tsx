@@ -86,16 +86,20 @@ export default async function CourseDetailPage({
   params: { slug: string };
 }) {
   const session = await getCurrentSession();
-  const course = await getCourseBySlug(params.slug, session?.sub);
+  const course = await getCourseBySlug(params.slug, session?.sub, {
+    includeUnpublished: session?.role === "ADMIN",
+  });
 
   if (!course) {
     notFound();
   }
 
-  const [reviewBundle, cohortLeaderboard] = await Promise.all([
-    getCourseReviewsBundle(course.id, session?.sub),
-    getLeaderboardSnapshot({ limit: 8, viewerUserId: session?.sub, courseId: course.id }),
-  ]);
+  const reviewBundle = await getCourseReviewsBundle(course.id, session?.sub);
+  const cohortLeaderboard = await getLeaderboardSnapshot({
+    limit: 8,
+    viewerUserId: session?.sub,
+    courseId: course.id,
+  });
 
   const totalLessons = course.modules.reduce(
     (sum, m) => sum + m.lessons.length,

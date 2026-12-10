@@ -14,7 +14,9 @@ export async function GET(
 ) {
   try {
     const session = await getCurrentSession();
-    const course = await getCourseBySlug(params.courseId, session?.sub);
+    const course = await getCourseBySlug(params.courseId, session?.sub, {
+      includeUnpublished: session?.role === "ADMIN",
+    });
 
     if (!course) {
       return NextResponse.json(

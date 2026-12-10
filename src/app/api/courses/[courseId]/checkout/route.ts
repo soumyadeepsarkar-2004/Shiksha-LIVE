@@ -13,6 +13,7 @@ import { checkRateLimitAsync } from "@/lib/rate-limiter";
 import { recordAuditLog } from "@/lib/audit";
 import { claimCouponRedemptionInTx, validateCouponForCourse } from "@/lib/coupons";
 import { dispatchPaymentReceiptEmail } from "@/lib/payment-receipts";
+import { logStructuredEvent } from "@/lib/logger";
 
 export async function POST(
   req: Request,
@@ -72,6 +73,20 @@ export async function POST(
           error: { code: "FREE_COURSE", message: "This cohort is free; call /enroll directly" },
         },
         { status: 400 }
+      );
+    }
+
+    const existingEnrollment = await prisma.enrollment.findUnique({
+      where: { userId_courseId: { userId: session.sub, courseId: course.id } },
+      select: { id: true },
+    });
+    if (existingEnrollment) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: { code: "ALREADY_ENROLLED", message: "You are already enrolled in this cohort" },
+        },
+        { status: 409 }
       );
     }
 
@@ -204,7 +219,10 @@ export async function POST(
       try {
         await dispatchPaymentReceiptEmail(unlockedOrder.id);
       } catch (emailErr) {
-        console.warn("Could not email 100% promo receipt:", emailErr);
+        logStructuredEvent("warn", "PROMO_RECEIPT_EMAIL_FAILED", {
+          orderId: unlockedOrder.id,
+          error: emailErr instanceof Error ? emailErr.message : String(emailErr),
+        });
       }
 
       return NextResponse.json(

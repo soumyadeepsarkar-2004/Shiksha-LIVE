@@ -11,6 +11,7 @@ import { handleApiError } from "@/lib/api-error";
 import { notifyAdmins } from "@/services/notification.service";
 import { sendTransactionalEmail } from "@/lib/email";
 import { enforceAltchaRequest } from "@/lib/altcha";
+import { logStructuredEvent } from "@/lib/logger";
 
 const ContactSchema = z.object({
   name: z.string().trim().min(2, "Please enter your name").max(80),
@@ -87,7 +88,10 @@ export async function POST(req: Request) {
         ctaLabel: "Visit Support Desk",
       });
     } catch (notifErr) {
-      console.warn("Could not notify admins or confirm contact submission:", notifErr);
+      logStructuredEvent("warn", "CONTACT_CONFIRMATION_FAILED", {
+        referenceId,
+        error: notifErr instanceof Error ? notifErr.message : String(notifErr),
+      });
     }
 
     return NextResponse.json(

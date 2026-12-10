@@ -19,7 +19,7 @@ export default async function CertificatePage({
 
   const certificate = await getCertificate(params.certId);
 
-  if (!certificate) {
+  if (!certificate || (certificate.userId !== session.sub && session.role !== "ADMIN")) {
     notFound();
   }
 

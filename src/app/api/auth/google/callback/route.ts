@@ -17,6 +17,8 @@ import {
 import { checkRateLimitAsync, getClientIp } from "@/lib/rate-limiter";
 import { sendWelcomeNotifications } from "@/services/notification.service";
 import { recordDailyStudyCheckIn } from "@/lib/study-activity";
+import { logStructuredEvent } from "@/lib/logger";
+import { captureServerException } from "@/lib/posthog-server";
 
 function redirectWithError(origin: string, code: string) {
   const res = NextResponse.redirect(new URL(`/login?oauth_error=${encodeURIComponent(code)}`, origin));
@@ -122,7 +124,9 @@ export async function GET(req: NextRequest) {
       try {
         await sendWelcomeNotifications(user.id, user.fullName);
       } catch (notifErr) {
-        console.warn("Could not dispatch OAuth welcome notification:", notifErr);
+        logStructuredEvent("warn", "OAUTH_WELCOME_NOTIFICATION_FAILED", {
+          error: notifErr instanceof Error ? notifErr.message : String(notifErr),
+        });
       }
     } else if (!user.emailVerified) {
       user = await prisma.user.update({
@@ -155,7 +159,10 @@ export async function GET(req: NextRequest) {
     });
     return response;
   } catch (err) {
-    console.error("[GOOGLE_OAUTH_CALLBACK_ERROR]", err);
+    logStructuredEvent("error", "GOOGLE_OAUTH_CALLBACK_ERROR", {
+      error: err instanceof Error ? err.message : String(err),
+    });
+    void captureServerException(err, { code: "GOOGLE_OAUTH_CALLBACK_ERROR" });
     return redirectWithError(origin, "oauth_failed");
   }
 }

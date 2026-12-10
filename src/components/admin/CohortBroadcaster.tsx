@@ -22,16 +22,18 @@ export default function CohortBroadcaster({
   const [title, setTitle] = useState("");
   const [message, setMessage] = useState("");
   const [priority, setPriority] = useState<"urgent" | "normal" | "exam">("urgent");
-  const [status, setStatus] = useState<"idle" | "broadcasting" | "sent">("idle");
+  const [status, setStatus] = useState<"idle" | "broadcasting" | "sent" | "error">("idle");
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleBroadcast = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !message.trim()) return;
 
     setStatus("broadcasting");
+    setErrorMsg(null);
 
     try {
-      await fetch("/api/notifications/broadcast", {
+      const res = await fetch("/api/notifications/broadcast", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -41,6 +43,12 @@ export default function CohortBroadcaster({
           linkUrl: `/learn/${courseId}`,
         }),
       });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success) {
+        setErrorMsg(json?.error?.message || "Failed to dispatch announcement.");
+        setStatus("error");
+        return;
+      }
 
       const newAnnouncement = {
         id: `ann-${Date.now()}`,
@@ -63,8 +71,8 @@ export default function CohortBroadcaster({
             "siksha_cohort_announcements",
             JSON.stringify([newAnnouncement, ...existing])
           );
-        } catch (err) {
-          console.warn("Could not save cohort broadcast to storage", err);
+        } catch {
+          // Local storage fallback is non-critical when server broadcast succeeds
         }
       }
 
@@ -73,9 +81,9 @@ export default function CohortBroadcaster({
       setMessage("");
 
       setTimeout(() => setStatus("idle"), 4000);
-    } catch (err) {
-      console.error("Failed to broadcast announcement:", err);
-      setStatus("idle");
+    } catch {
+      setErrorMsg("Network error while dispatching announcement.");
+      setStatus("error");
     }
   };
 
@@ -156,9 +164,14 @@ export default function CohortBroadcaster({
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-          <span className="text-[11px] text-[#6D7D77]">
-            Delivered immediately to student notifications and workspace
-          </span>
+          <div className="space-y-1">
+            <span className="block text-[11px] text-[#6D7D77]">
+              Delivered immediately to student notifications and workspace
+            </span>
+            {status === "error" && errorMsg && (
+              <p className="text-xs font-medium text-red-700">{errorMsg}</p>
+            )}
+          </div>
           <button
             type="submit"
             disabled={status === "broadcasting" || !title.trim() || !message.trim()}

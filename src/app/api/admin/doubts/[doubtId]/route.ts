@@ -9,6 +9,7 @@ import prisma from "@/lib/prisma";
 import { recordAuditLog } from "@/lib/audit";
 import { handleApiError } from "@/lib/api-error";
 import { emailUserById } from "@/services/notification.service";
+import { logStructuredEvent } from "@/lib/logger";
 
 const resolveDoubtSchema = z.object({
   facultyAnswer: z.string().trim().min(3, "Answer must be at least 3 characters").max(4000),
@@ -85,7 +86,10 @@ export async function PATCH(
         linkUrl: `/learn/${existing.courseId}`,
       });
     } catch (emailErr) {
-      console.warn("Could not email student about doubt reply:", emailErr);
+      logStructuredEvent("warn", "DOUBT_REPLY_EMAIL_FAILED", {
+        doubtId: existing.id,
+        error: emailErr instanceof Error ? emailErr.message : String(emailErr),
+      });
     }
 
     await recordAuditLog({

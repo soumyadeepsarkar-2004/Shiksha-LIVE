@@ -14,7 +14,9 @@ export async function GET(
 ) {
   try {
     const session = await requireUser();
-    const playerData = await getStudentCoursePlayer(params.courseId, session.sub);
+    const playerData = await getStudentCoursePlayer(params.courseId, session.sub, {
+      isAdmin: session.role === "ADMIN",
+    });
 
     return NextResponse.json({ success: true, data: playerData });
   } catch (error) {

@@ -77,8 +77,9 @@ function loadYouTubeIframeApi(): Promise<NonNullable<Window["YT"]>> {
   }
   if (ytApiPromise) return ytApiPromise;
 
-  ytApiPromise = new Promise((resolve, reject) => {
+  ytApiPromise = new Promise<NonNullable<Window["YT"]>>((resolve, reject) => {
     const timeout = window.setTimeout(() => {
+      ytApiPromise = null;
       reject(new Error("YouTube IFrame API load timeout"));
     }, 5000);
 
@@ -89,6 +90,7 @@ function loadYouTubeIframeApi(): Promise<NonNullable<Window["YT"]>> {
       if (window.YT?.Player) {
         resolve(window.YT);
       } else {
+        ytApiPromise = null;
         reject(new Error("YouTube API unavailable"));
       }
     };
@@ -100,6 +102,7 @@ function loadYouTubeIframeApi(): Promise<NonNullable<Window["YT"]>> {
       tag.async = true;
       tag.onerror = () => {
         window.clearTimeout(timeout);
+        ytApiPromise = null;
         reject(new Error("Failed to load YouTube API script"));
       };
       document.head.appendChild(tag);

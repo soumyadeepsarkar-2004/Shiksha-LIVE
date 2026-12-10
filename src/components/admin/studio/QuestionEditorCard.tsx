@@ -41,10 +41,12 @@ export default function QuestionEditorCard({
   const [points, setPoints] = useState(question.points);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSave = async () => {
     setSaving(true);
     setSaved(false);
+    setErrorMsg(null);
     try {
       const res = await fetch(
         `/api/admin/courses/${courseId}/quiz/questions/${question.id}`,
@@ -58,9 +60,12 @@ export default function QuestionEditorCard({
         setSaved(true);
         setTimeout(() => setSaved(false), 2000);
         onUpdated();
+      } else {
+        const json = await res.json().catch(() => null);
+        setErrorMsg(json?.error?.message || "Unable to save question.");
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      setErrorMsg("Network error while saving question.");
     } finally {
       setSaving(false);
     }
@@ -68,14 +73,20 @@ export default function QuestionEditorCard({
 
   const handleDelete = async () => {
     if (!confirm("Delete this question?")) return;
+    setErrorMsg(null);
     try {
-      await fetch(
+      const res = await fetch(
         `/api/admin/courses/${courseId}/quiz/questions/${question.id}`,
         { method: "DELETE" }
       );
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        setErrorMsg(json?.error?.message || "Unable to delete question.");
+        return;
+      }
       onDeleted();
-    } catch (err) {
-      console.error(err);
+    } catch {
+      setErrorMsg("Network error while deleting question.");
     }
   };
 
@@ -147,7 +158,9 @@ export default function QuestionEditorCard({
       </div>
 
       <div className="flex items-center justify-between pt-2 border-t border-[#E6E8E0]">
-        {saved ? (
+        {errorMsg ? (
+          <span className="text-[11px] font-medium text-red-700">{errorMsg}</span>
+        ) : saved ? (
           <span className="inline-flex items-center text-[11px] font-semibold text-[#147A65]">
             <CheckCircle2 className="w-3.5 h-3.5 mr-1" /> Saved
           </span>

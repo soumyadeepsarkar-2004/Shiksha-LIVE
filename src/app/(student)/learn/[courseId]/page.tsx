@@ -25,7 +25,9 @@ export default async function LearnCoursePage({
   }
 
   try {
-    const playerData = await getStudentCoursePlayer(params.courseId, session.sub);
+    const playerData = await getStudentCoursePlayer(params.courseId, session.sub, {
+      isAdmin: session.role === "ADMIN",
+    });
 
     return (
       <CoursePlayerWorkspace

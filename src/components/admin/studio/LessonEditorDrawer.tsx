@@ -98,21 +98,17 @@ export default function LessonEditorDrawer({
 
     try {
       if (isEditing) {
-        // Optimistically update the curriculum tree and close immediately for zero perceived wait
-        onSaved({ ...initialLesson, ...payload }, true, moduleId);
-        onClose();
         const res = await fetch(`/api/admin/lessons/${initialLesson.id}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(payload),
         });
-        const data = await res.json();
-        if (res.ok && data.success && data.data?.lesson) {
-          onSaved(data.data.lesson, true, moduleId);
-        } else {
-          // Roll back cleanly if server rejected the edit
-          onSaved(initialLesson, true, moduleId);
+        const data = await res.json().catch(() => null);
+        if (!res.ok || !data?.success || !data?.data?.lesson) {
+          throw new Error(data?.error?.message || "Failed to update lesson");
         }
+        onSaved(data.data.lesson, true, moduleId);
+        onClose();
         return;
       }
 

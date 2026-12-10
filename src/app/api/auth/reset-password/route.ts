@@ -13,6 +13,7 @@ import { handleApiError } from "@/lib/api-error";
 import { recordAuditLog } from "@/lib/audit";
 import { sendTransactionalEmail } from "@/lib/email";
 import { AUTH_TOKEN_TYPES, findValidAuthToken } from "@/lib/auth-tokens";
+import { logStructuredEvent } from "@/lib/logger";
 
 const INVALID_TOKEN_MESSAGE = "This password reset link is invalid or has expired. Please request a new one.";
 
@@ -109,7 +110,10 @@ export async function POST(req: Request) {
         channel: "official",
       });
     } catch (emailErr) {
-      console.warn("Could not send password change confirmation email:", emailErr);
+      logStructuredEvent("warn", "PASSWORD_RESET_EMAIL_FAILED", {
+        userId: record.user.id,
+        error: emailErr instanceof Error ? emailErr.message : String(emailErr),
+      });
     }
 
     await recordAuditLog({

@@ -17,6 +17,7 @@ import {
   resolveAppOriginFromRequest,
 } from "@/lib/auth-tokens";
 import { recordDailyStudyCheckIn } from "@/lib/study-activity";
+import { logStructuredEvent } from "@/lib/logger";
 
 export async function POST(req: Request) {
   try {
@@ -83,7 +84,10 @@ export async function POST(req: Request) {
     try {
       await sendWelcomeNotifications(user.id, user.fullName);
     } catch (notifErr) {
-      console.warn("Could not dispatch welcome notification:", notifErr);
+      logStructuredEvent("warn", "REGISTER_WELCOME_NOTIFICATION_FAILED", {
+        userId: user.id,
+        error: notifErr instanceof Error ? notifErr.message : String(notifErr),
+      });
     }
 
     await recordDailyStudyCheckIn(user.id, "REGISTER");
@@ -96,7 +100,10 @@ export async function POST(req: Request) {
         origin: resolveAppOriginFromRequest(req),
       });
     } catch (verifyErr) {
-      console.warn("Could not dispatch initial verification email:", verifyErr);
+      logStructuredEvent("warn", "REGISTER_VERIFICATION_EMAIL_FAILED", {
+        userId: user.id,
+        error: verifyErr instanceof Error ? verifyErr.message : String(verifyErr),
+      });
     }
 
     // Mint session JWT

@@ -168,6 +168,21 @@ export async function generateCopilotStudyReply(params: {
     }
   }
 
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  if (!apiKey) {
+    return {
+      answer: buildDeterministicCurriculumFallback({
+        courseTitle: params.courseTitle,
+        lessonTitle: params.lessonTitle,
+        question: cleanQuestion,
+        reason: "Showing built-in curriculum guide (connect free-tier GEMINI_API_KEY on Vercel for live Gemini replies).",
+      }),
+      mode: "fallback",
+      remainingToday: COPILOT_USER_DAILY_LIMIT,
+      dailyLimit: COPILOT_USER_DAILY_LIMIT,
+    };
+  }
+
   // 2. Enforce strict per-user & platform-wide daily caps (Protects Free Tier RPD/RPM)
   const userQuotaKey = `copilot:user:${dateKey}:${params.userId}`;
   const userUsed = await incrementDailyQuota(userQuotaKey, 86400);
@@ -186,21 +201,6 @@ export async function generateCopilotStudyReply(params: {
         lessonTitle: params.lessonTitle,
         question: cleanQuestion,
         reason: "Platform daily free-tier AI budget reached for today — showing structured study guidance.",
-      }),
-      mode: "fallback",
-      remainingToday,
-      dailyLimit: COPILOT_USER_DAILY_LIMIT,
-    };
-  }
-
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
-  if (!apiKey) {
-    return {
-      answer: buildDeterministicCurriculumFallback({
-        courseTitle: params.courseTitle,
-        lessonTitle: params.lessonTitle,
-        question: cleanQuestion,
-        reason: "Showing built-in curriculum guide (connect free-tier GEMINI_API_KEY on Vercel for live Gemini replies).",
       }),
       mode: "fallback",
       remainingToday,

@@ -44,7 +44,7 @@ export default function LiveClassStrip({
   const [attendedToday, setAttendedToday] = useState(false);
   const [attendanceCount, setAttendanceCount] = useState<number>(0);
   const [marking, setMarking] = useState(false);
-  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [nowMs, setNowMs] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -63,14 +63,18 @@ export default function LiveClassStrip({
   }, [courseId]);
 
   useEffect(() => {
-    if (!scheduledAt) return;
+    if (!scheduledAt) {
+      setNowMs(null);
+      return;
+    }
+    setNowMs(Date.now());
     const timer = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(timer);
   }, [scheduledAt]);
 
   const parsedTarget = scheduledAt ? new Date(scheduledAt).getTime() : NaN;
   const countdown =
-    Number.isFinite(parsedTarget) && parsedTarget > 0
+    nowMs !== null && Number.isFinite(parsedTarget) && parsedTarget > 0
       ? formatCountdown(parsedTarget, nowMs)
       : null;
 

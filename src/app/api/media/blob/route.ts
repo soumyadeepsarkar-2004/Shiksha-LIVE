@@ -8,6 +8,7 @@ import { NextResponse } from "next/server";
 import { get } from "@vercel/blob";
 import { getCurrentSession } from "@/lib/auth";
 import { isVercelBlobConfigured } from "@/lib/s3";
+import { handleApiError } from "@/lib/api-error";
 
 const SAFE_KEY_REGEX = /^(materials|thumbnails|videos)\/[a-zA-Z0-9._-]+$/;
 
@@ -54,25 +55,30 @@ export async function GET(req: Request) {
       access: "private",
       headers: rangeHeader ? { Range: rangeHeader } : undefined,
     });
-    if (!result || result.statusCode !== 200 || !result.stream) {
+    const resultStatus = result ? (result.statusCode as number) : 0;
+    if (!result || (resultStatus !== 200 && resultStatus !== 206) || !result.stream) {
       return NextResponse.json(
         { success: false, error: { code: "NOT_FOUND", message: "Media object not found" } },
         { status: 404 }
       );
     }
 
+    const headers = new Headers();
+    headers.set("Content-Type", result.blob.contentType || "application/octet-stream");
+    headers.set("Cache-Control", isProtected ? "private, no-store" : "public, max-age=86400");
+    headers.set("X-Content-Type-Options", "nosniff");
+    const contentRange = result.headers?.get("content-range");
+    const contentLength = result.headers?.get("content-length");
+    const acceptRanges = result.headers?.get("accept-ranges");
+    if (contentRange) headers.set("Content-Range", contentRange);
+    if (contentLength) headers.set("Content-Length", contentLength);
+    if (acceptRanges) headers.set("Accept-Ranges", acceptRanges);
+
     return new NextResponse(result.stream, {
-      status: 200,
-      headers: {
-        "Content-Type": result.blob.contentType || "application/octet-stream",
-        "Cache-Control": isProtected ? "private, no-store" : "public, max-age=86400",
-        "X-Content-Type-Options": "nosniff",
-      },
+      status: resultStatus === 206 || contentRange ? 206 : 200,
+      headers,
     });
-  } catch {
-    return NextResponse.json(
-      { success: false, error: { code: "MEDIA_READ_ERROR", message: "Unable to stream media object" } },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, "MEDIA_READ_ERROR", "Unable to stream media object");
   }
 }

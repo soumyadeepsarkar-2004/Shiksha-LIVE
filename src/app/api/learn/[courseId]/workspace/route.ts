@@ -9,6 +9,7 @@ import prisma from "@/lib/prisma";
 import { handleApiError } from "@/lib/api-error";
 import { checkRateLimitAsync } from "@/lib/rate-limiter";
 import { createNotification, notifyAdmins } from "@/services/notification.service";
+import { logStructuredEvent } from "@/lib/logger";
 
 const postWorkspaceSchema = z.discriminatedUnion("action", [
   z.object({
@@ -245,7 +246,10 @@ export async function POST(
           linkUrl: "/admin/queries",
         });
       } catch (notifErr) {
-        console.warn("Could not notify admins of new query:", notifErr);
+        logStructuredEvent("warn", "WORKSPACE_DOUBT_NOTIFY_ADMIN_FAILED", {
+          courseId: params.courseId,
+          error: notifErr instanceof Error ? notifErr.message : String(notifErr),
+        });
       }
 
       return NextResponse.json(
@@ -334,7 +338,10 @@ export async function POST(
           });
         }
       } catch (notifErr) {
-        console.warn("Could not dispatch doubt chat notification:", notifErr);
+        logStructuredEvent("warn", "WORKSPACE_DOUBT_REPLY_NOTIFY_FAILED", {
+          courseId: params.courseId,
+          error: notifErr instanceof Error ? notifErr.message : String(notifErr),
+        });
       }
 
       return NextResponse.json(

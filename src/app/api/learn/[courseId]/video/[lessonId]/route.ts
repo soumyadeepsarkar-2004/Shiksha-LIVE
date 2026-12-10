@@ -72,8 +72,9 @@ export async function GET(
         access: "private",
         headers: rangeHeader ? { Range: rangeHeader } : undefined,
       });
+      const blobStatus = blobRes ? (blobRes.statusCode as number) : 0;
 
-      if (!blobRes || blobRes.statusCode !== 200 || !blobRes.stream) {
+      if (!blobRes || (blobStatus !== 200 && blobStatus !== 206) || !blobRes.stream) {
         return NextResponse.json(
           { success: false, error: { code: "NOT_FOUND", message: "Video asset not found" } },
           { status: 404 }
@@ -92,7 +93,7 @@ export async function GET(
       if (acceptRanges) headers.set("Accept-Ranges", acceptRanges);
 
       return new NextResponse(blobRes.stream, {
-        status: contentRange ? 206 : 200,
+        status: blobStatus === 206 || contentRange ? 206 : 200,
         headers,
       });
     }

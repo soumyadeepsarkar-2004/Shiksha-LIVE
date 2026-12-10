@@ -93,8 +93,18 @@ export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSet
           pricePaise: course.pricePaise ?? 0,
         });
       }
-    } catch (err) {
-      console.error(err);
+    } catch {
+      onCourseUpdated?.({
+        title: course.title,
+        batchTag: course.batchTag,
+        durationLabel: course.durationLabel ?? null,
+        deliveryMode: course.deliveryMode,
+        description: course.description,
+        passingScorePct: course.passingScorePct,
+        requiredCompletionPct: course.requiredCompletionPct,
+        minVideoWatchPct: course.minVideoWatchPct ?? null,
+        pricePaise: course.pricePaise ?? 0,
+      });
     } finally {
       setSaving(false);
     }
