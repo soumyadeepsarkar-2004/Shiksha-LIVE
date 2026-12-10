@@ -58,6 +58,15 @@ const FAQS = [
 export function LandingMobileNav({ isAuthenticated }: { isAuthenticated: boolean }) {
   const [open, setOpen] = useState(false);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   return (
     <div className="md:hidden">
       <button
@@ -65,61 +74,74 @@ export function LandingMobileNav({ isAuthenticated }: { isAuthenticated: boolean
         onClick={() => setOpen((prev) => !prev)}
         aria-label="Toggle navigation menu"
         aria-expanded={open}
-        className="p-2 rounded-full border border-[#084036]/15 bg-white text-[#084036] hover:bg-[#F3F2E7] transition"
+        className="w-10 h-10 rounded-full border border-[#084036]/15 bg-white text-[#084036] hover:bg-[#F3F2E7] flex items-center justify-center transition"
       >
         {open ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-16 bg-[#FAFBF8] border-b border-[#E6E8E0] shadow-lg px-4 py-4 space-y-3 z-50">
-          <div className="flex flex-col space-y-2 text-sm font-medium text-[#084036]">
-            <Link href="/courses" onClick={() => setOpen(false)} className="py-1.5 hover:text-[#147A65]">
-              Courses
-            </Link>
-            <a href="#tracks" onClick={() => setOpen(false)} className="py-1.5 hover:text-[#147A65]">
-              Tracks
-            </a>
-            <Link href="/id-card" onClick={() => setOpen(false)} className="py-1.5 hover:text-[#147A65]">
-              Scholar ID Card
-            </Link>
-            <a href="#why-siksha" onClick={() => setOpen(false)} className="py-1.5 hover:text-[#147A65]">
-              Why SikshaLive
-            </a>
-            <a href="#faq" onClick={() => setOpen(false)} className="py-1.5 hover:text-[#147A65]">
-              Support &amp; FAQ
-            </a>
-          </div>
-
-          <div className="pt-3 border-t border-[#E6E8E0] flex items-center gap-3">
-            {isAuthenticated ? (
-              <Link
-                href="/dashboard"
-                onClick={() => setOpen(false)}
-                className="w-full btn-forest py-2.5 text-xs gap-1.5"
-              >
-                <span>Open Dashboard</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+        <>
+          <div
+            className="fixed inset-0 top-16 bg-[#084036]/20 z-40"
+            onClick={() => setOpen(false)}
+            aria-hidden="true"
+          />
+          <div className="absolute left-0 right-0 top-16 bg-[#FAFBF8] border-b border-[#E6E8E0] shadow-lg px-4 py-4 space-y-3 z-50">
+            <div className="flex flex-col space-y-1 text-sm font-medium text-[#084036]">
+              <Link href="/courses" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
+                Courses
               </Link>
-            ) : (
-              <>
+              <a href="#tracks" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
+                Tracks
+              </a>
+              <Link href="/leaderboard" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
+                Leaderboard
+              </Link>
+              <Link href="/id-card" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
+                Scholar ID Card
+              </Link>
+              <Link href="/verify" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
+                Verify Certificate
+              </Link>
+              <a href="#faq" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
+                Support &amp; FAQ
+              </a>
+              <Link href="/contact" onClick={() => setOpen(false)} className="py-2.5 hover:text-[#147A65]">
+                Contact Desk
+              </Link>
+            </div>
+
+            <div className="pt-3 border-t border-[#E6E8E0] flex items-center gap-3">
+              {isAuthenticated ? (
                 <Link
-                  href="/login"
+                  href="/dashboard"
                   onClick={() => setOpen(false)}
-                  className="flex-1 btn-outline-forest py-2.5 text-xs"
+                  className="w-full btn-forest py-3 text-xs gap-1.5"
                 >
-                  Sign in
+                  <span>Open Dashboard</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
-                <Link
-                  href="/register"
-                  onClick={() => setOpen(false)}
-                  className="flex-1 btn-mint py-2.5 text-xs"
-                >
-                  Try for free
-                </Link>
-              </>
-            )}
+              ) : (
+                <>
+                  <Link
+                    href="/login"
+                    onClick={() => setOpen(false)}
+                    className="flex-1 btn-outline-forest py-3 text-xs"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    href="/register"
+                    onClick={() => setOpen(false)}
+                    className="flex-1 btn-mint py-3 text-xs"
+                  >
+                    Try for free
+                  </Link>
+                </>
+              )}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </div>
   );

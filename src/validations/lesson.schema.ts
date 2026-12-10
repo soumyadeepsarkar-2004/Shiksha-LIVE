@@ -31,6 +31,13 @@ export const reorderModulesSchema = z.object({
   orderedModuleIds: z.array(z.string()).min(1),
 });
 
+const lessonMaterialSchema = z.object({
+  fileName: z.string(),
+  fileUrl: safeMaterialUrl,
+  fileSizeBytes: z.number().int(),
+  mimeType: z.string(),
+});
+
 export const createLessonSchema = z.object({
   title: z.string().min(2, "Lesson title is required"),
   type: z.enum(["VIDEO", "TEAMS_SESSION", "STUDY_MATERIAL"]),
@@ -40,12 +47,7 @@ export const createLessonSchema = z.object({
   minVideoWatchPct: z.number().int().min(0).max(100).optional().nullable(),
   teamsJoinUrl: safeOptionalHref,
   teamsSessionAt: z.string().datetime().optional().nullable(),
-  materials: z.array(z.object({
-    fileName: z.string(),
-    fileUrl: safeMaterialUrl,
-    fileSizeBytes: z.number().int(),
-    mimeType: z.string(),
-  })).optional(),
+  materials: z.array(lessonMaterialSchema).optional(),
 });
 
 export const updateLessonSchema = z.object({
@@ -57,6 +59,7 @@ export const updateLessonSchema = z.object({
   minVideoWatchPct: z.number().int().min(0).max(100).optional().nullable(),
   teamsJoinUrl: safeOptionalHref,
   teamsSessionAt: z.string().datetime().optional().nullable(),
+  materials: z.array(lessonMaterialSchema).optional(),
 });
 
 export const reorderLessonsSchema = z.object({

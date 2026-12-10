@@ -25,6 +25,7 @@ export default function CookieConsentBanner() {
         COOKIE_CONSENT_KEY,
         JSON.stringify({ choice, decidedAt: new Date().toISOString() })
       );
+      window.dispatchEvent(new Event("siksha_cookie_decided"));
     } catch {
       // Ignore storage failures
     }

@@ -12,6 +12,7 @@ import { getLeaderboardSnapshot } from "@/services/leaderboard.service";
 import EnrollButton from "@/components/student/EnrollButton";
 import CourseReviewsSection from "@/components/student/CourseReviewsSection";
 import LeaderboardBoard from "@/components/leaderboard/LeaderboardBoard";
+import CopyProfileLinkButton from "@/components/student/CopyProfileLinkButton";
 import {
   BookOpen,
   FileText,
@@ -19,6 +20,7 @@ import {
   Clock,
   Award,
   ChevronRight,
+  ChevronDown,
   GraduationCap,
   PlayCircle,
   Radio,
@@ -148,34 +150,36 @@ export default async function CourseDetailPage({
               {course.description}
             </p>
 
-            {/* Course Metadata */}
-            <div className="flex flex-wrap items-center gap-4 pt-2 text-xs text-[#4B5B56]">
-              <div className="flex items-center space-x-1.5 font-semibold text-[#084036]">
-                <Sparkles className="w-4 h-4 text-[#147A65]" />
+            {/* Course Metadata Pills */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-2 text-xs text-[#4B5B56]">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E6E8E0] font-semibold text-[#084036]">
+                <Sparkles className="w-3.5 h-3.5 text-[#147A65]" />
                 <span>Verified Curriculum</span>
               </div>
-              <span>•</span>
-              <div className="flex items-center space-x-1">
-                <BookOpen className="w-4 h-4 text-[#6D7D77]" />
-                <span>{course.modules.length} Modular Syllabus Weeks</span>
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E6E8E0]">
+                <BookOpen className="w-3.5 h-3.5 text-[#6D7D77]" />
+                <span>
+                  {course.modules.length} {course.modules.length === 1 ? "Syllabus Week" : "Syllabus Weeks"}
+                </span>
               </div>
-              <span>•</span>
-              <div className="flex items-center space-x-1">
-                <Award className="w-4 h-4 text-[#6D7D77]" />
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E6E8E0]">
+                <Award className="w-3.5 h-3.5 text-[#6D7D77]" />
                 <span>Passing Grade: {course.passingScorePct}%</span>
               </div>
               {reviewBundle.reviewCount > 0 && reviewBundle.averageRating !== null && (
-                <>
-                  <span>•</span>
-                  <div className="flex items-center space-x-1 font-semibold text-[#084036]">
-                    <Star className="w-4 h-4 fill-[#084036] text-[#084036]" />
-                    <span>
-                      {reviewBundle.averageRating} ({reviewBundle.reviewCount}{" "}
-                      {reviewBundle.reviewCount === 1 ? "review" : "reviews"})
-                    </span>
-                  </div>
-                </>
+                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-[#E6E8E0] font-semibold text-[#084036]">
+                  <Star className="w-3.5 h-3.5 fill-[#084036] text-[#084036]" />
+                  <span>
+                    {reviewBundle.averageRating} ({reviewBundle.reviewCount}{" "}
+                    {reviewBundle.reviewCount === 1 ? "review" : "reviews"})
+                  </span>
+                </div>
               )}
+              <CopyProfileLinkButton
+                path={`/courses/${course.slug}`}
+                label="Share Course"
+                copiedLabel="Link Copied!"
+              />
             </div>
 
             {/* Verification Strip */}
@@ -336,14 +340,15 @@ export default async function CourseDetailPage({
                   </p>
                 </div>
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-3">
                   {course.modules.map((mod, index) => (
-                    <div
+                    <details
                       key={mod.id}
-                      className="rounded-2xl border border-[#E6E8E0] p-5 space-y-3 bg-white shadow-sm"
+                      open={index < 2}
+                      className="group rounded-2xl border border-[#E6E8E0] bg-white shadow-sm overflow-hidden"
                     >
-                      <div className="flex items-center justify-between">
-                        <div>
+                      <summary className="list-none cursor-pointer p-5 flex items-center justify-between gap-3 hover:bg-[#FAFBF8] transition">
+                        <div className="min-w-0">
                           <span className="text-[11px] font-semibold uppercase tracking-wider text-[#147A65]">
                             Week {index + 1}
                           </span>
@@ -351,30 +356,33 @@ export default async function CourseDetailPage({
                             {mod.title}
                           </h3>
                         </div>
-                        <span className="text-xs text-[#6D7D77] font-medium">
-                          {mod.lessons.length} items
-                        </span>
-                      </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="text-xs text-[#6D7D77] font-medium whitespace-nowrap">
+                            {mod.lessons.length} {mod.lessons.length === 1 ? "item" : "items"}
+                          </span>
+                          <ChevronDown className="w-4 h-4 text-[#4B5B56] transition-transform duration-200 group-open:rotate-180" />
+                        </div>
+                      </summary>
 
                       {mod.lessons.length > 0 && (
-                        <div className="divide-y divide-[#E6E8E0] pt-2">
+                        <div className="divide-y divide-[#E6E8E0] px-5 pb-4 border-t border-[#E6E8E0]">
                           {mod.lessons.map((lesson) => (
                             <div
                               key={lesson.id}
-                              className="py-2.5 flex items-center justify-between text-xs text-[#084036]"
+                              className="py-2.5 flex items-center justify-between gap-3 text-xs text-[#084036]"
                             >
-                              <div className="flex items-center space-x-2.5">
+                              <div className="flex items-center space-x-2.5 min-w-0">
                                 {lesson.type === "VIDEO" ? (
-                                  <PlayCircle className="w-4 h-4 text-[#084036]" />
+                                  <PlayCircle className="w-4 h-4 text-[#084036] shrink-0" />
                                 ) : lesson.type === "TEAMS_SESSION" ? (
-                                  <Radio className="w-4 h-4 text-[#147A65]" />
+                                  <Radio className="w-4 h-4 text-[#147A65] shrink-0" />
                                 ) : (
-                                  <FileText className="w-4 h-4 text-[#4B5B56]" />
+                                  <FileText className="w-4 h-4 text-[#4B5B56] shrink-0" />
                                 )}
-                                <span className="font-medium">{lesson.title}</span>
+                                <span className="font-medium truncate">{lesson.title}</span>
                               </div>
-                              <div className="flex items-center space-x-2">
-                                <span className="text-[11px] text-[#4B5B56] bg-[#F3F2E7] border border-[#E6E8E0] px-2.5 py-0.5 rounded-full">
+                              <div className="flex items-center space-x-2 shrink-0">
+                                <span className="text-[11px] text-[#4B5B56] bg-[#F3F2E7] border border-[#E6E8E0] px-2.5 py-0.5 rounded-full whitespace-nowrap">
                                   {lesson.type.replace("_", " ")}
                                 </span>
                               </div>
@@ -382,7 +390,7 @@ export default async function CourseDetailPage({
                           ))}
                         </div>
                       )}
-                    </div>
+                    </details>
                   ))}
                 </div>
               )}
@@ -442,6 +450,34 @@ export default async function CourseDetailPage({
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Mobile Sticky Enroll / Resume Bar */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur-md border-t border-[#E6E8E0] px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] shadow-[0_-8px_24px_-8px_rgba(8,64,54,0.12)] no-print">
+        <div className="flex items-center justify-between gap-3 max-w-lg mx-auto">
+          <div className="min-w-0">
+            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#147A65] block">
+              {course.isEnrolled ? "Enrolled" : course.batchTag}
+            </span>
+            <span className="text-sm font-headline font-semibold text-[#084036] truncate block">
+              {course.isEnrolled
+                ? `${course.enrollment?.progressPct || 0}% completed`
+                : course.pricePaise > 0
+                ? `₹${(course.pricePaise / 100).toLocaleString("en-IN")}`
+                : "Free Cohort"}
+            </span>
+          </div>
+          <div className="w-48 shrink-0">
+            <EnrollButton
+              courseId={course.id}
+              courseTitle={course.title}
+              pricePaise={course.pricePaise}
+              isEnrolled={course.isEnrolled}
+              isAuthenticated={!!session}
+              progressPct={course.enrollment?.progressPct || 0}
+            />
           </div>
         </div>
       </div>

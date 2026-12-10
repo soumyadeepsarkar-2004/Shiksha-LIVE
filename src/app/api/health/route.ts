@@ -16,6 +16,12 @@ import { logStructuredEvent } from "@/lib/logger";
 
 export const dynamic = "force-dynamic";
 
+const PUBLIC_BUILD_ID = (
+  process.env.VERCEL_GIT_COMMIT_SHA ||
+  process.env.GITHUB_SHA ||
+  "local-dev"
+).slice(0, 12);
+
 export async function GET() {
   const start = performance.now();
   try {
@@ -49,6 +55,7 @@ export async function GET() {
         status: "healthy",
         database: "connected",
         latencyMs,
+        buildId: PUBLIC_BUILD_ID,
         services: {
           storage: storageMode,
           rateLimit: redisActive ? "redis" : "memory",
@@ -73,6 +80,7 @@ export async function GET() {
       status: "healthy",
       database: "connected",
       latencyMs,
+      buildId: PUBLIC_BUILD_ID,
       timestamp: new Date().toISOString(),
     });
   } catch (err) {

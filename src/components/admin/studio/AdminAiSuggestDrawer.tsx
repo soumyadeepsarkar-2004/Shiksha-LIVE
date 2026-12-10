@@ -134,7 +134,12 @@ export default function AdminAiSuggestDrawer({
       </button>
 
       {open && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-[#084036]/40 backdrop-blur-sm">
+        <div
+          className="fixed inset-0 z-50 flex justify-end bg-[#084036]/40 backdrop-blur-sm"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setOpen(false);
+          }}
+        >
           <div className="w-full max-w-lg bg-white border-l border-[#E6E8E0] h-full shadow-2xl flex flex-col text-[#084036]">
             {/* Header */}
             <div className="px-5 py-4 bg-[#FAFBF8] border-b border-[#E6E8E0] flex items-center justify-between gap-3">

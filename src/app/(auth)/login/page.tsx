@@ -29,7 +29,10 @@ const OAUTH_ERROR_MESSAGES: Record<string, string> = {
 function LoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTarget = searchParams.get("redirect") || "";
+  const rawRedirect = searchParams.get("redirect") || "";
+  const redirectTarget =
+    rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "";
+  const isSessionExpired = searchParams.get("reason") === "session_expired";
   const oauthErrorKey = searchParams.get("oauth_error") || "";
   const oauthErrorMessage = oauthErrorKey
     ? OAUTH_ERROR_MESSAGES[oauthErrorKey] || "Google Sign-In could not be completed. Please try again."
@@ -81,6 +84,12 @@ function LoginForm() {
           <span>{error || oauthErrorMessage}</span>
         </div>
       )}
+      {!error && !oauthErrorMessage && isSessionExpired && (
+        <div className="p-3.5 bg-[#FFF8E6] border border-[#F4DF9F] rounded-2xl flex items-center space-x-2.5 text-xs text-[#7A5400]">
+          <ShieldAlert className="w-4 h-4 shrink-0" />
+          <span>Your session expired. Sign in again to continue where you left off.</span>
+        </div>
+      )}
 
       <GoogleSignInButton redirectTo={redirectTarget} label="Continue with Google" />
 
@@ -100,8 +109,8 @@ function LoginForm() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@gmail.com or admin@sikshalive.online"
-            className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-2xl text-xs"
+            placeholder="you@example.com"
+            className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-2xl text-base sm:text-xs"
           />
         </div>
 
@@ -109,8 +118,12 @@ function LoginForm() {
           <div className="flex items-center justify-between">
             <label className="block text-xs font-semibold text-[#084036]">Password</label>
             <Link
-              href="/forgot-password"
-              className="text-[11px] font-semibold text-[#147A65] hover:text-[#084036] transition"
+              href={
+                redirectTarget
+                  ? `/forgot-password?redirect=${encodeURIComponent(redirectTarget)}`
+                  : "/forgot-password"
+              }
+              className="py-1.5 inline-block text-[11px] font-semibold text-[#147A65] hover:text-[#084036] transition"
             >
               Forgot password?
             </Link>
@@ -166,12 +179,9 @@ export default function LoginPage() {
         <h2 className="font-headline font-medium text-2xl text-[#084036] tracking-tight">
           Sign in to your account
         </h2>
-        <p className="text-xs text-[#4B5B56]">
-          Or{" "}
-          <Link href="/register" className="font-semibold text-[#084036] underline decoration-[#8EF3B8] decoration-2 underline-offset-4 hover:text-[#147A65]">
-            register for a new student cohort account
-          </Link>
-        </p>
+        <Suspense fallback={null}>
+          <RegisterPromptLink />
+        </Suspense>
       </div>
 
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md relative z-10">
@@ -180,5 +190,22 @@ export default function LoginPage() {
         </Suspense>
       </div>
     </div>
+  );
+}
+
+function RegisterPromptLink() {
+  const sp = useSearchParams();
+  const r = sp.get("redirect") || "";
+  const safeR = r.startsWith("/") && !r.startsWith("//") ? r : "";
+  return (
+    <p className="text-xs text-[#4B5B56]">
+      Or{" "}
+      <Link
+        href={safeR ? `/register?redirect=${encodeURIComponent(safeR)}` : "/register"}
+        className="inline-block py-1 font-semibold text-[#084036] underline decoration-[#8EF3B8] decoration-2 underline-offset-4 hover:text-[#147A65]"
+      >
+        register for a new student cohort account
+      </Link>
+    </p>
   );
 }

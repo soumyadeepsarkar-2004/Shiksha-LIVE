@@ -32,12 +32,12 @@ export default function PublicInfoLayout({ subtitle, children }: PublicInfoLayou
             </nav>
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4B5B56] hover:text-[#084036] transition"
+              className="inline-flex items-center gap-1.5 px-3 py-2 min-h-[38px] text-xs font-medium text-[#4B5B56] hover:text-[#084036] whitespace-nowrap shrink-0 transition"
             >
-              <ArrowLeft className="w-3.5 h-3.5" />
+              <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
               <span>Home</span>
             </Link>
-            <Link href="/courses" className="btn-forest px-4 py-2 text-xs">
+            <Link href="/courses" className="btn-forest px-4 py-2 min-h-[38px] text-xs whitespace-nowrap shrink-0">
               Explore Courses
             </Link>
           </div>
@@ -47,37 +47,37 @@ export default function PublicInfoLayout({ subtitle, children }: PublicInfoLayou
       <main className="flex-1">{children}</main>
 
       <footer className="bg-[#084036] text-white border-t border-[#1A6354] mt-16">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#C9E5DC]">
-          <div className="flex flex-wrap items-center justify-center md:justify-start gap-4">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-20 md:pb-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#C9E5DC]">
+          <div className="flex flex-wrap items-center justify-center md:justify-start gap-x-4 gap-y-2">
             <span>&copy; SikshaLive {new Date().getFullYear()}</span>
             <span className="text-white/25">&bull;</span>
-            <Link href="/verify" className="hover:text-[#8EF3B8] transition">
+            <Link href="/verify" className="py-1.5 hover:text-[#8EF3B8] transition">
               Verify Certificate
             </Link>
-            <Link href="/contact" className="hover:text-[#8EF3B8] transition">
+            <Link href="/contact" className="py-1.5 hover:text-[#8EF3B8] transition">
               Contact &amp; Feedback
             </Link>
-            <Link href="/privacy" className="hover:text-[#8EF3B8] transition">
+            <Link href="/privacy" className="py-1.5 hover:text-[#8EF3B8] transition">
               Privacy Policy
             </Link>
-            <Link href="/terms" className="hover:text-[#8EF3B8] transition">
+            <Link href="/terms" className="py-1.5 hover:text-[#8EF3B8] transition">
               Terms of Use
             </Link>
-            <Link href="/refund-policy" className="hover:text-[#8EF3B8] transition">
+            <Link href="/refund-policy" className="py-1.5 hover:text-[#8EF3B8] transition">
               Refund Policy
             </Link>
             <span className="text-white/25">&bull;</span>
-            <a href={`mailto:${SUPPORT_EMAIL}`} className="hover:text-[#8EF3B8] transition">
+            <a href={`mailto:${SUPPORT_EMAIL}`} className="py-1.5 hover:text-[#8EF3B8] transition">
               {SUPPORT_EMAIL}
             </a>
-            <a href={`mailto:${OFFICIAL_EMAIL}`} className="hover:text-[#8EF3B8] transition">
+            <a href={`mailto:${OFFICIAL_EMAIL}`} className="py-1.5 hover:text-[#8EF3B8] transition">
               {OFFICIAL_EMAIL}
             </a>
           </div>
 
           <div className="inline-flex items-center gap-2 bg-white text-[#084036] px-3 py-1.5 rounded-lg text-[11px] font-semibold">
-            <Award className="w-3.5 h-3.5" />
-            <span>
+            <Award className="w-3.5 h-3.5 shrink-0" />
+            <span className="whitespace-nowrap">
               {process.env.NEXT_PUBLIC_UDYAM_REG_NO
                 ? `MSME Udyam (${process.env.NEXT_PUBLIC_UDYAM_REG_NO}) • SHA-256 Verified`
                 : "MSME (Udyam) Registered • SHA-256 Verified"}

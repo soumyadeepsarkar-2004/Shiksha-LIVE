@@ -7,6 +7,12 @@ import PublicInfoLayout from "@/components/layout/PublicInfoLayout";
 import VerifyLookupForm from "@/components/certificate/VerifyLookupForm";
 import { ShieldCheck, Lock, Award, CheckCircle2 } from "lucide-react";
 
+export const metadata = {
+  title: "Verify Certificate | SikshaLive Public Registry",
+  description:
+    "Independently verify SikshaLive Professional Skill Completion Certificates by serial code.",
+};
+
 export default function VerifyRegistryPage() {
   const udyamNumber = process.env.NEXT_PUBLIC_UDYAM_REG_NO;
 
@@ -33,7 +39,10 @@ export default function VerifyRegistryPage() {
 
           {udyamNumber ? (
             <p className="text-[11px] text-[#4B5B56] font-medium">
-              Issuer MSME Registration (Udyam): <span className="font-mono text-[#084036] font-semibold">{udyamNumber}</span>
+              Issuer MSME Registration (Udyam):{" "}
+              <span className="font-mono text-[#084036] font-semibold whitespace-nowrap">
+                {udyamNumber}
+              </span>
             </p>
           ) : (
             <p className="text-[11px] text-[#4B5B56] font-medium">
@@ -51,7 +60,11 @@ export default function VerifyRegistryPage() {
               Instant Ledger Confirmation
             </h2>
             <p className="text-xs text-[#4B5B56] leading-relaxed">
-              Every certificate is minted atomically upon passing the course assessment and stamped with a unique `SL-YYYY-XXXX-XXXX` identifier.
+              Every certificate is minted atomically upon passing the course assessment and stamped with a unique{" "}
+              <code className="font-mono font-semibold text-[#084036] bg-[#F3F2E7] px-1.5 py-0.5 rounded whitespace-nowrap">
+                SL-YYYY-XXXX-XXXX
+              </code>{" "}
+              identifier.
             </p>
           </div>
 
@@ -76,7 +89,7 @@ export default function VerifyRegistryPage() {
             </h2>
             <p className="text-xs text-[#4B5B56] leading-relaxed">
               If a credential needs manual institutional confirmation, reach out directly through our{" "}
-              <Link href="/contact" className="font-semibold text-[#084036] underline">
+              <Link href="/contact" className="inline-block py-1 font-semibold text-[#084036] underline">
                 Contact &amp; Verification Desk
               </Link>
               .

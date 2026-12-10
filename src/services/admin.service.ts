@@ -21,7 +21,7 @@ export async function getAdminStats() {
     prisma.enrollment.count(),
     prisma.certificate.count(),
     prisma.course.findMany({
-      take: 10,
+      take: 200,
       orderBy: { createdAt: "desc" },
       include: {
         _count: {
@@ -255,21 +255,41 @@ export async function addLesson(moduleId: string, data: any) {
 }
 
 export async function updateLesson(lessonId: string, data: any) {
-  return await prisma.lessonItem.update({
-    where: { id: lessonId },
-    data: {
-      ...(data.title !== undefined && { title: data.title }),
-      ...(data.type !== undefined && { type: data.type }),
-      ...(data.contentMarkdown !== undefined && { contentMarkdown: data.contentMarkdown }),
-      ...(data.streamVideoUid !== undefined && { streamVideoUid: data.streamVideoUid }),
-      ...(data.videoDurationSec !== undefined && { videoDurationSec: data.videoDurationSec }),
-      ...(data.minVideoWatchPct !== undefined && { minVideoWatchPct: data.minVideoWatchPct }),
-      ...(data.teamsJoinUrl !== undefined && { teamsJoinUrl: data.teamsJoinUrl }),
-      ...(data.teamsSessionAt !== undefined && {
-        teamsSessionAt: data.teamsSessionAt ? new Date(data.teamsSessionAt) : null,
-      }),
-    },
-    include: { materials: true },
+  return await prisma.$transaction(async (tx) => {
+    if (Array.isArray(data.materials)) {
+      await tx.lessonMaterial.deleteMany({
+        where: { lessonItemId: lessonId },
+      });
+    }
+
+    return await tx.lessonItem.update({
+      where: { id: lessonId },
+      data: {
+        ...(data.title !== undefined && { title: data.title }),
+        ...(data.type !== undefined && { type: data.type }),
+        ...(data.contentMarkdown !== undefined && { contentMarkdown: data.contentMarkdown }),
+        ...(data.streamVideoUid !== undefined && { streamVideoUid: data.streamVideoUid }),
+        ...(data.videoDurationSec !== undefined && { videoDurationSec: data.videoDurationSec }),
+        ...(data.minVideoWatchPct !== undefined && { minVideoWatchPct: data.minVideoWatchPct }),
+        ...(data.teamsJoinUrl !== undefined && { teamsJoinUrl: data.teamsJoinUrl }),
+        ...(data.teamsSessionAt !== undefined && {
+          teamsSessionAt: data.teamsSessionAt ? new Date(data.teamsSessionAt) : null,
+        }),
+        ...(Array.isArray(data.materials) && data.materials.length > 0
+          ? {
+              materials: {
+                create: data.materials.map((m: any) => ({
+                  fileName: m.fileName,
+                  fileUrl: m.fileUrl,
+                  fileSizeBytes: m.fileSizeBytes,
+                  mimeType: m.mimeType,
+                })),
+              },
+            }
+          : {}),
+      },
+      include: { materials: true },
+    });
   });
 }
 

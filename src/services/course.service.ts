@@ -24,11 +24,17 @@ export async function getCatalogCourses(
   userId?: string,
   mode?: string,
   batchTag?: string,
-  searchQuery?: string
+  searchQuery?: string,
+  priceFilter?: string
 ) {
   const where: any = { isPublished: true };
   if (mode && (mode === "TEAMS_ONLY" || mode === "RECORDED_AND_LIVE")) {
     where.deliveryMode = mode;
+  }
+  if (priceFilter === "free") {
+    where.pricePaise = 0;
+  } else if (priceFilter === "paid") {
+    where.pricePaise = { gt: 0 };
   }
   if (batchTag) {
     where.batchTag = { contains: batchTag };

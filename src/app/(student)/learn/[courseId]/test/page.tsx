@@ -19,12 +19,27 @@ export default async function TestPage({
 
   const course = await prisma.course.findUnique({
     where: { id: params.courseId },
-    select: { id: true, title: true, isPublished: true },
+    select: {
+      id: true,
+      title: true,
+      isPublished: true,
+      passingScorePct: true,
+      quiz: {
+        select: { title: true, timeLimitMinutes: true },
+      },
+    },
   });
 
-  if (!course) {
+  if (!course || (!course.isPublished && session.role !== "ADMIN")) {
     notFound();
   }
 
-  return <AssessmentArena courseId={course.id} courseTitle={course.title} />;
+  return (
+    <AssessmentArena
+      courseId={course.id}
+      courseTitle={course.title}
+      initialPassingScorePct={course.passingScorePct}
+      initialTimeLimitMinutes={course.quiz?.timeLimitMinutes}
+    />
+  );
 }

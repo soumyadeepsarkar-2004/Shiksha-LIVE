@@ -28,7 +28,7 @@ export default function PasswordInput({
   required = true,
   minLength,
   autoComplete,
-  className = "mt-1.5 block w-full pl-4 pr-11 py-2.5 glass-input rounded-2xl text-xs",
+  className = "mt-1.5 block w-full pl-4 pr-11 py-2.5 glass-input rounded-2xl text-base sm:text-xs",
 }: PasswordInputProps) {
   const [visible, setVisible] = useState(false);
 

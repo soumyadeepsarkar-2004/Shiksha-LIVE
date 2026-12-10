@@ -67,6 +67,15 @@ export default function LessonEditorDrawer({
     setError(null);
   }, [initialLesson, moduleId, isOpen]);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -133,7 +142,12 @@ export default function LessonEditorDrawer({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-hidden bg-[#084036]/45 backdrop-blur-sm flex justify-end">
+    <div
+      className="fixed inset-0 z-50 overflow-hidden bg-[#084036]/45 backdrop-blur-sm flex justify-end"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
       <div className="w-full max-w-xl bg-white border-l border-[#E6E8E0] h-full shadow-2xl flex flex-col overflow-y-auto text-[#084036]">
         {/* Drawer Header */}
         <div className="px-5 sm:px-6 py-4 border-b border-[#E6E8E0] flex items-center justify-between bg-[#F3F2E7]">

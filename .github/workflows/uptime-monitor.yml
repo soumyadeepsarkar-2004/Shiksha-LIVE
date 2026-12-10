@@ -16,15 +16,20 @@ jobs:
       - name: Check Production Routes, Health, OAuth, CSRF & Docs
         run: |
           set -e
-          for path in "/" "/courses" "/login" "/verify" "/contact"; do
+          for path in "/" "/courses" "/login" "/verify" "/contact" "/leaderboard"; do
             code=$(curl -s -o /dev/null -w "%{http_code}" "https://sikshalive.online${path}")
             echo "GET ${path} -> ${code}"
             test "$code" -eq 200
           done
 
+          lb_code=$(curl -s -o /dev/null -w "%{http_code}" "https://sikshalive.online/api/leaderboard?limit=5")
+          echo "GET /api/leaderboard -> ${lb_code}"
+          test "$lb_code" -eq 200
+
           health=$(curl -fsS "https://sikshalive.online/api/health")
           echo "HEALTH -> ${health}"
           echo "$health" | grep -q '"status":"healthy"'
+          echo "$health" | grep -q '"buildId"'
           ! echo "$health" | grep -q '"services"'
 
           oauth_loc=$(curl -s -o /dev/null -w "%{http_code} %{redirect_url}" "https://sikshalive.online/api/auth/google")

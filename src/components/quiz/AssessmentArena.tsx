@@ -37,23 +37,28 @@ interface Question {
 interface AssessmentArenaProps {
   courseId: string;
   courseTitle: string;
+  initialTimeLimitMinutes?: number;
+  initialPassingScorePct?: number;
 }
 
 export default function AssessmentArena({
   courseId,
   courseTitle,
+  initialTimeLimitMinutes = 20,
+  initialPassingScorePct = 70,
 }: AssessmentArenaProps) {
   const [loading, setLoading] = useState(false);
   const [examStarted, setExamStarted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [showSubmitConfirm, setShowSubmitConfirm] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   // Exam state
   const [attemptId, setAttemptId] = useState<string | null>(null);
   const [quizTitle, setQuizTitle] = useState("");
-  const [timeLimitMinutes, setTimeLimitMinutes] = useState(20);
+  const [timeLimitMinutes, setTimeLimitMinutes] = useState(initialTimeLimitMinutes);
   const [secondsRemaining, setSecondsRemaining] = useState<number>(0);
-  const [passingScorePct, setPassingScorePct] = useState(70);
+  const [passingScorePct, setPassingScorePct] = useState(initialPassingScorePct);
   const [questions, setQuestions] = useState<Question[]>([]);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [currentQIndex, setCurrentQIndex] = useState(0);
@@ -133,18 +138,12 @@ export default function AssessmentArena({
   const handleSubmit = async (isAutoSubmit = false) => {
     if (!attemptId || submitting) return;
 
-    if (!isAutoSubmit) {
-      const answeredCount = Object.keys(answers).length;
-      if (
-        answeredCount < questions.length &&
-        !confirm(
-          `You have answered ${answeredCount} of ${questions.length} questions. Are you sure you want to finalize your submission?`
-        )
-      ) {
-        return;
-      }
+    if (!isAutoSubmit && !showSubmitConfirm) {
+      setShowSubmitConfirm(true);
+      return;
     }
 
+    setShowSubmitConfirm(false);
     setSubmitting(true);
     setError(null);
     try {
@@ -173,9 +172,6 @@ export default function AssessmentArena({
       }
     } catch (err: any) {
       setError(err.message || "Failed to submit assessment");
-      if (!isAutoSubmit) {
-        alert(err.message);
-      }
     } finally {
       setSubmitting(false);
     }
@@ -450,31 +446,35 @@ export default function AssessmentArena({
         {/* Top Sticky Assessment Bar */}
         <header className="sticky top-0 z-30 glass-nav px-4 sm:px-6 py-3">
           <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
-            <div>
+            <div className="min-w-0">
               <span className="text-[10px] font-semibold uppercase tracking-wider text-[#147A65]">
-                SikshaLive Proctored CBT Assessment
+                Proctored CBT Assessment
               </span>
-              <h2 className="text-sm font-semibold text-[#084036] truncate max-w-sm">
+              <h2 className="text-xs sm:text-sm font-semibold text-[#084036] truncate max-w-[140px] sm:max-w-sm">
                 {quizTitle || courseTitle}
               </h2>
             </div>
 
-            <div className="flex items-center space-x-3 sm:space-x-4">
+            <div className="flex items-center space-x-2 sm:space-x-4 shrink-0">
               <div
-                className={`inline-flex items-center space-x-1.5 px-3 py-1.5 rounded-full text-xs font-mono font-semibold border ${
-                  secondsRemaining <= 180
+                aria-live="polite"
+                className={`inline-flex items-center space-x-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-mono font-semibold border ${
+                  secondsRemaining <= 120
                     ? "bg-red-50 border-red-300 text-red-700 animate-pulse"
+                    : secondsRemaining <= 300
+                    ? "bg-[#FFF8E6] border-[#F4DF9F] text-[#7A5400]"
                     : "bg-[#F3F2E7] border-[#E6E8E0] text-[#084036]"
                 }`}
               >
                 <Clock className="w-3.5 h-3.5" />
-                <span>{formatTimer(secondsRemaining)} left</span>
+                <span>{formatTimer(secondsRemaining)}</span>
               </div>
 
               <button
+                type="button"
                 onClick={() => handleSubmit(false)}
                 disabled={submitting}
-                className="btn-forest space-x-1.5 text-xs px-4 py-2"
+                className="btn-forest space-x-1.5 text-xs px-3.5 sm:px-4 py-2 min-h-[38px]"
               >
                 {submitting ? (
                   <>
@@ -494,7 +494,41 @@ export default function AssessmentArena({
 
         {/* Question Area */}
         <div className="max-w-5xl w-full mx-auto p-4 sm:p-6 flex-1 grid grid-cols-1 lg:grid-cols-12 gap-6">
-          <div className="lg:col-span-8 space-y-6">
+          <div className="lg:col-span-8 space-y-4">
+            {error && (
+              <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center space-x-2">
+                <AlertTriangle className="w-4 h-4 shrink-0" />
+                <span>{error}</span>
+              </div>
+            )}
+
+            {/* Mobile Horizontal Question Quick-Navigator */}
+            <div className="lg:hidden bg-white rounded-2xl border border-[#E6E8E0] p-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+              {questions.map((q, idx) => {
+                const isAns = answers[q.id] !== undefined;
+                const isCur = idx === currentQIndex;
+                const isRev = markedForReview.has(q.id);
+                return (
+                  <button
+                    key={q.id}
+                    type="button"
+                    onClick={() => setCurrentQIndex(idx)}
+                    className={`w-9 h-9 rounded-xl text-xs font-semibold shrink-0 flex items-center justify-center transition ${
+                      isCur ? "ring-2 ring-[#084036]" : ""
+                    } ${
+                      isRev
+                        ? "bg-[#FEF3C7] text-[#7A5400] border border-[#F59E0B]"
+                        : isAns
+                        ? "bg-[#084036] text-[#8EF3B8]"
+                        : "bg-[#F3F2E7] text-[#4B5B56]"
+                    }`}
+                  >
+                    {idx + 1}
+                  </button>
+                );
+              })}
+            </div>
+
             <div className="bg-white rounded-3xl border border-[#E6E8E0] p-6 sm:p-8 shadow-sm space-y-6">
               <div className="flex items-center justify-between pb-3 border-b border-[#E6E8E0]">
                 <div className="flex items-center space-x-2">
@@ -684,6 +718,56 @@ export default function AssessmentArena({
             </div>
           </div>
         </div>
+
+        {/* Submit Confirmation Modal */}
+        {showSubmitConfirm && (
+          <div className="fixed inset-0 z-50 bg-[#084036]/50 backdrop-blur-sm flex items-center justify-center p-4">
+            <div className="bg-white border border-[#E6E8E0] rounded-3xl max-w-md w-full p-6 space-y-4 shadow-2xl">
+              <h3 className="font-headline font-semibold text-lg text-[#084036]">
+                Confirm Exam Submission
+              </h3>
+              <p className="text-xs text-[#4B5B56] leading-relaxed">
+                Once submitted, your answers are graded immediately and cannot be modified.
+              </p>
+              <div className="grid grid-cols-3 gap-2 text-center bg-[#F3F2E7] rounded-2xl p-3 text-xs">
+                <div>
+                  <span className="font-bold text-[#084036] block text-base">{answeredCount}</span>
+                  <span className="text-[10px] text-[#4B5B56]">Answered</span>
+                </div>
+                <div>
+                  <span className="font-bold text-red-700 block text-base">
+                    {Math.max(0, questions.length - answeredCount)}
+                  </span>
+                  <span className="text-[10px] text-[#4B5B56]">Unanswered</span>
+                </div>
+                <div>
+                  <span className="font-bold text-[#7A5400] block text-base">
+                    {markedForReview.size}
+                  </span>
+                  <span className="text-[10px] text-[#4B5B56]">Review</span>
+                </div>
+              </div>
+              <div className="flex items-center justify-end gap-2.5 pt-2">
+                <button
+                  type="button"
+                  onClick={() => setShowSubmitConfirm(false)}
+                  className="btn-outline-forest px-4 py-2.5 text-xs"
+                >
+                  Continue Reviewing
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleSubmit(true)}
+                  disabled={submitting}
+                  className="btn-forest px-5 py-2.5 text-xs gap-1.5"
+                >
+                  <FileCheck className="w-3.5 h-3.5" />
+                  <span>Finalize &amp; Submit</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
       </div>
     );
   }

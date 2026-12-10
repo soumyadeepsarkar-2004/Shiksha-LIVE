@@ -237,11 +237,36 @@ export default function CoursePlayerWorkspace({
     initialWatchedPctByLesson
   );
   const [progressPct, setProgressPct] = useState(initialProgressPct);
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [updatingComplete, setUpdatingComplete] = useState(false);
   const [completeError, setCompleteError] = useState<string | null>(null);
+  const [workspaceLoading, setWorkspaceLoading] = useState(true);
+  const [workspaceFeedback, setWorkspaceFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
   const lastSyncedPctRef = useRef<Record<string, number>>({ ...initialWatchedPctByLesson });
   const iframeWatchedSecRef = useRef<Record<string, number>>({});
+
+  useEffect(() => {
+    if (typeof window !== "undefined" && window.innerWidth >= 768) {
+      setSidebarOpen(true);
+    }
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && window.innerWidth < 768) {
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, []);
+
+  const flashWorkspaceFeedback = (type: "success" | "error", text: string) => {
+    setWorkspaceFeedback({ type, text });
+    window.setTimeout(() => {
+      setWorkspaceFeedback((curr) => (curr?.text === text ? null : curr));
+    }, 3500);
+  };
 
   // Hybrid Tab System
   const [activeStageTab, setActiveStageTab] = useState<
@@ -466,6 +491,7 @@ export default function CoursePlayerWorkspace({
   useEffect(() => {
     let cancelled = false;
     async function loadWorkspace() {
+      setWorkspaceLoading(true);
       try {
         const q = activeLessonId ? `?lessonId=${encodeURIComponent(activeLessonId)}` : "";
         const res = await fetch(`/api/learn/${course.id}/workspace${q}`);
@@ -478,6 +504,8 @@ export default function CoursePlayerWorkspace({
         }
       } catch {
         // Non-blocking: workspace remains usable offline if transient fetch fails
+      } finally {
+        if (!cancelled) setWorkspaceLoading(false);
       }
     }
     loadWorkspace();
@@ -551,7 +579,6 @@ export default function CoursePlayerWorkspace({
     if (!newNoteInput.trim() || !activeLessonId) return;
     const text = newNoteInput.trim();
     const timestampLabel = `Note @ ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
-    setNewNoteInput("");
 
     try {
       const res = await fetch(`/api/learn/${course.id}/workspace`, {
@@ -564,13 +591,16 @@ export default function CoursePlayerWorkspace({
           timestampLabel,
         }),
       });
-      const json = await res.json();
-      if (res.ok && json.success && json.data) {
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success && json.data) {
         setSavedNotes((prev) => [json.data, ...prev]);
+        setNewNoteInput("");
+        flashWorkspaceFeedback("success", "Note saved to your study notebook.");
         return;
       }
+      flashWorkspaceFeedback("error", json?.error?.message || "Could not save note.");
     } catch {
-      setNewNoteInput(text);
+      flashWorkspaceFeedback("error", "Network error while saving note.");
     }
   };
 
@@ -588,12 +618,15 @@ export default function CoursePlayerWorkspace({
           timestampLabel,
         }),
       });
-      const json = await res.json();
-      if (res.ok && json.success && json.data) {
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success && json.data) {
         setSavedNotes((prev) => [json.data, ...prev]);
+        flashWorkspaceFeedback("success", "AI insight pinned to My Notes.");
+      } else {
+        flashWorkspaceFeedback("error", json?.error?.message || "Could not pin AI insight.");
       }
     } catch {
-      // Non-blocking if pinning AI insight fails
+      flashWorkspaceFeedback("error", "Network error pinning AI insight.");
     }
   };
 
@@ -616,7 +649,6 @@ export default function CoursePlayerWorkspace({
     e.preventDefault();
     if (!newDoubtQuestion.trim() || !activeLessonId) return;
     const question = newDoubtQuestion.trim();
-    setNewDoubtQuestion("");
 
     try {
       const res = await fetch(`/api/learn/${course.id}/workspace`, {
@@ -630,12 +662,16 @@ export default function CoursePlayerWorkspace({
           question,
         }),
       });
-      const json = await res.json();
-      if (res.ok && json.success && json.data) {
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success && json.data) {
         setDoubts((prev) => [json.data, ...prev]);
+        setNewDoubtQuestion("");
+        flashWorkspaceFeedback("success", "Doubt submitted to faculty queue.");
+      } else {
+        flashWorkspaceFeedback("error", json?.error?.message || "Could not submit doubt.");
       }
     } catch {
-      setNewDoubtQuestion(question);
+      flashWorkspaceFeedback("error", "Network error submitting doubt.");
     }
   };
 
@@ -653,8 +689,8 @@ export default function CoursePlayerWorkspace({
           message,
         }),
       });
-      const json = await res.json();
-      if (res.ok && json.success && json.data) {
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success && json.data) {
         setReplyDrafts((prev) => ({ ...prev, [doubtId]: "" }));
         setDoubts((prev) =>
           prev.map((d) =>
@@ -666,9 +702,12 @@ export default function CoursePlayerWorkspace({
               : d
           )
         );
+        flashWorkspaceFeedback("success", "Follow-up reply sent.");
+      } else {
+        flashWorkspaceFeedback("error", json?.error?.message || "Unable to send reply.");
       }
     } catch {
-      // Keep reply draft intact so student can retry
+      flashWorkspaceFeedback("error", "Network error sending reply.");
     } finally {
       setSendingReplyId(null);
     }
@@ -678,7 +717,6 @@ export default function CoursePlayerWorkspace({
     e.preventDefault();
     if (!newCommentInput.trim() || !activeLessonId) return;
     const text = newCommentInput.trim();
-    setNewCommentInput("");
 
     try {
       const res = await fetch(`/api/learn/${course.id}/workspace`, {
@@ -690,12 +728,16 @@ export default function CoursePlayerWorkspace({
           text,
         }),
       });
-      const json = await res.json();
-      if (res.ok && json.success && json.data) {
+      const json = await res.json().catch(() => null);
+      if (res.ok && json?.success && json.data) {
         setDiscussionComments((prev) => [json.data, ...prev]);
+        setNewCommentInput("");
+        flashWorkspaceFeedback("success", "Comment posted to batch discussion.");
+      } else {
+        flashWorkspaceFeedback("error", json?.error?.message || "Unable to post comment.");
       }
     } catch {
-      setNewCommentInput(text);
+      flashWorkspaceFeedback("error", "Network error posting comment.");
     }
   };
 
@@ -879,11 +921,14 @@ Verified by SikshaLive Academic Faculty Lead
   return (
     <div className="flex-1 flex flex-col min-h-[calc(100vh-4rem)] md:h-[calc(100vh-4rem)] md:overflow-hidden bg-[#FAFBF8] text-[#084036]">
       {/* Top Editorial Navigation Strip */}
-      <header className="glass-nav px-3 sm:px-6 h-14 flex items-center justify-between shrink-0 z-20 gap-2">
+      <header className="sticky top-0 glass-nav px-3 sm:px-6 h-14 flex items-center justify-between shrink-0 z-30 gap-2">
         <div className="flex items-center space-x-2.5 sm:space-x-4 min-w-0 pr-2">
           <button
+            type="button"
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            className="p-2 text-[#084036] rounded-full bg-white hover:bg-[#F3F2E7] border border-[#E6E8E0] transition shrink-0"
+            aria-label={sidebarOpen ? "Close Course Syllabus" : "Open Course Syllabus"}
+            aria-expanded={sidebarOpen}
+            className="p-2.5 text-[#084036] rounded-full bg-white hover:bg-[#F3F2E7] border border-[#E6E8E0] transition shrink-0"
             title="Toggle Course Syllabus"
           >
             {sidebarOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
@@ -1098,7 +1143,11 @@ Verified by SikshaLive Academic Faculty Lead
                     {activeLesson.type === "VIDEO" ? (
                       <>
                         <PlayCircle className="w-4 h-4" />
-                        <span>Video Lecture • 45 min</span>
+                        <span>
+                          {activeLesson.videoDurationSec && activeLesson.videoDurationSec > 0
+                            ? `Video Lecture • ${Math.max(1, Math.round(activeLesson.videoDurationSec / 60))} min`
+                            : "Video Lecture"}
+                        </span>
                       </>
                     ) : activeLesson.type === "TEAMS_SESSION" ? (
                       <>
@@ -1108,7 +1157,7 @@ Verified by SikshaLive Academic Faculty Lead
                     ) : (
                       <>
                         <FileText className="w-4 h-4" />
-                        <span>Reading &amp; Study Notes • 15 min</span>
+                        <span>Reading &amp; Study Notes</span>
                       </>
                     )}
                   </div>
@@ -1412,6 +1461,21 @@ Verified by SikshaLive Academic Faculty Lead
 
                 {/* SikshaLive 6-Tab Learning Suite */}
                 <div className="pt-4 border-t border-[#E6E8E0] space-y-4">
+                  {workspaceFeedback && (
+                    <div
+                      role="status"
+                      className={`px-3.5 py-2 rounded-xl border text-xs font-medium ${
+                        workspaceFeedback.type === "error"
+                          ? "bg-red-50 border-red-200 text-red-700"
+                          : "bg-[#E7FCEB] border-[#A7EBC0] text-[#084036]"
+                      }`}
+                    >
+                      {workspaceFeedback.text}
+                    </div>
+                  )}
+                  {workspaceLoading && (
+                    <div className="text-[11px] text-[#6D7D77]">Syncing lesson workspace...</div>
+                  )}
                   {/* Tab Navigation */}
                   <div className="flex space-x-2 sm:space-x-3 border-b border-[#E6E8E0] pb-2 text-xs font-semibold overflow-x-auto no-scrollbar">
                     <button
@@ -1767,7 +1831,7 @@ Verified by SikshaLive Academic Faculty Lead
                               <select
                                 value={newDoubtCategory}
                                 onChange={(e) => setNewDoubtCategory(e.target.value)}
-                                className="w-full text-xs px-3 py-2 rounded-xl glass-input"
+                                className="w-full text-base sm:text-xs px-3 py-2 rounded-xl glass-input"
                               >
                                 <option value="Conceptual">Conceptual Doubt</option>
                                 <option value="Derivation">Formula Derivation</option>
@@ -1785,7 +1849,7 @@ Verified by SikshaLive Academic Faculty Lead
                                 value={doubtTimestamp}
                                 onChange={(e) => setDoubtTimestamp(e.target.value)}
                                 placeholder="e.g. @ 14:22 in Lecture"
-                                className="w-full text-xs px-3 py-2 rounded-xl glass-input"
+                                className="w-full text-base sm:text-xs px-3 py-2 rounded-xl glass-input"
                               />
                             </div>
                           </div>

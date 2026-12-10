@@ -61,12 +61,25 @@ const QUICK_REPLIES = [
 ];
 
 export default function InstructorQueryPanelPage() {
+  const [deskTab, setDeskTab] = useState<"doubts" | "contact">("doubts");
   const [status, setStatus] = useState<"open" | "resolved" | "all">("open");
   const [courseId, setCourseId] = useState("");
   const [category, setCategory] = useState("");
   const [sort, setSort] = useState<"newest" | "upvotes">("upvotes");
   const [searchQuery, setSearchQuery] = useState("");
   const [queries, setQueries] = useState<QueryItem[]>([]);
+  const [contactItems, setContactItems] = useState<
+    Array<{
+      id: string;
+      name: string;
+      email: string;
+      category: string;
+      subject: string;
+      message: string;
+      status: string;
+      createdAt: string;
+    }>
+  >([]);
   const [courses, setCourses] = useState<CourseOption[]>([]);
   const [summary, setSummary] = useState<SummaryKPIs>({
     total: 0,
@@ -84,7 +97,7 @@ export default function InstructorQueryPanelPage() {
   >({});
   const [aiBusyId, setAiBusyId] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
-  const [banner, setBanner] = useState<string | null>(null);
+  const [banner, setBanner] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const handleRequestAiDraft = async (id: string) => {
     setAiBusyId(id);
@@ -104,7 +117,7 @@ export default function InstructorQueryPanelPage() {
         [id]: json.data,
       }));
     } catch (err: any) {
-      setBanner(err.message || "AI draft request failed");
+      setBanner({ type: "error", text: err.message || "AI draft request failed" });
     } finally {
       setAiBusyId(null);
     }
@@ -118,13 +131,24 @@ export default function InstructorQueryPanelPage() {
       if (category) params.set("category", category);
       if (searchQuery.trim()) params.set("q", searchQuery.trim());
 
-      const res = await fetch(`/api/admin/doubts?${params.toString()}`);
+      const [res, contactRes] = await Promise.all([
+        fetch(`/api/admin/doubts?${params.toString()}`),
+        fetch("/api/contact"),
+      ]);
       if (res.ok) {
         const json = await res.json();
         setQueries(json.data?.doubts || []);
         setCourses(json.data?.courses || []);
         if (json.data?.summary) setSummary(json.data.summary);
+      } else {
+        setBanner({ type: "error", text: "Unable to load faculty doubt queries." });
       }
+      if (contactRes.ok) {
+        const cJson = await contactRes.json();
+        setContactItems(cJson.data || []);
+      }
+    } catch {
+      setBanner({ type: "error", text: "Network error loading queries." });
     } finally {
       setLoading(false);
     }
@@ -134,9 +158,33 @@ export default function InstructorQueryPanelPage() {
     loadQueries();
   }, [loadQueries]);
 
+  const handleToggleContactStatus = async (id: string, nextStatus: "OPEN" | "REVIEWED") => {
+    setBusyId(id);
+    setBanner(null);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status: nextStatus }),
+      });
+      if (!res.ok) throw new Error("Unable to update ticket status");
+      setContactItems((prev) =>
+        prev.map((item) => (item.id === id ? { ...item, status: nextStatus } : item))
+      );
+      setBanner({ type: "success", text: `Support inquiry marked ${nextStatus}.` });
+    } catch (err: any) {
+      setBanner({ type: "error", text: err.message || "Failed to update support ticket" });
+    } finally {
+      setBusyId(null);
+    }
+  };
+
   const handleSubmitReply = async (id: string) => {
     const answer = (drafts[id] || "").trim();
-    if (answer.length < 3) return;
+    if (answer.length < 3) {
+      setBanner({ type: "error", text: "Instructor reply must be at least 3 characters." });
+      return;
+    }
 
     setBusyId(id);
     setBanner(null);
@@ -151,10 +199,10 @@ export default function InstructorQueryPanelPage() {
         throw new Error(json.error?.message || "Failed to publish answer");
       }
       setDrafts((prev) => ({ ...prev, [id]: "" }));
-      setBanner("Instructor answer saved and student notified immediately.");
+      setBanner({ type: "success", text: "Instructor answer saved and student notified immediately." });
       await loadQueries();
     } catch (err: any) {
-      setBanner(err.message || "Error saving instructor reply");
+      setBanner({ type: "error", text: err.message || "Error saving instructor reply" });
     } finally {
       setBusyId(null);
     }
@@ -166,8 +214,10 @@ export default function InstructorQueryPanelPage() {
     try {
       const res = await fetch(`/api/admin/doubts/${id}`, { method: "DELETE" });
       if (res.ok) {
-        setBanner("Query removed and logged to Audit Ledger.");
+        setBanner({ type: "success", text: "Query removed and logged to Audit Ledger." });
         await loadQueries();
+      } else {
+        setBanner({ type: "error", text: "Could not remove query right now." });
       }
     } finally {
       setBusyId(null);
@@ -229,12 +279,110 @@ export default function InstructorQueryPanelPage() {
       </div>
 
       {banner && (
-        <div className="bg-[#E7FCEB] border border-[#A7EBC0] text-[#084036] px-4 py-3 rounded-2xl text-xs font-semibold">
-          {banner}
+        <div
+          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${
+            banner.type === "error"
+              ? "bg-red-50 border-red-200 text-red-700"
+              : "bg-[#E7FCEB] border-[#A7EBC0] text-[#084036]"
+          }`}
+        >
+          {banner.text}
         </div>
       )}
 
-      {/* Search & Multi-Filter Bar */}
+      {/* Desk Switcher: Cohort Doubts vs Public Contact Inbox */}
+      <div className="inline-flex flex-wrap p-1 rounded-2xl sm:rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-xs font-semibold gap-1">
+        <button
+          type="button"
+          onClick={() => setDeskTab("doubts")}
+          className={`px-4 py-2 rounded-full transition ${
+            deskTab === "doubts" ? "bg-[#084036] text-white" : "text-[#4B5B56] hover:text-[#084036]"
+          }`}
+        >
+          Cohort Doubt Queue ({summary.openCount} open)
+        </button>
+        <button
+          type="button"
+          onClick={() => setDeskTab("contact")}
+          className={`px-4 py-2 rounded-full transition ${
+            deskTab === "contact" ? "bg-[#084036] text-white" : "text-[#4B5B56] hover:text-[#084036]"
+          }`}
+        >
+          Contact &amp; Support Inbox ({contactItems.filter((c) => c.status === "OPEN").length} open)
+        </button>
+      </div>
+
+      {deskTab === "contact" ? (
+        <div className="space-y-3">
+          {contactItems.length === 0 ? (
+            <div className="bg-[#F4F3E8] border border-[#E6E8E0] rounded-3xl p-10 text-center space-y-2">
+              <MessageSquareText className="w-8 h-8 text-[#084036] mx-auto opacity-75" />
+              <p className="text-sm font-semibold text-[#084036]">No contact or grievance tickets yet</p>
+              <p className="text-xs text-[#4B5B56]">
+                Messages sent via the public /contact desk appear here for review.
+              </p>
+            </div>
+          ) : (
+            contactItems.map((ticket) => (
+              <div
+                key={ticket.id}
+                className="bg-white border border-[#E6E8E0] rounded-3xl p-5 shadow-sm flex flex-col sm:flex-row sm:items-start justify-between gap-4"
+              >
+                <div className="space-y-1.5 flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px]">
+                    <span
+                      className={`px-2.5 py-0.5 rounded-full font-semibold uppercase ${
+                        ticket.status === "OPEN"
+                          ? "bg-[#FFF8E6] border border-[#F4DF9F] text-[#7A5400]"
+                          : "bg-[#8EF3B8]/60 text-[#084036]"
+                      }`}
+                    >
+                      {ticket.status}
+                    </span>
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-[#084036] font-semibold uppercase">
+                      {ticket.category}
+                    </span>
+                    <span className="text-[#6D7D77]">
+                      {new Date(ticket.createdAt).toLocaleString()}
+                    </span>
+                  </div>
+                  <h3 className="font-semibold text-sm text-[#084036]">{ticket.subject}</h3>
+                  <p className="text-xs text-[#4B5B56] whitespace-pre-wrap leading-relaxed">
+                    {ticket.message}
+                  </p>
+                  <p className="text-[11px] text-[#6D7D77] pt-1">
+                    From: <strong className="text-[#084036]">{ticket.name}</strong> ({ticket.email})
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <a
+                    href={`mailto:${ticket.email}?subject=${encodeURIComponent(`Re: ${ticket.subject}`)}`}
+                    className="btn-outline-forest px-3.5 py-2 text-xs"
+                  >
+                    Reply Email
+                  </a>
+                  <button
+                    type="button"
+                    disabled={busyId === ticket.id}
+                    onClick={() =>
+                      handleToggleContactStatus(
+                        ticket.id,
+                        ticket.status === "OPEN" ? "REVIEWED" : "OPEN"
+                      )
+                    }
+                    className="btn-forest px-3.5 py-2 text-xs disabled:opacity-50"
+                  >
+                    {ticket.status === "OPEN" ? "Mark Reviewed" : "Reopen"}
+                  </button>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+      ) : (
+        <>
+          {/* Search & Multi-Filter Bar */}
       <div className="bg-white border border-[#E6E8E0] rounded-3xl p-4 space-y-3 shadow-sm">
         <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
           <div className="relative md:col-span-2">
@@ -515,7 +663,7 @@ export default function InstructorQueryPanelPage() {
                   />
                   <button
                     onClick={() => handleSubmitReply(qItem.id)}
-                    disabled={busyId === qItem.id || !(drafts[qItem.id] || "").trim()}
+                    disabled={busyId === qItem.id || (drafts[qItem.id] || "").trim().length < 3}
                     className="btn-forest gap-1.5 text-xs px-5 py-2.5 disabled:opacity-50 self-stretch sm:self-end"
                   >
                     <Send className="w-3.5 h-3.5" />
@@ -533,6 +681,8 @@ export default function InstructorQueryPanelPage() {
           ))
         )}
       </div>
+        </>
+      )}
     </div>
   );
 }

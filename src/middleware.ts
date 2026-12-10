@@ -115,6 +115,7 @@ export async function middleware(req: NextRequest) {
     if (!session) {
       const loginUrl = new URL("/login", req.url);
       loginUrl.searchParams.set("redirect", pathname);
+      if (token) loginUrl.searchParams.set("reason", "session_expired");
       return NextResponse.redirect(loginUrl);
     }
     if (session.role !== "ADMIN") {
@@ -134,6 +135,7 @@ export async function middleware(req: NextRequest) {
     if (!session) {
       const loginUrl = new URL("/login", req.url);
       loginUrl.searchParams.set("redirect", pathname);
+      if (token) loginUrl.searchParams.set("reason", "session_expired");
       return NextResponse.redirect(loginUrl);
     }
     return NextResponse.next();

@@ -483,6 +483,16 @@ export default function IdCardGenerator({
     ]
   );
 
+  const [fontsLoadedTick, setFontsLoadedTick] = useState(0);
+
+  useEffect(() => {
+    if (typeof document !== "undefined" && document.fonts?.ready) {
+      document.fonts.ready
+        .then(() => setFontsLoadedTick((t) => t + 1))
+        .catch(() => undefined);
+    }
+  }, []);
+
   // Load uploaded image element for Canvas drawing
   useEffect(() => {
     if (!photoDataUrl) {
@@ -900,11 +910,15 @@ export default function IdCardGenerator({
     isRegistered,
     tierInfo.headerSubtitle,
     tierInfo.tierLabel,
+    fontsLoadedTick,
   ]);
 
   const handlePhotoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (!file.type.startsWith("image/") || file.size > 4 * 1024 * 1024) {
+      return;
+    }
     const reader = new FileReader();
     reader.onload = () => {
       if (typeof reader.result === "string") {

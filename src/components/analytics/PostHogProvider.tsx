@@ -6,6 +6,7 @@
 
 import { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
+import { useReportWebVitals } from "next/web-vitals";
 import posthog from "posthog-js";
 import { PostHogProvider as PHProvider } from "posthog-js/react";
 
@@ -44,6 +45,22 @@ export function captureClientException(error: unknown) {
 export function PostHogPageView() {
   const pathname = usePathname();
   const searchParams = useSearchParams();
+
+  useReportWebVitals((metric) => {
+    if (!POSTHOG_KEY) return;
+    ensurePostHogInitialized();
+    try {
+      posthog.capture("$web_vitals", {
+        metric_name: metric.name,
+        metric_value: Math.round(metric.name === "CLS" ? metric.value * 1000 : metric.value),
+        metric_rating: metric.rating,
+        metric_delta: metric.delta,
+        pathname: pathname || "/",
+      });
+    } catch {
+      // Never throw from Web Vitals capture
+    }
+  });
 
   useEffect(() => {
     if (!POSTHOG_KEY || !pathname) return;

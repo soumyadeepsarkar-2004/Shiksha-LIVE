@@ -42,10 +42,12 @@ export default function LeaderboardBoard({
     initialSnapshot.scopeCourseId || "ALL"
   );
   const [loading, setLoading] = useState(false);
+  const [syncError, setSyncError] = useState<string | null>(null);
 
   const loadScope = async (courseIdValue: string) => {
     setSelectedCourseId(courseIdValue);
     setLoading(true);
+    setSyncError(null);
     try {
       const limit = Math.max(snapshot.entries.length, compact ? 5 : 15);
       const q =
@@ -58,9 +60,11 @@ export default function LeaderboardBoard({
       const json = await res.json();
       if (res.ok && json.success && json.data) {
         setSnapshot(json.data);
+      } else {
+        setSyncError("Could not refresh leaderboard right now.");
       }
     } catch {
-      // Keep current snapshot on offline transient error
+      setSyncError("Connection interrupted — showing cached standings.");
     } finally {
       setLoading(false);
     }
@@ -132,7 +136,7 @@ export default function LeaderboardBoard({
 
         {/* All-Cohorts vs Separate Per-Cohort Switcher */}
         {showCohortFilter && snapshot.cohorts.length > 0 && (
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#4B5B56] shrink-0 mr-1">
               <Layers className="w-3.5 h-3.5 text-[#147A65]" />
               <span>Scope:</span>
@@ -141,7 +145,7 @@ export default function LeaderboardBoard({
               type="button"
               onClick={() => loadScope("ALL")}
               disabled={loading}
-              className={`px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap transition shrink-0 ${
+              className={`px-3.5 py-2 sm:py-1.5 min-h-[36px] sm:min-h-[32px] rounded-full text-xs font-medium border transition ${
                 selectedCourseId === "ALL"
                   ? "bg-[#084036] text-[#8EF3B8] border-[#084036]"
                   : "bg-white text-[#4B5B56] border-[#E6E8E0] hover:border-[#084036]/40"
@@ -155,7 +159,7 @@ export default function LeaderboardBoard({
                 type="button"
                 onClick={() => loadScope(cohort.id)}
                 disabled={loading}
-                className={`px-3 py-1 rounded-full text-xs font-medium border whitespace-nowrap transition shrink-0 ${
+                className={`px-3.5 py-2 sm:py-1.5 min-h-[36px] sm:min-h-[32px] rounded-full text-xs font-medium border transition text-left ${
                   selectedCourseId === cohort.id
                     ? "bg-[#084036] text-[#8EF3B8] border-[#084036]"
                     : "bg-white text-[#4B5B56] border-[#E6E8E0] hover:border-[#084036]/40"
@@ -165,6 +169,9 @@ export default function LeaderboardBoard({
               </button>
             ))}
           </div>
+        )}
+        {syncError && (
+          <p className="text-[11px] font-medium text-amber-700">{syncError}</p>
         )}
       </div>
 

@@ -18,6 +18,14 @@ interface TeamsScheduleTabProps {
   } | null;
 }
 
+function toLocalDateTimeInput(iso?: string): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
 export default function TeamsScheduleTab({
   courseId,
   initialSchedule,
@@ -29,11 +37,13 @@ export default function TeamsScheduleTab({
   const [notes, setNotes] = useState(initialSchedule?.notes || "");
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
     setSaved(false);
+    setErrorMsg(null);
 
     try {
       const res = await fetch(`/api/admin/courses/${courseId}/teams`, {
@@ -52,9 +62,11 @@ export default function TeamsScheduleTab({
       if (res.ok && data.success) {
         setSaved(true);
         setTimeout(() => setSaved(false), 2500);
+      } else {
+        setErrorMsg(data?.error?.message || "Failed to save Teams schedule.");
       }
     } catch {
-      // Request failure leaves unsaved state clear without polluting console
+      setErrorMsg("Network error saving Teams schedule.");
     } finally {
       setSaving(false);
     }
@@ -75,6 +87,11 @@ export default function TeamsScheduleTab({
       </div>
 
       <form onSubmit={handleSave} className="space-y-5">
+        {errorMsg && (
+          <div className="p-3 bg-red-50 border border-red-200 rounded-xl text-xs text-red-700 font-medium">
+            {errorMsg}
+          </div>
+        )}
         <div>
           <label className="block text-xs font-semibold text-[#084036]">Live Session Topic / Title</label>
           <input
@@ -106,9 +123,9 @@ export default function TeamsScheduleTab({
             <label className="block text-xs font-semibold text-[#084036]">Scheduled Date &amp; Time</label>
             <input
               type="datetime-local"
-              value={scheduledAt ? new Date(scheduledAt).toISOString().slice(0, 16) : ""}
+              value={toLocalDateTimeInput(scheduledAt)}
               onChange={(e) => setScheduledAt(e.target.value ? new Date(e.target.value).toISOString() : "")}
-              className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-sm"
+              className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-base sm:text-sm"
             />
           </div>
 

@@ -13,6 +13,8 @@ import { recordDailyStudyCheckIn } from "@/lib/study-activity";
 import { getLeaderboardSnapshot } from "@/services/leaderboard.service";
 import LeaderboardBoard from "@/components/leaderboard/LeaderboardBoard";
 import ScrollReveal from "@/components/ui/ScrollReveal";
+import EmailVerificationBanner from "@/components/auth/EmailVerificationBanner";
+import CopyCertButton from "@/components/certificate/CopyCertButton";
 import {
   BookOpen,
   Video,
@@ -119,7 +121,7 @@ export default async function StudentDashboardPage() {
     }),
     prisma.user.findUnique({
       where: { id: session.sub },
-      select: { createdAt: true },
+      select: { createdAt: true, email: true, emailVerified: true },
     }),
     getLeaderboardSnapshot({ limit: 10, viewerUserId: session.sub }),
   ]);
@@ -228,6 +230,10 @@ export default async function StudentDashboardPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        {userAccount && !userAccount.emailVerified && (
+          <EmailVerificationBanner email={userAccount.email} />
+        )}
+
         {/* Forest Teal Welcome Banner */}
         <div className="rounded-3xl bg-[#084036] text-white p-6 sm:p-8 shadow-[0_18px_40px_-15px_rgba(8,64,54,0.3)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
           <div className="space-y-1.5">
@@ -434,10 +440,10 @@ export default async function StudentDashboardPage() {
                 </p>
               </div>
               <Link
-                href="/courses"
+                href={enrollments.length > 0 ? `/learn/${enrollments[0].course.id}` : "/courses"}
                 className="w-full btn-forest py-2.5 px-3 text-xs space-x-1.5"
               >
-                <span>Resume Active Cohorts</span>
+                <span>{enrollments.length > 0 ? "Resume Latest Cohort" : "Browse Courses"}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -631,8 +637,12 @@ export default async function StudentDashboardPage() {
                   (sum, m) => sum + m.lessons.length,
                   0
                 );
+                const allEnrolledLessons = enr.course.modules.flatMap((m) => m.lessons);
+                const matchedLast = enr.lastLessonId
+                  ? allEnrolledLessons.find((l) => l.id === enr.lastLessonId)
+                  : undefined;
                 const nextItem =
-                  enr.course.modules[0]?.lessons[0]?.title || "Course Introduction";
+                  matchedLast?.title || allEnrolledLessons[0]?.title || "Course Introduction";
 
                 return (
                   <div
@@ -781,14 +791,17 @@ export default async function StudentDashboardPage() {
                       {new Date(cert.issuedAt).toLocaleDateString()}
                     </div>
 
-                    <div className="pt-2 flex items-center gap-2">
+                    <div className="pt-2 flex flex-wrap items-center gap-2">
                       <Link
                         href={`/certificates/${cert.id}`}
-                        className="btn-forest gap-1.5 text-xs px-3.5 py-1.5"
+                        className="btn-forest gap-1.5 text-xs px-3.5 py-1.5 min-h-[36px]"
                       >
                         <Award className="w-3.5 h-3.5" />
                         <span>View Certificate</span>
                       </Link>
+
+                      <CopyCertButton code={cert.certificateCode} mode="code" />
+                      <CopyCertButton code={cert.certificateCode} mode="url" />
 
                       <a
                         href={`/verify/${cert.certificateCode}`}

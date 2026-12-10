@@ -126,13 +126,13 @@ export default async function StudentLayout({
               <div className="flex items-center space-x-2 shrink-0">
                 <Link
                   href="/login"
-                  className="text-xs font-medium text-[#084036] hover:text-[#147A65] px-2.5 py-1.5 whitespace-nowrap"
+                  className="text-xs font-medium text-[#084036] hover:text-[#147A65] px-3 py-2 min-h-[36px] inline-flex items-center whitespace-nowrap"
                 >
                   Log In
                 </Link>
                 <Link
                   href="/register"
-                  className="btn-mint text-xs px-4 py-1.5 whitespace-nowrap"
+                  className="btn-mint text-xs px-4 py-2 min-h-[36px] whitespace-nowrap"
                 >
                   Try for free
                 </Link>
@@ -147,22 +147,22 @@ export default async function StudentLayout({
           <form
             action="/courses"
             method="GET"
-            className="flex items-center flex-1 min-w-[140px] bg-white border border-[#E6E8E0] focus-within:border-[#084036] rounded-full pl-2.5 pr-1 py-0.5 transition"
+            className="flex items-center flex-1 min-w-[140px] bg-white border border-[#E6E8E0] focus-within:border-[#084036] rounded-full pl-3 pr-1 py-1 transition"
           >
-            <Search className="w-3 h-3 text-[#6D7D77] shrink-0 mr-1.5 pointer-events-none" />
+            <Search className="w-3.5 h-3.5 text-[#6D7D77] shrink-0 mr-1.5 pointer-events-none" />
             <input
               type="text"
               name="q"
               placeholder="Search cohorts..."
               aria-label="Search cohorts"
-              className="flex-1 min-w-0 bg-transparent text-[11px] text-[#084036] placeholder:text-[#6D7D77] focus:outline-none"
+              className="flex-1 min-w-0 bg-transparent text-base sm:text-xs text-[#084036] placeholder:text-[#6D7D77] focus:outline-none"
             />
             <button
               type="submit"
               aria-label="Search"
-              className="w-5 h-5 rounded-full bg-[#084036] text-[#8EF3B8] flex items-center justify-center shrink-0"
+              className="w-7 h-7 rounded-full bg-[#084036] text-[#8EF3B8] flex items-center justify-center shrink-0"
             >
-              <Search className="w-2.5 h-2.5" />
+              <Search className="w-3.5 h-3.5" />
             </button>
           </form>
         </div>
@@ -170,6 +170,21 @@ export default async function StudentLayout({
 
       {/* Main Content Area */}
       <main className="flex-1 flex flex-col">{children}</main>
+
+      {/* Compact Portal Footer */}
+      <footer className="bg-[#FAFBF8] border-t border-[#E6E8E0] py-5 px-4 sm:px-6 lg:px-8 text-[11px] text-[#4B5B56] no-print">
+        <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <span>&copy; SikshaLive {new Date().getFullYear()} • Academic &amp; Live Cohort Portal</span>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5">
+            <Link href="/leaderboard" className="py-1 hover:text-[#084036] transition">Leaderboard</Link>
+            <Link href="/id-card" className="py-1 hover:text-[#084036] transition">ID Card</Link>
+            <Link href="/verify" className="py-1 hover:text-[#084036] transition">Verify Certificate</Link>
+            <Link href="/contact" className="py-1 hover:text-[#084036] transition">Support &amp; Contact</Link>
+            <Link href="/privacy" className="py-1 hover:text-[#084036] transition">Privacy</Link>
+            <Link href="/terms" className="py-1 hover:text-[#084036] transition">Terms</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

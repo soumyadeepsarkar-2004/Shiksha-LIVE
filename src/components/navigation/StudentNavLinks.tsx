@@ -24,7 +24,7 @@ export default function StudentNavLinks({
         <Link
           href="/dashboard"
           prefetch
-          className={`px-3 py-1 rounded-full whitespace-nowrap transition ${
+          className={`px-3.5 py-2 min-h-[36px] inline-flex items-center rounded-full whitespace-nowrap transition ${
             isDashboard
               ? "bg-[#084036] text-white font-semibold"
               : "bg-white border border-[#E6E8E0] text-[#084036]"
@@ -35,7 +35,7 @@ export default function StudentNavLinks({
         <Link
           href="/courses"
           prefetch
-          className={`px-3 py-1 rounded-full whitespace-nowrap transition ${
+          className={`px-3.5 py-2 min-h-[36px] inline-flex items-center rounded-full whitespace-nowrap transition ${
             isCourses
               ? "bg-[#084036] text-white font-semibold"
               : "bg-white border border-[#E6E8E0] text-[#084036]"
@@ -46,7 +46,7 @@ export default function StudentNavLinks({
         <Link
           href="/profile"
           prefetch
-          className={`px-3 py-1 rounded-full whitespace-nowrap transition ${
+          className={`px-3.5 py-2 min-h-[36px] inline-flex items-center rounded-full whitespace-nowrap transition ${
             isProfile
               ? "bg-[#084036] text-white font-semibold"
               : "bg-white border border-[#E6E8E0] text-[#084036]"

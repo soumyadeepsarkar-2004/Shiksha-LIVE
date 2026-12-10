@@ -135,3 +135,50 @@ export async function GET() {
     return handleApiError(error, "CONTACT_LIST_ERROR", "Unable to fetch submissions");
   }
 }
+
+const UpdateContactStatusSchema = z.object({
+  id: z.string().trim().min(1),
+  status: z.enum(["OPEN", "REVIEWED"]),
+});
+
+export async function PATCH(req: Request) {
+  try {
+    const session = await getCurrentSession();
+    if (!session) {
+      return NextResponse.json(
+        { success: false, error: { code: "UNAUTHORIZED", message: "Sign in required" } },
+        { status: 401 }
+      );
+    }
+    if (session.role !== "ADMIN") {
+      return NextResponse.json(
+        { success: false, error: { code: "FORBIDDEN", message: "Admin access required" } },
+        { status: 403 }
+      );
+    }
+
+    const body = await req.json();
+    const parsed = UpdateContactStatusSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: {
+            code: "VALIDATION_ERROR",
+            message: parsed.error.issues[0]?.message || "Invalid contact ticket update",
+          },
+        },
+        { status: 400 }
+      );
+    }
+
+    const updated = await prisma.contactFeedback.update({
+      where: { id: parsed.data.id },
+      data: { status: parsed.data.status },
+    });
+
+    return NextResponse.json({ success: true, data: updated });
+  } catch (error) {
+    return handleApiError(error, "CONTACT_UPDATE_ERROR", "Unable to update contact ticket");
+  }
+}

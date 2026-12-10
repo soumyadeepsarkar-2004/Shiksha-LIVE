@@ -6,6 +6,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { Download, Smartphone, X } from "lucide-react";
 
 interface BeforeInstallPromptEvent extends Event {
@@ -17,11 +18,17 @@ const PWA_DISMISSED_KEY = "siksha_pwa_prompt_dismissed_v1";
 const DISMISS_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 
 export default function PwaInstallPrompt() {
+  const pathname = usePathname() || "/";
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
   const [visible, setVisible] = useState(false);
   const [showManualHint, setShowManualHint] = useState(false);
   const [isIos, setIsIos] = useState(false);
   const [installing, setInstalling] = useState(false);
+
+  const isSuppressedRoute =
+    pathname.startsWith("/learn/") ||
+    pathname.startsWith("/login") ||
+    pathname.startsWith("/register");
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -31,7 +38,6 @@ export default function PwaInstallPrompt() {
       (window.navigator as { standalone?: boolean }).standalone === true;
     if (isStandalone) return;
 
-    // Register lightweight service worker so browsers treat the site as an installable PWA
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => undefined);
     }
@@ -41,7 +47,9 @@ export default function PwaInstallPrompt() {
     setIsIos(iosDevice);
 
     let recentlyDismissed = false;
+    let cookieDecided = false;
     try {
+      cookieDecided = Boolean(localStorage.getItem("siksha_cookie_consent_v1"));
       const raw = localStorage.getItem(PWA_DISMISSED_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as { dismissedAt?: number };
@@ -53,12 +61,21 @@ export default function PwaInstallPrompt() {
       // Ignore storage access restrictions
     }
 
+    const tryShow = () => {
+      if (!recentlyDismissed && cookieDecided) {
+        setVisible(true);
+      }
+    };
+
     const onBeforeInstall = (e: Event) => {
       e.preventDefault();
       setDeferredPrompt(e as BeforeInstallPromptEvent);
-      if (!recentlyDismissed) {
-        setVisible(true);
-      }
+      tryShow();
+    };
+
+    const onCookieDecided = () => {
+      cookieDecided = true;
+      window.setTimeout(tryShow, 800);
     };
 
     const onInstalled = () => {
@@ -68,18 +85,15 @@ export default function PwaInstallPrompt() {
 
     window.addEventListener("beforeinstallprompt", onBeforeInstall);
     window.addEventListener("appinstalled", onInstalled);
+    window.addEventListener("siksha_cookie_decided", onCookieDecided);
 
-    // Show non-intrusive floating pop-up after brief delay even if browser handles install via menu/iOS Share
-    const timer = window.setTimeout(() => {
-      if (!recentlyDismissed) {
-        setVisible(true);
-      }
-    }, 1500);
+    const timer = window.setTimeout(tryShow, 1800);
 
     return () => {
       window.clearTimeout(timer);
       window.removeEventListener("beforeinstallprompt", onBeforeInstall);
       window.removeEventListener("appinstalled", onInstalled);
+      window.removeEventListener("siksha_cookie_decided", onCookieDecided);
     };
   }, []);
 
@@ -116,7 +130,7 @@ export default function PwaInstallPrompt() {
     setShowManualHint((prev) => !prev);
   };
 
-  if (!visible) return null;
+  if (!visible || isSuppressedRoute) return null;
 
   return (
     <aside

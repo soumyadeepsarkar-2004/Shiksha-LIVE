@@ -13,6 +13,7 @@ import InitialBrandLoader from "@/components/loaders/InitialBrandLoader";
 import RouteProgressBar from "@/components/loaders/RouteProgressBar";
 import PlatformAssistantWidget from "@/components/assistant/PlatformAssistantWidget";
 import PostHogProvider, { PostHogPageView } from "@/components/analytics/PostHogProvider";
+import BuildSkewGuard from "@/components/analytics/BuildSkewGuard";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -90,6 +91,7 @@ export default function RootLayout({
             <PostHogPageView />
           </Suspense>
           {children}
+          <BuildSkewGuard />
           <PlatformAssistantWidget />
           <FirstTimeTourModal />
           <PwaInstallPrompt />

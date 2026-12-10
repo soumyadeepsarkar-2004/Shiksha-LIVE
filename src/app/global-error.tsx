@@ -32,7 +32,7 @@ export default function GlobalError({
           </p>
           <button
             onClick={() => reset()}
-            className="btn-forest px-5 py-2.5 text-xs"
+            className="inline-flex items-center justify-center rounded-full bg-[#084036] hover:bg-[#0B5547] text-white font-semibold px-6 py-2.5 text-xs transition shadow-sm"
           >
             Reload Page
           </button>

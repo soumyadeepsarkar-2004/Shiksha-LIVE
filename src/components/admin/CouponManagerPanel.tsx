@@ -5,7 +5,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Tag, Plus, Trash2, Power, Loader2 } from "lucide-react";
+import { Tag, Plus, Trash2, Power, Loader2, Copy, Check } from "lucide-react";
 
 interface CourseOption {
   id: string;
@@ -46,6 +46,7 @@ export default function CouponManagerPanel({
   const [courseId, setCourseId] = useState("");
   const [expiresDate, setExpiresDate] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
 
   const fetchCoupons = useCallback(async () => {
     setLoading(true);
@@ -114,25 +115,52 @@ export default function CouponManagerPanel({
 
   const handleToggle = async (coupon: CouponRow) => {
     onBanner(null);
-    const res = await fetch("/api/admin/coupons", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: coupon.id, isActive: !coupon.isActive }),
-    });
-    if (res.ok) {
-      onBanner(`Coupon ${coupon.code} ${!coupon.isActive ? "activated" : "paused"}.`);
-      await fetchCoupons();
+    try {
+      const res = await fetch("/api/admin/coupons", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id: coupon.id, isActive: !coupon.isActive }),
+      });
+      if (res.ok) {
+        onBanner(`Coupon ${coupon.code} ${!coupon.isActive ? "activated" : "paused"}.`);
+        await fetchCoupons();
+      } else {
+        const json = await res.json().catch(() => null);
+        onBanner(`Error updating ${coupon.code}: ${json?.error?.message || "request failed"}`);
+      }
+    } catch {
+      onBanner(`Error updating ${coupon.code}: network unavailable.`);
     }
   };
 
   const handleDelete = async (coupon: CouponRow) => {
+    if (!confirm(`Delete promo code ${coupon.code}? Existing completed orders stay recorded.`)) {
+      return;
+    }
     onBanner(null);
-    const res = await fetch(`/api/admin/coupons?id=${encodeURIComponent(coupon.id)}`, {
-      method: "DELETE",
-    });
-    if (res.ok) {
-      onBanner(`Coupon ${coupon.code} deleted.`);
-      await fetchCoupons();
+    try {
+      const res = await fetch(`/api/admin/coupons?id=${encodeURIComponent(coupon.id)}`, {
+        method: "DELETE",
+      });
+      if (res.ok) {
+        onBanner(`Coupon ${coupon.code} deleted.`);
+        await fetchCoupons();
+      } else {
+        const json = await res.json().catch(() => null);
+        onBanner(`Error deleting ${coupon.code}: ${json?.error?.message || "request failed"}`);
+      }
+    } catch {
+      onBanner(`Error deleting ${coupon.code}: network unavailable.`);
+    }
+  };
+
+  const handleCopyCode = async (coupon: CouponRow) => {
+    try {
+      await navigator.clipboard.writeText(coupon.code);
+      setCopiedId(coupon.id);
+      setTimeout(() => setCopiedId(null), 1600);
+    } catch {
+      // Ignore clipboard failure
     }
   };
 
@@ -315,8 +343,17 @@ export default function CouponManagerPanel({
                     <td className="px-4 py-3 text-right space-x-2 whitespace-nowrap">
                       <button
                         type="button"
+                        onClick={() => handleCopyCode(c)}
+                        title="Copy promo code"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E6E8E0] text-[#084036] hover:bg-[#F3F2E7] text-[11px] font-semibold"
+                      >
+                        {copiedId === c.id ? <Check className="w-3 h-3 text-[#147A65]" /> : <Copy className="w-3 h-3" />}
+                        <span>{copiedId === c.id ? "Copied" : "Copy"}</span>
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => handleToggle(c)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-[#E6E8E0] text-[#084036] hover:bg-[#F3F2E7] text-[11px] font-semibold"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-[#E6E8E0] text-[#084036] hover:bg-[#F3F2E7] text-[11px] font-semibold"
                       >
                         <Power className="w-3 h-3" />
                         <span>{c.isActive ? "Pause" : "Activate"}</span>
@@ -324,7 +361,8 @@ export default function CouponManagerPanel({
                       <button
                         type="button"
                         onClick={() => handleDelete(c)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-[11px] font-semibold"
+                        title={`Delete ${c.code}`}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 text-red-700 hover:bg-red-50 text-[11px] font-semibold"
                       >
                         <Trash2 className="w-3 h-3" />
                       </button>

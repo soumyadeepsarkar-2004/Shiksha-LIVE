@@ -91,9 +91,9 @@ export default function StudioHeaderBar({
         <Link
           href={`/learn/${courseId}`}
           target="_blank"
-          className="hidden sm:inline-flex btn-outline-forest space-x-1.5 text-xs px-3.5 py-1.5"
+          className="inline-flex btn-outline-forest space-x-1.5 text-xs px-3 sm:px-3.5 py-1.5"
         >
-          <span>Preview</span>
+          <span className="hidden sm:inline">Preview</span>
           <ExternalLink className="w-3.5 h-3.5" />
         </Link>
 

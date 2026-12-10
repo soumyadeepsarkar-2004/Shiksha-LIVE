@@ -8,6 +8,7 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { CheckCircle2, AlertCircle, Loader2, User } from "lucide-react";
+import PasswordInput from "@/components/auth/PasswordInput";
 
 interface ProfileManagerFormProps {
   initialFullName: string;
@@ -106,7 +107,7 @@ export default function ProfileManagerForm({
             required
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
-            className="w-full pl-9 pr-4 py-2.5 glass-input rounded-xl text-xs"
+            className="w-full pl-9 pr-4 py-2.5 glass-input rounded-xl text-base sm:text-xs"
           />
         </div>
       </div>
@@ -181,41 +182,46 @@ export default function ProfileManagerForm({
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
-            <label className="block text-[11px] font-semibold text-[#4B5B56] mb-1">
+            <label htmlFor="profile-current-password" className="block text-[11px] font-semibold text-[#4B5B56] mb-1">
               Current Password
             </label>
-            <input
-              type="password"
+            <PasswordInput
+              id="profile-current-password"
+              required={false}
+              autoComplete="current-password"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-3 py-2 glass-input rounded-xl text-xs"
+              className="mt-1.5 block w-full pl-3 pr-10 py-2 glass-input rounded-xl text-base sm:text-xs"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#4B5B56] mb-1">
+            <label htmlFor="profile-new-password" className="block text-[11px] font-semibold text-[#4B5B56] mb-1">
               New Password
             </label>
-            <input
-              type="password"
+            <PasswordInput
+              id="profile-new-password"
+              required={false}
+              minLength={8}
+              autoComplete="new-password"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-3 py-2 glass-input rounded-xl text-xs"
+              className="mt-1.5 block w-full pl-3 pr-10 py-2 glass-input rounded-xl text-base sm:text-xs"
             />
           </div>
 
           <div>
-            <label className="block text-[11px] font-semibold text-[#4B5B56] mb-1">
+            <label htmlFor="profile-confirm-password" className="block text-[11px] font-semibold text-[#4B5B56] mb-1">
               Confirm New Password
             </label>
-            <input
-              type="password"
+            <PasswordInput
+              id="profile-confirm-password"
+              required={false}
+              minLength={8}
+              autoComplete="new-password"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
-              placeholder="••••••••"
-              className="w-full px-3 py-2 glass-input rounded-xl text-xs"
+              className="mt-1.5 block w-full pl-3 pr-10 py-2 glass-input rounded-xl text-base sm:text-xs"
             />
           </div>
         </div>

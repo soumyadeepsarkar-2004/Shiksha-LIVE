@@ -275,14 +275,20 @@ export default function AdminOperationsPage() {
       </div>
 
       {banner && (
-        <div className="bg-[#E7FCEB] border border-[#A7EBC0] text-[#084036] px-4 py-3 rounded-2xl text-xs font-semibold">
+        <div
+          className={`px-4 py-3 rounded-2xl text-xs font-semibold border ${
+            banner.toLowerCase().includes("error") || banner.toLowerCase().includes("failed")
+              ? "bg-red-50 border-red-200 text-red-700"
+              : "bg-[#E7FCEB] border-[#A7EBC0] text-[#084036]"
+          }`}
+        >
           {banner}
         </div>
       )}
 
       {/* Switcher Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex p-1 rounded-full bg-[#F3F2E7] border border-[#E6E8E0]">
+        <div className="inline-flex flex-wrap p-1 rounded-2xl sm:rounded-full bg-[#F3F2E7] border border-[#E6E8E0] gap-1 max-w-full">
           <button
             onClick={() => setActiveTab("doubts")}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition ${
@@ -455,7 +461,7 @@ export default function AdminOperationsPage() {
                   />
                   <button
                     onClick={() => handleResolveDoubt(doubt.id)}
-                    disabled={submittingId === doubt.id || !(replyDrafts[doubt.id] || "").trim()}
+                    disabled={submittingId === doubt.id || (replyDrafts[doubt.id] || "").trim().length < 3}
                     className="btn-forest gap-1.5 text-xs px-4 py-2 disabled:opacity-50"
                   >
                     <Send className="w-3.5 h-3.5" />

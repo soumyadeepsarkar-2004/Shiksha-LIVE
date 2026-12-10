@@ -24,24 +24,33 @@ import {
   Star,
 } from "lucide-react";
 
+export const metadata = {
+  title: "Explore Courses & Live Cohorts | SikshaLive",
+  description:
+    "Browse live Microsoft Teams cohorts, hybrid recorded+live tracks, Daily Practice Problems, and verifiable SikshaLive credentials.",
+};
+
 export default async function CoursesCatalogPage({
   searchParams,
 }: {
-  searchParams: { mode?: string; batch?: string; q?: string };
+  searchParams: { mode?: string; batch?: string; q?: string; price?: string };
 }) {
   const session = await getCurrentSession();
   const activeQuery = searchParams.q?.trim() || "";
   const activeMode = searchParams.mode || "";
+  const activePrice = searchParams.price || "";
   const courses = await getCatalogCourses(
     session?.sub,
     searchParams.mode,
     searchParams.batch,
-    searchParams.q
+    searchParams.q,
+    searchParams.price
   );
 
-  const buildFilterHref = (mode?: string) => {
+  const buildFilterHref = (mode?: string, price?: string) => {
     const params = new URLSearchParams();
     if (mode) params.set("mode", mode);
+    if (price) params.set("price", price);
     if (activeQuery) params.set("q", activeQuery);
     const qs = params.toString();
     return qs ? `/courses?${qs}` : "/courses";
@@ -71,38 +80,63 @@ export default async function CoursesCatalogPage({
               </p>
             </div>
 
-            {/* Responsive Mode Filter Pills (preserving active search query) */}
-            <div className="inline-flex flex-wrap p-1 bg-white border border-[#E6E8E0] rounded-2xl sm:rounded-full gap-1 text-xs self-start lg:self-auto shrink-0 shadow-sm">
-              <Link
-                href={buildFilterHref()}
-                className={`px-4 py-1.5 rounded-full transition font-medium whitespace-nowrap ${
-                  !activeMode
-                    ? "bg-[#084036] text-white"
-                    : "text-[#4B5B56] hover:text-[#084036]"
-                }`}
-              >
-                All Programs
-              </Link>
-              <Link
-                href={buildFilterHref("TEAMS_ONLY")}
-                className={`px-4 py-1.5 rounded-full transition font-medium whitespace-nowrap ${
-                  activeMode === "TEAMS_ONLY"
-                    ? "bg-[#084036] text-white"
-                    : "text-[#4B5B56] hover:text-[#084036]"
-                }`}
-              >
-                Teams Live Only
-              </Link>
-              <Link
-                href={buildFilterHref("RECORDED_AND_LIVE")}
-                className={`px-4 py-1.5 rounded-full transition font-medium whitespace-nowrap ${
-                  activeMode === "RECORDED_AND_LIVE"
-                    ? "bg-[#084036] text-white"
-                    : "text-[#4B5B56] hover:text-[#084036]"
-                }`}
-              >
-                Recorded + Live
-              </Link>
+            {/* Responsive Mode & Tier Filter Pills (preserving active search query) */}
+            <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto shrink-0">
+              <div className="inline-flex flex-wrap p-1 bg-white border border-[#E6E8E0] rounded-2xl sm:rounded-full gap-1 text-xs shadow-sm">
+                <Link
+                  href={buildFilterHref(undefined, activePrice)}
+                  className={`px-4 py-2 min-h-[38px] inline-flex items-center rounded-full transition font-medium whitespace-nowrap ${
+                    !activeMode
+                      ? "bg-[#084036] text-white"
+                      : "text-[#4B5B56] hover:text-[#084036]"
+                  }`}
+                >
+                  All Programs
+                </Link>
+                <Link
+                  href={buildFilterHref("TEAMS_ONLY", activePrice)}
+                  className={`px-4 py-2 min-h-[38px] inline-flex items-center rounded-full transition font-medium whitespace-nowrap ${
+                    activeMode === "TEAMS_ONLY"
+                      ? "bg-[#084036] text-white"
+                      : "text-[#4B5B56] hover:text-[#084036]"
+                  }`}
+                >
+                  Teams Live Only
+                </Link>
+                <Link
+                  href={buildFilterHref("RECORDED_AND_LIVE", activePrice)}
+                  className={`px-4 py-2 min-h-[38px] inline-flex items-center rounded-full transition font-medium whitespace-nowrap ${
+                    activeMode === "RECORDED_AND_LIVE"
+                      ? "bg-[#084036] text-white"
+                      : "text-[#4B5B56] hover:text-[#084036]"
+                  }`}
+                >
+                  Recorded + Live
+                </Link>
+              </div>
+
+              <div className="inline-flex p-1 bg-white border border-[#E6E8E0] rounded-full gap-1 text-xs shadow-sm">
+                <Link
+                  href={buildFilterHref(activeMode, activePrice === "free" ? undefined : "free")}
+                  className={`px-3.5 py-2 min-h-[38px] inline-flex items-center rounded-full transition font-medium whitespace-nowrap ${
+                    activePrice === "free"
+                      ? "bg-[#8EF3B8] text-[#084036] font-semibold"
+                      : "text-[#4B5B56] hover:text-[#084036]"
+                  }`}
+                >
+                  Free
+                </Link>
+                <Link
+                  href={buildFilterHref(activeMode, activePrice === "paid" ? undefined : "paid")}
+                  className={`px-3.5 py-2 min-h-[38px] inline-flex items-center rounded-full transition font-medium whitespace-nowrap ${
+                    activePrice === "paid"
+                      ? "bg-[#8EF3B8] text-[#084036] font-semibold"
+                      : "text-[#4B5B56] hover:text-[#084036]"
+                  }`}
+                >
+                  Pro Cohorts
+                </Link>
+              </div>
             </div>
           </div>
 
@@ -114,28 +148,29 @@ export default async function CoursesCatalogPage({
               className="flex items-center w-full max-w-2xl bg-white border border-[#E6E8E0] focus-within:border-[#084036] focus-within:ring-2 focus-within:ring-[#8EF3B8]/50 rounded-full p-1.5 pl-4 shadow-sm transition"
             >
               {activeMode && <input type="hidden" name="mode" value={activeMode} />}
+              {activePrice && <input type="hidden" name="price" value={activePrice} />}
               <Search className="w-4 h-4 text-[#6D7D77] shrink-0 mr-2.5" />
               <input
                 type="text"
                 name="q"
                 defaultValue={activeQuery}
-                placeholder="Search by course title, topic, batch tag, or skill..."
+                placeholder="Search courses, batches, or topics..."
                 aria-label="Search courses and live cohorts"
-                className="flex-1 min-w-0 bg-transparent text-xs sm:text-sm text-[#084036] placeholder:text-[#6D7D77] focus:outline-none"
+                className="flex-1 min-w-0 bg-transparent text-base sm:text-sm text-[#084036] placeholder:text-[#6D7D77] focus:outline-none"
               />
               {activeQuery && (
                 <Link
-                  href={activeMode ? `/courses?mode=${activeMode}` : "/courses"}
+                  href={buildFilterHref(activeMode, activePrice)}
                   title="Clear search"
                   aria-label="Clear search query"
-                  className="p-1.5 mr-1 rounded-full text-[#6D7D77] hover:text-[#084036] hover:bg-[#F3F2E7] transition shrink-0"
+                  className="p-2 mr-1 rounded-full text-[#6D7D77] hover:text-[#084036] hover:bg-[#F3F2E7] transition shrink-0"
                 >
                   <X className="w-3.5 h-3.5" />
                 </Link>
               )}
               <button
                 type="submit"
-                className="btn-forest px-5 py-2 text-xs shrink-0"
+                className="btn-forest px-5 py-2.5 min-h-[38px] text-xs shrink-0"
               >
                 Search
               </button>
@@ -260,7 +295,7 @@ export default async function CoursesCatalogPage({
                       </span>
                       <Link
                         href={`/learn/${course.id}`}
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-[#084036] hover:text-[#147A65] transition"
+                        className="inline-flex items-center gap-1 py-2 text-xs font-semibold text-[#084036] hover:text-[#147A65] transition"
                       >
                         <span>Resume Program</span>
                         <ArrowRight className="w-3.5 h-3.5" />
@@ -275,7 +310,7 @@ export default async function CoursesCatalogPage({
                       </span>
                       <Link
                         href={`/courses/${course.slug}`}
-                        className="btn-forest px-4 py-1.5 text-xs gap-1"
+                        className="btn-forest px-4 py-2 min-h-[38px] text-xs gap-1"
                       >
                         <span>{course.pricePaise > 0 ? "Unlock Cohort" : "Try for free"}</span>
                         <ArrowRight className="w-3 h-3" />

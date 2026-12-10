@@ -9,10 +9,17 @@ const posthogAssetsHost = posthogHost.includes(".eu.")
   ? "https://eu-assets.i.posthog.com"
   : "https://us-assets.i.posthog.com";
 
+const buildId =
+  (process.env.VERCEL_GIT_COMMIT_SHA || process.env.GITHUB_SHA || "local-dev").slice(0, 12);
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  compress: true,
   skipTrailingSlashRedirect: true,
+  env: {
+    NEXT_PUBLIC_APP_BUILD_ID: buildId,
+  },
   images: {
     unoptimized: true,
   },
@@ -82,6 +89,15 @@ const nextConfig = {
           {
             key: "Content-Type",
             value: "application/javascript; charset=utf-8",
+          },
+        ],
+      },
+      {
+        source: "/brand/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
           },
         ],
       },
