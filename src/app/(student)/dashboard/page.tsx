@@ -11,7 +11,9 @@ import prisma from "@/lib/prisma";
 import { computeStudyStreak } from "@/lib/streak";
 import { recordDailyStudyCheckIn } from "@/lib/study-activity";
 import { getLeaderboardSnapshot } from "@/services/leaderboard.service";
+import { ensureUserReferralCode } from "@/lib/referral";
 import LeaderboardBoard from "@/components/leaderboard/LeaderboardBoard";
+import ReferralShareCard from "@/components/student/ReferralShareCard";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 import EmailVerificationBanner from "@/components/auth/EmailVerificationBanner";
 import CopyCertButton from "@/components/certificate/CopyCertButton";
@@ -110,21 +112,24 @@ export default async function StudentDashboardPage() {
     orderBy: { startedAt: "desc" },
   });
 
-  const [studyCheckIns, liveAttendances, userAccount, leaderboardSnapshot] = await Promise.all([
-    prisma.studyCheckIn.findMany({
-      where: { userId: session.sub },
-      select: { createdAt: true },
-    }),
-    prisma.liveAttendance.findMany({
-      where: { userId: session.sub },
-      select: { joinedAt: true },
-    }),
-    prisma.user.findUnique({
-      where: { id: session.sub },
-      select: { createdAt: true, email: true, emailVerified: true },
-    }),
-    getLeaderboardSnapshot({ limit: 10, viewerUserId: session.sub }),
-  ]);
+  const [studyCheckIns, liveAttendances, userAccount, leaderboardSnapshot, referralCode, referralsCount] =
+    await Promise.all([
+      prisma.studyCheckIn.findMany({
+        where: { userId: session.sub },
+        select: { createdAt: true },
+      }),
+      prisma.liveAttendance.findMany({
+        where: { userId: session.sub },
+        select: { joinedAt: true },
+      }),
+      prisma.user.findUnique({
+        where: { id: session.sub },
+        select: { createdAt: true, email: true, emailVerified: true },
+      }),
+      getLeaderboardSnapshot({ limit: 10, viewerUserId: session.sub }),
+      ensureUserReferralCode(session.sub, session.fullName),
+      prisma.user.count({ where: { referredById: session.sub } }),
+    ]);
 
   const streak = computeStudyStreak([
     userAccount?.createdAt,
@@ -818,6 +823,16 @@ export default async function StudentDashboardPage() {
             </div>
           )}
         </div>
+
+        {/* Campus Ambassador & Refer-and-Earn Card */}
+        <section className="pt-2 lazy-section">
+          <ScrollReveal>
+            <ReferralShareCard
+              referralCode={referralCode}
+              referralsCount={referralsCount}
+            />
+          </ScrollReveal>
+        </section>
 
         {/* Scholar Activity Leaderboard (Zero-Bloat Free-Tier Cached) */}
         <section id="leaderboard" className="pt-6 border-t border-[#E6E8E0] lazy-section">

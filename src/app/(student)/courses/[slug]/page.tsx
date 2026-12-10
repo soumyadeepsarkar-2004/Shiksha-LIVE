@@ -26,6 +26,7 @@ import {
   Radio,
   Sparkles,
   Star,
+  Share2,
 } from "lucide-react";
 import { buildOgImagePath } from "@/lib/og-url";
 
@@ -180,6 +181,17 @@ export default async function CourseDetailPage({
                 label="Share Course"
                 copiedLabel="Link Copied!"
               />
+              <a
+                href={`https://wa.me/?text=${encodeURIComponent(
+                  `Check out "${course.title}" (${course.batchTag}) on SikshaLive — structured lectures, quizzes, AI Study Copilot, and verifiable certificates: https://sikshalive.online/courses/${course.slug}`
+                )}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#E7FCEB] border border-[#A7EBC0] text-[#084036] font-semibold hover:bg-[#8EF3B8]/60 transition"
+              >
+                <Share2 className="w-3.5 h-3.5 text-[#147A65]" />
+                <span>Invite Classmates</span>
+              </a>
             </div>
 
             {/* Verification Strip */}

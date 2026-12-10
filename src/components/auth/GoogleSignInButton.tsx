@@ -2,16 +2,20 @@
 
 interface GoogleSignInButtonProps {
   redirectTo?: string;
+  referralCode?: string;
   label?: string;
 }
 
 export default function GoogleSignInButton({
   redirectTo = "",
+  referralCode = "",
   label = "Continue with Google",
 }: GoogleSignInButtonProps) {
-  const href = redirectTo
-    ? `/api/auth/google?redirect=${encodeURIComponent(redirectTo)}`
-    : "/api/auth/google";
+  const qs = new URLSearchParams();
+  if (redirectTo) qs.set("redirect", redirectTo);
+  if (referralCode) qs.set("ref", referralCode);
+  const query = qs.toString();
+  const href = query ? `/api/auth/google?${query}` : "/api/auth/google";
 
   return (
     <a

@@ -28,6 +28,7 @@ export interface LeaderboardEntry {
   certificatesCount: number;
   liveSessionsCount: number;
   studyDaysCount: number;
+  referralsCount?: number;
   badgeTier: "Grand Scholar" | "Cohort Champion" | "Rising Builder" | "Active Learner";
 }
 
@@ -47,6 +48,7 @@ export const XP_WEIGHTS = {
   certificateEarned: 150,
   liveAttended: 35,
   studyCheckIn: 15,
+  referralJoined: 50,
 } as const;
 
 function computeInitials(name: string): string {
@@ -169,6 +171,13 @@ async function computeRawLeaderboardRows(courseId: string | null): Promise<{
     where: { userId: { in: studentIds } },
     _count: { _all: true },
   });
+  const referralGroups = !scopedCourseId
+    ? await prisma.user.groupBy({
+        by: ["referredById"],
+        where: { referredById: { in: studentIds } },
+        _count: { _all: true },
+      })
+    : [];
 
   const toMap = (
     groups: Array<{ userId: string; _count: { _all: number } }>
@@ -185,6 +194,10 @@ async function computeRawLeaderboardRows(courseId: string | null): Promise<{
   const certsMap = toMap(certGroups);
   const liveMap = toMap(liveGroups);
   const checkInsMap = toMap(checkInGroups);
+  const referralsMap = new Map<string, number>();
+  for (const r of referralGroups) {
+    if (r.referredById) referralsMap.set(r.referredById, r._count._all);
+  }
 
   const scored = students
     .map((user) => {
@@ -193,13 +206,15 @@ async function computeRawLeaderboardRows(courseId: string | null): Promise<{
       const certificatesCount = certsMap.get(user.id) ?? 0;
       const liveSessionsCount = liveMap.get(user.id) ?? 0;
       const studyDaysCount = checkInsMap.get(user.id) ?? 0;
+      const referralsCount = referralsMap.get(user.id) ?? 0;
 
       const xp =
         lessonsCompleted * XP_WEIGHTS.lessonCompleted +
         passedQuizzes * XP_WEIGHTS.quizPassed +
         certificatesCount * XP_WEIGHTS.certificateEarned +
         liveSessionsCount * XP_WEIGHTS.liveAttended +
-        studyDaysCount * XP_WEIGHTS.studyCheckIn;
+        studyDaysCount * XP_WEIGHTS.studyCheckIn +
+        referralsCount * XP_WEIGHTS.referralJoined;
 
       return {
         userId: user.id,
@@ -212,6 +227,7 @@ async function computeRawLeaderboardRows(courseId: string | null): Promise<{
         certificatesCount,
         liveSessionsCount,
         studyDaysCount,
+        referralsCount,
         badgeTier: resolveBadgeTier(xp),
         createdAtMs: user.createdAt.getTime(),
       };

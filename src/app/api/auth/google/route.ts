@@ -33,10 +33,12 @@ export async function GET(req: NextRequest) {
       .digest("base64url");
 
     const safeRedirect = sanitizeRedirectPath(req.nextUrl.searchParams.get("redirect"));
+    const rawRef = req.nextUrl.searchParams.get("ref")?.trim().slice(0, 32) || undefined;
     const stateToken = await signOAuthStateToken({
       state,
       codeVerifier,
       redirect: safeRedirect,
+      ...(rawRef ? { ref: rawRef } : {}),
     });
 
     const redirectUri = `${origin}/api/auth/google/callback`;

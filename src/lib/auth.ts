@@ -193,6 +193,7 @@ export interface OAuthStatePayload {
   state: string;
   codeVerifier: string;
   redirect: string;
+  ref?: string;
 }
 
 /**
@@ -221,6 +222,7 @@ export async function verifyOAuthStateToken(token: string): Promise<OAuthStatePa
         state: payload.state,
         codeVerifier: payload.codeVerifier,
         redirect: payload.redirect,
+        ...(typeof payload.ref === "string" && payload.ref ? { ref: payload.ref } : {}),
       };
     }
     return null;

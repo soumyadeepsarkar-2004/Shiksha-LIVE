@@ -23,8 +23,12 @@ model User {
   emailVerified    Boolean           @default(false)
   emailVerifiedAt  DateTime?
   onboardingSeenAt DateTime?
+  referralCode     String?           @unique
+  referredById     String?
   createdAt        DateTime          @default(now())
 
+  referrer      User?            @relation("UserReferrals", fields: [referredById], references: [id], onDelete: SetNull)
+  referrals     User[]           @relation("UserReferrals")
   enrollments   Enrollment[]
   progress      LessonProgress[]
   quizAttempts  QuizAttempt[]
@@ -40,6 +44,7 @@ model User {
   liveAttendances LiveAttendance[]
 
   @@index([role])
+  @@index([referredById])
 }
 
 model Course {

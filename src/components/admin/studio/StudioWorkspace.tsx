@@ -13,7 +13,8 @@ import CurriculumBuilderTab from "./CurriculumBuilderTab";
 import QuizBuilderTab from "./QuizBuilderTab";
 import CohortBroadcaster from "@/components/admin/CohortBroadcaster";
 import AdminAiSuggestDrawer from "./AdminAiSuggestDrawer";
-import { Settings, Users, BookOpen, Award, Radio } from "lucide-react";
+import GrowthKitTab from "./GrowthKitTab";
+import { Settings, Users, BookOpen, Award, Radio, TrendingUp } from "lucide-react";
 
 interface StudioWorkspaceProps {
   course: any;
@@ -22,7 +23,9 @@ interface StudioWorkspaceProps {
 export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
   const router = useRouter();
   const [courseState, setCourseState] = useState(course);
-  const [activeTab, setActiveTab] = useState<"settings" | "teams" | "curriculum" | "quiz" | "broadcast">("curriculum");
+  const [activeTab, setActiveTab] = useState<
+    "settings" | "teams" | "curriculum" | "quiz" | "broadcast" | "growth"
+  >("curriculum");
 
   useEffect(() => {
     setCourseState(course);
@@ -44,6 +47,7 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
     { id: "quiz" as const, label: "Final Test Builder", icon: Award },
     { id: "settings" as const, label: "Settings & Metadata", icon: Settings },
     { id: "broadcast" as const, label: "Cohort Broadcaster", icon: Radio },
+    { id: "growth" as const, label: "Growth & YouTube Kit", icon: TrendingUp },
   ];
 
   return (
@@ -85,7 +89,7 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
           <AdminAiSuggestDrawer
             courseId={courseState.id}
             courseTitle={courseState.title}
-            activeTab={activeTab}
+            activeTab={activeTab === "growth" ? "settings" : activeTab}
             modulesCount={courseState.modules?.length ?? 0}
             lessonsCount={
               courseState.modules?.reduce(
@@ -139,6 +143,8 @@ export default function StudioWorkspace({ course }: StudioWorkspaceProps) {
             />
           </div>
         )}
+
+        {activeTab === "growth" && <GrowthKitTab course={courseState} />}
       </div>
     </div>
   );

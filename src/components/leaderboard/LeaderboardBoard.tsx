@@ -18,6 +18,7 @@ import {
   Sparkles,
   Shield,
   Layers,
+  Users,
 } from "lucide-react";
 
 interface LeaderboardBoardProps {
@@ -85,7 +86,7 @@ export default function LeaderboardBoard({
       : `${snapshot.scopeTitle} Leaderboard`);
   const resolvedSubtext =
     subtext ||
-    "Earn XP from completed lessons (+20), live Teams sessions (+35), daily streaks (+15), passed quizzes (+100), and verified certificates (+150).";
+    "Earn XP from completed lessons (+20), live Teams sessions (+35), daily streaks (+15), classmate referrals (+50), passed quizzes (+100), and verified certificates (+150).";
 
   return (
     <div className="bg-white rounded-3xl border border-[#E6E8E0] shadow-[0_14px_40px_-14px_rgba(8,64,54,0.08)] overflow-hidden">
@@ -308,6 +309,15 @@ export default function LeaderboardBoard({
                       <Award className="w-3 h-3 text-[#084036]" />
                       {entry.certificatesCount}
                     </span>
+                    {(entry.referralsCount ?? 0) > 0 && (
+                      <span
+                        className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-[#E7FCEB] text-[#084036] font-semibold"
+                        title="Classmates invited (+50 XP each)"
+                      >
+                        <Users className="w-3 h-3 text-[#147A65]" />
+                        {entry.referralsCount}
+                      </span>
+                    )}
                   </div>
 
                   <div className="px-3 py-1 rounded-full bg-[#084036] text-[#8EF3B8] font-headline font-bold text-xs min-w-[76px] text-center">

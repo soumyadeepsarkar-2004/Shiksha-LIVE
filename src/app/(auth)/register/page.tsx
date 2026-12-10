@@ -7,7 +7,7 @@
 import { useState, Suspense } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { UserPlus, ShieldAlert, Loader2 } from "lucide-react";
+import { UserPlus, ShieldAlert, Loader2, Gift } from "lucide-react";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import GoogleSignInButton from "@/components/auth/GoogleSignInButton";
 import PasswordInput from "@/components/auth/PasswordInput";
@@ -19,6 +19,8 @@ function RegisterForm() {
   const rawRedirect = searchParams.get("redirect") || "";
   const redirectTarget =
     rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "";
+  const rawRef = searchParams.get("ref") || "";
+  const referralCode = rawRef.replace(/[^A-Za-z0-9_-]/g, "").toUpperCase().slice(0, 32);
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
@@ -41,7 +43,13 @@ function RegisterForm() {
       const res = await fetch("/api/auth/register", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ fullName, email, password, captchaToken }),
+        body: JSON.stringify({
+          fullName,
+          email,
+          password,
+          captchaToken,
+          ...(referralCode ? { referralCode } : {}),
+        }),
       });
       const data = await res.json();
 
@@ -67,7 +75,20 @@ function RegisterForm() {
         </div>
       )}
 
-      <GoogleSignInButton redirectTo={redirectTarget} label="Sign up with Google" />
+      {referralCode && (
+        <div className="p-3 bg-[#E7FCEB] border border-[#A7EBC0] rounded-2xl text-xs text-[#084036] flex items-center gap-2.5">
+          <Gift className="w-4 h-4 text-[#147A65] shrink-0" />
+          <span>
+            Campus invite <strong className="font-mono">{referralCode}</strong> applied — your classmate earns <strong>+50 XP</strong> when you join!
+          </span>
+        </div>
+      )}
+
+      <GoogleSignInButton
+        redirectTo={redirectTarget}
+        referralCode={referralCode || undefined}
+        label="Sign up with Google"
+      />
 
       <div className="relative flex items-center py-0.5">
         <div className="flex-grow border-t border-[#E6E8E0]" />

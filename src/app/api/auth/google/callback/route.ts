@@ -19,6 +19,11 @@ import { sendWelcomeNotifications } from "@/services/notification.service";
 import { recordDailyStudyCheckIn } from "@/lib/study-activity";
 import { logStructuredEvent } from "@/lib/logger";
 import { captureServerException } from "@/lib/posthog-server";
+import {
+  ensureUserReferralCode,
+  notifyReferrerOfSignup,
+  resolveReferrerByCode,
+} from "@/lib/referral";
 
 function redirectWithError(origin: string, code: string) {
   const res = NextResponse.redirect(new URL(`/login?oauth_error=${encodeURIComponent(code)}`, origin));
@@ -111,6 +116,9 @@ export async function GET(req: NextRequest) {
       // High-entropy random password hash for OAuth-provisioned accounts
       const randomSecret = crypto.randomBytes(32).toString("hex");
       const passwordHash = await bcrypt.hash(randomSecret, 12);
+      const referrer = verifiedState.ref
+        ? await resolveReferrerByCode(verifiedState.ref)
+        : null;
       user = await prisma.user.create({
         data: {
           email,
@@ -119,8 +127,17 @@ export async function GET(req: NextRequest) {
           role: "STUDENT",
           emailVerified: true,
           emailVerifiedAt: new Date(),
+          ...(referrer ? { referredById: referrer.id } : {}),
         },
       });
+      try {
+        await ensureUserReferralCode(user.id, user.fullName);
+      } catch {
+        // Non-blocking
+      }
+      if (referrer) {
+        await notifyReferrerOfSignup(referrer.id, user.fullName);
+      }
       try {
         await sendWelcomeNotifications(user.id, user.fullName);
       } catch (notifErr) {

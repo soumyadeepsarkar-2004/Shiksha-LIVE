@@ -18,6 +18,11 @@ import {
 } from "@/lib/auth-tokens";
 import { recordDailyStudyCheckIn } from "@/lib/study-activity";
 import { logStructuredEvent } from "@/lib/logger";
+import {
+  ensureUserReferralCode,
+  notifyReferrerOfSignup,
+  resolveReferrerByCode,
+} from "@/lib/referral";
 
 export async function POST(req: Request) {
   try {
@@ -55,7 +60,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const { fullName, email, password } = parsed.data;
+    const { fullName, email, password, referralCode } = parsed.data;
 
     // Check if user exists
     const existing = await prisma.user.findUnique({
@@ -69,6 +74,8 @@ export async function POST(req: Request) {
       );
     }
 
+    const referrer = referralCode ? await resolveReferrerByCode(referralCode) : null;
+
     // Hash password with bcrypt cost factor 12
     const passwordHash = await bcrypt.hash(password, 12);
 
@@ -78,8 +85,19 @@ export async function POST(req: Request) {
         email: email.toLowerCase(),
         passwordHash,
         role: "STUDENT",
+        ...(referrer ? { referredById: referrer.id } : {}),
       },
     });
+
+    try {
+      await ensureUserReferralCode(user.id, user.fullName);
+    } catch {
+      // Non-blocking: lazily created on dashboard if needed
+    }
+
+    if (referrer) {
+      await notifyReferrerOfSignup(referrer.id, user.fullName);
+    }
 
     try {
       await sendWelcomeNotifications(user.id, user.fullName);

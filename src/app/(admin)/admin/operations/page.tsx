@@ -20,8 +20,18 @@ import {
   Tag,
   Star,
   Trash2,
+  Users,
 } from "lucide-react";
 import CouponManagerPanel from "@/components/admin/CouponManagerPanel";
+
+interface AmbassadorRow {
+  id: string;
+  fullName: string;
+  email: string;
+  referralCode: string | null;
+  referralsCount: number;
+  bonusXp: number;
+}
 
 interface AdminReviewRow {
   id: string;
@@ -79,11 +89,15 @@ interface HealthSummary {
 }
 
 export default function AdminOperationsPage() {
-  const [activeTab, setActiveTab] = useState<"doubts" | "audit" | "coupons" | "reviews">("doubts");
+  const [activeTab, setActiveTab] = useState<
+    "doubts" | "audit" | "coupons" | "reviews" | "ambassadors"
+  >("doubts");
   const [doubtFilter, setDoubtFilter] = useState<"open" | "resolved" | "all">("open");
   const [doubts, setDoubts] = useState<DoubtRow[]>([]);
   const [logs, setLogs] = useState<AuditRow[]>([]);
   const [reviews, setReviews] = useState<AdminReviewRow[]>([]);
+  const [ambassadors, setAmbassadors] = useState<AmbassadorRow[]>([]);
+  const [totalReferredSignups, setTotalReferredSignups] = useState(0);
   const [health, setHealth] = useState<HealthSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
@@ -93,11 +107,12 @@ export default function AdminOperationsPage() {
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      const [healthRes, doubtsRes, logsRes, reviewsRes] = await Promise.all([
+      const [healthRes, doubtsRes, logsRes, reviewsRes, referralsRes] = await Promise.all([
         fetch("/api/health"),
         fetch(`/api/admin/doubts?status=${doubtFilter}`),
         fetch("/api/admin/audit-logs"),
         fetch("/api/admin/reviews"),
+        fetch("/api/admin/referrals"),
       ]);
 
       if (healthRes.ok) {
@@ -114,6 +129,11 @@ export default function AdminOperationsPage() {
       if (reviewsRes.ok) {
         const rJson = await reviewsRes.json();
         setReviews(rJson.data?.reviews || []);
+      }
+      if (referralsRes.ok) {
+        const refJson = await referralsRes.json();
+        setAmbassadors(refJson.data?.ambassadors || []);
+        setTotalReferredSignups(refJson.data?.totalReferredSignups || 0);
       }
     } finally {
       setLoading(false);
@@ -333,6 +353,17 @@ export default function AdminOperationsPage() {
             <Star className="w-3.5 h-3.5" />
             <span>Scholar Reviews ({reviews.length})</span>
           </button>
+          <button
+            onClick={() => setActiveTab("ambassadors")}
+            className={`inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-semibold transition ${
+              activeTab === "ambassadors"
+                ? "bg-[#084036] text-white"
+                : "text-[#4B5B56] hover:text-[#084036]"
+            }`}
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>Campus Ambassadors ({totalReferredSignups})</span>
+          </button>
         </div>
 
         {activeTab === "doubts" && (
@@ -355,7 +386,71 @@ export default function AdminOperationsPage() {
       </div>
 
       {/* Tab Content */}
-      {activeTab === "coupons" ? (
+      {activeTab === "ambassadors" ? (
+        <div className="space-y-4">
+          <div className="bg-[#F4F3E8] border border-[#E6E8E0] rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1">
+              <h2 className="text-sm font-headline font-semibold text-[#084036]">
+                Campus Ambassador &amp; Student Referral Tracker
+              </h2>
+              <p className="text-xs text-[#4B5B56]">
+                Total referred student signups: <strong className="text-[#084036]">{totalReferredSignups}</strong> • Each verified signup awards <strong>+50 XP</strong> on the Weekly Campus Sprint Leaderboard. Reward top Campus CRs with scholarship coupons.
+              </p>
+            </div>
+            <button
+              type="button"
+              onClick={() => setActiveTab("coupons")}
+              className="btn-forest px-4 py-2 text-xs gap-1.5 shrink-0"
+            >
+              <Tag className="w-3.5 h-3.5" />
+              <span>Create CR Reward Coupon</span>
+            </button>
+          </div>
+
+          <div className="bg-white border border-[#E6E8E0] rounded-3xl overflow-hidden shadow-sm">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs">
+                <thead className="bg-[#F3F2E7] border-b border-[#E6E8E0] text-[#4B5B56] uppercase text-[10px] tracking-wider font-semibold">
+                  <tr>
+                    <th className="px-4 py-3">Ambassador</th>
+                    <th className="px-4 py-3">Email</th>
+                    <th className="px-4 py-3">Invite Code</th>
+                    <th className="px-4 py-3">Classmates Joined</th>
+                    <th className="px-4 py-3">Bonus XP</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E6E8E0]">
+                  {ambassadors.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-8 text-center text-[#6D7D77]">
+                        No referred student signups recorded yet. Students can copy their personal Campus Invite Link from /dashboard#referral.
+                      </td>
+                    </tr>
+                  ) : (
+                    ambassadors.map((amb) => (
+                      <tr key={amb.id} className="hover:bg-[#FAFBF8]">
+                        <td className="px-4 py-3 font-semibold text-[#084036]">{amb.fullName}</td>
+                        <td className="px-4 py-3 text-[#4B5B56]">{amb.email}</td>
+                        <td className="px-4 py-3 font-mono font-semibold text-[#147A65]">
+                          {amb.referralCode || "—"}
+                        </td>
+                        <td className="px-4 py-3 font-bold text-[#084036]">
+                          {amb.referralsCount}
+                        </td>
+                        <td className="px-4 py-3">
+                          <span className="px-2.5 py-0.5 rounded-full bg-[#E7FCEB] text-[#084036] font-semibold text-[11px]">
+                            +{amb.bonusXp} XP
+                          </span>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      ) : activeTab === "coupons" ? (
         <CouponManagerPanel onBanner={setBanner} />
       ) : activeTab === "reviews" ? (
         <div className="space-y-3">

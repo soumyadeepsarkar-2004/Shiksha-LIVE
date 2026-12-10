@@ -8,7 +8,7 @@ import { getCurrentSession } from "@/lib/auth";
 import { getLeaderboardSnapshot } from "@/services/leaderboard.service";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import LeaderboardBoard from "@/components/leaderboard/LeaderboardBoard";
-import { ArrowLeft, Sparkles, Database } from "lucide-react";
+import { ArrowLeft, Sparkles, Database, Trophy, Users } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
@@ -35,15 +35,16 @@ export default async function PublicLeaderboardPage({
       <header className="sticky top-0 z-40 glass-nav">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <SikshaLogo variant="light" size="md" subtitle="Scholar Standings" />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
               href={session ? "/dashboard" : "/"}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4B5B56] hover:text-[#084036] transition"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4B5B56] hover:text-[#084036] transition whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{session ? "Back to Dashboard" : "Back to Home"}</span>
+              <span className="hidden sm:inline">{session ? "Back to Dashboard" : "Back to Home"}</span>
+              <span className="sm:hidden">{session ? "Dashboard" : "Home"}</span>
             </Link>
-            <Link href="/courses" className="btn-forest px-4 py-2 text-xs">
+            <Link href="/courses" className="btn-forest px-3.5 sm:px-4 py-2 text-xs whitespace-nowrap">
               Explore Courses
             </Link>
           </div>
@@ -74,6 +75,34 @@ export default async function PublicLeaderboardPage({
               Rankings aggregate existing activity rows dynamically with 5-minute caching—zero bloat, with private profiles safely anonymized.
             </p>
           </div>
+        </div>
+
+        {/* Weekly Campus Sprint Challenge Banner */}
+        <div className="rounded-3xl bg-[#084036] text-white p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+          <div className="space-y-1.5 max-w-2xl">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#8EF3B8] text-[#084036] text-[10px] font-bold uppercase tracking-wider">
+                <Trophy className="w-3 h-3" />
+                <span>Weekly Campus Sprint</span>
+              </span>
+              <span className="text-[11px] text-[#C9E5DC]">
+                1st-Year College Challenge • +50 XP per Classmate Invite
+              </span>
+            </div>
+            <p className="text-sm sm:text-base font-headline font-semibold text-white">
+              Invite your batchmates, climb the Top 10, and unlock scholarship coupons
+            </p>
+            <p className="text-xs text-[#C9E5DC] leading-relaxed">
+              Every verified classmate who signs up via your Campus Invite link boosts your score by +50 XP alongside your daily study streak and quiz completions.
+            </p>
+          </div>
+          <Link
+            href={session ? "/dashboard#referral" : "/register"}
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[#8EF3B8] text-[#084036] text-xs font-semibold hover:bg-[#7CE4A8] transition shrink-0 whitespace-nowrap"
+          >
+            <Users className="w-3.5 h-3.5" />
+            <span>{session ? "Get My Invite Link" : "Join Sprint Free"}</span>
+          </Link>
         </div>
 
         <LeaderboardBoard initialSnapshot={snapshot} showCohortFilter />
