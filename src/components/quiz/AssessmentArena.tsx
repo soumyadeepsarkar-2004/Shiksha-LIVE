@@ -410,6 +410,7 @@ export default function AssessmentArena({
 
               <button
                 onClick={() => {
+                  autoSubmittedRef.current = false;
                   setResult(null);
                   setExamStarted(false);
                   setAnswers({});

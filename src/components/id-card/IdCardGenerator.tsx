@@ -1291,7 +1291,7 @@ export default function IdCardGenerator({
               <span className="block text-[11px] font-semibold text-[#4B5B56] uppercase tracking-wider">
                 Card Theme
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 {(Object.keys(THEMES) as CardTheme[]).map((key) => {
                   const lockedForGuest = !isRegistered && key === "forest";
                   return (
@@ -1307,7 +1307,7 @@ export default function IdCardGenerator({
                       onClick={() => {
                         if (!lockedForGuest) setTheme(key);
                       }}
-                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+                      className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border transition whitespace-nowrap ${
                         lockedForGuest
                           ? "border-[#E6E8E0] bg-[#F3F2E7] text-[#6D7D77] opacity-65 cursor-not-allowed"
                           : theme === key

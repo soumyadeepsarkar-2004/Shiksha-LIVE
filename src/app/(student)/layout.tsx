@@ -34,7 +34,13 @@ export default async function StudentLayout({
         <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-3">
           {/* Left Brand & Explore */}
           <div className="flex items-center gap-2.5 lg:gap-4 min-w-0 flex-1 overflow-hidden">
-            <SikshaLogo variant="light" size="md" subtitle="Student Portal" href="/dashboard" className="shrink-0" />
+            <SikshaLogo
+              variant="light"
+              size="md"
+              subtitle="Student Portal"
+              href={session ? "/dashboard" : "/"}
+              className="shrink-0"
+            />
 
             {/* Explore Button & Search */}
             <div className="hidden md:flex items-center gap-2 shrink-0">

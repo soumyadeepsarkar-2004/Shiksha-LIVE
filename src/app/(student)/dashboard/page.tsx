@@ -41,7 +41,11 @@ import {
   ShieldCheck,
 } from "lucide-react";
 
-export default async function StudentDashboardPage() {
+export default async function StudentDashboardPage({
+  searchParams,
+}: {
+  searchParams?: { error?: string };
+}) {
   const session = await getCurrentSession();
   if (!session) {
     redirect("/login?redirect=/dashboard");
@@ -98,9 +102,14 @@ export default async function StudentDashboardPage() {
   // Fetch completed lessons with timestamps and quiz attempts for streak + KPI metrics
   const completedLessons = await prisma.lessonProgress.findMany({
     where: { userId: session.sub, isCompleted: true },
-    select: { completedAt: true },
+    select: { lessonItemId: true, completedAt: true },
   });
-  const completedLessonsCount = completedLessons.length;
+  const enrolledLessonIds = new Set(
+    enrollments.flatMap((e) => e.course.modules.flatMap((m) => m.lessons.map((l) => l.id)))
+  );
+  const completedLessonsCount = completedLessons.filter((l) =>
+    enrolledLessonIds.has(l.lessonItemId)
+  ).length;
 
   const totalLessonsInEnrolledCourses = enrollments.reduce(
     (sum, e) => sum + e.course.modules.reduce((mSum, m) => mSum + m.lessons.length, 0),
@@ -235,6 +244,15 @@ export default async function StudentDashboardPage() {
       </div>
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+        {searchParams?.error === "unauthorized_admin_access" && (
+          <div className="p-4 rounded-2xl bg-[#FFF8E6] border border-[#F4DF9F] text-xs font-medium text-[#7A5400] flex items-center gap-2.5">
+            <ShieldCheck className="w-4 h-4 shrink-0" />
+            <span>
+              Admin Studio access requires Faculty Administrator credentials. You have been returned to your Student Dashboard.
+            </span>
+          </div>
+        )}
+
         {userAccount && !userAccount.emailVerified && (
           <EmailVerificationBanner email={userAccount.email} />
         )}

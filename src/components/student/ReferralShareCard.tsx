@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Check, Copy, Gift, Share2, Users, Sparkles } from "lucide-react";
 
 interface ReferralShareCardProps {
@@ -19,9 +19,13 @@ export default function ReferralShareCard({
   originUrl = "https://sikshalive.online",
 }: ReferralShareCardProps) {
   const [copied, setCopied] = useState(false);
+  const [origin, setOrigin] = useState(originUrl.replace(/\/$/, ""));
 
-  const origin =
-    typeof window !== "undefined" ? window.location.origin : originUrl.replace(/\/$/, "");
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setOrigin(window.location.origin);
+    }
+  }, []);
   const inviteUrl = `${origin}/register?ref=${encodeURIComponent(referralCode)}`;
   const bonusXp = referralsCount * 50;
 

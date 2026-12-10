@@ -102,6 +102,15 @@ export async function middleware(req: NextRequest) {
   // 2. Guest routes (/login, /register) -> redirect to appropriate portal if already authenticated
   if (pathname === "/login" || pathname === "/register") {
     if (session) {
+      const rawRedirect = req.nextUrl.searchParams.get("redirect") || "";
+      const isSafeInternal =
+        rawRedirect.startsWith("/") &&
+        !rawRedirect.startsWith("//") &&
+        !rawRedirect.startsWith("/login") &&
+        !rawRedirect.startsWith("/register");
+      if (isSafeInternal && (session.role === "ADMIN" || !rawRedirect.startsWith("/admin"))) {
+        return NextResponse.redirect(new URL(rawRedirect, req.url));
+      }
       if (session.role === "ADMIN") {
         return NextResponse.redirect(new URL("/admin", req.url));
       }

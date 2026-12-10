@@ -41,7 +41,8 @@ export default async function LearnCoursePage({
     );
   } catch (error: any) {
     if (error.message === "NOT_ENROLLED") {
-      redirect(`/courses`);
+      const suffix = searchParams?.session_id ? "?checkout=pending" : "";
+      redirect(`/courses/${params.courseId}${suffix}`);
     }
     notFound();
   }

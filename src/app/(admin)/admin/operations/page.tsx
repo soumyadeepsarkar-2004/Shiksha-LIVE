@@ -58,6 +58,13 @@ interface DoubtRow {
   user: { id: string; fullName: string; email: string };
   course: { id: string; title: string; batchTag: string };
   lessonItem: { id: string; title: string };
+  messages?: Array<{
+    id: string;
+    senderRole: string;
+    senderName: string;
+    body: string;
+    createdAt: string;
+  }>;
 }
 
 interface AuditRow {
@@ -99,6 +106,8 @@ export default function AdminOperationsPage() {
   const [ambassadors, setAmbassadors] = useState<AmbassadorRow[]>([]);
   const [totalReferredSignups, setTotalReferredSignups] = useState(0);
   const [health, setHealth] = useState<HealthSummary | null>(null);
+  const [healthError, setHealthError] = useState(false);
+  const [downloadingBackup, setDownloadingBackup] = useState(false);
   const [loading, setLoading] = useState(true);
   const [replyDrafts, setReplyDrafts] = useState<Record<string, string>>({});
   const [submittingId, setSubmittingId] = useState<string | null>(null);
@@ -106,6 +115,7 @@ export default function AdminOperationsPage() {
 
   const loadData = useCallback(async () => {
     setLoading(true);
+    setHealthError(false);
     try {
       const [healthRes, doubtsRes, logsRes, reviewsRes, referralsRes] = await Promise.all([
         fetch("/api/health"),
@@ -117,6 +127,8 @@ export default function AdminOperationsPage() {
 
       if (healthRes.ok) {
         setHealth(await healthRes.json());
+      } else {
+        setHealthError(true);
       }
       if (doubtsRes.ok) {
         const dJson = await doubtsRes.json();
@@ -135,10 +147,38 @@ export default function AdminOperationsPage() {
         setAmbassadors(refJson.data?.ambassadors || []);
         setTotalReferredSignups(refJson.data?.totalReferredSignups || 0);
       }
+    } catch {
+      setHealthError(true);
+      setBanner("Error loading operations telemetry. Click Refresh Telemetry to retry.");
     } finally {
       setLoading(false);
     }
   }, [doubtFilter]);
+
+  const handleDownloadBackup = async () => {
+    setDownloadingBackup(true);
+    setBanner(null);
+    try {
+      const res = await fetch("/api/admin/backup");
+      if (!res.ok) {
+        const json = await res.json().catch(() => null);
+        throw new Error(json?.error?.message || `Backup failed (${res.status})`);
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `sikshalive-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    } catch (err: any) {
+      setBanner(`Error downloading snapshot: ${err.message || "Try again shortly."}`);
+    } finally {
+      setDownloadingBackup(false);
+    }
+  };
 
   useEffect(() => {
     loadData();
@@ -206,13 +246,15 @@ export default function AdminOperationsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
-          <a
-            href="/api/admin/backup"
-            className="btn-forest gap-2 px-4 py-2 text-xs"
+          <button
+            type="button"
+            onClick={handleDownloadBackup}
+            disabled={downloadingBackup}
+            className="btn-forest gap-2 px-4 py-2 text-xs disabled:opacity-50"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Download DB Snapshot</span>
-          </a>
+            <span>{downloadingBackup ? "Exporting..." : "Download DB Snapshot"}</span>
+          </button>
           <button
             onClick={loadData}
             className="btn-outline-forest gap-2 px-4 py-2 text-xs"
@@ -231,7 +273,11 @@ export default function AdminOperationsPage() {
             <Database className="w-4 h-4 text-[#147A65]" />
           </div>
           <div className="text-sm font-headline font-semibold text-[#084036]">
-            {health?.database === "connected" ? `Connected (${health.latencyMs}ms)` : "Checking..."}
+            {health?.database === "connected"
+              ? `Connected (${health.latencyMs}ms)`
+              : healthError
+              ? "Unavailable"
+              : "Checking..."}
           </div>
         </div>
 
@@ -241,7 +287,7 @@ export default function AdminOperationsPage() {
             <HardDrive className="w-4 h-4 text-[#084036]" />
           </div>
           <div className="text-sm font-headline font-semibold text-[#084036] capitalize">
-            {health?.services?.storage || "Checking..."}
+            {health?.services?.storage || (healthError ? "Unavailable" : "Checking...")}
           </div>
         </div>
 
@@ -251,7 +297,7 @@ export default function AdminOperationsPage() {
             <Zap className="w-4 h-4 text-[#147A65]" />
           </div>
           <div className="text-sm font-headline font-semibold text-[#084036] uppercase">
-            {health?.services?.rateLimit || "Checking..."}
+            {health?.services?.rateLimit || (healthError ? "Unavailable" : "Checking...")}
           </div>
         </div>
 
@@ -261,7 +307,7 @@ export default function AdminOperationsPage() {
             <Activity className="w-4 h-4 text-[#084036]" />
           </div>
           <div className="text-sm font-headline font-semibold text-[#084036] uppercase">
-            {health?.services?.videoSigning || "Checking..."}
+            {health?.services?.videoSigning || (healthError ? "Unavailable" : "Checking...")}
           </div>
         </div>
       </div>
@@ -539,6 +585,26 @@ export default function AdminOperationsPage() {
                       Answered by {doubt.facultyName || "Faculty"}
                     </div>
                     <p>{doubt.facultyAnswer}</p>
+                  </div>
+                )}
+
+                {doubt.messages && doubt.messages.length > 0 && (
+                  <div className="space-y-1.5 pl-3 border-l-2 border-[#E6E8E0]">
+                    {doubt.messages.map((msg) => (
+                      <div
+                        key={msg.id}
+                        className={`rounded-xl px-3 py-2 text-xs ${
+                          msg.senderRole === "ADMIN"
+                            ? "bg-[#E7FCEB]/70 text-[#084036]"
+                            : "bg-[#F3F2E7] text-[#084036]"
+                        }`}
+                      >
+                        <span className="font-semibold">
+                          {msg.senderRole === "ADMIN" ? `${msg.senderName} (Faculty)` : msg.senderName}:{" "}
+                        </span>
+                        <span>{msg.body}</span>
+                      </div>
+                    ))}
                   </div>
                 )}
 

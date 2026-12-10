@@ -85,8 +85,10 @@ export async function generateMetadata({
 
 export default async function CourseDetailPage({
   params,
+  searchParams,
 }: {
   params: { slug: string };
+  searchParams?: { checkout?: string };
 }) {
   const session = await getCurrentSession();
   const course = await getCourseBySlug(params.slug, session?.sub, {
@@ -110,22 +112,27 @@ export default async function CourseDetailPage({
   );
 
   return (
-    <div className="flex-1 bg-[#FAFBF8] text-[#084036]">
+    <div className="flex-1 bg-[#FAFBF8] text-[#084036] pb-28 md:pb-0">
+      {searchParams?.checkout === "pending" && !course.isEnrolled && (
+        <div className="bg-[#FFF8E6] border-b border-[#F4DF9F] px-4 py-3 text-center text-xs font-medium text-[#7A5400]">
+          Payment confirmation is still processing — refresh in a few seconds if your cohort access has not unlocked yet.
+        </div>
+      )}
       {/* Warm Sand Hero Banner */}
       <div className="bg-[#F3F2E7] border-b border-[#E6E8E0] py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
           <div className="lg:col-span-2 space-y-4">
             {/* Breadcrumb */}
-            <div className="flex items-center space-x-2 text-xs text-[#4B5B56]">
-              <Link href="/courses" className="hover:text-[#084036] transition">
+            <div className="flex items-center space-x-2 text-xs text-[#4B5B56] min-w-0 overflow-hidden">
+              <Link href="/courses" className="hover:text-[#084036] transition whitespace-nowrap shrink-0">
                 Course Catalog
               </Link>
-              <ChevronRight className="w-3.5 h-3.5" />
-              <span className="font-semibold text-[#084036]">
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+              <span className="font-semibold text-[#084036] whitespace-nowrap shrink-0">
                 {course.batchTag}
               </span>
-              <ChevronRight className="w-3.5 h-3.5" />
-              <span className="text-[#084036] truncate max-w-xs">{course.title}</span>
+              <ChevronRight className="w-3.5 h-3.5 shrink-0" />
+              <span className="text-[#084036] truncate min-w-0">{course.title}</span>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -489,6 +496,7 @@ export default async function CourseDetailPage({
               isEnrolled={course.isEnrolled}
               isAuthenticated={!!session}
               progressPct={course.enrollment?.progressPct || 0}
+              compact
             />
           </div>
         </div>

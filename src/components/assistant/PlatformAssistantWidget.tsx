@@ -229,8 +229,8 @@ export default function PlatformAssistantWidget() {
         open && expanded
           ? "inset-3 sm:inset-auto sm:top-4 sm:right-4 sm:bottom-4"
           : isCourseDetail
-          ? "bottom-24 right-4 sm:bottom-5 sm:right-5"
-          : "bottom-4 right-4 sm:bottom-5 sm:right-5"
+          ? "bottom-[88px] right-3 sm:bottom-5 sm:right-5"
+          : "bottom-4 right-3 sm:bottom-5 sm:right-5"
       }`}
     >
       {!open ? (
@@ -251,7 +251,7 @@ export default function PlatformAssistantWidget() {
             type="button"
             onClick={() => setOpen(true)}
             aria-label="Open SikshaLive Assistant (Ctrl+J)"
-            className="w-12 h-12 rounded-2xl bg-[#084036] hover:bg-[#052E27] text-white border border-[#1E6A5C] shadow-[0_14px_30px_-8px_rgba(8,64,54,0.42)] ring-1 ring-white/10 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-10px_rgba(8,64,54,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8EF3B8]"
+            className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-[#084036]/95 hover:bg-[#052E27] text-white border border-[#1E6A5C] shadow-[0_14px_30px_-8px_rgba(8,64,54,0.42)] ring-1 ring-white/10 flex items-center justify-center transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_36px_-10px_rgba(8,64,54,0.5)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8EF3B8]"
           >
             <SikshaBrandMark
               variant="light"

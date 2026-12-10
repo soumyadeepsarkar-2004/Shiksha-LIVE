@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Check,
   Copy,
@@ -67,9 +67,13 @@ export default function GrowthKitTab({ course }: GrowthKitTabProps) {
     [course.batchTag]
   );
   const [utmCampaign, setUtmCampaign] = useState(defaultCampaign);
+  const [origin, setOrigin] = useState("https://sikshalive.online");
 
-  const origin =
-    typeof window !== "undefined" ? window.location.origin : "https://sikshalive.online";
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setOrigin(window.location.origin);
+    }
+  }, []);
   const coursePath = `/courses/${course.slug || course.id}`;
   const cleanCampaign =
     utmCampaign

@@ -32,6 +32,8 @@ function LoginForm() {
   const rawRedirect = searchParams.get("redirect") || "";
   const redirectTarget =
     rawRedirect.startsWith("/") && !rawRedirect.startsWith("//") ? rawRedirect : "";
+  const rawRef = searchParams.get("ref") || "";
+  const referralCode = rawRef.replace(/[^A-Za-z0-9_-]/g, "").toUpperCase().slice(0, 32);
   const isSessionExpired = searchParams.get("reason") === "session_expired";
   const oauthErrorKey = searchParams.get("oauth_error") || "";
   const oauthErrorMessage = oauthErrorKey
@@ -91,7 +93,11 @@ function LoginForm() {
         </div>
       )}
 
-      <GoogleSignInButton redirectTo={redirectTarget} label="Continue with Google" />
+      <GoogleSignInButton
+        redirectTo={redirectTarget}
+        referralCode={referralCode || undefined}
+        label="Continue with Google"
+      />
 
       <div className="relative flex items-center py-0.5">
         <div className="flex-grow border-t border-[#E6E8E0]" />
@@ -197,11 +203,17 @@ function RegisterPromptLink() {
   const sp = useSearchParams();
   const r = sp.get("redirect") || "";
   const safeR = r.startsWith("/") && !r.startsWith("//") ? r : "";
+  const rawRef = sp.get("ref") || "";
+  const safeRef = rawRef.replace(/[^A-Za-z0-9_-]/g, "").toUpperCase().slice(0, 32);
+  const qs = new URLSearchParams();
+  if (safeR) qs.set("redirect", safeR);
+  if (safeRef) qs.set("ref", safeRef);
+  const registerHref = qs.toString() ? `/register?${qs.toString()}` : "/register";
   return (
     <p className="text-xs text-[#4B5B56]">
       Or{" "}
       <Link
-        href={safeR ? `/register?redirect=${encodeURIComponent(safeR)}` : "/register"}
+        href={registerHref}
         className="inline-block py-1 font-semibold text-[#084036] underline decoration-[#8EF3B8] decoration-2 underline-offset-4 hover:text-[#147A65]"
       >
         register for a new student cohort account

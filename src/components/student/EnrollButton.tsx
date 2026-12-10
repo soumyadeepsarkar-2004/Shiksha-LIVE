@@ -15,6 +15,7 @@ interface EnrollButtonProps {
   isEnrolled: boolean;
   isAuthenticated: boolean;
   progressPct?: number;
+  compact?: boolean;
 }
 
 interface AppliedPromo {
@@ -45,6 +46,7 @@ export default function EnrollButton({
   isEnrolled,
   isAuthenticated,
   progressPct = 0,
+  compact = false,
 }: EnrollButtonProps) {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
@@ -242,18 +244,20 @@ export default function EnrollButton({
     return (
       <button
         onClick={() => router.push(`/learn/${courseId}`)}
-        className="w-full btn-mint py-3.5 px-6 text-xs sm:text-sm space-x-2 shadow-sm"
+        className={`w-full btn-mint ${
+          compact ? "py-2.5 px-3 text-xs space-x-1.5" : "py-3.5 px-6 text-xs sm:text-sm space-x-2"
+        } shadow-sm`}
       >
-        <CheckCircle2 className="w-5 h-5" />
-        <span>Continue Learning ({progressPct}%)</span>
-        <ArrowRight className="w-4 h-4 ml-1" />
+        <CheckCircle2 className={compact ? "w-4 h-4 shrink-0" : "w-5 h-5"} />
+        <span className="truncate">Continue ({progressPct}%)</span>
+        {!compact && <ArrowRight className="w-4 h-4 ml-1" />}
       </button>
     );
   }
 
   return (
     <div className="space-y-3">
-      {isPaid && (
+      {isPaid && !compact && (
         <div className="space-y-2">
           {!showPromoBox && !appliedPromo ? (
             <button
@@ -315,7 +319,9 @@ export default function EnrollButton({
       <button
         onClick={handleEnroll}
         disabled={loading}
-        className="w-full btn-forest py-3.5 px-6 text-xs sm:text-sm space-x-2 disabled:opacity-50"
+        className={`w-full btn-forest ${
+          compact ? "py-2.5 px-3 text-xs space-x-1.5" : "py-3.5 px-6 text-xs sm:text-sm space-x-2"
+        } disabled:opacity-50`}
       >
         {loading ? (
           <>

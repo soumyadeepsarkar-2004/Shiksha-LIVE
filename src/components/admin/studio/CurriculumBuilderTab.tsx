@@ -26,6 +26,7 @@ export default function CurriculumBuilderTab({
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [activeModuleId, setActiveModuleId] = useState<string>("");
   const [editingLesson, setEditingLesson] = useState<any | null>(null);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     setModules(initialModules);
@@ -35,6 +36,7 @@ export default function CurriculumBuilderTab({
     e.preventDefault();
     const cleaned = newModuleTitle.trim();
     if (!cleaned) return;
+    setErrorMsg(null);
 
     try {
       const res = await fetch(`/api/admin/courses/${courseId}/modules`, {
@@ -48,13 +50,16 @@ export default function CurriculumBuilderTab({
         setNewModuleTitle("");
         setAddingModule(false);
         onRefresh();
+      } else {
+        setErrorMsg(data.error?.message || "Could not create module.");
       }
     } catch {
-      // Keep UI interactive if module creation fails
+      setErrorMsg("Network error creating module.");
     }
   };
 
   const handleRenameModule = async (moduleId: string, newTitle: string) => {
+    setErrorMsg(null);
     const previous = modules;
     setModules((prev) =>
       prev.map((m) => (m.id === moduleId ? { ...m, title: newTitle } : m))
@@ -66,14 +71,18 @@ export default function CurriculumBuilderTab({
         body: JSON.stringify({ title: newTitle }),
       });
       if (!res.ok) {
+        const json = await res.json().catch(() => null);
         setModules(previous);
+        setErrorMsg(json?.error?.message || "Could not rename module (min 2 characters).");
       }
     } catch {
       setModules(previous);
+      setErrorMsg("Network error renaming module.");
     }
   };
 
   const handleMoveModule = async (index: number, direction: "up" | "down") => {
+    setErrorMsg(null);
     const newMods = [...modules];
     const targetIdx = direction === "up" ? index - 1 : index + 1;
     if (targetIdx < 0 || targetIdx >= newMods.length) return;
@@ -92,14 +101,17 @@ export default function CurriculumBuilderTab({
       });
       if (!res.ok) {
         setModules(modules);
+        setErrorMsg("Could not reorder modules right now.");
       }
     } catch {
       setModules(modules);
+      setErrorMsg("Network error reordering modules.");
     }
   };
 
   const handleDeleteModule = async (moduleId: string) => {
     if (!confirm("Are you sure you want to delete this module and its lessons?")) return;
+    setErrorMsg(null);
     const previous = modules;
     setModules((prev) => prev.filter((m) => m.id !== moduleId));
     try {
@@ -108,16 +120,19 @@ export default function CurriculumBuilderTab({
       });
       if (!res.ok) {
         setModules(previous);
+        setErrorMsg("Could not delete module.");
       } else {
         onRefresh();
       }
     } catch {
       setModules(previous);
+      setErrorMsg("Network error deleting module.");
     }
   };
 
   const handleDeleteLesson = async (lessonId: string) => {
     if (!confirm("Are you sure you want to delete this lesson?")) return;
+    setErrorMsg(null);
     const previous = modules;
     setModules((prev) =>
       prev.map((m) => ({
@@ -129,13 +144,16 @@ export default function CurriculumBuilderTab({
       const res = await fetch(`/api/admin/lessons/${lessonId}`, { method: "DELETE" });
       if (!res.ok) {
         setModules(previous);
+        setErrorMsg("Could not delete lesson.");
       }
     } catch {
       setModules(previous);
+      setErrorMsg("Network error deleting lesson.");
     }
   };
 
   const handleReorderLessons = async (moduleId: string, orderedIds: string[]) => {
+    setErrorMsg(null);
     const previous = modules;
     setModules((prev) =>
       prev.map((m) => {
@@ -161,9 +179,11 @@ export default function CurriculumBuilderTab({
       });
       if (!res.ok) {
         setModules(previous);
+        setErrorMsg("Could not save lesson order.");
       }
     } catch {
       setModules(previous);
+      setErrorMsg("Network error saving lesson order.");
     }
   };
 
@@ -189,6 +209,11 @@ export default function CurriculumBuilderTab({
 
   return (
     <div className="space-y-6 max-w-4xl text-[#084036]">
+      {errorMsg && (
+        <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+          {errorMsg}
+        </div>
+      )}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-headline font-semibold text-[#084036]">Curriculum &amp; Module Hierarchy</h2>

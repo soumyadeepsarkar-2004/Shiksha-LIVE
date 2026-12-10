@@ -100,15 +100,16 @@ export default async function IdCardStudioPage() {
       <header className="sticky top-0 z-40 glass-nav">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
           <SikshaLogo variant="light" size="md" subtitle="Scholar Pass Studio" />
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
             <Link
               href={session ? "/profile" : "/"}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4B5B56] hover:text-[#084036] transition"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4B5B56] hover:text-[#084036] transition whitespace-nowrap"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>{session ? "Back to Profile" : "Back to Home"}</span>
+              <span className="hidden sm:inline">{session ? "Back to Profile" : "Back to Home"}</span>
+              <span className="sm:hidden">{session ? "Profile" : "Home"}</span>
             </Link>
-            <Link href="/courses" className="btn-forest px-4 py-2 text-xs">
+            <Link href="/courses" className="btn-forest px-3.5 sm:px-4 py-2 text-xs whitespace-nowrap">
               Explore Courses
             </Link>
           </div>

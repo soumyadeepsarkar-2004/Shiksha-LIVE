@@ -124,7 +124,16 @@ export default function TeamsScheduleTab({
             <input
               type="datetime-local"
               value={toLocalDateTimeInput(scheduledAt)}
-              onChange={(e) => setScheduledAt(e.target.value ? new Date(e.target.value).toISOString() : "")}
+              onChange={(e) => {
+                if (!e.target.value) {
+                  setScheduledAt("");
+                  return;
+                }
+                const parsed = new Date(e.target.value);
+                if (!Number.isNaN(parsed.getTime())) {
+                  setScheduledAt(parsed.toISOString());
+                }
+              }}
               className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-base sm:text-sm"
             />
           </div>

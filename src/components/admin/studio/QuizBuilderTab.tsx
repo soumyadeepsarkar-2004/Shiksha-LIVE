@@ -33,15 +33,22 @@ export default function QuizBuilderTab({
   const [questions, setQuestions] = useState<any[]>(initialQuiz?.questions || []);
   const [savingSettings, setSavingSettings] = useState(false);
   const [savedSettings, setSavedSettings] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
     setQuestions(initialQuiz?.questions || []);
+    if (initialQuiz) {
+      setTitle(initialQuiz.title);
+      setTimeLimitMinutes(initialQuiz.timeLimitMinutes);
+      setIsEnabled(initialQuiz.isEnabled);
+    }
   }, [initialQuiz]);
 
   const totalPoints = questions.reduce((sum, q) => sum + (q.points || 1), 0);
 
   const handleSaveSettings = async () => {
     setSavingSettings(true);
+    setErrorMsg(null);
     try {
       const res = await fetch(`/api/admin/courses/${courseId}/quiz`, {
         method: "PUT",
@@ -51,15 +58,20 @@ export default function QuizBuilderTab({
       if (res.ok) {
         setSavedSettings(true);
         setTimeout(() => setSavedSettings(false), 2000);
+        onRefresh();
+      } else {
+        const json = await res.json().catch(() => null);
+        setErrorMsg(json?.error?.message || "Could not save assessment settings.");
       }
     } catch {
-      // Request failed silently without noisy console dump
+      setErrorMsg("Network error saving assessment settings.");
     } finally {
       setSavingSettings(false);
     }
   };
 
   const handleAddQuestion = async () => {
+    setErrorMsg(null);
     try {
       const res = await fetch(`/api/admin/courses/${courseId}/quiz/questions`, {
         method: "POST",
@@ -75,14 +87,21 @@ export default function QuizBuilderTab({
       if (res.ok && data.success && data.data?.question) {
         setQuestions((prev) => [...prev, data.data.question]);
         onRefresh();
+      } else {
+        setErrorMsg(data?.error?.message || "Could not create question.");
       }
     } catch {
-      // Handled gracefully when question creation fails
+      setErrorMsg("Network error creating question.");
     }
   };
 
   return (
     <div className="space-y-6 max-w-4xl text-[#084036]">
+      {errorMsg && (
+        <div className="p-3 rounded-2xl bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+          {errorMsg}
+        </div>
+      )}
       {/* Quiz Global Settings Card */}
       <div className="bg-white border border-[#E6E8E0] shadow-sm rounded-3xl p-5 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">

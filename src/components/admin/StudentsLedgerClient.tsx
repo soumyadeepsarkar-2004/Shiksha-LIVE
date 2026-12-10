@@ -175,6 +175,23 @@ export default function StudentsLedgerClient({
                   </div>
                 )}
 
+                {student.quizAttempts.length > 0 && (
+                  <div className="space-y-1">
+                    {student.quizAttempts.map((att) => (
+                      <div key={att.id} className="flex items-center justify-between gap-2 bg-[#FAFBF8] px-2.5 py-1.5 rounded-xl border border-[#E6E8E0] text-[11px]">
+                        <span className="font-medium text-[#084036] truncate">{att.quiz.course.title}</span>
+                        <span
+                          className={`font-semibold shrink-0 ${
+                            att.passed ? "text-[#147A65]" : "text-red-600"
+                          }`}
+                        >
+                          {att.scorePct ?? 0}% ({att.passed ? "PASS" : "FAIL"})
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
+
                 {student.certificates.length > 0 && (
                   <div className="flex flex-wrap gap-1.5 pt-1">
                     {student.certificates.map((cert) => (

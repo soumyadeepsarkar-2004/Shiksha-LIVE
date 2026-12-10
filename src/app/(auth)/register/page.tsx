@@ -161,11 +161,12 @@ function RegisterForm() {
       <div className="pt-2 text-center text-xs text-[#4B5B56]">
         Already have an account?{" "}
         <Link
-          href={
-            redirectTarget
-              ? `/login?redirect=${encodeURIComponent(redirectTarget)}`
-              : "/login"
-          }
+          href={(() => {
+            const qs = new URLSearchParams();
+            if (redirectTarget) qs.set("redirect", redirectTarget);
+            if (referralCode) qs.set("ref", referralCode);
+            return qs.toString() ? `/login?${qs.toString()}` : "/login";
+          })()}
           className="inline-block py-1 font-semibold text-[#084036] underline decoration-[#8EF3B8] decoration-2 underline-offset-4 hover:text-[#147A65]"
         >
           Sign In

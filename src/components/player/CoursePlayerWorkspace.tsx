@@ -921,7 +921,7 @@ Verified by SikshaLive Academic Faculty Lead
   return (
     <div className="flex-1 flex flex-col min-h-[calc(100vh-4rem)] md:h-[calc(100vh-4rem)] md:overflow-hidden bg-[#FAFBF8] text-[#084036]">
       {/* Top Editorial Navigation Strip */}
-      <header className="sticky top-0 glass-nav px-3 sm:px-6 h-14 flex items-center justify-between shrink-0 z-30 gap-2">
+      <header className="relative md:sticky md:top-0 glass-nav px-3 sm:px-6 h-14 flex items-center justify-between shrink-0 z-20 md:z-30 gap-2">
         <div className="flex items-center space-x-2.5 sm:space-x-4 min-w-0 pr-2">
           <button
             type="button"
@@ -1003,7 +1003,7 @@ Verified by SikshaLive Academic Faculty Lead
         {/* Mobile Backdrop Scrim */}
         {sidebarOpen && (
           <div
-            className="fixed inset-0 bg-[#084036]/40 backdrop-blur-sm z-20 md:hidden"
+            className="fixed inset-0 bg-[#084036]/40 backdrop-blur-sm z-40 md:hidden"
             onClick={() => setSidebarOpen(false)}
           />
         )}
@@ -1012,7 +1012,7 @@ Verified by SikshaLive Academic Faculty Lead
         <aside
           className={`${
             sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
-          } fixed md:static top-14 bottom-0 left-0 md:top-auto md:bottom-auto z-30 w-[85vw] max-w-[320px] sm:w-80 sm:min-w-[320px] bg-white border-r border-[#E6E8E0] flex flex-col justify-between transition-transform duration-300 ease-in-out shadow-xl md:shadow-none`}
+          } fixed md:static top-0 bottom-0 left-0 md:top-auto md:bottom-auto z-50 md:z-30 w-[85vw] max-w-[320px] sm:w-80 sm:min-w-[320px] bg-white border-r border-[#E6E8E0] flex flex-col justify-between transition-transform duration-300 ease-in-out shadow-xl md:shadow-none`}
         >
           {/* Sidebar Top: Course Navigation Headings */}
           <div className="p-4 border-b border-[#E6E8E0] bg-[#F3F2E7] flex items-center justify-between">
@@ -1172,21 +1172,29 @@ Verified by SikshaLive Academic Faculty Lead
                   <div className="space-y-3">
                     {/* Video Container / Audio Saver Mode */}
                     <div className="aspect-video bg-[#061F1A] border border-[#084036]/20 rounded-2xl overflow-hidden shadow-[0_18px_40px_-16px_rgba(8,64,54,0.28)] flex items-center justify-center relative">
-                      {isAudioOnlyMode ? (
-                        <div className="p-6 sm:p-8 text-center text-white space-y-3">
+                      {isAudioOnlyMode && (
+                        <div className="absolute inset-0 z-10 bg-[#061F1A]/95 p-6 sm:p-8 flex flex-col items-center justify-center text-center text-white space-y-3">
                           <div className="w-16 h-16 rounded-full bg-[#8EF3B8]/20 border border-[#8EF3B8]/50 flex items-center justify-center mx-auto">
                             <Volume2 className="w-8 h-8 text-[#8EF3B8] animate-pulse" />
                           </div>
                           <div>
                             <h4 className="font-semibold text-base">
-                              Audio-Only Mode (Bandwidth Saver Active)
+                              Audio-Only Mode (Video Dimmed)
                             </h4>
                             <p className="text-xs text-[#C9E5DC] mt-1 max-w-sm mx-auto">
-                              Streaming high-fidelity lecture audio with 85% mobile data savings.
+                              Lecture audio continues playing beneath this cover so you can listen smoothly without video distraction.
                             </p>
                           </div>
+                          <button
+                            type="button"
+                            onClick={() => setIsAudioOnlyMode(false)}
+                            className="px-4 py-1.5 rounded-full bg-[#8EF3B8] text-[#084036] text-xs font-semibold hover:bg-[#7CE4A8] transition"
+                          >
+                            Show Video Again
+                          </button>
                         </div>
-                      ) : activeLesson.streamVideoUid ? (
+                      )}
+                      {activeLesson.streamVideoUid ? (
                         (() => {
                           const src =
                             activeLesson.embedUrl ||
@@ -1391,16 +1399,30 @@ Verified by SikshaLive Academic Faculty Lead
                       </div>
                     </div>
 
-                    <a
-                      href={activeLesson.teamsJoinUrl || course.teamsSchedule?.teamsMeetingUrl || "#"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-forest text-xs px-5 py-2.5 space-x-2"
-                    >
-                      <Video className="w-4 h-4" />
-                      <span>Launch Microsoft Teams Meeting</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+                    {(() => {
+                      const meetingUrl =
+                        activeLesson.teamsJoinUrl || course.teamsSchedule?.teamsMeetingUrl;
+                      if (!meetingUrl) {
+                        return (
+                          <div className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-xs font-medium text-[#4B5B56]">
+                            <Video className="w-4 h-4 text-[#6D7D77]" />
+                            <span>Live Teams meeting URL will be posted before the session begins</span>
+                          </div>
+                        );
+                      }
+                      return (
+                        <a
+                          href={meetingUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn-forest text-xs px-5 py-2.5 space-x-2"
+                        >
+                          <Video className="w-4 h-4" />
+                          <span>Launch Microsoft Teams Meeting</span>
+                          <ExternalLink className="w-3.5 h-3.5" />
+                        </a>
+                      );
+                    })()}
                   </div>
                 )}
 

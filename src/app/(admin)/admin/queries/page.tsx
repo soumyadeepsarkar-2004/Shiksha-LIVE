@@ -219,6 +219,8 @@ export default function InstructorQueryPanelPage() {
       } else {
         setBanner({ type: "error", text: "Could not remove query right now." });
       }
+    } catch {
+      setBanner({ type: "error", text: "Network error while removing query." });
     } finally {
       setBusyId(null);
     }
@@ -417,9 +419,8 @@ export default function InstructorQueryPanelPage() {
             <option value="">All Categories</option>
             <option value="Conceptual">Conceptual</option>
             <option value="Derivation">Derivation</option>
-            <option value="Numerical / DPP">Numerical / DPP</option>
-            <option value="Live Doubt">Live Doubt</option>
-            <option value="Technical">Technical</option>
+            <option value="Calculation">Calculation</option>
+            <option value="Exam Shortcut">Exam Shortcut</option>
           </select>
         </div>
 
