@@ -10,11 +10,13 @@
 
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import SikshaLogo from "@/components/brand/SikshaLogo";
 import LiveClassStrip from "@/components/student/LiveClassStrip";
 import YouTubeEmbedPlayer from "@/components/player/YouTubeEmbedPlayer";
 import { parseYouTubeSource } from "@/lib/youtube";
 import {
+  ArrowLeft,
   ChevronLeft,
   ChevronRight,
   CheckCircle2,
@@ -50,6 +52,7 @@ import {
   BarChart2,
   Lightbulb,
   Bookmark,
+  Star,
 } from "lucide-react";
 
 interface LessonMaterial {
@@ -86,6 +89,7 @@ interface Module {
 interface CoursePlayerProps {
   course: {
     id: string;
+    slug?: string;
     title: string;
     batchTag: string;
     deliveryMode: string;
@@ -223,6 +227,21 @@ export default function CoursePlayerWorkspace({
   initialLessonId,
   currentUserFullName = "Student Learner",
 }: CoursePlayerProps) {
+  const router = useRouter();
+  const handleExitCourse = () => {
+    if (
+      typeof window !== "undefined" &&
+      window.history.length > 1 &&
+      document.referrer &&
+      document.referrer.startsWith(window.location.origin) &&
+      !document.referrer.includes("/learn/")
+    ) {
+      router.back();
+      return;
+    }
+    router.push(course.slug ? `/courses/${course.slug}` : "/dashboard");
+  };
+
   const allLessons = course.modules.flatMap((m) => m.lessons);
   const defaultLesson =
     allLessons.find((l) => l.id === initialLessonId) || allLessons[0] || null;
@@ -922,28 +941,44 @@ Verified by SikshaLive Academic Faculty Lead
     <div className="flex-1 flex flex-col min-h-[calc(100vh-4rem)] md:h-[calc(100vh-4rem)] md:overflow-hidden bg-[#FAFBF8] text-[#084036]">
       {/* Top Editorial Navigation Strip */}
       <header className="relative md:sticky md:top-0 glass-nav px-3 sm:px-6 h-14 flex items-center justify-between shrink-0 z-20 md:z-30 gap-2">
-        <div className="flex items-center space-x-2.5 sm:space-x-4 min-w-0 pr-2">
+        <div className="flex items-center space-x-2 sm:space-x-3 min-w-0 pr-2">
+          <button
+            type="button"
+            onClick={handleExitCourse}
+            aria-label="Exit course player and go back"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#084036] rounded-full bg-white hover:bg-[#F3F2E7] border border-[#E6E8E0] transition shrink-0"
+            title="Exit Course Player"
+          >
+            <ArrowLeft className="w-3.5 h-3.5" />
+            <span className="hidden sm:inline">Back</span>
+          </button>
+
           <button
             type="button"
             onClick={() => setSidebarOpen(!sidebarOpen)}
-            aria-label={sidebarOpen ? "Close Course Syllabus" : "Open Course Syllabus"}
+            aria-label={sidebarOpen ? "Hide Course Syllabus" : "Open Course Syllabus"}
             aria-expanded={sidebarOpen}
-            className="p-2.5 text-[#084036] rounded-full bg-white hover:bg-[#F3F2E7] border border-[#E6E8E0] transition shrink-0"
-            title="Toggle Course Syllabus"
+            className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#084036] rounded-full bg-white hover:bg-[#F3F2E7] border border-[#E6E8E0] transition shrink-0"
+            title="Course Syllabus"
           >
-            {sidebarOpen ? <X className="w-4 h-4 sm:w-5 sm:h-5" /> : <Menu className="w-4 h-4 sm:w-5 sm:h-5" />}
+            <Menu className="w-3.5 h-3.5" />
+            <span>Syllabus</span>
           </button>
 
           <SikshaLogo variant="light" size="sm" href="/dashboard" />
 
-          <div className="hidden sm:flex items-center space-x-2 truncate border-l border-[#E6E8E0] pl-4">
+          <Link
+            href={course.slug ? `/courses/${course.slug}` : "/courses"}
+            title="Open Course Details & Reviews"
+            className="hidden sm:flex items-center space-x-2 truncate border-l border-[#E6E8E0] pl-4 hover:text-[#147A65] transition"
+          >
             <span className="text-[10px] font-semibold uppercase tracking-wider text-[#084036] bg-[#8EF3B8] px-2.5 py-0.5 rounded-full shrink-0">
               {course.batchTag}
             </span>
             <span className="font-semibold text-sm text-[#084036] truncate">
               {course.title}
             </span>
-          </div>
+          </Link>
         </div>
 
         {/* Live Attendance & Completion CTA */}
@@ -1015,7 +1050,7 @@ Verified by SikshaLive Academic Faculty Lead
           } fixed md:static top-0 bottom-0 left-0 md:top-auto md:bottom-auto z-50 md:z-30 w-[85vw] max-w-[320px] sm:w-80 sm:min-w-[320px] bg-white border-r border-[#E6E8E0] flex flex-col justify-between transition-transform duration-300 ease-in-out shadow-xl md:shadow-none`}
         >
           {/* Sidebar Top: Course Navigation Headings */}
-          <div className="p-4 border-b border-[#E6E8E0] bg-[#F3F2E7] flex items-center justify-between">
+          <div className="p-4 border-b border-[#E6E8E0] bg-[#F3F2E7] flex items-center justify-between gap-2">
             <div>
               <h2 className="text-[10px] font-semibold uppercase tracking-wider text-[#6D7D77]">
                 Course Syllabus
@@ -1024,9 +1059,19 @@ Verified by SikshaLive Academic Faculty Lead
                 {course.modules.length} Weeks Structured Track
               </div>
             </div>
-            <span className="text-[10px] font-semibold text-[#084036] bg-[#8EF3B8] px-2.5 py-0.5 rounded-full">
-              SikshaLive Core
-            </span>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-semibold text-[#084036] bg-[#8EF3B8] px-2.5 py-0.5 rounded-full">
+                SikshaLive Core
+              </span>
+              <button
+                type="button"
+                onClick={() => setSidebarOpen(false)}
+                aria-label="Close Syllabus Drawer"
+                className="md:hidden p-1.5 rounded-full bg-white border border-[#E6E8E0] text-[#084036]"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
           {/* Scrollable Module / Week List */}
@@ -1093,10 +1138,10 @@ Verified by SikshaLive Academic Faculty Lead
             ))}
           </div>
 
-          {/* Sidebar Bottom: Graded Assessment Button */}
-          {course.quiz && (
-            <div className="p-3.5 border-t border-[#E6E8E0] bg-[#FAFBF8]">
-              {isQuizUnlocked ? (
+          {/* Sidebar Bottom: Graded Assessment + Course Review CTA */}
+          <div className="p-3.5 border-t border-[#E6E8E0] bg-[#FAFBF8] space-y-2.5">
+            {course.quiz && (
+              isQuizUnlocked ? (
                 <Link
                   href={`/learn/${course.id}/test`}
                   className="w-full btn-forest text-xs py-2.5 px-4 space-x-2"
@@ -1116,9 +1161,23 @@ Verified by SikshaLive Academic Faculty Lead
                     to unlock (current: {progressPct}%)
                   </p>
                 </div>
-              )}
-            </div>
-          )}
+              )
+            )}
+
+            <Link
+              href={`/courses/${course.slug || course.id}#reviews`}
+              className={`w-full inline-flex items-center justify-center gap-1.5 py-2 px-3 rounded-xl border text-xs font-semibold transition ${
+                progressPct >= 100
+                  ? "bg-[#E7FCEB] border-[#8EF3B8] text-[#084036] hover:bg-[#8EF3B8]"
+                  : "bg-white border-[#E6E8E0] text-[#4B5B56] hover:text-[#084036] hover:border-[#084036]/30"
+              }`}
+            >
+              <Star className="w-3.5 h-3.5 text-[#147A65]" />
+              <span>
+                {progressPct >= 100 ? "Rate & Review Course" : "Course Overview & Reviews"}
+              </span>
+            </Link>
+          </div>
         </aside>
 
         {/* Main Lesson Stage */}

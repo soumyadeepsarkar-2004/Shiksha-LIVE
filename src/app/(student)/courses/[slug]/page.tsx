@@ -243,6 +243,7 @@ export default async function CourseDetailPage({
             <div className="pt-2">
               <EnrollButton
                 courseId={course.id}
+                courseSlug={course.slug}
                 courseTitle={course.title}
                 pricePaise={course.pricePaise}
                 isEnrolled={course.isEnrolled}
@@ -500,6 +501,7 @@ export default async function CourseDetailPage({
           <div className="w-48 shrink-0">
             <EnrollButton
               courseId={course.id}
+              courseSlug={course.slug}
               courseTitle={course.title}
               pricePaise={course.pricePaise}
               isEnrolled={course.isEnrolled}

@@ -6,10 +6,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { ArrowRight, Loader2, CheckCircle2, ShieldCheck, CreditCard, X, Tag } from "lucide-react";
+import { ArrowRight, Loader2, CheckCircle2, ShieldCheck, CreditCard, X, Tag, Star } from "lucide-react";
 
 interface EnrollButtonProps {
   courseId: string;
+  courseSlug?: string;
   courseTitle?: string;
   pricePaise?: number;
   isEnrolled: boolean;
@@ -41,6 +42,7 @@ declare global {
 
 export default function EnrollButton({
   courseId,
+  courseSlug,
   courseTitle = "Live Academic Cohort",
   pricePaise = 0,
   isEnrolled,
@@ -241,17 +243,32 @@ export default function EnrollButton({
   };
 
   if (enrolled) {
+    const isFinished = progressPct >= 100;
     return (
-      <button
-        onClick={() => router.push(`/learn/${courseId}`)}
-        className={`w-full btn-mint ${
-          compact ? "py-2.5 px-3 text-xs space-x-1.5" : "py-3.5 px-6 text-xs sm:text-sm space-x-2"
-        } shadow-sm`}
-      >
-        <CheckCircle2 className={compact ? "w-4 h-4 shrink-0" : "w-5 h-5"} />
-        <span className="truncate">Continue ({progressPct}%)</span>
-        {!compact && <ArrowRight className="w-4 h-4 ml-1" />}
-      </button>
+      <div className={compact ? "space-y-1.5" : "space-y-2.5"}>
+        <button
+          onClick={() => router.push(`/learn/${courseId}`)}
+          className={`w-full btn-mint ${
+            compact ? "py-2.5 px-3 text-xs space-x-1.5" : "py-3.5 px-6 text-xs sm:text-sm space-x-2"
+          } shadow-sm`}
+        >
+          <CheckCircle2 className={compact ? "w-4 h-4 shrink-0" : "w-5 h-5"} />
+          <span className="truncate">
+            {isFinished ? "Completed • Revisit Course" : `Continue Learning (${progressPct}%)`}
+          </span>
+          {!compact && <ArrowRight className="w-4 h-4 ml-1" />}
+        </button>
+
+        {!compact && (
+          <a
+            href={courseSlug ? `/courses/${courseSlug}#reviews` : "#reviews"}
+            className="w-full inline-flex items-center justify-center gap-1.5 py-2.5 px-4 rounded-full bg-[#F3F2E7] hover:bg-[#E7FCEB] border border-[#E6E8E0] text-xs font-semibold text-[#084036] transition"
+          >
+            <Star className="w-3.5 h-3.5 text-[#147A65]" />
+            <span>{isFinished ? "Write Verified Course Review" : "Rate or Review Course"}</span>
+          </a>
+        )}
+      </div>
     );
   }
 

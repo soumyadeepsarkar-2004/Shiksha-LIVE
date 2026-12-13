@@ -97,7 +97,7 @@ export default function CourseReviewsSection({
   };
 
   return (
-    <section className="space-y-6 pt-2">
+    <section id="reviews" className="space-y-6 pt-2 scroll-mt-24">
       <div className="border-b border-[#E6E8E0] pb-3 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-2xl font-headline font-medium text-[#084036] tracking-tight">

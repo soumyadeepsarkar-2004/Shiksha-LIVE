@@ -40,6 +40,7 @@ import {
   Target,
   TrendingUp,
   ShieldCheck,
+  Star,
 } from "lucide-react";
 
 export default async function StudentDashboardPage({
@@ -467,7 +468,13 @@ export default async function StudentDashboardPage({
                 href={enrollments.length > 0 ? `/learn/${enrollments[0].course.id}` : "/courses"}
                 className="w-full btn-forest py-2.5 px-3 text-xs space-x-1.5"
               >
-                <span>{enrollments.length > 0 ? "Resume Latest Cohort" : "Browse Courses"}</span>
+                <span>
+                  {enrollments.length > 0
+                    ? enrollments[0].progressPct >= 100
+                      ? "Completed • Repeat Course"
+                      : "Resume Latest Cohort"
+                    : "Browse Courses"}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -623,12 +630,26 @@ export default async function StudentDashboardPage({
           )}
         </div>
 
-        {/* In-Progress Active Programs Section */}
+        {/* Enrolled & Completed Programs Section */}
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-xl font-headline font-medium text-[#084036] tracking-tight">
-              In Progress Courses ({enrollments.length})
-            </h2>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {(() => {
+              const inProgressCount = enrollments.filter((e) => e.progressPct < 100).length;
+              const completedCount = enrollments.length - inProgressCount;
+              const heading =
+                enrollments.length === 0
+                  ? "My Courses (0)"
+                  : inProgressCount === 0
+                    ? `Completed Courses (${completedCount})`
+                    : completedCount > 0
+                      ? `My Courses (${inProgressCount} In Progress • ${completedCount} Completed)`
+                      : `In Progress Courses (${inProgressCount})`;
+              return (
+                <h2 className="text-xl font-headline font-medium text-[#084036] tracking-tight">
+                  {heading}
+                </h2>
+              );
+            })()}
             <Link
               href="/courses"
               className="text-xs font-semibold text-[#084036] hover:text-[#147A65] flex items-center gap-1 transition"
@@ -675,19 +696,27 @@ export default async function StudentDashboardPage({
                   >
                     {/* Left Course Information Block */}
                     <div className="flex flex-col sm:flex-row sm:items-start gap-4 flex-1">
-                      <div className="relative w-full sm:w-44 aspect-[16/9] rounded-xl bg-[#E7EFEA] border border-[#E6E8E0] overflow-hidden shrink-0">
+                      <Link
+                        href={`/courses/${enr.course.slug}`}
+                        className="relative w-full sm:w-44 aspect-[16/9] rounded-xl bg-[#E7EFEA] border border-[#E6E8E0] overflow-hidden shrink-0 hover:opacity-95 transition"
+                      >
                         <img
                           src={resolveCourseCoverUrl(enr.course)}
                           alt={enr.course.title}
                           className="w-full h-full object-cover object-center"
                         />
-                      </div>
+                      </Link>
 
                       <div className="space-y-2 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="text-[10px] font-semibold text-[#084036] bg-[#F3F2E7] border border-[#E6E8E0] px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                             {enr.course.batchTag}
                           </span>
+                          {enr.progressPct >= 100 && (
+                            <span className="text-[10px] font-bold text-[#084036] bg-[#8EF3B8] px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                              Completed
+                            </span>
+                          )}
                           <span className="text-[10px] font-semibold text-[#084036] bg-[#8EF3B8]/50 px-2.5 py-0.5 rounded-full">
                             Offered by SikshaLive Academic Faculty
                           </span>
@@ -697,17 +726,26 @@ export default async function StudentDashboardPage({
                         </div>
 
                         <Link
-                          href={`/learn/${enr.course.id}`}
+                          href={`/courses/${enr.course.slug}`}
                           className="font-headline font-semibold text-base sm:text-lg text-[#084036] hover:text-[#147A65] transition-colors line-clamp-1 block leading-snug"
                         >
                           {enr.course.title}
                         </Link>
 
                         <div className="text-xs text-[#4B5B56] flex items-center gap-1.5">
-                          <PlayCircle className="w-3.5 h-3.5 text-[#084036]" />
-                          <span>
-                            Next item: <strong className="text-[#084036]">{nextItem}</strong>
-                          </span>
+                          {enr.progressPct >= 100 ? (
+                            <>
+                              <CheckCircle2 className="w-3.5 h-3.5 text-[#147A65]" />
+                              <span>Course completed — ready to review or repeat anytime</span>
+                            </>
+                          ) : (
+                            <>
+                              <PlayCircle className="w-3.5 h-3.5 text-[#084036]" />
+                              <span>
+                                Next item: <strong className="text-[#084036]">{nextItem}</strong>
+                              </span>
+                            </>
+                          )}
                         </div>
 
                         {/* Progress Bar & Percentage */}
@@ -737,12 +775,23 @@ export default async function StudentDashboardPage({
                         </span>
                       </div>
 
-                      <div className="flex items-center gap-2 w-full lg:w-auto">
+                      <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto lg:justify-end">
+                        <Link
+                          href={`/courses/${enr.course.slug}#reviews`}
+                          className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-full bg-[#F3F2E7] hover:bg-[#E7FCEB] border border-[#E6E8E0] text-xs font-semibold text-[#084036] transition"
+                        >
+                          <Star className="w-3.5 h-3.5 text-[#147A65]" />
+                          <span>{enr.progressPct >= 100 ? "Review Course" : "Details"}</span>
+                        </Link>
                         <Link
                           href={`/learn/${enr.course.id}`}
-                          className="w-full lg:w-auto btn-forest text-xs px-6 py-2.5 space-x-2"
+                          className="flex-1 sm:flex-initial btn-forest text-xs px-5 py-2.5 space-x-2"
                         >
-                          <span>Resume Learning</span>
+                          <span>
+                            {enr.progressPct >= 100
+                              ? "Completed • Repeat Course?"
+                              : "Resume Learning"}
+                          </span>
                           <ArrowRight className="w-3.5 h-3.5" />
                         </Link>
                       </div>
