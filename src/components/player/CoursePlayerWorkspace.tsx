@@ -11,7 +11,6 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import SikshaLogo from "@/components/brand/SikshaLogo";
 import LiveClassStrip from "@/components/student/LiveClassStrip";
 import YouTubeEmbedPlayer from "@/components/player/YouTubeEmbedPlayer";
 import { parseYouTubeSource } from "@/lib/youtube";
@@ -1066,15 +1065,6 @@ Verified by SikshaLive Academic Faculty Lead
             )}
             <span className="hidden sm:inline">Syllabus</span>
           </button>
-
-          {!focusMode && (
-            <SikshaLogo
-              variant={nightMode ? "dark" : "light"}
-              size="sm"
-              href="/dashboard"
-              className="md:hidden shrink-0"
-            />
-          )}
 
           <Link
             href={course.slug ? `/courses/${course.slug}` : "/courses"}
