@@ -53,6 +53,8 @@ import {
   Lightbulb,
   Bookmark,
   Star,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 
 interface LessonMaterial {
@@ -257,6 +259,7 @@ export default function CoursePlayerWorkspace({
   );
   const [progressPct, setProgressPct] = useState(initialProgressPct);
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [updatingComplete, setUpdatingComplete] = useState(false);
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [workspaceLoading, setWorkspaceLoading] = useState(true);
@@ -955,22 +958,32 @@ Verified by SikshaLive Academic Faculty Lead
 
           <button
             type="button"
-            onClick={() => setSidebarOpen(!sidebarOpen)}
-            aria-label={sidebarOpen ? "Hide Course Syllabus" : "Open Course Syllabus"}
-            aria-expanded={sidebarOpen}
-            className="md:hidden inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-semibold text-[#084036] rounded-full bg-white hover:bg-[#F3F2E7] border border-[#E6E8E0] transition shrink-0"
-            title="Course Syllabus"
+            onClick={() => {
+              if (typeof window !== "undefined" && window.innerWidth < 768) {
+                setSidebarOpen(!sidebarOpen);
+              } else {
+                setDesktopSidebarOpen(!desktopSidebarOpen);
+              }
+            }}
+            aria-label="Toggle Course Syllabus"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[#084036] rounded-full bg-white hover:bg-[#F3F2E7] border border-[#E6E8E0] transition shrink-0"
+            title="Show or Hide Syllabus"
           >
-            <Menu className="w-3.5 h-3.5" />
+            <Menu className="w-3.5 h-3.5 md:hidden" />
+            {desktopSidebarOpen ? (
+              <PanelLeftClose className="hidden md:block w-3.5 h-3.5 text-[#147A65]" />
+            ) : (
+              <PanelLeftOpen className="hidden md:block w-3.5 h-3.5 text-[#147A65]" />
+            )}
             <span>Syllabus</span>
           </button>
 
-          <SikshaLogo variant="light" size="sm" href="/dashboard" />
+          <SikshaLogo variant="light" size="sm" href="/dashboard" className="md:hidden shrink-0" />
 
           <Link
             href={course.slug ? `/courses/${course.slug}` : "/courses"}
             title="Open Course Details & Reviews"
-            className="hidden sm:flex items-center space-x-2 truncate border-l border-[#E6E8E0] pl-4 hover:text-[#147A65] transition"
+            className="hidden sm:flex items-center space-x-2 truncate border-l border-[#E6E8E0] md:border-l-0 pl-3 md:pl-1 hover:text-[#147A65] transition"
           >
             <span className="text-[10px] font-semibold uppercase tracking-wider text-[#084036] bg-[#8EF3B8] px-2.5 py-0.5 rounded-full shrink-0">
               {course.batchTag}
@@ -1046,7 +1059,9 @@ Verified by SikshaLive Academic Faculty Lead
         {/* Left Modular Syllabus Sidebar */}
         <aside
           className={`${
-            sidebarOpen ? "translate-x-0" : "-translate-x-full md:translate-x-0"
+            sidebarOpen ? "translate-x-0" : "-translate-x-full"
+          } ${
+            desktopSidebarOpen ? "md:flex md:translate-x-0" : "md:hidden"
           } fixed md:static top-0 bottom-0 left-0 md:top-auto md:bottom-auto z-50 md:z-30 w-[85vw] max-w-[320px] sm:w-80 sm:min-w-[320px] bg-white border-r border-[#E6E8E0] flex flex-col justify-between transition-transform duration-300 ease-in-out shadow-xl md:shadow-none`}
         >
           {/* Sidebar Top: Course Navigation Headings */}
