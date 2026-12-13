@@ -12,6 +12,7 @@ import { computeStudyStreak } from "@/lib/streak";
 import { recordDailyStudyCheckIn } from "@/lib/study-activity";
 import { getLeaderboardSnapshot } from "@/services/leaderboard.service";
 import { ensureUserReferralCode } from "@/lib/referral";
+import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import LeaderboardBoard from "@/components/leaderboard/LeaderboardBoard";
 import ReferralShareCard from "@/components/student/ReferralShareCard";
 import ScrollReveal from "@/components/ui/ScrollReveal";
@@ -673,10 +674,14 @@ export default async function StudentDashboardPage({
                     className="bg-white rounded-2xl border border-[#E6E8E0] p-5 sm:p-6 shadow-sm hover:border-[#084036]/35 transition flex flex-col lg:flex-row lg:items-center justify-between gap-6"
                   >
                     {/* Left Course Information Block */}
-                    <div className="flex items-start gap-4 flex-1">
-                      <div className="hidden sm:flex w-24 h-24 rounded-xl bg-[#084036] text-white flex-col items-center justify-center shrink-0 p-2 text-center">
-                        <GraduationCap className="w-6 h-6 text-[#8EF3B8] mb-1" />
-                        <span className="text-[10px] font-semibold tracking-tight uppercase leading-tight text-[#8EF3B8]">
+                    <div className="flex flex-col sm:flex-row sm:items-start gap-4 flex-1">
+                      <div className="relative w-full sm:w-32 h-32 sm:h-24 rounded-xl bg-[#E7EFEA] border border-[#E6E8E0] overflow-hidden shrink-0">
+                        <img
+                          src={resolveCourseCoverUrl(enr.course)}
+                          alt={enr.course.title}
+                          className="w-full h-full object-cover"
+                        />
+                        <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-white/95 text-[#084036] text-[9px] font-semibold tracking-tight uppercase shadow-xs">
                           {enr.course.batchTag}
                         </span>
                       </div>

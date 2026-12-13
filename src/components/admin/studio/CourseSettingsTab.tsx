@@ -7,6 +7,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save, Loader2, Check, ShieldCheck, Trash2 } from "lucide-react";
+import CourseCoverField from "./CourseCoverField";
 
 interface CourseSettingsTabProps {
   course: {
@@ -14,17 +15,24 @@ interface CourseSettingsTabProps {
     title: string;
     batchTag: string;
     durationLabel?: string | null;
+    thumbnailUrl?: string | null;
     deliveryMode: string;
     description: string;
     passingScorePct: number;
     requiredCompletionPct: number;
     minVideoWatchPct?: number | null;
     pricePaise?: number;
+    modules?: Array<{
+      lessons?: Array<{
+        streamVideoUid?: string | null;
+      }>;
+    }>;
   };
   onCourseUpdated?: (patch: {
     title: string;
     batchTag: string;
     durationLabel: string | null;
+    thumbnailUrl: string | null;
     deliveryMode: string;
     description: string;
     passingScorePct: number;
@@ -39,6 +47,7 @@ export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSet
   const [title, setTitle] = useState(course.title);
   const [batchTag, setBatchTag] = useState(course.batchTag);
   const [durationLabel, setDurationLabel] = useState(course.durationLabel || "");
+  const [thumbnailUrl, setThumbnailUrl] = useState(course.thumbnailUrl || "");
   const [deliveryMode, setDeliveryMode] = useState(course.deliveryMode);
   const [description, setDescription] = useState(course.description);
   const [passingScorePct, setPassingScorePct] = useState(course.passingScorePct);
@@ -53,6 +62,9 @@ export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSet
   const [deleting, setDeleting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const youtubeVideoUrls =
+    course.modules?.flatMap((m) => (m.lessons || []).map((l) => l.streamVideoUid)) || [];
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setSaving(true);
@@ -63,6 +75,7 @@ export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSet
       title: title.trim(),
       batchTag: batchTag.trim(),
       durationLabel: durationLabel.trim() || null,
+      thumbnailUrl: thumbnailUrl.trim() || null,
       deliveryMode,
       description,
       passingScorePct,
@@ -91,6 +104,7 @@ export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSet
           title: course.title,
           batchTag: course.batchTag,
           durationLabel: course.durationLabel ?? null,
+          thumbnailUrl: course.thumbnailUrl ?? null,
           deliveryMode: course.deliveryMode,
           description: course.description,
           passingScorePct: course.passingScorePct,
@@ -105,6 +119,7 @@ export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSet
         title: course.title,
         batchTag: course.batchTag,
         durationLabel: course.durationLabel ?? null,
+        thumbnailUrl: course.thumbnailUrl ?? null,
         deliveryMode: course.deliveryMode,
         description: course.description,
         passingScorePct: course.passingScorePct,
@@ -206,6 +221,17 @@ export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSet
             className="mt-1.5 block w-full px-3.5 py-2.5 glass-input rounded-xl text-sm"
           />
         </div>
+
+        <CourseCoverField
+          value={thumbnailUrl}
+          onChange={setThumbnailUrl}
+          title={title}
+          batchTag={batchTag}
+          durationLabel={durationLabel}
+          deliveryMode={deliveryMode}
+          pricePaise={Math.max(0, Math.round(priceInr * 100))}
+          youtubeVideoUrls={youtubeVideoUrls}
+        />
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-[#E6E8E0]">
           <div>

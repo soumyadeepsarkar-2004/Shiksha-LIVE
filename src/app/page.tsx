@@ -18,6 +18,7 @@ import {
   LandingFaqAccordion,
 } from "@/components/landing/LandingInteractiveSections";
 import FreeCoursesHeroSlider from "@/components/landing/FreeCoursesHeroSlider";
+import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import {
   Globe,
   BookOpen,
@@ -76,6 +77,9 @@ export default async function HomePage() {
       slug: c.slug,
       title: c.title,
       batchTag: c.batchTag,
+      durationLabel: c.durationLabel,
+      thumbnailUrl: c.thumbnailUrl,
+      fallbackVideoUrl: c.fallbackVideoUrl,
       description: c.description,
       deliveryMode: c.deliveryMode,
       moduleCount: c.moduleCount,
@@ -350,9 +354,14 @@ export default async function HomePage() {
                   className="bg-white rounded-2xl border border-[#E6E8E0] overflow-hidden shadow-[0_10px_28px_-14px_rgba(8,64,54,0.08)] flex flex-col justify-between group hover:border-[#084036]/30 transition"
                 >
                   <div>
-                    {/* Visual Thumbnail Area with Floating Top-Right White Tag */}
-                    <div className="h-44 bg-gradient-to-br from-[#E7EFEA] via-[#DCE9E2] to-[#C8DFD4] p-4 flex flex-col justify-between relative">
-                      <div className="flex items-center justify-between gap-2 w-full">
+                    {/* Visual Thumbnail Area with Floating Top Tags */}
+                    <div className="h-44 bg-[#E7EFEA] relative overflow-hidden border-b border-[#E6E8E0]">
+                      <img
+                        src={resolveCourseCoverUrl(course)}
+                        alt={course.title}
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      />
+                      <div className="absolute inset-x-0 top-0 p-4 flex items-center justify-between gap-2 bg-gradient-to-b from-[#084036]/45 to-transparent">
                         {course.pricePaise === 0 ? (
                           <span className="bg-[#8EF3B8] text-[#084036] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
                             Free
@@ -362,12 +371,9 @@ export default async function HomePage() {
                             Cohort Pass
                           </span>
                         )}
-                        <span className="bg-white text-[#084036] text-[10px] font-semibold px-3 py-1 rounded-full shadow-sm">
+                        <span className="bg-white/95 text-[#084036] text-[10px] font-semibold px-3 py-1 rounded-full shadow-sm">
                           {course.batchTag}
                         </span>
-                      </div>
-                      <div className="w-10 h-10 rounded-xl bg-white/90 text-[#084036] flex items-center justify-center shadow-sm">
-                        <GraduationCap className="w-5 h-5" />
                       </div>
                     </div>
 

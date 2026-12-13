@@ -4,11 +4,24 @@
  */
 import { z } from "zod";
 import { isSafeExternalUrl } from "@/lib/security";
+import {
+  isValidCourseThumbnailUrl,
+  normalizeCourseThumbnailUrl,
+} from "@/lib/course-cover";
 
 const safeHttpUrl = z
   .string()
   .url("Valid HTTPS URL is required")
   .refine((u) => isSafeExternalUrl(u), "URL must use HTTPS or safe local origin");
+
+const courseThumbnailSchema = z
+  .string()
+  .max(1000, "Cover image URL is too long")
+  .refine(
+    (u) => isValidCourseThumbnailUrl(u),
+    "Cover image must be a valid https:// URL or uploaded thumbnail"
+  )
+  .transform((u) => normalizeCourseThumbnailUrl(u));
 
 export const createCourseSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters").max(150),
@@ -16,7 +29,7 @@ export const createCourseSchema = z.object({
   durationLabel: z.string().trim().max(60, "Duration label must be 60 characters or fewer").optional().nullable(),
   deliveryMode: z.enum(["TEAMS_ONLY", "RECORDED_AND_LIVE"]),
   description: z.string().min(10, "Description must be at least 10 characters"),
-  thumbnailUrl: z.string().optional().nullable(),
+  thumbnailUrl: courseThumbnailSchema.optional().nullable(),
   passingScorePct: z.number().int().min(1).max(100).default(70),
   requiredCompletionPct: z.number().int().min(1).max(100).default(100),
   minVideoWatchPct: z.number().int().min(1).max(100).optional().nullable(),
@@ -30,7 +43,7 @@ export const updateCourseSchema = z.object({
   durationLabel: z.string().trim().max(60, "Duration label must be 60 characters or fewer").optional().nullable(),
   deliveryMode: z.enum(["TEAMS_ONLY", "RECORDED_AND_LIVE"]).optional(),
   description: z.string().min(10).optional(),
-  thumbnailUrl: z.string().optional().nullable(),
+  thumbnailUrl: courseThumbnailSchema.optional().nullable(),
   passingScorePct: z.number().int().min(1).max(100).optional(),
   requiredCompletionPct: z.number().int().min(1).max(100).optional(),
   minVideoWatchPct: z.number().int().min(1).max(100).optional().nullable(),

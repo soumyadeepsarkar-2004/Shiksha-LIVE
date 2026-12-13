@@ -8,6 +8,7 @@ import { getStreamEmbedUrl } from "@/lib/stream";
 import { extractS3ObjectKey } from "@/lib/s3";
 import { createNotification, notifyAdmins } from "@/services/notification.service";
 import { logStructuredEvent } from "@/lib/logger";
+import { extractYouTubeThumbnailUrl, resolveCourseCoverUrl } from "@/lib/course-cover";
 
 export function toProtectedMaterialUrl(courseId: string, materialId: string, rawUrl: string): string {
   if (
@@ -53,9 +54,11 @@ export async function getCatalogCourses(
     orderBy: { createdAt: "desc" },
     include: {
       modules: {
+        orderBy: { orderIndex: "asc" },
         include: {
           lessons: {
-            select: { id: true, type: true },
+            orderBy: { orderIndex: "asc" },
+            select: { id: true, type: true, streamVideoUid: true },
           },
         },
       },
@@ -79,13 +82,21 @@ export async function getCatalogCourses(
       reviewCount > 0
         ? Number((c.reviews.reduce((sum, r) => sum + r.rating, 0) / reviewCount).toFixed(1))
         : null;
+    const fallbackVideoUrl =
+      c.modules
+        .flatMap((m) => m.lessons)
+        .map((l) => l.streamVideoUid)
+        .find((uid) => Boolean(extractYouTubeThumbnailUrl(uid))) || null;
+
     return {
       id: c.id,
       slug: c.slug,
       title: c.title,
       batchTag: c.batchTag,
+      durationLabel: c.durationLabel,
       description: c.description,
       thumbnailUrl: c.thumbnailUrl,
+      fallbackVideoUrl,
       deliveryMode: c.deliveryMode,
       passingScorePct: c.passingScorePct,
       requiredCompletionPct: c.requiredCompletionPct,
@@ -125,6 +136,7 @@ export async function getCourseBySlug(
               type: true,
               orderIndex: true,
               videoDurationSec: true,
+              streamVideoUid: true,
             },
           },
         },
@@ -164,8 +176,18 @@ export async function getCourseBySlug(
       }
     : null;
 
+  // Compute safe public cover URL (explicit banner, YT thumbnail fallback, or branded OG graphic)
+  // before stripping private streamVideoUid values from unauthenticated curriculum lessons.
+  const coverUrl = resolveCourseCoverUrl(course);
+  const sanitizedModules = course.modules.map((mod) => ({
+    ...mod,
+    lessons: mod.lessons.map(({ streamVideoUid: _omit, ...rest }) => rest),
+  }));
+
   return {
     ...course,
+    modules: sanitizedModules,
+    coverUrl,
     teamsSchedule: sanitizedTeamsSchedule,
     isEnrolled,
     enrollment,

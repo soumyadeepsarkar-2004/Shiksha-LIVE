@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import { getCatalogCourses } from "@/services/course.service";
+import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import {
   BookOpen,
   Video,
@@ -227,34 +228,36 @@ export default async function CoursesCatalogPage({
                 className="bg-white rounded-2xl border border-[#E6E8E0] overflow-hidden shadow-[0_10px_28px_-14px_rgba(8,64,54,0.08)] hover:border-[#084036]/35 transition flex flex-col justify-between group"
               >
                 <div>
-                  {/* Card Visual Top */}
-                  <div className="h-40 bg-gradient-to-br from-[#E7EFEA] via-[#DCE9E2] to-[#C8DFD4] p-5 flex flex-col justify-between relative border-b border-[#E6E8E0]">
-                    <div className="flex items-center justify-between z-10 gap-2">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white text-[#084036] shadow-sm">
+                  {/* Card Visual Top Cover Image */}
+                  <div className="h-44 bg-[#E7EFEA] relative overflow-hidden border-b border-[#E6E8E0]">
+                    <img
+                      src={resolveCourseCoverUrl(course)}
+                      alt={course.title}
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                    />
+                    <div className="absolute inset-x-0 top-0 p-4 flex items-center justify-between gap-2 bg-gradient-to-b from-[#084036]/45 to-transparent">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/95 text-[#084036] shadow-sm">
                         {course.batchTag}
                       </span>
                       {course.deliveryMode === "TEAMS_ONLY" ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#084036] text-[#8EF3B8]">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#084036] text-[#8EF3B8] shadow-sm">
                           <Radio className="w-3 h-3 animate-pulse" />
                           <span>Teams Live</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#8EF3B8] text-[#084036]">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#8EF3B8] text-[#084036] shadow-sm">
                           <Sparkles className="w-3 h-3" />
                           <span>Recorded + Live</span>
                         </span>
                       )}
                     </div>
-
-                    <div className="z-10">
-                      <h3 className="font-headline font-semibold text-[#084036] text-base line-clamp-2 leading-snug group-hover:text-[#147A65] transition-colors">
-                        {course.title}
-                      </h3>
-                    </div>
                   </div>
 
                   {/* Body Content */}
                   <div className="p-5 space-y-3">
+                    <h3 className="font-headline font-semibold text-[#084036] text-base line-clamp-2 leading-snug group-hover:text-[#147A65] transition-colors">
+                      {course.title}
+                    </h3>
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-semibold text-[#147A65]">
                         {course.deliveryMode === "TEAMS_ONLY" ? "Live Interactive Cohort" : "Comprehensive Track"}

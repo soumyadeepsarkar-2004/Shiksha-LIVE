@@ -216,17 +216,35 @@ export default async function CourseDetailPage({
           </div>
 
           {/* Crisp White Enrollment Action Card */}
-          <div className="bg-white rounded-3xl border border-[#E6E8E0] p-6 shadow-[0_18px_40px_-14px_rgba(8,64,54,0.12)] space-y-4">
-            <div className="flex items-center justify-between">
-              <h3 className="font-headline font-semibold text-lg text-[#084036]">
-                Enroll in this cohort
-              </h3>
-              <span className="text-xs font-semibold text-[#084036] bg-[#8EF3B8] px-3 py-1 rounded-full">
-                {course.pricePaise > 0
-                  ? `₹${(course.pricePaise / 100).toLocaleString("en-IN")}`
-                  : "Free Access"}
-              </span>
+          <div className="bg-white rounded-3xl border border-[#E6E8E0] overflow-hidden shadow-[0_18px_40px_-14px_rgba(8,64,54,0.12)]">
+            <div className="relative h-44 w-full bg-[#E7EFEA] border-b border-[#E6E8E0] overflow-hidden">
+              <img
+                src={course.coverUrl}
+                alt={course.title}
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-x-0 top-0 p-3.5 flex items-center justify-between gap-2 bg-gradient-to-b from-[#084036]/45 to-transparent">
+                <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/95 text-[#084036] shadow-xs">
+                  {course.batchTag}
+                </span>
+                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#8EF3B8] text-[#084036] shadow-xs">
+                  {course.pricePaise > 0
+                    ? `₹${(course.pricePaise / 100).toLocaleString("en-IN")}`
+                    : "Free Access"}
+                </span>
+              </div>
             </div>
+            <div className="p-6 space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="font-headline font-semibold text-lg text-[#084036]">
+                  Enroll in this cohort
+                </h3>
+                <span className="text-xs font-semibold text-[#084036] bg-[#8EF3B8] px-3 py-1 rounded-full">
+                  {course.pricePaise > 0
+                    ? `₹${(course.pricePaise / 100).toLocaleString("en-IN")}`
+                    : "Free Access"}
+                </span>
+              </div>
 
             <p className="text-xs text-[#4B5B56] leading-relaxed">
               Full access to modular lectures, live broadcast sessions, Daily Practice Problems (DPP), lecture notes, and verifiable digital certification upon completion.
@@ -260,6 +278,7 @@ export default async function CourseDetailPage({
                 <CheckCircle2 className="w-4 h-4 text-[#084036]" />
                 <span>100% Online • Mobile &amp; Desktop Compatible</span>
               </div>
+            </div>
             </div>
           </div>
         </div>

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { getCurrentSession } from "@/lib/auth";
 import { getCatalogCourses } from "@/services/course.service";
 import SikshaLogo from "@/components/brand/SikshaLogo";
+import { resolveCourseCoverUrl } from "@/lib/course-cover";
 import {
   ArrowLeft,
   ArrowRight,
@@ -152,18 +153,27 @@ export default async function FirstYearHubPage() {
                 <Link
                   key={c.id}
                   href={`/courses/${c.slug}`}
-                  className="bg-white rounded-3xl border border-[#E6E8E0] p-5 space-y-3 hover:shadow-md transition flex flex-col justify-between"
+                  className="bg-white rounded-3xl border border-[#E6E8E0] overflow-hidden hover:shadow-md transition flex flex-col justify-between group"
                 >
-                  <div className="space-y-2">
-                    <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-[10px] font-semibold">
-                      {c.batchTag}
-                    </span>
-                    <h3 className="text-base font-headline font-semibold text-[#084036]">
-                      {c.title}
-                    </h3>
-                    <p className="text-xs text-[#4B5B56] line-clamp-2">{c.description}</p>
+                  <div>
+                    <div className="relative h-36 w-full bg-[#E7EFEA] border-b border-[#E6E8E0] overflow-hidden">
+                      <img
+                        src={resolveCourseCoverUrl(c)}
+                        alt={c.title}
+                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      />
+                      <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white/95 border border-[#E6E8E0] text-[10px] font-semibold text-[#084036] shadow-xs">
+                        {c.batchTag}
+                      </span>
+                    </div>
+                    <div className="p-5 pb-3 space-y-2">
+                      <h3 className="text-base font-headline font-semibold text-[#084036]">
+                        {c.title}
+                      </h3>
+                      <p className="text-xs text-[#4B5B56] line-clamp-2">{c.description}</p>
+                    </div>
                   </div>
-                  <div className="flex items-center justify-between pt-3 border-t border-[#E6E8E0] text-xs font-semibold">
+                  <div className="flex items-center justify-between px-5 py-3.5 border-t border-[#E6E8E0] text-xs font-semibold">
                     <span className="text-[#147A65] flex items-center gap-1">
                       <Award className="w-3.5 h-3.5" />
                       {c.pricePaise > 0

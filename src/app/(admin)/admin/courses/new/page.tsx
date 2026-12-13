@@ -8,6 +8,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, Loader2, ArrowRight } from "lucide-react";
+import CourseCoverField from "@/components/admin/studio/CourseCoverField";
 
 export default function NewCourseWizardPage() {
   const router = useRouter();
@@ -15,6 +16,7 @@ export default function NewCourseWizardPage() {
   const [title, setTitle] = useState("");
   const [batchTag, setBatchTag] = useState("LAKSHYA 2026");
   const [durationLabel, setDurationLabel] = useState("");
+  const [thumbnailUrl, setThumbnailUrl] = useState("");
   const [deliveryMode, setDeliveryMode] = useState<"TEAMS_ONLY" | "RECORDED_AND_LIVE">("TEAMS_ONLY");
   const [description, setDescription] = useState("");
   const [moduleCount, setModuleCount] = useState(3);
@@ -37,6 +39,7 @@ export default function NewCourseWizardPage() {
           title,
           batchTag,
           durationLabel: durationLabel.trim() || null,
+          thumbnailUrl: thumbnailUrl.trim() || null,
           deliveryMode,
           description,
           moduleCount,
@@ -176,6 +179,16 @@ export default function NewCourseWizardPage() {
               className="mt-1.5 block w-full px-4 py-2.5 glass-input rounded-xl text-sm"
             />
           </div>
+
+          <CourseCoverField
+            value={thumbnailUrl}
+            onChange={setThumbnailUrl}
+            title={title}
+            batchTag={batchTag}
+            durationLabel={durationLabel}
+            deliveryMode={deliveryMode}
+            pricePaise={Math.max(0, Math.round(priceInr * 100))}
+          />
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-4 border-t border-[#E6E8E0]">
             <div>

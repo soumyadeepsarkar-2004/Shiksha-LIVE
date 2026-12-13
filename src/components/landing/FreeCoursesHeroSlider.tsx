@@ -14,8 +14,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Radio,
-  Sparkles,
 } from "lucide-react";
+import { resolveCourseCoverUrl } from "@/lib/course-cover";
 
 export interface FreeHeroCourseSlide {
   id: string;
@@ -23,6 +23,8 @@ export interface FreeHeroCourseSlide {
   title: string;
   batchTag: string;
   durationLabel?: string | null;
+  thumbnailUrl?: string | null;
+  fallbackVideoUrl?: string | null;
   description: string;
   deliveryMode: string;
   moduleCount: number;
@@ -60,57 +62,23 @@ export default function FreeCoursesHeroSlider({ freeCourses }: FreeCoursesHeroSl
   const prefersReducedMotion = useReducedMotion();
 
   const slides: FreeHeroCourseSlide[] =
-    freeCourses.length >= 2
+    freeCourses.length > 0
       ? freeCourses
-      : freeCourses.length === 1
-      ? [
-          ...freeCourses,
-          {
-            id: "free-masterclasses-promo",
-            slug: "masterclasses",
-            href: "/masterclasses",
-            title: "Sunday Free Live Masterclasses & Exam Sprints",
-            batchTag: "WEEKLY LIVE",
-            durationLabel: "60 Mins Interactive",
-            description:
-              "Join live 1st-year faculty doubt marathons, crack PYQs, and grab Pro batch scholarship coupons.",
-            deliveryMode: "TEAMS_ONLY",
-            moduleCount: 1,
-            lessonCount: 4,
-            ctaLabel: "Reserve Free Seat",
-            badgeText: "Free Session",
-          },
-        ]
       : [
           {
             id: "free-catalog-fallback",
             slug: "courses",
             href: "/courses?price=free",
-            title: "Explore Free Starter Cohorts & Quizzes",
+            title: "Free Starter Cohorts Opening Soon",
             batchTag: "FREE ACCESS",
-            durationLabel: "Self-Paced + Live",
+            durationLabel: "Structured Tracks",
             description:
-              "Start learning with structured modules, practice sets, and verifiable skill credentials at ₹0.",
+              "Explore published cohort courses with structured modules, quizzes, and verifiable skill credentials.",
             deliveryMode: "RECORDED_AND_LIVE",
-            moduleCount: 4,
-            lessonCount: 12,
-            ctaLabel: "Browse Free Courses",
-            badgeText: "Latest Free",
-          },
-          {
-            id: "free-masterclasses-fallback",
-            slug: "masterclasses",
-            href: "/masterclasses",
-            title: "Sunday Free Live Masterclasses & PYQ Sprints",
-            batchTag: "LIVE EVENTS",
-            durationLabel: "Weekly Sessions",
-            description:
-              "Reserve a free seat for upcoming 1st-year college masterclasses and live doubt clearing.",
-            deliveryMode: "TEAMS_ONLY",
             moduleCount: 1,
-            lessonCount: 4,
-            ctaLabel: "Reserve Free Seat",
-            badgeText: "Free Event",
+            lessonCount: 0,
+            ctaLabel: "Browse Free Courses",
+            badgeText: "Free Catalog",
           },
         ];
 
@@ -153,31 +121,37 @@ export default function FreeCoursesHeroSlider({ freeCourses }: FreeCoursesHeroSl
       {/* Top Strip: Latest Free Courses Header + Slide Controls */}
       <div className="flex items-center justify-between gap-2">
         <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#084036]">
-          <Sparkles className="w-3.5 h-3.5 text-[#147A65] shrink-0" />
+          <span className="w-2 h-2 rounded-full bg-[#147A65] shrink-0" aria-hidden="true" />
           <span>Latest Free Courses</span>
         </div>
 
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-[10px] font-mono font-semibold text-[#6D7D77] mr-0.5">
-            {safeIndex + 1}/{slides.length}
+        {slides.length > 1 ? (
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="text-[10px] font-mono font-semibold text-[#6D7D77] mr-0.5">
+              {safeIndex + 1}/{slides.length}
+            </span>
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous free course"
+              className="w-6 h-6 rounded-full bg-white border border-[#E6E8E0] text-[#084036] hover:bg-[#F3F2E7] flex items-center justify-center transition"
+            >
+              <ChevronLeft className="w-3.5 h-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next free course"
+              className="w-6 h-6 rounded-full bg-white border border-[#E6E8E0] text-[#084036] hover:bg-[#F3F2E7] flex items-center justify-center transition"
+            >
+              <ChevronRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        ) : (
+          <span className="px-2 py-0.5 rounded-full bg-[#E7FCEB] text-[#084036] text-[10px] font-semibold">
+            {freeCourses.length} Live
           </span>
-          <button
-            type="button"
-            onClick={goPrev}
-            aria-label="Previous free course"
-            className="w-6 h-6 rounded-full bg-white border border-[#E6E8E0] text-[#084036] hover:bg-[#F3F2E7] flex items-center justify-center transition"
-          >
-            <ChevronLeft className="w-3.5 h-3.5" />
-          </button>
-          <button
-            type="button"
-            onClick={goNext}
-            aria-label="Next free course"
-            className="w-6 h-6 rounded-full bg-white border border-[#E6E8E0] text-[#084036] hover:bg-[#F3F2E7] flex items-center justify-center transition"
-          >
-            <ChevronRight className="w-3.5 h-3.5" />
-          </button>
-        </div>
+        )}
       </div>
 
       {/* Sliding Course Card Viewport */}
@@ -202,16 +176,31 @@ export default function FreeCoursesHeroSlider({ freeCourses }: FreeCoursesHeroSl
               if (info.offset.x < -45) goNext();
               else if (info.offset.x > 45) goPrev();
             }}
-            className="bg-white border border-[#E6E8E0] rounded-xl p-3.5 sm:p-4 flex flex-col justify-between min-h-[192px] shadow-xs cursor-grab active:cursor-grabbing"
+            className="bg-white border border-[#E6E8E0] rounded-xl p-3 sm:p-3.5 flex flex-col justify-between min-h-[240px] shadow-xs cursor-grab active:cursor-grabbing"
           >
-            <div className="space-y-2">
-              <div className="flex flex-wrap items-center justify-between gap-1.5">
-                <span className="px-2 py-0.5 rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-[10px] font-semibold text-[#084036] uppercase tracking-wide">
-                  {activeSlide.batchTag}
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full bg-[#8EF3B8] text-[#084036] text-[10px] font-bold uppercase tracking-wider">
-                  {activeSlide.badgeText || (safeIndex === 0 ? "Latest • Free" : "Free")}
-                </span>
+            <div className="space-y-2.5">
+              <div className="relative h-24 w-full rounded-lg overflow-hidden bg-[#E7EFEA] border border-[#E6E8E0]">
+                <img
+                  src={resolveCourseCoverUrl({
+                    title: activeSlide.title,
+                    batchTag: activeSlide.batchTag,
+                    durationLabel: activeSlide.durationLabel,
+                    deliveryMode: activeSlide.deliveryMode,
+                    pricePaise: 0,
+                    thumbnailUrl: activeSlide.thumbnailUrl,
+                    fallbackVideoUrl: activeSlide.fallbackVideoUrl,
+                  })}
+                  alt={activeSlide.title}
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-x-0 top-0 p-2 flex items-center justify-between gap-1.5 bg-gradient-to-b from-[#084036]/45 to-transparent">
+                  <span className="px-2 py-0.5 rounded-full bg-white/95 text-[10px] font-semibold text-[#084036] uppercase tracking-wide shadow-xs">
+                    {activeSlide.batchTag}
+                  </span>
+                  <span className="px-2.5 py-0.5 rounded-full bg-[#8EF3B8] text-[#084036] text-[10px] font-bold uppercase tracking-wider shadow-xs">
+                    {activeSlide.badgeText || (safeIndex === 0 ? "Latest • Free" : "Free")}
+                  </span>
+                </div>
               </div>
 
               <h3 className="font-headline font-semibold text-sm sm:text-[15px] leading-snug text-[#084036] line-clamp-2">
