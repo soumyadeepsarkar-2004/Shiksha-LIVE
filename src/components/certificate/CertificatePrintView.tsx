@@ -162,25 +162,25 @@ export default function CertificatePrintView({ certificate }: CertificateViewPro
                 </div>
               )}
               <p className="text-xs text-[#6D7D77] italic">
-                a structured skill &amp; cohort training program evaluated by the SikshaLive Academic Council.
+                a structured skill &amp; cohort training program assessed on the SikshaLive platform.
               </p>
             </div>
           </div>
 
           {/* Signatures, MSME Seal & Verification Footer */}
           <div className="pt-6 sm:pt-8 border-t border-[#E6E8E0] grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-6 items-end">
-            {/* Academic Signatory */}
+            {/* Authorized Signatory */}
             <div className="space-y-1">
               <div className="font-serif italic font-bold text-[#084036] text-sm">
-                SikshaLive Academic Council
+                SikshaLive
               </div>
               <div className="w-48 border-b border-[#084036]/30" />
               <span className="text-[11px] font-semibold text-[#084036] block">
-                Office of Academic Assessment
+                Authorized Signatory
               </span>
               <span className="text-[10px] text-[#6D7D77] block">
-                Cohort Batch: {certificate.course.batchTag}
-                {certificate.course.durationLabel ? ` • ${certificate.course.durationLabel}` : ""} • Verified Assessment Ledger
+                {udyamNumber ? `MSME Udyam: ${udyamNumber} • ` : ""}Cohort Batch: {certificate.course.batchTag}
+                {certificate.course.durationLabel ? ` • ${certificate.course.durationLabel}` : ""}
               </span>
             </div>
 

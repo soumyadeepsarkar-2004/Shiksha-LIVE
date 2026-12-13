@@ -144,7 +144,7 @@ export default async function VerifyCertificatePage({
 
               <div className="p-3.5 rounded-2xl bg-[#F3F2E7] border border-[#E6E8E0] text-[11px] text-[#4B5B56] space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span>Issuing Body: <strong className="text-[#084036]">SikshaLive Academic Council</strong></span>
+                  <span>Issued by: <strong className="text-[#084036]">SikshaLive (Authorized Signatory)</strong></span>
                   <MsmeUdyamSeal udyamNumber={udyamNumber} variant="badge" />
                 </div>
                 <p className="text-[10px] text-[#6D7D77]">
