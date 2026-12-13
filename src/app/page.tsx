@@ -17,6 +17,7 @@ import {
   LandingTracksCarousel,
   LandingFaqAccordion,
 } from "@/components/landing/LandingInteractiveSections";
+import FreeCoursesHeroSlider from "@/components/landing/FreeCoursesHeroSlider";
 import {
   Globe,
   BookOpen,
@@ -68,6 +69,18 @@ export default async function HomePage() {
     viewerUserId: session?.sub,
   });
   const featuredCourses = courses.slice(0, 3);
+  const freeHeroCourses = courses
+    .filter((c) => c.pricePaise === 0)
+    .map((c) => ({
+      id: c.id,
+      slug: c.slug,
+      title: c.title,
+      batchTag: c.batchTag,
+      description: c.description,
+      deliveryMode: c.deliveryMode,
+      moduleCount: c.moduleCount,
+      lessonCount: c.lessonCount,
+    }));
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAFBF8] text-[#084036] overflow-x-clip">
@@ -266,36 +279,8 @@ export default async function HomePage() {
                   </div>
                 </div>
 
-                {/* High-Contrast Light Card Inside Dark Stage */}
-                <div className="md:col-span-5 bg-[#FAFBF8] text-[#084036] rounded-2xl p-4 sm:p-5 border border-[#E6E8E0] space-y-3.5 shadow-md">
-                  <div className="flex items-center justify-between text-xs font-semibold">
-                    <span>Cohort Mastery</span>
-                    <span className="text-[#147A65]">94% Complete</span>
-                  </div>
-                  <div className="h-2 rounded-full bg-[#E6E8E0] overflow-hidden">
-                    <div className="h-full w-[94%] rounded-full bg-[#084036]" />
-                  </div>
-                  <div className="space-y-2 text-xs">
-                    <div className="flex items-center justify-between bg-white border border-[#E6E8E0] rounded-xl px-3 py-2">
-                      <span className="font-medium text-[#084036]">Module Quiz &amp; DPP</span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#E7FCEB] text-[#084036] font-semibold text-[10px]">
-                        18 / 20 Passed
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between bg-white border border-[#E6E8E0] rounded-xl px-3 py-2">
-                      <span className="font-medium text-[#084036]">Scholar Profile</span>
-                      <span className="px-2 py-0.5 rounded-full bg-[#E7FCEB] text-[#084036] font-semibold text-[10px]">
-                        Badges Ready
-                      </span>
-                    </div>
-                    <div className="flex items-center justify-between bg-[#084036] text-white rounded-xl px-3 py-2">
-                      <span className="font-medium">Verified Certificate</span>
-                      <span className="text-[#8EF3B8] font-semibold text-[10px]">
-                        SHA-256 Sealed
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                {/* Auto-Sliding Latest Free Courses Showcase Inside Apple Classroom Window */}
+                <FreeCoursesHeroSlider freeCourses={freeHeroCourses} />
               </div>
             </div>
           </div>
@@ -367,9 +352,20 @@ export default async function HomePage() {
                   <div>
                     {/* Visual Thumbnail Area with Floating Top-Right White Tag */}
                     <div className="h-44 bg-gradient-to-br from-[#E7EFEA] via-[#DCE9E2] to-[#C8DFD4] p-4 flex flex-col justify-between relative">
-                      <span className="self-end bg-white text-[#084036] text-[10px] font-semibold px-3 py-1 rounded-full shadow-sm">
-                        {course.batchTag}
-                      </span>
+                      <div className="flex items-center justify-between gap-2 w-full">
+                        {course.pricePaise === 0 ? (
+                          <span className="bg-[#8EF3B8] text-[#084036] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
+                            Free
+                          </span>
+                        ) : (
+                          <span className="bg-[#084036] text-[#8EF3B8] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
+                            Cohort Pass
+                          </span>
+                        )}
+                        <span className="bg-white text-[#084036] text-[10px] font-semibold px-3 py-1 rounded-full shadow-sm">
+                          {course.batchTag}
+                        </span>
+                      </div>
                       <div className="w-10 h-10 rounded-xl bg-white/90 text-[#084036] flex items-center justify-center shadow-sm">
                         <GraduationCap className="w-5 h-5" />
                       </div>
@@ -390,9 +386,17 @@ export default async function HomePage() {
                   <div className="px-5 pb-5">
                     <Link
                       href={`/courses/${course.slug}`}
-                      className="inline-flex items-center justify-center px-4 py-2 rounded-full border border-[#084036]/25 text-xs font-medium text-[#084036] hover:bg-[#084036] hover:text-white transition"
+                      className={`inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-medium transition ${
+                        course.pricePaise > 0
+                          ? "bg-[#084036] text-white hover:bg-[#052E27]"
+                          : "border border-[#084036]/25 text-[#084036] hover:bg-[#084036] hover:text-white"
+                      }`}
                     >
-                      {course.isEnrolled ? "Continue cohort" : "Try for free"}
+                      {course.isEnrolled
+                        ? "Continue cohort"
+                        : course.pricePaise > 0
+                        ? "Unlock Cohort"
+                        : "Try for free"}
                     </Link>
                   </div>
                 </div>
