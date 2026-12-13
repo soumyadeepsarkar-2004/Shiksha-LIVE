@@ -227,6 +227,7 @@ export default function CourseSettingsTab({ course, onCourseUpdated }: CourseSet
           onChange={setThumbnailUrl}
           title={title}
           batchTag={batchTag}
+          description={description}
           durationLabel={durationLabel}
           deliveryMode={deliveryMode}
           pricePaise={Math.max(0, Math.round(priceInr * 100))}

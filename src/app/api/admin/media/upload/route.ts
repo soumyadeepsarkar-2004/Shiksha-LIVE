@@ -4,11 +4,9 @@
  * Validates admin authorization, path traversal, MIME allowlist, and 25MB size cap.
  */
 import { NextResponse } from "next/server";
-import { mkdir, writeFile } from "fs/promises";
 import path from "path";
-import { put } from "@vercel/blob";
 import { requireAdmin } from "@/lib/auth";
-import { isServerlessRuntime, isVercelBlobConfigured } from "@/lib/s3";
+import { persistMediaObject } from "@/lib/media-storage";
 import { validateMagicBytes } from "@/lib/security";
 import { handleApiError } from "@/lib/api-error";
 
@@ -98,65 +96,17 @@ export async function POST(req: Request) {
       );
     }
 
-    if (isVercelBlobConfigured()) {
-      const blob = await put(key, bytes, {
-        access: "private",
-        contentType: mimeType,
-        allowOverwrite: false,
-      });
-
-      return NextResponse.json(
-        {
-          success: true,
-          data: {
-            key: blob.pathname,
-            fileUrl: `/api/media/blob?key=${encodeURIComponent(blob.pathname)}`,
-            fileSizeBytes: file.size,
-            mimeType,
-          },
-        },
-        { status: 201 }
-      );
-    }
-
-    if (isServerlessRuntime()) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: {
-            code: "STORAGE_NOT_CONFIGURED",
-            message:
-              "Ephemeral filesystem uploads are disabled on serverless production. Configure Vercel Blob or S3/R2.",
-          },
-        },
-        { status: 503 }
-      );
-    }
-
-    const uploadsRoot = path.resolve(process.cwd(), "public", "uploads");
-    const destPath = path.resolve(uploadsRoot, key);
-    if (!destPath.startsWith(uploadsRoot + path.sep)) {
-      return NextResponse.json(
-        {
-          success: false,
-          error: { code: "PATH_TRAVERSAL", message: "Illegal storage path" },
-        },
-        { status: 400 }
-      );
-    }
-
-    await mkdir(path.dirname(destPath), { recursive: true });
-    await writeFile(destPath, new Uint8Array(bytes));
+    const stored = await persistMediaObject({
+      key,
+      bytes,
+      mimeType,
+      allowOverwrite: false,
+    });
 
     return NextResponse.json(
       {
         success: true,
-        data: {
-          key,
-          fileUrl: `/uploads/${key}`,
-          fileSizeBytes: file.size,
-          mimeType,
-        },
+        data: stored,
       },
       { status: 201 }
     );

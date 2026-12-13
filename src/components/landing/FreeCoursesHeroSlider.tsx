@@ -176,10 +176,10 @@ export default function FreeCoursesHeroSlider({ freeCourses }: FreeCoursesHeroSl
               if (info.offset.x < -45) goNext();
               else if (info.offset.x > 45) goPrev();
             }}
-            className="bg-white border border-[#E6E8E0] rounded-xl p-3 sm:p-3.5 flex flex-col justify-between min-h-[240px] shadow-xs cursor-grab active:cursor-grabbing"
+            className="bg-white border border-[#E6E8E0] rounded-xl p-3 sm:p-3.5 flex flex-col justify-between min-h-[260px] shadow-xs cursor-grab active:cursor-grabbing"
           >
             <div className="space-y-2.5">
-              <div className="relative h-24 w-full rounded-lg overflow-hidden bg-[#E7EFEA] border border-[#E6E8E0]">
+              <div className="relative aspect-[16/9] w-full rounded-lg overflow-hidden bg-[#E7EFEA] border border-[#E6E8E0]">
                 <img
                   src={resolveCourseCoverUrl({
                     title: activeSlide.title,
@@ -191,16 +191,17 @@ export default function FreeCoursesHeroSlider({ freeCourses }: FreeCoursesHeroSl
                     fallbackVideoUrl: activeSlide.fallbackVideoUrl,
                   })}
                   alt={activeSlide.title}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-cover object-center"
                 />
-                <div className="absolute inset-x-0 top-0 p-2 flex items-center justify-between gap-1.5 bg-gradient-to-b from-[#084036]/45 to-transparent">
-                  <span className="px-2 py-0.5 rounded-full bg-white/95 text-[10px] font-semibold text-[#084036] uppercase tracking-wide shadow-xs">
-                    {activeSlide.batchTag}
-                  </span>
-                  <span className="px-2.5 py-0.5 rounded-full bg-[#8EF3B8] text-[#084036] text-[10px] font-bold uppercase tracking-wider shadow-xs">
-                    {activeSlide.badgeText || (safeIndex === 0 ? "Latest • Free" : "Free")}
-                  </span>
-                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <span className="px-2 py-0.5 rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-[10px] font-semibold text-[#084036] uppercase tracking-wide">
+                  {activeSlide.batchTag}
+                </span>
+                <span className="px-2.5 py-0.5 rounded-full bg-[#8EF3B8] text-[#084036] text-[10px] font-bold uppercase tracking-wider">
+                  {activeSlide.badgeText || (safeIndex === 0 ? "Latest • Free" : "Free")}
+                </span>
               </div>
 
               <h3 className="font-headline font-semibold text-sm sm:text-[15px] leading-snug text-[#084036] line-clamp-2">

@@ -156,17 +156,17 @@ export default async function FirstYearHubPage() {
                   className="bg-white rounded-3xl border border-[#E6E8E0] overflow-hidden hover:shadow-md transition flex flex-col justify-between group"
                 >
                   <div>
-                    <div className="relative h-36 w-full bg-[#E7EFEA] border-b border-[#E6E8E0] overflow-hidden">
+                    <div className="relative aspect-[16/9] w-full bg-[#E7EFEA] border-b border-[#E6E8E0] overflow-hidden">
                       <img
                         src={resolveCourseCoverUrl(c)}
                         alt={c.title}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                        className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300"
                       />
-                      <span className="absolute top-3 left-3 px-2.5 py-0.5 rounded-full bg-white/95 border border-[#E6E8E0] text-[10px] font-semibold text-[#084036] shadow-xs">
-                        {c.batchTag}
-                      </span>
                     </div>
                     <div className="p-5 pb-3 space-y-2">
+                      <span className="inline-block px-2.5 py-0.5 rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-[10px] font-semibold text-[#084036]">
+                        {c.batchTag}
+                      </span>
                       <h3 className="text-base font-headline font-semibold text-[#084036]">
                         {c.title}
                       </h3>

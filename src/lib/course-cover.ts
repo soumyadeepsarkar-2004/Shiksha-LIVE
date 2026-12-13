@@ -3,7 +3,6 @@
  * @description Resolves course cover/banner image URLs across custom uploads,
  * YouTube video thumbnails, and branded OpenGraph fallback graphics.
  */
-import { buildOgImagePath } from "./og-url";
 import { parseYouTubeSource } from "./youtube";
 
 export interface CourseCoverSource {
@@ -34,6 +33,7 @@ export function isValidCourseThumbnailUrl(raw: string | null | undefined): boole
   if (
     trimmed.startsWith("/uploads/") ||
     trimmed.startsWith("/api/media/blob?") ||
+    trimmed.startsWith("/api/course-cover?") ||
     trimmed.startsWith("/api/og?") ||
     trimmed.startsWith("/brand/")
   ) {
@@ -74,7 +74,7 @@ export function extractYouTubeThumbnailUrl(rawInput: string | null | undefined):
  * Resolves the best available cover image URL for a course:
  * 1. Explicit Admin custom `thumbnailUrl` (uploaded banner or custom image URL)
  * 2. Automatic YouTube thumbnail from `fallbackVideoUrl`, `youtubeVideoUrls`, or curriculum lessons
- * 3. Crisp branded `/api/og` cover card tailored to the course title & cohort
+ * 3. Clean, borderless 16:9 `/api/course-cover` topic artwork with zero cropped text
  */
 export function resolveCourseCoverUrl(course: CourseCoverSource): string {
   const custom = normalizeCourseThumbnailUrl(course.thumbnailUrl);
@@ -93,17 +93,9 @@ export function resolveCourseCoverUrl(course: CourseCoverSource): string {
     if (ytThumb) return ytThumb;
   }
 
-  return buildOgImagePath({
-    kicker: course.batchTag || "SikshaLive Cohort",
-    headline: course.title,
-    subtitle:
-      course.durationLabel?.trim() ||
-      (course.deliveryMode === "TEAMS_ONLY" ? "Live Interactive Cohort" : "Recorded + Live Track"),
-    pills: [
-      course.pricePaise === 0 ? "Free Access" : "Cohort Pass",
-      "Verified Track",
-    ],
-    footerLeft: "sikshalive.online",
-    footerRight: "Cohort Program",
+  const params = new URLSearchParams({
+    title: (course.title || "SikshaLive Cohort").slice(0, 120),
+    batch: (course.batchTag || "SIKSHA").slice(0, 50),
   });
+  return `/api/course-cover?${params.toString()}`;
 }

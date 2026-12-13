@@ -354,30 +354,30 @@ export default async function HomePage() {
                   className="bg-white rounded-2xl border border-[#E6E8E0] overflow-hidden shadow-[0_10px_28px_-14px_rgba(8,64,54,0.08)] flex flex-col justify-between group hover:border-[#084036]/30 transition"
                 >
                   <div>
-                    {/* Visual Thumbnail Area with Floating Top Tags */}
-                    <div className="h-44 bg-[#E7EFEA] relative overflow-hidden border-b border-[#E6E8E0]">
+                    {/* 16:9 Unobstructed Cover Image */}
+                    <div className="aspect-[16/9] w-full bg-[#E7EFEA] relative overflow-hidden border-b border-[#E6E8E0]">
                       <img
                         src={resolveCourseCoverUrl(course)}
                         alt={course.title}
-                        className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                        className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300"
                       />
-                      <div className="absolute inset-x-0 top-0 p-4 flex items-center justify-between gap-2 bg-gradient-to-b from-[#084036]/45 to-transparent">
+                    </div>
+
+                    <div className="p-5 space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
                         {course.pricePaise === 0 ? (
-                          <span className="bg-[#8EF3B8] text-[#084036] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
+                          <span className="bg-[#8EF3B8] text-[#084036] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                             Free
                           </span>
                         ) : (
-                          <span className="bg-[#084036] text-[#8EF3B8] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-sm">
+                          <span className="bg-[#084036] text-[#8EF3B8] text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
                             Cohort Pass
                           </span>
                         )}
-                        <span className="bg-white/95 text-[#084036] text-[10px] font-semibold px-3 py-1 rounded-full shadow-sm">
+                        <span className="bg-[#F3F2E7] border border-[#E6E8E0] text-[#084036] text-[10px] font-semibold px-2.5 py-0.5 rounded-full">
                           {course.batchTag}
                         </span>
                       </div>
-                    </div>
-
-                    <div className="p-5 space-y-2">
                       <h3 className="font-headline font-medium text-base text-[#084036] line-clamp-2 group-hover:text-[#147A65] transition-colors">
                         {course.title}
                       </h3>

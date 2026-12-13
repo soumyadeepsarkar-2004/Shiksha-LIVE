@@ -228,33 +228,33 @@ export default async function CoursesCatalogPage({
                 className="bg-white rounded-2xl border border-[#E6E8E0] overflow-hidden shadow-[0_10px_28px_-14px_rgba(8,64,54,0.08)] hover:border-[#084036]/35 transition flex flex-col justify-between group"
               >
                 <div>
-                  {/* Card Visual Top Cover Image */}
-                  <div className="h-44 bg-[#E7EFEA] relative overflow-hidden border-b border-[#E6E8E0]">
+                  {/* 16:9 Unobstructed Cover Image */}
+                  <div className="aspect-[16/9] w-full bg-[#E7EFEA] relative overflow-hidden border-b border-[#E6E8E0]">
                     <img
                       src={resolveCourseCoverUrl(course)}
                       alt={course.title}
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      className="w-full h-full object-cover object-center group-hover:scale-[1.03] transition-transform duration-300"
                     />
-                    <div className="absolute inset-x-0 top-0 p-4 flex items-center justify-between gap-2 bg-gradient-to-b from-[#084036]/45 to-transparent">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/95 text-[#084036] shadow-sm">
+                  </div>
+
+                  {/* Body Content */}
+                  <div className="p-5 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-[#F3F2E7] border border-[#E6E8E0] text-[#084036]">
                         {course.batchTag}
                       </span>
                       {course.deliveryMode === "TEAMS_ONLY" ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#084036] text-[#8EF3B8] shadow-sm">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#084036] text-[#8EF3B8]">
                           <Radio className="w-3 h-3 animate-pulse" />
                           <span>Teams Live</span>
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-1 rounded-full bg-[#8EF3B8] text-[#084036] shadow-sm">
+                        <span className="inline-flex items-center gap-1 text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-[#8EF3B8] text-[#084036]">
                           <Sparkles className="w-3 h-3" />
                           <span>Recorded + Live</span>
                         </span>
                       )}
                     </div>
-                  </div>
-
-                  {/* Body Content */}
-                  <div className="p-5 space-y-3">
                     <h3 className="font-headline font-semibold text-[#084036] text-base line-clamp-2 leading-snug group-hover:text-[#147A65] transition-colors">
                       {course.title}
                     </h3>

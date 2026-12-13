@@ -217,22 +217,12 @@ export default async function CourseDetailPage({
 
           {/* Crisp White Enrollment Action Card */}
           <div className="bg-white rounded-3xl border border-[#E6E8E0] overflow-hidden shadow-[0_18px_40px_-14px_rgba(8,64,54,0.12)]">
-            <div className="relative h-44 w-full bg-[#E7EFEA] border-b border-[#E6E8E0] overflow-hidden">
+            <div className="relative aspect-[16/9] w-full bg-[#E7EFEA] border-b border-[#E6E8E0] overflow-hidden">
               <img
                 src={course.coverUrl}
                 alt={course.title}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover object-center"
               />
-              <div className="absolute inset-x-0 top-0 p-3.5 flex items-center justify-between gap-2 bg-gradient-to-b from-[#084036]/45 to-transparent">
-                <span className="text-[10px] font-semibold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/95 text-[#084036] shadow-xs">
-                  {course.batchTag}
-                </span>
-                <span className="text-[10px] font-bold px-2.5 py-1 rounded-full bg-[#8EF3B8] text-[#084036] shadow-xs">
-                  {course.pricePaise > 0
-                    ? `₹${(course.pricePaise / 100).toLocaleString("en-IN")}`
-                    : "Free Access"}
-                </span>
-              </div>
             </div>
             <div className="p-6 space-y-4">
               <div className="flex items-center justify-between">

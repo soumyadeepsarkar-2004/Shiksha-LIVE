@@ -64,9 +64,13 @@ export async function GET(req: Request) {
     }
 
     const headers = new Headers();
-    headers.set("Content-Type", result.blob.contentType || "application/octet-stream");
+    const contentType = result.blob.contentType || "application/octet-stream";
+    headers.set("Content-Type", contentType);
     headers.set("Cache-Control", isProtected ? "private, no-store" : "public, max-age=86400");
     headers.set("X-Content-Type-Options", "nosniff");
+    if (contentType.toLowerCase().includes("svg")) {
+      headers.set("Content-Security-Policy", "default-src 'none'; sandbox");
+    }
     const contentRange = result.headers?.get("content-range");
     const contentLength = result.headers?.get("content-length");
     const acceptRanges = result.headers?.get("accept-ranges");

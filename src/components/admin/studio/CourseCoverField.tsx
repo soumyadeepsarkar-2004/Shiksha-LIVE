@@ -1,12 +1,12 @@
 /**
  * @module src/components/admin/studio/CourseCoverField.tsx
- * @description Reusable course cover / banner uploader with custom PNG/JPG/WEBP upload,
- * image URL input, YouTube thumbnail auto-extraction, and live cover preview.
+ * @description Reusable 16:9 course cover / banner editor with AI topic cover generation,
+ * custom PNG/JPG/WEBP upload, URL input, and YouTube thumbnail extraction.
  */
 "use client";
 
 import { useRef, useState } from "react";
-import { ImagePlus, Loader2, RotateCcw, Youtube } from "lucide-react";
+import { ImagePlus, Loader2, RotateCcw, Wand2, Youtube } from "lucide-react";
 import {
   extractYouTubeThumbnailUrl,
   resolveCourseCoverUrl,
@@ -17,6 +17,7 @@ interface CourseCoverFieldProps {
   onChange: (nextUrl: string) => void;
   title?: string;
   batchTag?: string;
+  description?: string;
   durationLabel?: string;
   deliveryMode?: string;
   pricePaise?: number;
@@ -28,6 +29,7 @@ export default function CourseCoverField({
   onChange,
   title,
   batchTag,
+  description,
   durationLabel,
   deliveryMode,
   pricePaise,
@@ -36,6 +38,8 @@ export default function CourseCoverField({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [ytInput, setYtInput] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [generating, setGenerating] = useState(false);
+  const [variationCount, setVariationCount] = useState(1);
   const [helperMsg, setHelperMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -55,6 +59,7 @@ export default function CourseCoverField({
 
   const isCustom = Boolean(value.trim());
   const isYtUrl = Boolean(value.trim() && value.includes("img.youtube.com/vi/"));
+  const isAiGenerated = Boolean(value.trim() && value.includes("thumbnails/ai-"));
 
   const handleFileUpload = async (file: File) => {
     setErrorMsg(null);
@@ -90,6 +95,49 @@ export default function CourseCoverField({
     }
   };
 
+  const handleGenerateAiCover = async () => {
+    setErrorMsg(null);
+    setHelperMsg(null);
+    const trimmedTitle = title?.trim() || "";
+    if (trimmedTitle.length < 2) {
+      setErrorMsg("Enter a course title first so the AI can design a matching cover.");
+      return;
+    }
+
+    setGenerating(true);
+    try {
+      const nextSeed = variationCount;
+      setVariationCount((c) => c + 1);
+      const res = await fetch("/api/admin/courses/cover/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          title: trimmedTitle,
+          batchTag: batchTag?.trim() || undefined,
+          description: description?.trim() || undefined,
+          variationSeed: nextSeed,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (!res.ok || !json?.success || !json?.data?.fileUrl) {
+        setErrorMsg(json?.error?.message || "AI cover generation failed.");
+        return;
+      }
+      onChange(json.data.fileUrl);
+      const modeLabel =
+        json.data.method === "gemini-image"
+          ? "Gemini AI studio cover generated & saved."
+          : json.data.method === "gemini-art-director"
+            ? "Gemini AI topic artwork generated & saved (16:9 vector)."
+            : "Topic-matched 16:9 vector cover generated & saved.";
+      setHelperMsg(modeLabel);
+    } catch {
+      setErrorMsg("Network error while generating AI cover.");
+    } finally {
+      setGenerating(false);
+    }
+  };
+
   const handleExtractYouTube = () => {
     setErrorMsg(null);
     setHelperMsg(null);
@@ -109,10 +157,10 @@ export default function CourseCoverField({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <label className="block text-xs font-semibold text-[#084036] uppercase tracking-wider">
-            Course Cover / Banner Image
+            Course Cover / Banner Image (16:9)
           </label>
           <p className="text-[11px] text-[#6D7D77]">
-            Upload a custom banner, extract a YouTube video thumbnail, or leave blank for automatic fallback.
+            Generate a topic-matched AI cover, upload a custom banner, extract a YouTube thumbnail, or keep automatic fallback.
           </p>
         </div>
         {isCustom && (
@@ -121,7 +169,7 @@ export default function CourseCoverField({
             onClick={() => {
               onChange("");
               setErrorMsg(null);
-              setHelperMsg("Reset to automatic cover fallback.");
+              setHelperMsg("Reset to automatic topic cover.");
             }}
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-white border border-[#E6E8E0] text-[11px] font-medium text-[#4B5B56] hover:text-[#084036] hover:border-[#084036]/40 transition"
           >
@@ -131,10 +179,10 @@ export default function CourseCoverField({
         )}
       </div>
 
-      {/* Live Preview + Upload/Actions */}
+      {/* Live 16:9 Preview + Controls */}
       <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center">
         <div className="sm:col-span-5">
-          <div className="relative h-32 w-full rounded-xl overflow-hidden bg-[#E7EFEA] border border-[#E6E8E0]">
+          <div className="relative aspect-[16/9] w-full rounded-xl overflow-hidden bg-[#E7EFEA] border border-[#E6E8E0]">
             <img
               src={previewUrl}
               alt={title || "Course cover preview"}
@@ -143,17 +191,33 @@ export default function CourseCoverField({
             <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-white/95 text-[#084036] text-[10px] font-semibold shadow-xs">
               {isYtUrl
                 ? "YouTube Thumbnail"
-                : isCustom
-                  ? "Custom Cover"
-                  : firstCurriculumYtThumb
-                    ? "Auto (Course YouTube)"
-                    : "Auto Branded Cover"}
+                : isAiGenerated
+                  ? "AI Generated Cover"
+                  : isCustom
+                    ? "Custom Cover"
+                    : firstCurriculumYtThumb
+                      ? "Auto (Course YouTube)"
+                      : "Auto Topic Cover"}
             </span>
           </div>
         </div>
 
         <div className="sm:col-span-7 space-y-2.5">
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              disabled={generating || uploading}
+              onClick={() => void handleGenerateAiCover()}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#147A65] hover:bg-[#084036] text-white text-xs font-semibold transition disabled:opacity-60"
+            >
+              {generating ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Wand2 className="w-3.5 h-3.5" />
+              )}
+              <span>{generating ? "Generating..." : "Generate AI Cover"}</span>
+            </button>
+
             <input
               ref={fileInputRef}
               type="file"
@@ -166,7 +230,7 @@ export default function CourseCoverField({
             />
             <button
               type="button"
-              disabled={uploading}
+              disabled={uploading || generating}
               onClick={() => fileInputRef.current?.click()}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[#084036] hover:bg-[#052E27] text-[#8EF3B8] text-xs font-semibold transition disabled:opacity-60"
             >
@@ -175,7 +239,7 @@ export default function CourseCoverField({
               ) : (
                 <ImagePlus className="w-3.5 h-3.5" />
               )}
-              <span>{uploading ? "Uploading..." : "Upload Cover Image"}</span>
+              <span>{uploading ? "Uploading..." : "Upload Image"}</span>
             </button>
 
             {firstCurriculumYtThumb && (
@@ -189,7 +253,7 @@ export default function CourseCoverField({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-[#E6E8E0] hover:border-[#084036]/40 text-[#084036] text-xs font-semibold transition"
               >
                 <Youtube className="w-3.5 h-3.5 text-red-600" />
-                <span>Use Course YouTube Thumbnail</span>
+                <span>Use Video Thumbnail</span>
               </button>
             )}
           </div>

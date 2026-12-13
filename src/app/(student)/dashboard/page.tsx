@@ -675,19 +675,19 @@ export default async function StudentDashboardPage({
                   >
                     {/* Left Course Information Block */}
                     <div className="flex flex-col sm:flex-row sm:items-start gap-4 flex-1">
-                      <div className="relative w-full sm:w-32 h-32 sm:h-24 rounded-xl bg-[#E7EFEA] border border-[#E6E8E0] overflow-hidden shrink-0">
+                      <div className="relative w-full sm:w-44 aspect-[16/9] rounded-xl bg-[#E7EFEA] border border-[#E6E8E0] overflow-hidden shrink-0">
                         <img
                           src={resolveCourseCoverUrl(enr.course)}
                           alt={enr.course.title}
-                          className="w-full h-full object-cover"
+                          className="w-full h-full object-cover object-center"
                         />
-                        <span className="absolute bottom-2 left-2 px-2 py-0.5 rounded-full bg-white/95 text-[#084036] text-[9px] font-semibold tracking-tight uppercase shadow-xs">
-                          {enr.course.batchTag}
-                        </span>
                       </div>
 
                       <div className="space-y-2 flex-1">
                         <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-[10px] font-semibold text-[#084036] bg-[#F3F2E7] border border-[#E6E8E0] px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+                            {enr.course.batchTag}
+                          </span>
                           <span className="text-[10px] font-semibold text-[#084036] bg-[#8EF3B8]/50 px-2.5 py-0.5 rounded-full">
                             Offered by SikshaLive Academic Faculty
                           </span>
