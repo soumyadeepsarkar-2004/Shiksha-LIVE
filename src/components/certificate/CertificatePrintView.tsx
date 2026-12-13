@@ -162,25 +162,55 @@ export default function CertificatePrintView({ certificate }: CertificateViewPro
                 </div>
               )}
               <p className="text-xs text-[#6D7D77] italic">
-                a structured skill &amp; cohort training program assessed on the SikshaLive platform.
+                a structured skill &amp; cohort training program evaluated by the SikshaLive Academic Council.
               </p>
             </div>
           </div>
 
           {/* Signatures, MSME Seal & Verification Footer */}
           <div className="pt-6 sm:pt-8 border-t border-[#E6E8E0] grid grid-cols-1 sm:grid-cols-3 print:grid-cols-3 gap-6 items-end">
-            {/* Authorized Signatory */}
+            {/* Handwritten Fountain-Pen Signature + SikshaLive Academic Council + Authorized Signatory */}
             <div className="space-y-1">
-              <div className="font-serif italic font-bold text-[#084036] text-sm">
-                SikshaLive
+              <div className="h-12 flex items-end">
+                <svg
+                  viewBox="0 0 220 56"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="h-11 w-44 text-[#084036]"
+                  aria-label="Handwritten signature of SikshaLive Academic Council"
+                >
+                  <path
+                    d="M 28 14 C 16 14, 10 23, 21 27 C 32 31, 35 42, 18 45 C 10 46, 6 40, 13 36 C 24 30, 38 22, 46 13 C 42 25, 39 36, 42 40 C 44 43, 52 34, 57 29 C 56 35, 56 39, 60 39 C 65 39, 71 25, 76 15 C 72 28, 69 38, 71 41 C 74 35, 83 28, 86 30 C 88 32, 79 36, 76 38 C 80 41, 88 41, 96 34 C 103 28, 107 26, 105 32 C 103 36, 109 38, 117 31 C 124 25, 128 14, 129 14 C 125 27, 122 37, 126 39 C 131 41, 137 33, 141 29 C 141 35, 142 39, 147 38 C 154 37, 162 20, 165 13 C 158 29, 155 40, 162 41 C 169 42, 179 27, 187 22"
+                    stroke="currentColor"
+                    strokeWidth="2.15"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M 55 21 C 56 20, 58 20, 58 21"
+                    stroke="currentColor"
+                    strokeWidth="2.4"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M 16 49 C 68 42, 132 41, 198 44"
+                    stroke="#147A65"
+                    strokeWidth="1.25"
+                    strokeLinecap="round"
+                    strokeOpacity="0.85"
+                  />
+                </svg>
               </div>
-              <div className="w-48 border-b border-[#084036]/30" />
-              <span className="text-[11px] font-semibold text-[#084036] block">
+              <div className="w-52 border-b border-[#084036]/35" />
+              <span className="text-xs font-headline font-semibold text-[#084036] block pt-0.5">
+                SikshaLive Academic Council
+              </span>
+              <span className="text-[11px] font-medium text-[#147A65] block">
                 Authorized Signatory
               </span>
               <span className="text-[10px] text-[#6D7D77] block">
                 {udyamNumber ? `MSME Udyam: ${udyamNumber} • ` : ""}Cohort Batch: {certificate.course.batchTag}
-                {certificate.course.durationLabel ? ` • ${certificate.course.durationLabel}` : ""}
+                {certificate.course.durationLabel ? ` • ${certificate.course.durationLabel}` : ""} • Verified Assessment Ledger
               </span>
             </div>
 
