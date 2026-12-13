@@ -55,6 +55,10 @@ import {
   Star,
   PanelLeftClose,
   PanelLeftOpen,
+  Moon,
+  Sun,
+  Focus,
+  Minimize2,
 } from "lucide-react";
 
 interface LessonMaterial {
@@ -260,6 +264,9 @@ export default function CoursePlayerWorkspace({
   const [progressPct, setProgressPct] = useState(initialProgressPct);
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
+  const [focusMode, setFocusMode] = useState(false);
+  const [focusSidebarOpen, setFocusSidebarOpen] = useState(false);
+  const [nightMode, setNightMode] = useState(false);
   const [updatingComplete, setUpdatingComplete] = useState(false);
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [workspaceLoading, setWorkspaceLoading] = useState(true);
@@ -269,19 +276,78 @@ export default function CoursePlayerWorkspace({
   } | null>(null);
   const lastSyncedPctRef = useRef<Record<string, number>>({ ...initialWatchedPctByLesson });
   const iframeWatchedSecRef = useRef<Record<string, number>>({});
+  const nativeVideoRef = useRef<HTMLVideoElement | null>(null);
 
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth >= 768) {
       setSidebarOpen(true);
     }
+    try {
+      const savedNight = window.localStorage.getItem("sikshalive-player-night");
+      if (savedNight === "1") {
+        setNightMode(true);
+      }
+    } catch {
+      // Ignore storage restrictions
+    }
+  }, []);
+
+  useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && window.innerWidth < 768) {
-        setSidebarOpen(false);
+      const target = e.target as HTMLElement | null;
+      const isEditable =
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable);
+
+      if (e.key === "Escape") {
+        if (focusSidebarOpen) {
+          setFocusSidebarOpen(false);
+          return;
+        }
+        if (typeof window !== "undefined" && window.innerWidth < 768 && sidebarOpen) {
+          setSidebarOpen(false);
+          return;
+        }
+        if (focusMode) {
+          setFocusMode(false);
+          return;
+        }
+      }
+
+      if (!isEditable && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key === "f" || e.key === "F")) {
+        setFocusMode((prev) => {
+          const next = !prev;
+          if (next) setFocusSidebarOpen(false);
+          return next;
+        });
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, []);
+  }, [focusMode, focusSidebarOpen, sidebarOpen]);
+
+  const toggleNightMode = () => {
+    setNightMode((prev) => {
+      const next = !prev;
+      try {
+        window.localStorage.setItem("sikshalive-player-night", next ? "1" : "0");
+      } catch {
+        // Ignore storage restrictions
+      }
+      return next;
+    });
+  };
+
+  const toggleFocusMode = () => {
+    setFocusMode((prev) => {
+      const next = !prev;
+      setFocusSidebarOpen(false);
+      return next;
+    });
+  };
 
   const flashWorkspaceFeedback = (type: "success" | "error", text: string) => {
     setWorkspaceFeedback({ type, text });
@@ -318,6 +384,15 @@ export default function CoursePlayerWorkspace({
   // Video Player Controls
   const [playbackSpeed, setPlaybackSpeed] = useState<string>("1.0x");
   const [isAudioOnlyMode, setIsAudioOnlyMode] = useState(false);
+
+  // Sync speed changes immediately into native recorded/uploaded HTML5 video elements
+  useEffect(() => {
+    if (!nativeVideoRef.current) return;
+    const rate = parseFloat(playbackSpeed.replace("x", ""));
+    if (!Number.isNaN(rate)) {
+      nativeVideoRef.current.playbackRate = rate;
+    }
+  }, [playbackSpeed, activeLessonId]);
 
   // DPP (Daily Practice Problems) State
   const [dppSelectedAnswers, setDppSelectedAnswers] = useState<Record<string, number>>({});
@@ -940,16 +1015,28 @@ Verified by SikshaLive Academic Faculty Lead
     0
   );
 
+  const isAnyDrawerOpen = focusMode ? focusSidebarOpen : sidebarOpen;
+
   return (
-    <div className="flex-1 flex flex-col min-h-[calc(100vh-4rem)] md:h-[calc(100vh-4rem)] md:overflow-hidden bg-[#FAFBF8] text-[#084036]">
+    <div
+      data-player-theme={nightMode ? "night" : "light"}
+      data-focus-mode={focusMode ? "on" : "off"}
+      className={`flex-1 flex flex-col bg-[#FAFBF8] text-[#084036] transition-colors duration-200 ${
+        nightMode ? "player-night" : ""
+      } ${
+        focusMode
+          ? "fixed inset-0 z-50 h-[100dvh] w-full overflow-hidden"
+          : "min-h-[calc(100vh-4rem)] md:h-[calc(100vh-4rem)] md:overflow-hidden"
+      }`}
+    >
       {/* Top Editorial Navigation Strip */}
       <header className="relative md:sticky md:top-0 glass-nav px-3 sm:px-6 h-14 flex items-center justify-between shrink-0 z-20 md:z-30 gap-2">
-        <div className="flex items-center space-x-2 sm:space-x-3 min-w-0 pr-2">
+        <div className="flex items-center space-x-1.5 sm:space-x-2.5 min-w-0 pr-1">
           <button
             type="button"
             onClick={handleExitCourse}
             aria-label="Exit course player and go back"
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-[#084036] rounded-full bg-white hover:bg-[#F3F2E7] border border-[#E6E8E0] transition shrink-0"
+            className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-semibold text-[#084036] rounded-full bg-white hover:bg-[#F3F2E7] border border-[#E6E8E0] transition shrink-0"
             title="Exit Course Player"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
@@ -959,7 +1046,9 @@ Verified by SikshaLive Academic Faculty Lead
           <button
             type="button"
             onClick={() => {
-              if (typeof window !== "undefined" && window.innerWidth < 768) {
+              if (focusMode) {
+                setFocusSidebarOpen((prev) => !prev);
+              } else if (typeof window !== "undefined" && window.innerWidth < 768) {
                 setSidebarOpen(!sidebarOpen);
               } else {
                 setDesktopSidebarOpen(!desktopSidebarOpen);
@@ -970,47 +1059,92 @@ Verified by SikshaLive Academic Faculty Lead
             title="Show or Hide Syllabus"
           >
             <Menu className="w-3.5 h-3.5 md:hidden" />
-            {desktopSidebarOpen ? (
+            {(focusMode ? focusSidebarOpen : desktopSidebarOpen) ? (
               <PanelLeftClose className="hidden md:block w-3.5 h-3.5 text-[#147A65]" />
             ) : (
               <PanelLeftOpen className="hidden md:block w-3.5 h-3.5 text-[#147A65]" />
             )}
-            <span>Syllabus</span>
+            <span className="hidden sm:inline">Syllabus</span>
           </button>
 
-          <SikshaLogo variant="light" size="sm" href="/dashboard" className="md:hidden shrink-0" />
+          {!focusMode && (
+            <SikshaLogo
+              variant={nightMode ? "dark" : "light"}
+              size="sm"
+              href="/dashboard"
+              className="md:hidden shrink-0"
+            />
+          )}
 
           <Link
             href={course.slug ? `/courses/${course.slug}` : "/courses"}
             title="Open Course Details & Reviews"
             className="hidden sm:flex items-center space-x-2 truncate border-l border-[#E6E8E0] md:border-l-0 pl-3 md:pl-1 hover:text-[#147A65] transition"
           >
-            <span className="text-[10px] font-semibold uppercase tracking-wider text-[#084036] bg-[#8EF3B8] px-2.5 py-0.5 rounded-full shrink-0">
-              {course.batchTag}
-            </span>
+            {!focusMode && (
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[#084036] bg-[#8EF3B8] px-2.5 py-0.5 rounded-full shrink-0">
+                {course.batchTag}
+              </span>
+            )}
             <span className="font-semibold text-sm text-[#084036] truncate">
               {course.title}
             </span>
           </Link>
         </div>
 
-        {/* Live Attendance & Completion CTA */}
-        <div className="flex items-center space-x-2.5 sm:space-x-4 shrink-0">
-          <div className="hidden lg:flex items-center space-x-2 text-xs text-red-700 bg-red-50 px-3 py-1 rounded-full border border-red-200">
-            <Radio className="w-3.5 h-3.5 text-red-600 animate-pulse" />
-            <span className="font-semibold">Live Cohort Session</span>
-          </div>
-
-          <div className="hidden md:flex items-center space-x-2 text-xs text-[#4B5B56]">
-            <span>Progress:</span>
-            <div className="w-20 h-2 bg-[#F3F2E7] border border-[#E6E8E0] rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#084036] rounded-full transition-all duration-300"
-                style={{ width: `${progressPct}%` }}
-              />
+        {/* Workspace Controls, Night Theme, Focus Toggle & Completion CTA */}
+        <div className="flex items-center space-x-1.5 sm:space-x-2.5 shrink-0">
+          {!focusMode && (
+            <div className="hidden xl:flex items-center space-x-2 text-xs text-red-700 bg-red-50 px-3 py-1 rounded-full border border-red-200">
+              <Radio className="w-3.5 h-3.5 text-red-600 animate-pulse" />
+              <span className="font-semibold">Live Cohort Session</span>
             </div>
-            <span className="font-semibold text-[#084036]">{progressPct}%</span>
-          </div>
+          )}
+
+          {!focusMode && (
+            <div className="hidden lg:flex items-center space-x-2 text-xs text-[#4B5B56]">
+              <span>Progress:</span>
+              <div className="w-20 h-2 bg-[#F3F2E7] border border-[#E6E8E0] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[#084036] rounded-full transition-all duration-300"
+                  style={{ width: `${progressPct}%` }}
+                />
+              </div>
+              <span className="font-semibold text-[#084036]">{progressPct}%</span>
+            </div>
+          )}
+
+          <button
+            type="button"
+            onClick={toggleNightMode}
+            aria-label={nightMode ? "Switch player to Light mode" : "Switch player to Night mode"}
+            aria-pressed={nightMode}
+            title={nightMode ? "Switch to Light Mode" : "Night Eye-Comfort Mode"}
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 ${
+              nightMode
+                ? "bg-[#8EF3B8] text-[#084036] border-[#8EF3B8] hover:bg-[#74E9A5]"
+                : "bg-white text-[#084036] border-[#E6E8E0] hover:bg-[#F3F2E7]"
+            }`}
+          >
+            {nightMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            <span className="hidden md:inline">{nightMode ? "Day" : "Night"}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={toggleFocusMode}
+            aria-label={focusMode ? "Exit Focus Mode" : "Enter Focus Mode"}
+            aria-pressed={focusMode}
+            title={focusMode ? "Exit Focus Mode (Esc or F)" : "Distraction-Free Focus Mode (F)"}
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 ${
+              focusMode
+                ? "bg-[#8EF3B8] text-[#084036] border-[#8EF3B8] hover:bg-[#74E9A5] shadow-sm"
+                : "bg-white text-[#084036] border-[#E6E8E0] hover:bg-[#F3F2E7]"
+            }`}
+          >
+            {focusMode ? <Minimize2 className="w-3.5 h-3.5" /> : <Focus className="w-3.5 h-3.5" />}
+            <span>{focusMode ? "Exit Focus" : "Focus"}</span>
+          </button>
 
           <button
             onClick={handleToggleComplete}
@@ -1020,7 +1154,7 @@ Verified by SikshaLive Academic Faculty Lead
                 ? `Watch at least ${effectiveRequiredWatchPct}% of this video (${currentWatchPct}% watched)`
                 : undefined
             }
-            className={`inline-flex items-center space-x-1.5 px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition shadow-sm ${
+            className={`inline-flex items-center space-x-1.5 px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold transition shadow-sm shrink-0 ${
               isCompleted
                 ? "bg-[#8EF3B8] text-[#084036] border border-[#084036]/15 hover:bg-[#74E9A5]"
                 : !isWatchEligible
@@ -1048,21 +1182,33 @@ Verified by SikshaLive Academic Faculty Lead
       </header>
 
       <div className="flex-1 flex overflow-hidden relative">
-        {/* Mobile Backdrop Scrim */}
-        {sidebarOpen && (
+        {/* Sidebar Drawer Backdrop Scrim (Mobile OR Desktop inside Focus Mode) */}
+        {isAnyDrawerOpen && (
           <div
-            className="fixed inset-0 bg-[#084036]/40 backdrop-blur-sm z-40 md:hidden"
-            onClick={() => setSidebarOpen(false)}
+            className={`fixed inset-0 bg-[#084036]/45 backdrop-blur-sm z-40 ${
+              focusMode ? "" : "md:hidden"
+            }`}
+            onClick={() => {
+              if (focusMode) {
+                setFocusSidebarOpen(false);
+              } else {
+                setSidebarOpen(false);
+              }
+            }}
           />
         )}
 
         {/* Left Modular Syllabus Sidebar */}
         <aside
           className={`${
-            sidebarOpen ? "translate-x-0" : "-translate-x-full"
-          } ${
-            desktopSidebarOpen ? "md:flex md:translate-x-0" : "md:hidden"
-          } fixed md:static top-0 bottom-0 left-0 md:top-auto md:bottom-auto z-50 md:z-30 w-[85vw] max-w-[320px] sm:w-80 sm:min-w-[320px] bg-white border-r border-[#E6E8E0] flex flex-col justify-between transition-transform duration-300 ease-in-out shadow-xl md:shadow-none`}
+            focusMode
+              ? `fixed top-0 bottom-0 left-0 z-50 flex ${
+                  focusSidebarOpen ? "translate-x-0" : "-translate-x-full pointer-events-none"
+                }`
+              : `${sidebarOpen ? "translate-x-0" : "-translate-x-full"} ${
+                  desktopSidebarOpen ? "md:flex md:translate-x-0" : "md:hidden"
+                } fixed md:static top-0 bottom-0 left-0 md:top-auto md:bottom-auto z-50 md:z-30 flex md:shadow-none`
+          } w-[85vw] max-w-[320px] sm:w-80 sm:min-w-[320px] bg-white border-r border-[#E6E8E0] flex-col justify-between transition-transform duration-300 ease-in-out shadow-xl`}
         >
           {/* Sidebar Top: Course Navigation Headings */}
           <div className="p-4 border-b border-[#E6E8E0] bg-[#F3F2E7] flex items-center justify-between gap-2">
@@ -1080,9 +1226,15 @@ Verified by SikshaLive Academic Faculty Lead
               </span>
               <button
                 type="button"
-                onClick={() => setSidebarOpen(false)}
+                onClick={() => {
+                  if (focusMode) {
+                    setFocusSidebarOpen(false);
+                  } else {
+                    setSidebarOpen(false);
+                  }
+                }}
                 aria-label="Close Syllabus Drawer"
-                className="md:hidden p-1.5 rounded-full bg-white border border-[#E6E8E0] text-[#084036]"
+                className={`${focusMode ? "" : "md:hidden"} p-1.5 rounded-full bg-white border border-[#E6E8E0] text-[#084036]`}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -1112,7 +1264,11 @@ Verified by SikshaLive Academic Faculty Lead
                         key={lesson.id}
                         onClick={() => {
                           setActiveLessonId(lesson.id);
-                          if (window.innerWidth < 768) setSidebarOpen(false);
+                          if (focusMode) {
+                            setFocusSidebarOpen(false);
+                          } else if (window.innerWidth < 768) {
+                            setSidebarOpen(false);
+                          }
                         }}
                         className={`w-full p-2.5 rounded-xl flex items-center justify-between text-left text-xs transition ${
                           isActive
@@ -1204,11 +1360,18 @@ Verified by SikshaLive Academic Faculty Lead
               sessionTitle={course.teamsSchedule.sessionTitle}
               teamsMeetingUrl={course.teamsSchedule.teamsMeetingUrl}
               scheduledAt={course.teamsSchedule.scheduledAt}
+              compact={focusMode}
             />
           )}
 
           {/* Active Lesson Viewport */}
-          <div className="flex-1 p-4 sm:p-6 md:p-10 max-w-4xl w-full mx-auto space-y-6">
+          <div
+            className={`flex-1 w-full mx-auto transition-all duration-200 ${
+              focusMode
+                ? "p-3 sm:p-5 md:p-7 max-w-6xl space-y-5"
+                : "p-4 sm:p-6 md:p-10 max-w-4xl space-y-6"
+            }`}
+          >
             {activeLesson ? (
               <div className="space-y-6">
                 {/* Lesson Header */}
@@ -1268,7 +1431,7 @@ Verified by SikshaLive Academic Faculty Lead
                           </button>
                         </div>
                       )}
-                      {activeLesson.streamVideoUid ? (
+                      {activeLesson.embedUrl || activeLesson.streamVideoUid ? (
                         (() => {
                           const src =
                             activeLesson.embedUrl ||
@@ -1305,6 +1468,7 @@ Verified by SikshaLive Academic Faculty Lead
                           if (isNativeStream) {
                             return (
                               <video
+                                ref={nativeVideoRef}
                                 key={src}
                                 src={src}
                                 controls
@@ -1500,8 +1664,9 @@ Verified by SikshaLive Academic Faculty Lead
                   </div>
                 )}
 
-                {/* Live Comprehension Check Poll */}
-                <div className="p-4 sm:p-5 bg-[#F4F3E8] border border-[#E6E8E0] rounded-2xl space-y-3">
+                {/* Live Comprehension Check Poll (hidden cleanly in Focus Mode) */}
+                {!focusMode && (
+                  <div className="p-4 sm:p-5 bg-[#F4F3E8] border border-[#E6E8E0] rounded-2xl space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center space-x-2">
                       <span className="w-2 h-2 rounded-full bg-[#147A65] animate-pulse" />
@@ -1554,6 +1719,7 @@ Verified by SikshaLive Academic Faculty Lead
                     })}
                   </div>
                 </div>
+                )}
 
                 {/* SikshaLive 6-Tab Learning Suite */}
                 <div className="pt-4 border-t border-[#E6E8E0] space-y-4">

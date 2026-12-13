@@ -13,6 +13,7 @@ interface LiveClassStripProps {
   sessionTitle: string;
   teamsMeetingUrl: string;
   scheduledAt?: string | null;
+  compact?: boolean;
 }
 
 function formatCountdown(targetMs: number, nowMs: number): { label: string; isLiveOrPast: boolean } {
@@ -40,6 +41,7 @@ export default function LiveClassStrip({
   sessionTitle,
   teamsMeetingUrl,
   scheduledAt,
+  compact = false,
 }: LiveClassStripProps) {
   const [attendedToday, setAttendedToday] = useState(false);
   const [attendanceCount, setAttendanceCount] = useState<number>(0);
@@ -97,7 +99,11 @@ export default function LiveClassStrip({
   };
 
   return (
-    <div className="bg-[#084036] border-b border-[#084036] text-white px-4 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+    <div
+      className={`bg-[#084036] border-b border-[#1D3A31] text-white px-4 sm:px-6 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 ${
+        compact ? "py-2" : "py-3.5"
+      }`}
+    >
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="inline-flex items-center space-x-1 text-[10px] font-semibold text-[#084036] bg-[#8EF3B8] px-2.5 py-0.5 rounded-full">
@@ -115,19 +121,21 @@ export default function LiveClassStrip({
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-3 text-xs text-[#C9E5DC]">
-          <span>Interactive cohort masterclass &bull; Live faculty doubt clearance</span>
-          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8EF3B8]">
-            {attendedToday ? (
-              <>
-                <CheckCircle2 className="w-3.5 h-3.5" />
-                <span>Present Today ({attendanceCount} total attended)</span>
-              </>
-            ) : attendanceCount > 0 ? (
-              <span>{attendanceCount} live sessions attended</span>
-            ) : null}
-          </span>
-        </div>
+        {!compact && (
+          <div className="flex flex-wrap items-center gap-3 text-xs text-[#C9E5DC]">
+            <span>Interactive cohort masterclass &bull; Live faculty doubt clearance</span>
+            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#8EF3B8]">
+              {attendedToday ? (
+                <>
+                  <CheckCircle2 className="w-3.5 h-3.5" />
+                  <span>Present Today ({attendanceCount} total attended)</span>
+                </>
+              ) : attendanceCount > 0 ? (
+                <span>{attendanceCount} live sessions attended</span>
+              ) : null}
+            </span>
+          </div>
+        )}
       </div>
 
       <div className="flex flex-wrap items-center gap-2 self-start lg:self-auto shrink-0">
