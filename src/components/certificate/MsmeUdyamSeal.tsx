@@ -1,9 +1,9 @@
 /**
  * @module src/components/certificate/MsmeUdyamSeal.tsx
  * @description Refined scalloped gold-and-navy MSME Udyam enterprise registration seal
- * framed by the SikshaLive Academy Verified Credential outer ring. Uses crisp archival
- * typography ("Micro, Small & Medium Enterprises • MSME • Udyam Regd.") without any
- * restricted Government of India Ashoka National Emblem.
+ * framed by the SikshaLive Academy Verified Credential outer ring. Uses clean geometric
+ * sans-serif royal-blue MSME wordmark typography ("MICRO, SMALL & MEDIUM ENTERPRISES • MSME • UDYAM REGISTERED")
+ * without any restricted Government of India Ashoka National Emblem.
  */
 
 interface MsmeUdyamSealProps {
@@ -56,25 +56,25 @@ export default function MsmeUdyamSeal({
           className="w-6 h-6 shrink-0"
           aria-hidden="true"
         >
-          <circle cx="18" cy="18" r="16.5" fill="#1E3A5F" stroke="#C59B27" strokeWidth="1.4" />
-          <circle cx="18" cy="18" r="13.2" fill="#FAFBF8" stroke="#C59B27" strokeWidth="0.8" />
+          <circle cx="18" cy="18" r="16.5" fill="#163A70" stroke="#C59B27" strokeWidth="1.4" />
+          <circle cx="18" cy="18" r="13.2" fill="#FFFFFF" stroke="#C59B27" strokeWidth="0.8" />
           <circle
             cx="18"
             cy="18"
             r="10.2"
-            stroke="#1E3A5F"
+            stroke="#163A70"
             strokeWidth="0.7"
             strokeDasharray="1.6 1.2"
           />
           <text
             x="18"
-            y="19.8"
+            y="19.9"
             textAnchor="middle"
-            fill="#1E3A5F"
+            fill="#163A70"
             fontSize="6.4"
             fontWeight="900"
-            letterSpacing="0.4"
-            fontFamily="Georgia, serif"
+            letterSpacing="0.3"
+            fontFamily="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
           >
             MSME
           </text>
@@ -159,25 +159,25 @@ export default function MsmeUdyamSeal({
             </textPath>
           </text>
 
-          {/* Crisp Parchment Inner MSME Seal Face (Lawful Non-Emblem Enterprise Stamp) */}
-          <circle cx="60" cy="60" r="34.5" fill="#FAFBF8" stroke="url(#msmeGoldGrad)" strokeWidth="1.8" />
-          <circle cx="60" cy="60" r="31.2" stroke="#1E3A5F" strokeWidth="0.85" />
+          {/* Crisp Royal-Blue & White MSME Inner Seal Face (Geometric Sans-Serif, Zero Ashoka Emblem) */}
+          <circle cx="60" cy="60" r="34.5" fill="#FFFFFF" stroke="url(#msmeGoldGrad)" strokeWidth="1.8" />
+          <circle cx="60" cy="60" r="31.2" stroke="#163A70" strokeWidth="0.9" />
           <circle
             cx="60"
             cy="60"
             r="22.8"
-            stroke="#1E3A5F"
+            stroke="#163A70"
             strokeWidth="0.55"
-            strokeOpacity="0.35"
+            strokeOpacity="0.3"
           />
 
-          {/* Curved Inner Enterprise Registration Text (Zero National Emblem) */}
+          {/* Curved Inner Enterprise Registration Text */}
           <text
-            fill="#1E3A5F"
+            fill="#163A70"
             fontSize="3.45"
             fontWeight="700"
-            letterSpacing="0.55"
-            fontFamily="sans-serif"
+            letterSpacing="0.45"
+            fontFamily="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
           >
             <textPath href="#msmeInnerTopArc" startOffset="50%" textAnchor="middle">
               MICRO, SMALL &amp; MEDIUM ENTERPRISES
@@ -185,34 +185,41 @@ export default function MsmeUdyamSeal({
           </text>
 
           <text
-            fill="#147A65"
-            fontSize="3.7"
+            fill="#163A70"
+            fontSize="3.75"
             fontWeight="800"
-            letterSpacing="0.9"
-            fontFamily="sans-serif"
+            letterSpacing="0.85"
+            fontFamily="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
           >
             <textPath href="#msmeInnerBotArc" startOffset="50%" textAnchor="middle">
               UDYAM REGISTERED
             </textPath>
           </text>
 
-          {/* Authoritative Framed Centerpiece MSME Monogram */}
-          <line x1="41" y1="50.5" x2="79" y2="50.5" stroke="#B88B1E" strokeWidth="0.85" />
+          {/* Heavy Geometric Sans-Serif MSME Wordmark Capsule in Classic MSME Royal Blue */}
+          <rect
+            x="38.5"
+            y="50.5"
+            width="43"
+            height="19"
+            rx="4"
+            fill="#EBF2FA"
+            stroke="#163A70"
+            strokeWidth="0.8"
+            strokeOpacity="0.35"
+          />
           <text
             x="60"
-            y="64"
+            y="64.6"
             textAnchor="middle"
-            fill="#1E3A5F"
+            fill="#163A70"
             fontSize="13.5"
             fontWeight="900"
-            letterSpacing="0.9"
-            fontFamily="Georgia, serif"
+            letterSpacing="0.55"
+            fontFamily="system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif"
           >
             MSME
           </text>
-          <line x1="41" y1="68.5" x2="79" y2="68.5" stroke="#B88B1E" strokeWidth="0.85" />
-          <circle cx="38" cy="59.8" r="1.15" fill="#B88B1E" />
-          <circle cx="82" cy="59.8" r="1.15" fill="#B88B1E" />
         </svg>
       </div>
 
