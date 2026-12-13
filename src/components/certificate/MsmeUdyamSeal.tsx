@@ -1,8 +1,9 @@
 /**
  * @module src/components/certificate/MsmeUdyamSeal.tsx
- * @description Refined scalloped gold-and-forest MSME Udyam enterprise registration seal
- * paired with SikshaLive Academy Verified Credential outer rim. Uses lawful corporate
- * guilloche & gear geometry without imitating restricted Government of India emblems.
+ * @description Refined scalloped gold-and-navy MSME Udyam enterprise registration seal
+ * framed by the SikshaLive Academy Verified Credential outer ring. Uses crisp archival
+ * typography ("Micro, Small & Medium Enterprises • MSME • Udyam Regd.") without any
+ * restricted Government of India Ashoka National Emblem.
  */
 
 interface MsmeUdyamSealProps {
@@ -57,16 +58,23 @@ export default function MsmeUdyamSeal({
         >
           <circle cx="18" cy="18" r="16.5" fill="#1E3A5F" stroke="#C59B27" strokeWidth="1.4" />
           <circle cx="18" cy="18" r="13.2" fill="#FAFBF8" stroke="#C59B27" strokeWidth="0.8" />
-          <circle cx="18" cy="18" r="9.8" stroke="#1E3A5F" strokeWidth="0.8" strokeDasharray="1.8 1.4" />
+          <circle
+            cx="18"
+            cy="18"
+            r="10.2"
+            stroke="#1E3A5F"
+            strokeWidth="0.7"
+            strokeDasharray="1.6 1.2"
+          />
           <text
             x="18"
             y="19.8"
             textAnchor="middle"
             fill="#1E3A5F"
             fontSize="6.4"
-            fontWeight="800"
+            fontWeight="900"
             letterSpacing="0.4"
-            fontFamily="sans-serif"
+            fontFamily="Georgia, serif"
           >
             MSME
           </text>
@@ -76,7 +84,7 @@ export default function MsmeUdyamSeal({
             MSME Udyam Registered
           </span>
           <span className="block text-[10px] font-mono text-[#147A65]">
-            {cleanUdyam || "SikshaLive • Verified Credential"}
+            {cleanUdyam || "Micro, Small & Medium Enterprise"}
           </span>
         </div>
       </div>
@@ -85,7 +93,7 @@ export default function MsmeUdyamSeal({
 
   return (
     <div className="flex flex-col items-center text-center gap-1.5 print:break-inside-avoid">
-      <div className="relative w-28 h-28 sm:w-[106px] sm:h-[106px]">
+      <div className="relative w-28 h-28 sm:w-[108px] sm:h-[108px]">
         <svg
           viewBox="0 0 120 120"
           fill="none"
@@ -94,7 +102,7 @@ export default function MsmeUdyamSeal({
           role="img"
           aria-label={
             cleanUdyam
-              ? `SikshaLive Academy Verified Credential — MSME Udyam Registration ${cleanUdyam}`
+              ? `SikshaLive Academy Verified Credential — MSME Udyam Registered Enterprise ${cleanUdyam}`
               : "SikshaLive Academy Verified Credential — MSME Udyam Registered Enterprise"
           }
         >
@@ -110,6 +118,8 @@ export default function MsmeUdyamSeal({
             </linearGradient>
             <path id="sikshaOuterTopArc" d="M 18,60 A 42,42 0 1,1 102,60" />
             <path id="sikshaOuterBotArc" d="M 18,61 A 42,42 0 0,0 102,61" />
+            <path id="msmeInnerTopArc" d="M 33,60 A 27,27 0 1,1 87,60" />
+            <path id="msmeInnerBotArc" d="M 33,61 A 27,27 0 0,0 87,61" />
           </defs>
 
           {/* Outer Serrated Embossed Gold Rosette Rim */}
@@ -149,63 +159,60 @@ export default function MsmeUdyamSeal({
             </textPath>
           </text>
 
-          {/* Crisp White Inner Seal Face (Authentic Stamp Aesthetic) */}
-          <circle cx="60" cy="60" r="34" fill="#FAFBF8" stroke="url(#msmeGoldGrad)" strokeWidth="1.8" />
-          <circle cx="60" cy="60" r="30.2" stroke="#1E3A5F" strokeWidth="0.9" />
+          {/* Crisp Parchment Inner MSME Seal Face (Lawful Non-Emblem Enterprise Stamp) */}
+          <circle cx="60" cy="60" r="34.5" fill="#FAFBF8" stroke="url(#msmeGoldGrad)" strokeWidth="1.8" />
+          <circle cx="60" cy="60" r="31.2" stroke="#1E3A5F" strokeWidth="0.85" />
           <circle
             cx="60"
             cy="60"
-            r="27.2"
+            r="22.8"
             stroke="#1E3A5F"
-            strokeWidth="0.6"
-            strokeDasharray="1.8 1.4"
-            strokeOpacity="0.65"
+            strokeWidth="0.55"
+            strokeOpacity="0.35"
           />
 
-          {/* Lawful Industrial Cog/Enterprise Emblem Crest (No Restricted Govt Ashoka Emblem) */}
-          <circle cx="60" cy="43.5" r="5.2" stroke="#1E3A5F" strokeWidth="1.2" fill="#E9EFF5" />
-          <circle cx="60" cy="43.5" r="2.1" fill="#B88B1E" />
-          <line x1="50" y1="43.5" x2="53.5" y2="43.5" stroke="#1E3A5F" strokeWidth="1" />
-          <line x1="66.5" y1="43.5" x2="70" y2="43.5" stroke="#1E3A5F" strokeWidth="1" />
+          {/* Curved Inner Enterprise Registration Text (Zero National Emblem) */}
+          <text
+            fill="#1E3A5F"
+            fontSize="3.45"
+            fontWeight="700"
+            letterSpacing="0.55"
+            fontFamily="sans-serif"
+          >
+            <textPath href="#msmeInnerTopArc" startOffset="50%" textAnchor="middle">
+              MICRO, SMALL &amp; MEDIUM ENTERPRISES
+            </textPath>
+          </text>
 
-          {/* Clean Crisp MSME & Udyam Enterprise Typography */}
+          <text
+            fill="#147A65"
+            fontSize="3.7"
+            fontWeight="800"
+            letterSpacing="0.9"
+            fontFamily="sans-serif"
+          >
+            <textPath href="#msmeInnerBotArc" startOffset="50%" textAnchor="middle">
+              UDYAM REGISTERED
+            </textPath>
+          </text>
+
+          {/* Authoritative Framed Centerpiece MSME Monogram */}
+          <line x1="41" y1="50.5" x2="79" y2="50.5" stroke="#B88B1E" strokeWidth="0.85" />
           <text
             x="60"
-            y="59.5"
+            y="64"
             textAnchor="middle"
             fill="#1E3A5F"
-            fontSize="12.8"
+            fontSize="13.5"
             fontWeight="900"
-            letterSpacing="0.8"
+            letterSpacing="0.9"
             fontFamily="Georgia, serif"
           >
             MSME
           </text>
-          <line x1="39" y1="62.8" x2="81" y2="62.8" stroke="#B88B1E" strokeWidth="0.9" />
-          <text
-            x="60"
-            y="70"
-            textAnchor="middle"
-            fill="#084036"
-            fontSize="5.1"
-            fontWeight="800"
-            letterSpacing="0.65"
-            fontFamily="sans-serif"
-          >
-            UDYAM REGISTERED
-          </text>
-          <text
-            x="60"
-            y="77.2"
-            textAnchor="middle"
-            fill="#4B5B56"
-            fontSize="4.1"
-            fontWeight="700"
-            letterSpacing="0.5"
-            fontFamily="sans-serif"
-          >
-            GOVT. OF INDIA PORTAL
-          </text>
+          <line x1="41" y1="68.5" x2="79" y2="68.5" stroke="#B88B1E" strokeWidth="0.85" />
+          <circle cx="38" cy="59.8" r="1.15" fill="#B88B1E" />
+          <circle cx="82" cy="59.8" r="1.15" fill="#B88B1E" />
         </svg>
       </div>
 
