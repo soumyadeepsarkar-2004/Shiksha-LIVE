@@ -54,8 +54,6 @@ import {
   Star,
   PanelLeftClose,
   PanelLeftOpen,
-  Moon,
-  Sun,
   Focus,
   Minimize2,
 } from "lucide-react";
@@ -265,7 +263,6 @@ export default function CoursePlayerWorkspace({
   const [desktopSidebarOpen, setDesktopSidebarOpen] = useState(true);
   const [focusMode, setFocusMode] = useState(false);
   const [focusSidebarOpen, setFocusSidebarOpen] = useState(false);
-  const [nightMode, setNightMode] = useState(false);
   const [updatingComplete, setUpdatingComplete] = useState(false);
   const [completeError, setCompleteError] = useState<string | null>(null);
   const [workspaceLoading, setWorkspaceLoading] = useState(true);
@@ -280,14 +277,6 @@ export default function CoursePlayerWorkspace({
   useEffect(() => {
     if (typeof window !== "undefined" && window.innerWidth >= 768) {
       setSidebarOpen(true);
-    }
-    try {
-      const savedNight = window.localStorage.getItem("sikshalive-player-night");
-      if (savedNight === "1") {
-        setNightMode(true);
-      }
-    } catch {
-      // Ignore storage restrictions
     }
   }, []);
 
@@ -327,18 +316,6 @@ export default function CoursePlayerWorkspace({
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [focusMode, focusSidebarOpen, sidebarOpen]);
-
-  const toggleNightMode = () => {
-    setNightMode((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem("sikshalive-player-night", next ? "1" : "0");
-      } catch {
-        // Ignore storage restrictions
-      }
-      return next;
-    });
-  };
 
   const toggleFocusMode = () => {
     setFocusMode((prev) => {
@@ -1018,11 +995,8 @@ Verified by SikshaLive Academic Faculty Lead
 
   return (
     <div
-      data-player-theme={nightMode ? "night" : "light"}
       data-focus-mode={focusMode ? "on" : "off"}
-      className={`flex-1 flex flex-col bg-[#FAFBF8] text-[#084036] transition-colors duration-200 ${
-        nightMode ? "player-night" : ""
-      } ${
+      className={`flex-1 flex flex-col bg-[#FAFBF8] text-[#084036] ${
         focusMode
           ? "fixed inset-0 z-50 h-[100dvh] w-full overflow-hidden"
           : "min-h-[calc(100vh-4rem)] md:h-[calc(100vh-4rem)] md:overflow-hidden"
@@ -1082,7 +1056,7 @@ Verified by SikshaLive Academic Faculty Lead
           </Link>
         </div>
 
-        {/* Workspace Controls, Night Theme, Focus Toggle & Completion CTA */}
+        {/* Workspace Controls, Focus Toggle & Completion CTA */}
         <div className="flex items-center space-x-1.5 sm:space-x-2.5 shrink-0">
           {!focusMode && (
             <div className="hidden xl:flex items-center space-x-2 text-xs text-red-700 bg-red-50 px-3 py-1 rounded-full border border-red-200">
@@ -1103,22 +1077,6 @@ Verified by SikshaLive Academic Faculty Lead
               <span className="font-semibold text-[#084036]">{progressPct}%</span>
             </div>
           )}
-
-          <button
-            type="button"
-            onClick={toggleNightMode}
-            aria-label={nightMode ? "Switch player to Light mode" : "Switch player to Night mode"}
-            aria-pressed={nightMode}
-            title={nightMode ? "Switch to Light Mode" : "Night Eye-Comfort Mode"}
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold border transition shrink-0 ${
-              nightMode
-                ? "bg-[#8EF3B8] text-[#084036] border-[#8EF3B8] hover:bg-[#74E9A5]"
-                : "bg-white text-[#084036] border-[#E6E8E0] hover:bg-[#F3F2E7]"
-            }`}
-          >
-            {nightMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            <span className="hidden md:inline">{nightMode ? "Day" : "Night"}</span>
-          </button>
 
           <button
             type="button"
